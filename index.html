@@ -7,9 +7,9 @@
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#54406f">
 <title>NUVIO MAX</title>
-<meta name="description" content="One app for the films and series you watch, on your phone, foldable, TV and computer.">
+<meta name="description" content="One app for the films and series you watch, on mobile, Android TV and PC.">
 <meta property="og:title" content="NUVIO MAX">
-<meta property="og:description" content="One app for the films and series you watch, on your phone, foldable, TV and computer.">
+<meta property="og:description" content="One app for the films and series you watch, on mobile, Android TV and PC.">
 <meta property="og:image" content="https://fatechopper.github.io/NuvioMax/site/share.jpg">
 <link rel="icon" href="site/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="site/touch-icon.png">
@@ -25,33 +25,35 @@
   <img class="hero-glass" id="still" src="site/logo-glass.webp" alt="">
   <canvas id="glass" aria-hidden="true"></canvas>
   <div class="hero-copy">
-    <p>One app for the films and series you watch, on your phone, foldable, TV and computer.</p>
+    <p>One app for the films and series you watch, on mobile, Android TV and PC.</p>
     <a class="button" href="#devices">See where it runs</a>
   </div>
 </header>
 
 <main>
 <section class="screens">
-  <h2>At home on every screen you own</h2>
-  <div class="lineup">
+  <h2>Mobile, Android TV and PC</h2>
+  <div class="pair">
+    <figure>
+      <img class="phone" src="site/phone.webp" width="640" height="1422" alt="Home on a phone">
+      <figcaption><h3>Mobile</h3><p>Menus sit close to your thumb.</p></figcaption>
+    </figure>
     <figure>
       <img class="tv" src="site/tv.webp" width="1920" height="1080" alt="Home on a TV, with one poster picked out by the remote">
-      <figcaption><h3>TV</h3><p>Everything works from the remote. Long add-on links can be sent from your phone.</p></figcaption>
+      <figcaption><h3>Android TV</h3><p>Everything works from the remote. Long add-on links can be sent from your phone.</p></figcaption>
     </figure>
+  </div>
+  <div class="pair second">
     <figure>
-      <img class="computer" src="site/computer.webp" width="1600" height="1000" alt="A series page with its episodes on a computer">
-      <figcaption><h3>Computer</h3><p>One app for Linux, Windows and Mac. Use the mouse, the keyboard or both.</p></figcaption>
+      <img class="computer" src="site/computer.webp" width="1600" height="1000" alt="A series page with its episodes on a PC">
+      <figcaption><h3>PC</h3><p>One app for Linux, Windows and Mac. Use the mouse, the keyboard or both.</p></figcaption>
     </figure>
-    <figure class="beside">
-      <img class="phone" src="site/phone.webp" width="640" height="1422" alt="Home on a phone">
-      <figcaption><h3>Phone</h3><p>Menus sit along the bottom, close to your thumb.</p></figcaption>
-    </figure>
-    <figure>
+    <figure class="extra">
       <div class="stand-shot" role="img" aria-label="The player on a half-open foldable: the film fills the upper half, the controls fill the lower half">
         <img src="site/player-top.webp" width="1400" height="651" alt="">
         <img src="site/player-bottom.webp" width="1400" height="651" alt="">
       </div>
-      <figcaption><h3>Foldable</h3><p>Unfold it for more room. Stand it half open and the controls move below the film.</p></figcaption>
+      <figcaption><p>Got a foldable? Stand it half open and the controls move below the film.</p></figcaption>
     </figure>
   </div>
 </section>
@@ -59,7 +61,7 @@
 <section class="themes" id="themes" data-theme="plaza">
   <div class="themes-copy">
     <h2>Pick a theme and the whole app changes</h2>
-    <p>Layout, menus, type and corners change along with the colours. Every profile keeps its own. Themes come to phones and foldables first.</p>
+    <p>Layout, menus, type and corners change along with the colours. Every profile keeps its own. Themes come to mobile first.</p>
     <fieldset>
       <legend class="sr">Theme</legend>
       <label><input type="radio" name="theme" value="plaza" checked><span>Plaza</span></label>
@@ -71,17 +73,20 @@
     </fieldset>
     <p class="about" id="about" aria-live="polite">Titles gather in a sunny plaza above pages of glossy tiles. There is a night version too.</p>
   </div>
-  <div class="devices-shot">
-    <img class="shot open" id="shot-open" src="site/themes/plaza-open.webp" width="1200" height="1286" alt="Home on an unfolded phone in the Plaza theme">
-    <img class="shot cover" id="shot-cover" src="site/themes/plaza-cover.webp" width="540" height="1200" alt="Home on a phone in the Plaza theme">
+  <div class="phones">
+    <img class="shot" id="shot-home" src="site/themes/plaza-home.webp" width="640" height="1422" alt="Home in the Plaza theme">
+    <img class="shot" id="shot-settings" src="site/themes/plaza-settings.webp" width="640" height="1422" alt="Settings in the Plaza theme">
   </div>
 </section>
 
 <section class="more">
-  <img src="site/collections.webp" width="1120" height="1200" loading="lazy" alt="Home with rows of genre and mood collections, each drawn as a poster">
+  <div class="phones">
+    <img class="shot" src="site/collections-home.webp" width="540" height="1199" loading="lazy" alt="Home with rows of genre and mood collections, each drawn as a poster">
+    <img class="shot" src="site/collections-arrange.webp" width="540" height="1199" loading="lazy" alt="Dragging the genre tiles into a new order">
+  </div>
   <div>
     <h2>Being built into the first version</h2>
-    <p>Most of these reach phones and foldables first.</p>
+    <p>Most of these reach mobile first.</p>
     <dl>
       <dt>Watch with friends</dt>
       <dd>See what friends are watching, get ideas from it and invite them to a watch party. Sharing stays off until you turn it on.</dd>
@@ -103,10 +108,10 @@
   <table>
     <thead class="sr"><tr><th scope="col">Device</th><th scope="col">What you’ll need</th><th scope="col">Progress</th></tr></thead>
     <tbody>
-      <tr><th scope="row">Phones and foldables</th><td>Android</td><td>First version being put together</td></tr>
+      <tr><th scope="row">Mobile</th><td>An Android phone. Foldables work too</td><td>First version being put together</td></tr>
       <tr><th scope="row">Android TV</th><td>Android TV 8 or newer</td><td>Plays on a simulated TV, not yet tried on a real one</td></tr>
-      <tr><th scope="row">Linux</th><td>AppImage, for recent systems</td><td>Runs and plays video, first test version on its way</td></tr>
-      <tr><th scope="row">Windows</th><td>Installer or portable folder</td><td>After Linux and Android TV</td></tr>
+      <tr><th scope="row">PC with Linux</th><td>AppImage, for recent systems</td><td>Runs and plays video, first test version on its way</td></tr>
+      <tr><th scope="row">PC with Windows</th><td>Installer or portable folder</td><td>After Linux and Android TV</td></tr>
       <tr><th scope="row">Mac</th><td>Apple silicon or Intel</td><td>After Linux and Android TV</td></tr>
     </tbody>
   </table>

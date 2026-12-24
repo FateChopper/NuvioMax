@@ -2,7 +2,7 @@
 
 # NUVIO MAX
 
-One app for the films and series you watch, on Android phones and foldables, Android TV, Linux, Windows and Mac. [Website](https://fatechopper.github.io/NuvioMax/)
+One app for the films and series you watch, on mobile (Android), Android TV and PC (Linux, Windows and Mac). Foldable phones get a few extras. [Website](https://fatechopper.github.io/NuvioMax/)
 
 NUVIO MAX is being tested with friends. There is nothing to download yet. When a version is ready it will appear on the [website](https://fatechopper.github.io/NuvioMax/#devices), with its source code next to it.
 
@@ -12,8 +12,8 @@ It comes without films, series, channels or add-ons. You connect your own.
 
 | Part | Today |
 |---|---|
-| Phones and foldables | In [Nuvio Fold](https://github.com/FateChopper/NuvioFold), moving here with the first version |
-| Android TV, Linux, Windows and Mac | [Pull request 40 on Nuvio Fold](https://github.com/FateChopper/NuvioFold/pull/40), moving here |
+| Mobile | In [Nuvio Fold](https://github.com/FateChopper/NuvioFold), moving here with the first version |
+| Android TV and PC | [Pull request 40 on Nuvio Fold](https://github.com/FateChopper/NuvioFold/pull/40), moving here |
 | Website | `index.html`, `site/` and `friend/` in this repository |
 
 ## Work on the website
