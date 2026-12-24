@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Remove this line for the public launch, so search engines may list the site. -->
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#54406f">
+<title>NUVIO MAX</title>
+<meta name="description" content="One app for the films and series you watch, on your phone, foldable, TV and computer.">
+<meta property="og:title" content="NUVIO MAX">
+<meta property="og:description" content="One app for the films and series you watch, on your phone, foldable, TV and computer.">
+<meta property="og:image" content="https://fatechopper.github.io/NuvioMax/site/share.jpg">
+<link rel="icon" href="site/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="site/touch-icon.png">
+<link rel="preload" href="site/fonts/geologica.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="site/style.css">
+<script src="site/glass.js" defer></script>
+<script src="site/page.js" defer></script>
+</head>
+<body>
+<header class="hero" id="hero">
+  <img class="hero-art" id="art" src="site/hero.webp" alt="" fetchpriority="high">
+  <h1><img id="wordmark" src="site/wordmark.svg" alt="NUVIO MAX" width="10811" height="1448"></h1>
+  <img class="hero-glass" id="still" src="site/logo-glass.webp" alt="">
+  <canvas id="glass" aria-hidden="true"></canvas>
+  <div class="hero-copy">
+    <p>One app for the films and series you watch, on your phone, foldable, TV and computer.</p>
+    <a class="button" href="#devices">See where it runs</a>
+  </div>
+</header>
+
+<main>
+<section class="themes" id="themes" data-theme="plaza">
+  <div class="themes-copy">
+    <h2>Pick a theme and the whole app changes</h2>
+    <p>Layout, menus, type and corners change along with the colours. Every profile keeps its own.</p>
+    <fieldset>
+      <legend class="sr">Theme</legend>
+      <label><input type="radio" name="theme" value="plaza" checked><span>Plaza</span></label>
+      <label><input type="radio" name="theme" value="handheld"><span>Handheld</span></label>
+      <label><input type="radio" name="theme" value="liquid"><span>Liquid Glass</span></label>
+      <label><input type="radio" name="theme" value="binge"><span>Binge Night</span></label>
+      <label><input type="radio" name="theme" value="blue"><span>Blue Hour</span></label>
+      <label><input type="radio" name="theme" value="storybook"><span>Storybook</span></label>
+    </fieldset>
+    <p class="about" id="about" aria-live="polite">Titles gather in a sunny plaza above pages of glossy tiles. There is a night version too.</p>
+  </div>
+  <div class="devices-shot">
+    <img class="shot open" id="shot-open" src="site/themes/plaza-open.webp" width="1200" height="1286" alt="Home on an unfolded phone in the Plaza theme">
+    <img class="shot cover" id="shot-cover" src="site/themes/plaza-cover.webp" width="540" height="1200" alt="Home on a phone in the Plaza theme">
+  </div>
+</section>
+
+<section class="stand">
+  <div class="stand-shot" role="img" aria-label="The player on a half-open foldable: the film fills the upper half, the controls fill the lower half">
+    <img src="site/player-top.webp" width="1400" height="651" alt="">
+    <img src="site/player-bottom.webp" width="1400" height="651" alt="">
+  </div>
+  <div class="stand-copy">
+    <h2>Stand a foldable half open</h2>
+    <p>The film moves above the hinge and the controls move below it, so your hand never covers the picture.</p>
+  </div>
+</section>
+
+<section class="more">
+  <img src="site/collections.webp" width="1120" height="1200" loading="lazy" alt="Home with rows of genre and mood collections, each drawn as a poster">
+  <div>
+    <h2>Being built into the first version</h2>
+    <dl>
+      <dt>Watch with friends</dt>
+      <dd>See what friends are watching, get ideas from it and invite them to a watch party. Sharing stays off until you turn it on.</dd>
+      <dt>Collections</dt>
+      <dd>Browse by genre, mood, decade or season, and drag the tiles into the order you like.</dd>
+      <dt>Live TV</dt>
+      <dd>Add your own M3U playlist and its channels get their own page.</dd>
+      <dt>Sharper video</dt>
+      <dd>AI upscaling cleans up low-resolution films and anime on devices quick enough to do it live.</dd>
+      <dt>Search by description</dt>
+      <dd>Type “something calm for a rainy night”. This one needs a phone that supports Google’s on-device AI.</dd>
+    </dl>
+  </div>
+</section>
+
+<section class="devices" id="devices">
+  <h2>Where it runs</h2>
+  <p>NUVIO MAX is being tested with friends first. Download buttons will appear here as each version is ready.</p>
+  <table>
+    <thead class="sr"><tr><th scope="col">Device</th><th scope="col">What you’ll need</th><th scope="col">Progress</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Phones and foldables</th><td>Android</td><td>First version being put together</td></tr>
+      <tr><th scope="row">Android TV</th><td>Android TV 8 or newer</td><td>Plays on a simulated TV, not yet tried on a real one</td></tr>
+      <tr><th scope="row">Linux</th><td>AppImage, for recent systems</td><td>Runs and plays video, first test version on its way</td></tr>
+      <tr><th scope="row">Windows</th><td>Installer or portable folder</td><td>After Linux and Android TV</td></tr>
+      <tr><th scope="row">Mac</th><td>Apple silicon or Intel</td><td>After Linux and Android TV</td></tr>
+    </tbody>
+  </table>
+  <div class="bring">
+    <h3>You bring what you watch</h3>
+    <p>NUVIO MAX comes without films, series, channels or add-ons. You connect your own. The titles in these pictures are invented.</p>
+  </div>
+</section>
+</main>
+
+<footer>
+  <p>NUVIO MAX grew out of <a href="https://fatechopper.github.io/NuvioFold/">Nuvio Fold</a>, which is based on <a href="https://github.com/NuvioMedia/NuvioMobile">Nuvio Mobile</a> by NuvioMedia. It is an independent project, not made or endorsed by them.</p>
+  <p>Free software under the <a href="https://github.com/FateChopper/NuvioMax/blob/main/LICENSE">GPL-3.0 licence</a>. <a href="https://github.com/FateChopper/NuvioMax">Source and credits on GitHub</a></p>
+</footer>
+</body>
+</html>
