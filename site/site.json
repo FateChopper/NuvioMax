@@ -395,7 +395,7 @@
     },
     {
       "date": "2026-12-25",
-      "text": "The mobile app keeps the sound going when you fold the phone and turns the cover screen into a remote. Tap a word in the subtitles to see what it means, and find YouTube and music addons in Music."
+      "text": "The mobile app makes full use of your debrid accounts, for music and audiobooks too, plays YouTube songs in Music, has live wallpapers in every theme and loads faster. The next episode is only offered during the credits."
     },
     {
       "date": "2026-12-25",
@@ -403,6 +403,35 @@
     }
   ],
   "builds": [
+    {
+      "id": "phone",
+      "name": "NUVIO MAX 1.0.0-beta.7 for mobile",
+      "date": "2026-12-25",
+      "files": [
+        {
+          "device": "mobile",
+          "label": "Download",
+          "file": "downloads/phone-1.0.0-beta.7/NuvioMax-1.0.0-beta.7-arm64-v8a.apk",
+          "size": 85948799
+        }
+      ],
+      "problems": [
+        "If you have an earlier beta, the app offers this version by itself, or install it by hand over the old one. Your settings and downloads stay.",
+        "This is a test build. It was checked on simulated screens, including both OnePlus Open sizes, and its main pages were opened on a virtual Android phone without a crash, but it has not been on a real phone. Smoothness at 120 Hz has not been measured on a device.",
+        "Cast to TV has not been tried on a real TV yet. Leaving the player stops the TV, and the file's own subtitles and sound tracks can't be chosen there.",
+        "Smooth motion is off until you turn it on. It is made for videos up to 1080p without HDR and has not been tried on a real phone.",
+        "Xtream and Stalker sign-ins, several live channels at once, the widget and programme reminders have not been tried with a real provider or phone.",
+        "Tent mode needs a phone that reports its hinge angle and keeps the cover screen on while half open. It has not been tried on a real foldable.",
+        "Fold to listen has not been tried on a real foldable, and looking up a word has not been tried against the real Wiktionary.",
+        "Songs from Eclipse addons were tried with test addons, not with every addon there is. YouTube has not been heard playing on a real phone.",
+        "TorBox, Real-Debrid and Premiumize were tried with stand-in accounts, not with real ones.",
+        "Playing a free audiobook or concert from the Internet Archive also adds it to your connected cloud account, once per title. The switch for that is in Media, under My cloud.",
+        "The live wallpapers need Android 13 or newer. Older phones keep the simple lines.",
+        "Trakt sign-in needs your own Trakt keys.",
+        "New texts are in English only."
+      ],
+      "source": "downloads/phone-1.0.0-beta.7/NuvioMax-1.0.0-beta.7-source.zip"
+    },
     {
       "id": "tv-pc",
       "name": "NUVIO MAX 0.9.0 for TV and PC",
@@ -454,32 +483,6 @@
         "Trakt isn't there yet."
       ],
       "source": "downloads/tv-pc-0.9.0/NUVIO-MAX-tv-pc-0.9.0-source.zip"
-    },
-    {
-      "id": "phone",
-      "name": "NUVIO MAX 1.0.0-beta.6 for mobile",
-      "date": "2026-12-25",
-      "files": [
-        {
-          "device": "mobile",
-          "label": "Download",
-          "file": "downloads/phone-1.0.0-beta.6/NuvioMax-1.0.0-beta.6-arm64-v8a.apk",
-          "size": 85944553
-        }
-      ],
-      "problems": [
-        "If you have an earlier beta, the app offers this version by itself, or install it by hand over the old one. Your settings and downloads stay.",
-        "This is a test build. It was checked on simulated screens, including both OnePlus Open sizes, and its main pages were opened on a virtual Android phone without a crash, but it has not been on a real phone. Smoothness at 120 Hz has not been measured on a device.",
-        "Cast to TV has not been tried on a real TV yet. Leaving the player stops the TV, and the file's own subtitles and sound tracks can't be chosen there.",
-        "Smooth motion is off until you turn it on. It is made for videos up to 1080p without HDR and has not been tried on a real phone.",
-        "Xtream and Stalker sign-ins, several live channels at once, the widget and programme reminders have not been tried with a real provider or phone.",
-        "Tent mode needs a phone that reports its hinge angle and keeps the cover screen on while half open. It has not been tried on a real foldable.",
-        "Fold to listen has not been tried on a real foldable, and looking up a word has not been tried against the real Wiktionary.",
-        "Songs from Eclipse addons were tried with test addons, not with every addon there is. YouTube has not been heard playing on a real phone.",
-        "Trakt sign-in needs your own Trakt keys.",
-        "New texts are in English only."
-      ],
-      "source": "downloads/phone-1.0.0-beta.6/NuvioMax-1.0.0-beta.6-source.zip"
     }
   ]
 }
