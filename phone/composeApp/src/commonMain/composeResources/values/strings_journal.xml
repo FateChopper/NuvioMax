@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="journal_title">Watch history</string>
+    <string name="journal_films">Films</string>
+    <string name="journal_episodes">Episodes</string>
+    <string name="journal_series">Series</string>
+    <string name="journal_streak">Days in a row</string>
+    <string name="journal_streak_best">Best %1$d</string>
+    <string name="journal_chart_title">Watched per month</string>
+    <string name="journal_chart_value">%1$s: %2$d</string>
+    <string name="journal_episode_run">Season %1$d, episodes %2$d to %3$d</string>
+    <string name="journal_episode_one">Season %1$d, episode %2$d</string>
+    <string name="journal_episode_count">%1$d episodes</string>
+    <string name="journal_film">Film</string>
+    <string name="journal_empty_title">Nothing watched yet</string>
+    <string name="journal_empty_message">Films and episodes appear here once you finish them or mark them as watched.</string>
+    <string name="picker_title">What to watch</string>
+    <string name="picker_open_from_library">Pick something to watch</string>
+    <string name="picker_any">Anything</string>
+    <string name="picker_films">Films</string>
+    <string name="picker_series">Series</string>
+    <string name="picker_short">Under 100 minutes</string>
+    <string name="picker_library_only">Only from my library</string>
+    <string name="picker_genre">Genre</string>
+    <string name="picker_another">Pick another</string>
+    <string name="picker_view">Open</string>
+    <string name="picker_count">Choosing from %1$d titles</string>
+    <string name="picker_none_title">No title fits</string>
+    <string name="picker_none_message">Clear a filter, or save some titles to your library.</string>
+    <string name="picker_clear">Clear filters</string>
+</resources>
