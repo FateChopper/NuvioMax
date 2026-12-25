@@ -301,6 +301,30 @@
   ],
   "builds": [
     {
+      "id": "phone",
+      "name": "NUVIO MAX 1.0.0-beta.2 for mobile",
+      "date": "2026-12-25",
+      "files": [
+        {
+          "device": "mobile",
+          "label": "Download",
+          "file": "downloads/phone-1.0.0-beta.2/NuvioMax-1.0.0-beta.2-arm64-v8a.apk",
+          "size": 84724673
+        }
+      ],
+      "problems": [
+        "If you have beta.1, install this version by hand over it. Your settings and downloads stay. Beta.1 can't fetch it by itself.",
+        "This is a test build. It was checked on simulated screens, including both OnePlus Open sizes, but not on a real phone. Smoothness at 120 Hz has not been measured on a device.",
+        "Trakt sign-in needs your own Trakt keys.",
+        "New texts are in English only.",
+        "Live TV search can lose the keyboard focus when the phone is half folded.",
+        "A trailer starts again when you move from the cover screen to the inner screen.",
+        "Some styled subtitles stay on the picture instead of moving below the hinge.",
+        "Android 12 or older shows a simpler glass without light bending at the edges."
+      ],
+      "source": "downloads/phone-1.0.0-beta.2/NuvioMax-1.0.0-beta.2-source.zip"
+    },
+    {
       "id": "tv-pc",
       "name": "NUVIO MAX 0.1.1 for TV and PC",
       "date": "2026-12-25",
