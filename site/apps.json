@@ -1,22 +1,22 @@
 {
   "schema": 1,
-  "version": "0.4.0",
-  "notes": "Watching together, a TV guide with a timeline, TorBox, Premiumize and Real-Debrid, more ratings, and downloads of torrents.",
+  "version": "0.5.0",
+  "notes": "Friends as in the phone app, a watch history with a chart, a recap for series after a long break, and a page that picks something to watch.",
   "files": {
     "android-tv": {
-      "file": "downloads/tv-pc-0.4.0/NUVIO-MAX-android-tv.apk",
-      "size": 63236177,
-      "sha256": "739b648d031881f2316974dd979df61105f8acb142d00be4a7997a3de11b73f8"
+      "file": "downloads/tv-pc-0.5.0/NUVIO-MAX-android-tv.apk",
+      "size": 66021139,
+      "sha256": "0d572c6853e80e34c6752de5953a4fe8487853f9fed4550e284de94f4d071eed"
     },
     "windows": {
-      "file": "downloads/tv-pc-0.4.0/NUVIO-MAX-windows-setup.exe",
-      "size": 47513314,
-      "sha256": "61c9e621ac90a77de7e75600978d30a4fd9b8ff70ec670b42998999c76c9e635"
+      "file": "downloads/tv-pc-0.5.0/NUVIO-MAX-windows-setup.exe",
+      "size": 47866367,
+      "sha256": "ce697d69edd71b6baeb3145791a82743cd9d3b49832efdf41f6b4c518938a7b9"
     },
     "linux": {
-      "file": "downloads/tv-pc-0.4.0/NUVIO-MAX-x86_64.AppImage",
-      "size": 41306616,
-      "sha256": "b4c76d486049280dda4cc58612baf6b3c9f2b984f4af1f94a975d8eace4ab80c"
+      "file": "downloads/tv-pc-0.5.0/NUVIO-MAX-x86_64.AppImage",
+      "size": 41769464,
+      "sha256": "d6232c8f80a06261bd77c05e2c220e81f045bda367e4019d9ac8291b88ab55ae"
     }
   }
 }

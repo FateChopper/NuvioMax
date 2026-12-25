@@ -386,7 +386,7 @@
   "news": [
     {
       "date": "2026-12-25",
-      "text": "Android TV, Windows and Linux can watch together with a shared code and a chat, and have a TV guide with a timeline and more ratings."
+      "text": "Android TV, Windows and Linux get friends, a watch history with a chart, a recap when you come back to a series, and a page that picks something to watch."
     },
     {
       "date": "2026-12-25",
@@ -398,6 +398,69 @@
     }
   ],
   "builds": [
+    {
+      "id": "tv-pc",
+      "name": "NUVIO MAX 0.5.0 for Android TV, Windows and Linux",
+      "date": "2026-12-25",
+      "files": [
+        {
+          "device": "windows",
+          "label": "Download installer",
+          "file": "downloads/tv-pc-0.5.0/NUVIO-MAX-windows-setup.exe",
+          "size": 47866367
+        },
+        {
+          "device": "tv",
+          "label": "Download",
+          "file": "downloads/tv-pc-0.5.0/NUVIO-MAX-android-tv.apk",
+          "size": 66021139
+        },
+        {
+          "device": "windows",
+          "label": "Portable folder",
+          "file": "downloads/tv-pc-0.5.0/NUVIO-MAX-windows-portable.zip",
+          "size": 65054862
+        },
+        {
+          "device": "linux",
+          "label": "Download",
+          "file": "downloads/tv-pc-0.5.0/NUVIO-MAX-x86_64.AppImage",
+          "size": 41769464
+        }
+      ],
+      "problems": [
+        "Windows will warn you that it doesn't know the app, because the file isn't signed by Microsoft.",
+        "It hasn't been tried on a real TV or Windows PC yet. It has run on test machines and a TV emulator only.",
+        "Watching together has been tried between two computers and with a test friend, but not yet through Nuvio's real servers or with the phone app.",
+        "Friends has only been tried against a test service, not with real friends or the phone app.",
+        "Nuvio accounts, debrid services, ratings, Jellyfin, Emby and Plex have only been tried against test servers. Emby hasn't been tried at all.",
+        "Android TV: the app is signed with a test key. It should install over versions 0.3.0 and 0.4.0.",
+        "Linux: needs a recent system, such as Ubuntu 24.04 or newer (glibc 2.39).",
+        "Mac is still version 0.1.1.",
+        "Trakt isn't there yet."
+      ],
+      "source": "downloads/tv-pc-0.5.0/NUVIO-MAX-tv-pc-0.5.0-source.zip"
+    },
+    {
+      "id": "tv-pc",
+      "name": "NUVIO MAX 0.1.1 for Mac",
+      "date": "2026-12-25",
+      "files": [
+        {
+          "device": "mac",
+          "label": "Download",
+          "file": "downloads/tv-pc-0.1.1/NUVIO-MAX-macos.dmg",
+          "size": 51868919
+        }
+      ],
+      "problems": [
+        "Windows and Mac will warn you that they don't know the app, because the files aren't signed by Microsoft or Apple.",
+        "It hasn't been tried on a real TV, Windows PC or Mac yet. It has run on test machines and a TV emulator only.",
+        "Mac: it works on test Macs with Intel and Apple chips. In early tests on an Intel Mac the video sometimes stayed black, and we don't know why. The last fifteen starts there were fine.",
+        "Signing in to a Nuvio account and Trakt aren't there yet."
+      ],
+      "source": "downloads/tv-pc-0.1.1/NUVIO-MAX-tv-pc-0.1.1-source.zip"
+    },
     {
       "id": "phone",
       "name": "NUVIO MAX 1.0.0-beta.5 for mobile",
@@ -421,68 +484,6 @@
         "New texts are in English only."
       ],
       "source": "downloads/phone-1.0.0-beta.5/NuvioMax-1.0.0-beta.5-source.zip"
-    },
-    {
-      "id": "tv-pc",
-      "name": "NUVIO MAX 0.4.0 for Android TV, Windows and Linux",
-      "date": "2026-12-25",
-      "files": [
-        {
-          "device": "windows",
-          "label": "Download installer",
-          "file": "downloads/tv-pc-0.4.0/NUVIO-MAX-windows-setup.exe",
-          "size": 47513314
-        },
-        {
-          "device": "tv",
-          "label": "Download",
-          "file": "downloads/tv-pc-0.4.0/NUVIO-MAX-android-tv.apk",
-          "size": 63236177
-        },
-        {
-          "device": "windows",
-          "label": "Portable folder",
-          "file": "downloads/tv-pc-0.4.0/NUVIO-MAX-windows-portable.zip",
-          "size": 64484521
-        },
-        {
-          "device": "linux",
-          "label": "Download",
-          "file": "downloads/tv-pc-0.4.0/NUVIO-MAX-x86_64.AppImage",
-          "size": 41306616
-        }
-      ],
-      "problems": [
-        "Windows will warn you that it doesn't know the app, because the file isn't signed by Microsoft.",
-        "It hasn't been tried on a real TV or Windows PC yet. It has run on test machines and a TV emulator only.",
-        "Watching together has been tried between two computers and with a test friend, but not yet through Nuvio's real servers or with the phone app.",
-        "Nuvio accounts, debrid services, ratings, Jellyfin, Emby and Plex have only been tried against test servers. Emby hasn't been tried at all.",
-        "Android TV: the app is signed with a test key. It should install over version 0.3.0.",
-        "Linux: needs a recent system, such as Ubuntu 24.04 or newer (glibc 2.39).",
-        "Mac is still version 0.1.1.",
-        "Trakt isn't there yet."
-      ],
-      "source": "downloads/tv-pc-0.4.0/NUVIO-MAX-tv-pc-0.4.0-source.zip"
-    },
-    {
-      "id": "tv-pc",
-      "name": "NUVIO MAX 0.1.1 for Mac",
-      "date": "2026-12-25",
-      "files": [
-        {
-          "device": "mac",
-          "label": "Download",
-          "file": "downloads/tv-pc-0.1.1/NUVIO-MAX-macos.dmg",
-          "size": 51868919
-        }
-      ],
-      "problems": [
-        "Windows and Mac will warn you that they don't know the app, because the files aren't signed by Microsoft or Apple.",
-        "It hasn't been tried on a real TV, Windows PC or Mac yet. It has run on test machines and a TV emulator only.",
-        "Mac: it works on test Macs with Intel and Apple chips. In early tests on an Intel Mac the video sometimes stayed black, and we don't know why. The last fifteen starts there were fine.",
-        "Signing in to a Nuvio account and Trakt aren't there yet."
-      ],
-      "source": "downloads/tv-pc-0.1.1/NUVIO-MAX-tv-pc-0.1.1-source.zip"
     }
   ]
 }
