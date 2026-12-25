@@ -1,0 +1,21 @@
+# The fork's own pages, light, glass and dock: on screen from the first frame, and missing from upstream's recorded profile.
+HSPLcom/nuvio/app/foldable/art/**;->**(**)**
+Lcom/nuvio/app/foldable/art/**;
+HSPLcom/nuvio/app/foldable/dock/**;->**(**)**
+Lcom/nuvio/app/foldable/dock/**;
+HSPLcom/nuvio/app/foldable/glass/**;->**(**)**
+Lcom/nuvio/app/foldable/glass/**;
+HSPLcom/nuvio/app/foldable/hinge/**;->**(**)**
+Lcom/nuvio/app/foldable/hinge/**;
+HSPLcom/nuvio/app/foldable/home/**;->**(**)**
+Lcom/nuvio/app/foldable/home/**;
+HSPLcom/nuvio/app/foldable/motion/**;->**(**)**
+Lcom/nuvio/app/foldable/motion/**;
+HSPLcom/nuvio/app/foldable/player/**;->**(**)**
+Lcom/nuvio/app/foldable/player/**;
+HSPLcom/nuvio/app/foldable/navigation/**;->**(**)**
+Lcom/nuvio/app/foldable/navigation/**;
+HSPLcom/nuvio/app/features/themestore/**;->**(**)**
+Lcom/nuvio/app/features/themestore/**;
+HSPLcom/nuvio/app/core/ui/**;->**(**)**
+Lcom/nuvio/app/core/ui/**;
