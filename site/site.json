@@ -339,6 +339,53 @@
       "corner": 14,
       "version": "2523470b",
       "soon": "It isn’t in the app yet and comes in a later build."
+    },
+    {
+      "id": "picks",
+      "name": "Tinder",
+      "about": "One title at a time on a stack of cards. Swipe right to keep it in your library, left for the next one, or tap it to open it. Changed your mind? One tap brings it back. Light or dark.",
+      "background": [
+        "#ffffff",
+        "#fbeef0"
+      ],
+      "ink": "#21191c",
+      "accent": "#d01f52",
+      "onAccent": "#ffffff",
+      "font": "Commissioner",
+      "corner": 28,
+      "version": "9e536347",
+      "soon": "It isn’t in the app yet and comes in a later build."
+    },
+    {
+      "id": "pinboard",
+      "name": "Pinterest",
+      "about": "Titles from all your shelves, pinned side by side in every shape. Save one with the plus on its corner, or pick a board to see a single shelf. Light or dark.",
+      "background": [
+        "#ffffff"
+      ],
+      "ink": "#111111",
+      "accent": "#c4101f",
+      "onAccent": "#ffffff",
+      "font": "Inter",
+      "corner": 24,
+      "version": "ed4386b3",
+      "soon": "It isn’t in the app yet and comes in a later build."
+    },
+    {
+      "id": "spatial",
+      "name": "Vision Pro",
+      "about": "Glass windows stand in a wide landscape and turn as you tilt your phone, with shelves that curve around you. At dusk or by the lagoon.",
+      "background": [
+        "#3b4470",
+        "#151a2e"
+      ],
+      "ink": "#ffffff",
+      "accent": "#ffffff",
+      "onAccent": "#1b2136",
+      "font": "Inter",
+      "corner": 28,
+      "version": "2d6bd4c7",
+      "soon": "It isn’t in the app yet and comes in a later build."
     }
   ],
   "progress": {
@@ -351,7 +398,7 @@
   "news": [
     {
       "date": "2026-12-25",
-      "text": "Four more themes are on their way: iPod, PS3, Windows Phone and Nintendo 3DS."
+      "text": "Seven more themes are on their way: iPod, PS3, Windows Phone, Nintendo 3DS, Tinder, Pinterest and Vision Pro."
     },
     {
       "date": "2026-12-25",
