@@ -3,13 +3,13 @@
   "builds": [
     {
       "app": "com.nuviomax.mobile",
-      "version": "1.0.0-beta.4",
-      "code": 304,
+      "version": "1.0.0-beta.5",
+      "code": 305,
       "abi": "arm64-v8a",
-      "file": "NuvioMax-1.0.0-beta.4-arm64-v8a.apk",
-      "size": 86713124,
-      "sha256": "8650cd2c7a4e93e64698801c2eb2f0bc55796705a2abe3cea7a32012f7a67f61",
-      "notes": "Smooth motion that keeps 120 Hz, your loading animation on every page, a theme store sorted by kind, a better stream picker, private viewing, \"Where was I?\", watch history, a widget, several live channels side by side, and settings backup."
+      "file": "NuvioMax-1.0.0-beta.5-arm64-v8a.apk",
+      "size": 85903593,
+      "sha256": "7292ce3c58a3a6fec0ddad0e1665ea53a8ea0e897f736977c746499bc938088b",
+      "notes": "Tent mode with a clock while paused, player buttons in your own order, \"What to watch\" by the time you have, a faster start, and fixes."
     }
   ]
 }
