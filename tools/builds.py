@@ -4,8 +4,9 @@
     python3 tools/builds.py phone|tv-pc VERSION FOLDER [DATE]
 
 FOLDER holds the app files, one zip with "source" in its name, and
-release-text.md, whose list items are shown as the known problems.
-An update.json in it becomes site/update.json.
+release-text.md, whose list items before "What is new" are shown as the
+known problems.
+The entries of an update.json in it go into site/update.json.
 """
 import json
 import re
@@ -51,7 +52,8 @@ def main():
             files.append({"device": fits[0], "label": fits[1], "file": f"{place}/{path.name}", "size": size})
     if not files or not source or source.stat().st_size > LIMIT:
         sys.exit("needs at least one app file and its source zip")
-    text = (folder / "release-text.md").read_text()
+    # What is new isn't a problem, so that part of the text stays out.
+    text = re.split(r"^\*\*What is new|^#+ What is new", (folder / "release-text.md").read_text(), flags=re.M)[0]
     problems = [re.sub(r"\*\*|`", "", line) for line in re.findall(r"^- (.+)$", text, re.M)]
 
     # Installers first, then other files.
@@ -70,7 +72,13 @@ def main():
     site["builds"] = [build] + [each for each in site.get("builds", []) if each["id"] != kind]
     site_file.write_text(json.dumps(site, indent=2, ensure_ascii=False) + "\n")
     if (folder / "update.json").exists():
-        shutil.copyfile(folder / "update.json", ROOT / "site/update.json")
+        # The phone and TV apps read the same file, so the other app's entries stay.
+        update_file = ROOT / "site/update.json"
+        update = json.loads((folder / "update.json").read_text())
+        apps = {each["app"] for each in update["builds"]}
+        before = json.loads(update_file.read_text())["builds"] if update_file.exists() else []
+        update["builds"] += [each for each in before if each["app"] not in apps]
+        update_file.write_text(json.dumps(update, indent=2, ensure_ascii=False) + "\n")
     print(f"{build['name']}: {len(files)} files, {len(problems)} known problems")
 
 
