@@ -38,7 +38,7 @@ const pick = async id => {
     '--r': `${theme.corner}px`,
   }
   for (const [name, value] of Object.entries(look)) section.style.setProperty(name, value)
-  about.textContent = theme.about
+  about.textContent = theme.soon ? `${theme.about} ${theme.soon}` : theme.about
   shots.forEach(({ page, image }, index) => {
     if (loaded[index].value) image.src = loaded[index].value
     image.alt = `${page === 'home' ? 'Home' : 'Settings'} in the ${theme.name} theme`
