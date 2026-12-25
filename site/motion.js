@@ -311,6 +311,15 @@ new ResizeObserver(() => { placeBubble(); shapeLens() }).observe(dock)
 
 const video = film.querySelector('video'), play = $('#play')
 video.controls = false
+// A sharp enough screen gets the 4K trailer, if its device can play that smoothly.
+const longSide = Math.max(screen.width, screen.height) * devicePixelRatio
+if (longSide > 2300 && Math.min(screen.width, screen.height) >= 700) {
+  video.poster = 'site/trailer-4k.webp'
+  const film4k = { contentType: 'video/mp4; codecs="avc1.640034"', width: 3840, height: 2160, bitrate: 10_300_000, framerate: 60 }
+  navigator.mediaCapabilities?.decodingInfo({ type: 'file', video: film4k }).then(({ supported, smooth }) => {
+    if (supported && smooth && !video.currentTime && video.paused) video.src = 'site/trailer-4k.mp4'
+  }).catch(console.warn)
+}
 play.hidden = false
 play.addEventListener('click', () => { video.controls = true; play.hidden = true; video.play(); video.focus() })
 video.addEventListener('play', () => { video.controls = true; play.hidden = true })
