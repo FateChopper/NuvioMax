@@ -386,7 +386,7 @@
   "news": [
     {
       "date": "2026-12-25",
-      "text": "Android TV, Windows and Linux get ray-traced glass, new player panels and sign-in with a Nuvio account. Windows and Linux also have an interface of their own, and the Linux download is much smaller."
+      "text": "Android TV, Windows and Linux get Live TV, downloads, a theme you make yourself, and your own Jellyfin, Emby or Plex server."
     },
     {
       "date": "2026-12-25",
@@ -400,44 +400,44 @@
   "builds": [
     {
       "id": "tv-pc",
-      "name": "NUVIO MAX 0.2.0 for Android TV, Windows and Linux",
+      "name": "NUVIO MAX 0.3.0 for Android TV, Windows and Linux",
       "date": "2026-12-25",
       "files": [
         {
           "device": "windows",
           "label": "Download installer",
-          "file": "downloads/tv-pc-0.2.0/NUVIO-MAX-windows-setup.exe",
-          "size": 46417032
+          "file": "downloads/tv-pc-0.3.0/NUVIO-MAX-windows-setup.exe",
+          "size": 47074506
         },
         {
           "device": "tv",
           "label": "Download",
-          "file": "downloads/tv-pc-0.2.0/NUVIO-MAX-android-tv.apk",
-          "size": 56314065
+          "file": "downloads/tv-pc-0.3.0/NUVIO-MAX-android-tv.apk",
+          "size": 60178329
         },
         {
           "device": "windows",
           "label": "Portable folder",
-          "file": "downloads/tv-pc-0.2.0/NUVIO-MAX-windows-portable.zip",
-          "size": 62866702
+          "file": "downloads/tv-pc-0.3.0/NUVIO-MAX-windows-portable.zip",
+          "size": 63793962
         },
         {
           "device": "linux",
           "label": "Download",
-          "file": "downloads/tv-pc-0.2.0/NUVIO-MAX-x86_64.AppImage",
-          "size": 39889400
+          "file": "downloads/tv-pc-0.3.0/NUVIO-MAX-x86_64.AppImage",
+          "size": 40770040
         }
       ],
       "problems": [
-        "Windows and Mac will warn you that they don't know the app, because the files aren't signed by Microsoft or Apple.",
-        "It hasn't been tried on a real TV, Windows PC or Mac yet. It has run on test machines and a TV emulator only.",
-        "Signing in to a Nuvio account is new and has only been tried against a test server.",
-        "Android TV: the app is signed with a test key. It installs over version 0.1.1.",
+        "Windows will warn you that it doesn't know the app, because the file isn't signed by Microsoft.",
+        "It hasn't been tried on a real TV or Windows PC yet. It has run on test machines and a TV emulator only.",
+        "Nuvio accounts, Jellyfin, Emby and Plex have only been tried against test servers. Emby hasn't been tried at all.",
+        "Android TV: the app is signed with a test key. It should install over version 0.2.0.",
         "Linux: needs a recent system, such as Ubuntu 24.04 or newer (glibc 2.39).",
         "Mac is still version 0.1.1.",
         "Trakt isn't there yet."
       ],
-      "source": "downloads/tv-pc-0.2.0/NUVIO-MAX-tv-pc-0.2.0-source.zip"
+      "source": "downloads/tv-pc-0.3.0/NUVIO-MAX-tv-pc-0.3.0-source.zip"
     },
     {
       "id": "tv-pc",
