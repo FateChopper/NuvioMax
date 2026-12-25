@@ -390,7 +390,7 @@
     },
     {
       "date": "2026-12-25",
-      "text": "The mobile app can cast to a TV, download whole seasons and has a Media tab for music, videos, live streams and audiobooks."
+      "text": "The mobile app picks the best stream for your device, keeps a watch history, shows up to four live channels side by side and has a Continue watching widget."
     },
     {
       "date": "2026-12-25",
@@ -398,6 +398,30 @@
     }
   ],
   "builds": [
+    {
+      "id": "phone",
+      "name": "NUVIO MAX 1.0.0-beta.4 for mobile",
+      "date": "2026-12-25",
+      "files": [
+        {
+          "device": "mobile",
+          "label": "Download",
+          "file": "downloads/phone-1.0.0-beta.4/NuvioMax-1.0.0-beta.4-arm64-v8a.apk",
+          "size": 86713124
+        }
+      ],
+      "problems": [
+        "If you have beta.2 or beta.3, the app offers this version by itself, or install it by hand over the old one. Your settings and downloads stay.",
+        "This is a test build. It was checked on simulated screens, including both OnePlus Open sizes, and its main pages were opened on a virtual Android phone without a crash, but it has not been on a real phone. Smoothness at 120 Hz has not been measured on a device.",
+        "Cast to TV has not been tried on a real TV yet. Leaving the player stops the TV, and the file's own subtitles and sound tracks can't be chosen there.",
+        "Smooth motion is off until you turn it on. It is made for videos up to 1080p without HDR and has not been tried on a real phone.",
+        "Xtream and Stalker sign-ins, several live channels at once, the widget and programme reminders have not been tried with a real provider or phone.",
+        "The very first start after installing can stand still for a moment. The cause is found and fixed in the next version.",
+        "Trakt sign-in needs your own Trakt keys.",
+        "New texts are in English only."
+      ],
+      "source": "downloads/phone-1.0.0-beta.4/NuvioMax-1.0.0-beta.4-source.zip"
+    },
     {
       "id": "tv-pc",
       "name": "NUVIO MAX 0.3.0 for Android TV, Windows and Linux",
@@ -458,28 +482,6 @@
         "Signing in to a Nuvio account and Trakt aren't there yet."
       ],
       "source": "downloads/tv-pc-0.1.1/NUVIO-MAX-tv-pc-0.1.1-source.zip"
-    },
-    {
-      "id": "phone",
-      "name": "NUVIO MAX 1.0.0-beta.3 for mobile",
-      "date": "2026-12-25",
-      "files": [
-        {
-          "device": "mobile",
-          "label": "Download",
-          "file": "downloads/phone-1.0.0-beta.3/NuvioMax-1.0.0-beta.3-arm64-v8a.apk",
-          "size": 86490784
-        }
-      ],
-      "problems": [
-        "If you have beta.2, the app offers this version by itself, or install it by hand over the old one. Your settings and downloads stay.",
-        "This is a test build. It was checked on simulated screens, including both OnePlus Open sizes, but not on a real phone. Smoothness at 120 Hz has not been measured on a device.",
-        "Cast to TV has not been tried on a real TV yet. Leaving the player stops the TV, and the file's own subtitles and sound tracks can't be chosen there.",
-        "Smooth motion is off until you turn it on. It is made for videos up to 1080p without HDR and has not been tried on a real phone.",
-        "Trakt sign-in needs your own Trakt keys.",
-        "New texts are in English only."
-      ],
-      "source": "downloads/phone-1.0.0-beta.3/NuvioMax-1.0.0-beta.3-source.zip"
     }
   ]
 }
