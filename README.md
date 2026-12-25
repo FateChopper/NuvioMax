@@ -12,7 +12,8 @@ It comes without films, series, channels or add-ons. You connect your own.
 
 | Part | Today |
 |---|---|
-| Mobile | In [Nuvio Fold](https://github.com/FateChopper/NuvioFold), moving here with the first version |
+| Mobile | [`phone/`](phone), how to build it is in [`phone/BUILD-MAX.md`](phone/BUILD-MAX.md) |
+| Friends server | [`server/`](server) |
 | Android TV and PC | [Pull request 40 on Nuvio Fold](https://github.com/FateChopper/NuvioFold/pull/40), moving here |
 | Website | `index.html`, `site/` and `friend/` in this repository |
 
