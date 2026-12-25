@@ -8,13 +8,14 @@
     {"id": "storybook", "name": "Storybook", "about": "A starry midnight, a rounded carousel and glowing worlds to step into.", "background": ["#0b1238", "#3a2478"], "ink": "#ffffff", "accent": "#9cc4ff", "onAccent": "#0b1238", "font": "Commissioner", "corner": 16}
   ],
   "progress": {
-    "mobile": "All the parts are in, last checks running",
+    "mobile": "First test version built, not yet tried on a real phone",
     "tv": "First test version built, not yet tried on a real TV",
     "linux": "First test version built, not yet tried on a real PC",
     "windows": "First test version built, not yet tried on a real PC",
     "mac": "First test version built, not yet tried on a real Mac"
   },
   "news": [
+    {"date": "2026-12-25", "text": "The first mobile test version is built, with themes, collections and watching with friends."},
     {"date": "2026-12-25", "text": "The first Mac test version is built."},
     {"date": "2026-12-25", "text": "The first Windows test version is built, as an installer and as a portable folder."},
     {"date": "2026-12-24", "text": "Android TV and Linux have their first test versions."}
