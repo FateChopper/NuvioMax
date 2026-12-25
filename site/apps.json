@@ -1,27 +1,27 @@
 {
   "schema": 1,
-  "version": "0.8.0",
-  "notes": "Moving wallpapers behind the screens. The next episode and similar films are only offered during the credits. Several fixes.",
+  "version": "0.9.0",
+  "notes": "Volume normalization for quiet and loud scenes, smooth motion for films, and night mode's sound fixed on Mac. Both new switches are in Settings.",
   "files": {
     "android-tv": {
-      "file": "downloads/tv-pc-0.8.0/NUVIO-MAX-android-tv.apk",
-      "size": 66417654,
-      "sha256": "6247454f2dffa72845a4f71dacd3e4ed965068affa23ee477479f7a42ce4d22b"
+      "file": "downloads/tv-pc-0.9.0/NUVIO-MAX-android-tv.apk",
+      "size": 66435194,
+      "sha256": "d5d0f0450f489c4c460335007e1b64089189cceaf41f7feb064f47a006ac096b"
     },
     "windows": {
-      "file": "downloads/tv-pc-0.8.0/NUVIO-MAX-windows-setup.exe",
-      "size": 48005203,
-      "sha256": "f8c298149f69ff626aeb501f229ddcdbd1a54e3a1cd61ed5088bef5d53e37779"
+      "file": "downloads/tv-pc-0.9.0/NUVIO-MAX-windows-setup.exe",
+      "size": 47998253,
+      "sha256": "192b6bb6ea5318c520ae38a385424a69e32d5db34ed004642d443c6e99d26ab0"
     },
     "linux": {
-      "file": "downloads/tv-pc-0.8.0/NUVIO-MAX-x86_64.AppImage",
-      "size": 41945592,
-      "sha256": "b8da0b230fbbf2b84eb69cce2d7617a5487fcaf60faff80d0b376f189935b564"
+      "file": "downloads/tv-pc-0.9.0/NUVIO-MAX-x86_64.AppImage",
+      "size": 41941496,
+      "sha256": "2493223ceaac68d9c304c8b6df9fd10632d4f26853dd9a326e8e0b69b348c691"
     },
     "macos": {
-      "file": "downloads/tv-pc-0.8.0/NUVIO-MAX-macos.dmg",
-      "size": 62491495,
-      "sha256": "a20529b310fd5cab1411276c7341e666ab4f266643ec35fc03177d2ea96799da"
+      "file": "downloads/tv-pc-0.9.0/NUVIO-MAX-macos.dmg",
+      "size": 62560411,
+      "sha256": "0a59da801b0f75be2f1d12eaf3cc340f49575bf074ec7c46ea0b725c33b31b49"
     }
   }
 }
