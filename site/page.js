@@ -1,23 +1,10 @@
-// Themes, progress and news come from site.json. Download buttons come from the
-// project's GitHub releases. Both are read again while the page is open.
-const releasesUrl = 'https://api.github.com/repos/FateChopper/NuvioMax/releases?per_page=30'
-const files = {
-  mobile: [['Download', name => name.endsWith('.apk') && !/tv/.test(name)]],
-  tv: [['Download', name => name.endsWith('.apk') && /tv/.test(name)]],
-  linux: [['Download', name => name.endsWith('.appimage')]],
-  windows: [
-    ['Download installer', name => name.endsWith('.exe')],
-    ['Portable folder', name => name.endsWith('.zip') && /windows/.test(name)],
-  ],
-  mac: [['Download', name => name.endsWith('.dmg')]],
-}
-
+// Themes, builds, progress and news come from site.json, which is read again while the page is open.
 const section = document.getElementById('themes')
 const choices = section.querySelector('fieldset')
 const about = document.getElementById('about')
 const shots = ['home', 'settings'].map(page => ({ page, image: document.getElementById(`shot-${page}`) }))
 let themes = []
-let releases = []
+let builds = []
 let news = []
 let wanted
 
@@ -75,11 +62,7 @@ const showThemes = () => {
 const showNews = () => {
   const entries = [
     ...news,
-    ...releases.map(release => ({
-      date: release.published_at.slice(0, 10),
-      text: `${release.name || release.tag_name} is out.`,
-      link: release.html_url,
-    })),
+    ...builds.map(({ date, name }) => ({ date, text: `${name} is out.`, link: '#builds' })),
   ].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 5)
   const area = document.getElementById('news')
   area.hidden = !entries.length
@@ -92,27 +75,22 @@ const showNews = () => {
   }))
 }
 
-const showDownloads = () => {
-  for (const [device, kinds] of Object.entries(files)) {
+const showDownloads = progress => {
+  for (const [device, state] of Object.entries(progress)) {
     const cell = document.querySelector(`[data-device=${device}] .progress`).parentElement
-    cell.querySelectorAll('.get, .version').forEach(old => old.remove())
-    let newest
-    const buttons = kinds.flatMap(([label, fits]) => {
-      // GitHub lists the newest release first.
-      for (const release of releases) {
-        const asset = release.assets.find(({ name }) => fits(name.toLowerCase()))
-        if (asset) {
-          newest ??= release
-          return element('a', { className: 'get', href: asset.browser_download_url, textContent: label, title: asset.name })
-        }
-      }
-      return []
-    })
-    cell.querySelector('.progress').hidden = buttons.length > 0
-    cell.append(...buttons)
-    // The version's page has the known problems and the source code.
-    if (newest) cell.append(element('a', { className: 'version', href: newest.html_url, textContent: `About ${newest.name || newest.tag_name}` }))
+    cell.querySelectorAll('.get').forEach(old => old.remove())
+    const files = builds.flatMap(build => build.files).filter(file => file.device === device)
+    cell.querySelector('.progress').hidden = files.length > 0
+    cell.querySelector('.progress').textContent = state
+    cell.append(...files.map(({ label, file, size }) =>
+      element('a', { className: 'get', href: file, download: '' }, label, element('small', { textContent: ` ${Math.round(size / 1e6)} MB` }))))
   }
+  const area = document.getElementById('builds')
+  area.hidden = !builds.length
+  area.replaceChildren(...builds.map(({ name, problems, source }) => element('section', {},
+    element('h3', { textContent: `Good to know about ${name}` }),
+    element('ul', {}, ...problems.map(text => element('li', { textContent: text }))),
+    element('p', {}, element('a', { href: source, download: '', textContent: 'Source code of this version' })))))
 }
 
 let lastSite
@@ -125,18 +103,9 @@ const readSite = async () => {
   lastSite = text
   themes = site.themes
   news = site.news
-  for (const [device, state] of Object.entries(site.progress)) {
-    document.querySelector(`[data-device=${device}] .progress`).textContent = state
-  }
+  builds = site.builds
+  showDownloads(site.progress)
   showThemes()
-  showNews()
-}
-
-const readReleases = async () => {
-  const response = await fetch(releasesUrl)
-  if (!response.ok) return
-  releases = (await response.json()).filter(release => !release.draft && release.assets.length)
-  showDownloads()
   showNews()
 }
 
@@ -146,7 +115,6 @@ const refresh = () => {
   if (document.hidden || Date.now() - lastRead < 60_000) return
   lastRead = Date.now()
   readSite().catch(console.warn)
-  readReleases().catch(console.warn)
 }
 
 section.addEventListener('change', event => pick(event.target.value))
