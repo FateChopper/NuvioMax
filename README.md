@@ -4,7 +4,7 @@
 
 One app for the films and series you watch, on mobile (Android), Android TV and PC (Linux, Windows and Mac). Foldable phones get a few extras. [Website](https://fatechopper.github.io/NuvioMax/)
 
-Every new build appears on the [website](https://fatechopper.github.io/NuvioMax/#devices) and under [Releases](https://github.com/FateChopper/NuvioMax/releases) as soon as it is made, with its source code next to it. These are early test versions, so some will have problems.
+Every new build appears on the [website](https://fatechopper.github.io/NuvioMax/#devices) as soon as it is made, with its source code next to it. These are early test versions, so some will have problems.
 
 It comes without films, series, channels or add-ons. You connect your own.
 
@@ -22,8 +22,8 @@ It is plain HTML, CSS and JavaScript with no build step. Run `python3 -m http.se
 
 What changes often is not in the page itself, and an open page reads it again every few minutes:
 
-- **Themes, progress and news** are in `site/site.json`. `tools/themes.py` adds themes from the app's list and pictures.
-- **Download buttons** come from this repository's [releases](https://github.com/FateChopper/NuvioMax/releases). Publish a release and its buttons appear. Name the files so they end in `.apk` (with `tv` in the name for Android TV), `.AppImage`, `.exe`, `windows….zip` or `.dmg`. Attach the matching source code to every release.
+- **Themes, builds, progress and news** are in `site/site.json`. `tools/themes.py` adds themes from the app's list and pictures.
+- **Downloads** are in `downloads/`, only the newest of each kind. `tools/builds.py` adds a build with its source code and known problems. GitHub refuses files over 100 MB.
 
 `index.html` has a `noindex` line that asks search engines to skip the site. Remove it for the public launch.
 

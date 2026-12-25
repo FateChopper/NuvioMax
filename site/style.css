@@ -91,7 +91,11 @@ td:nth-child(2){width:28%}
 .news li{display:grid;grid-template-columns:8rem 1fr;gap:4px 24px;padding:8px 0}
 .news time{font-weight:650}
 .get{display:inline-block;padding:9px 20px;margin:2px 10px 2px 0;border-radius:99px;background:var(--ink);color:#fff;font-weight:600;text-decoration:none}
-.version{display:block;width:fit-content;margin-top:6px;font-size:.95rem}
+.get small{font-size:.85em;font-weight:400;opacity:.8}
+.builds{margin-top:clamp(40px,6vw,80px);display:grid;gap:36px;max-width:44rem}
+.builds ul{margin:0;padding-left:1.2em}
+.builds li{padding:4px 0}
+.builds p{margin-top:12px}
 .get:hover{background:var(--dusk)}
 
 .trailer{background:var(--sea);padding:clamp(56px,8vw,120px) var(--pad) 0}
