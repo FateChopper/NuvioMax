@@ -3,13 +3,13 @@
   "builds": [
     {
       "app": "com.nuviomax.mobile",
-      "version": "1.0.0-beta.2",
-      "code": 302,
+      "version": "1.0.0-beta.3",
+      "code": 303,
       "abi": "arm64-v8a",
-      "file": "NuvioMax-1.0.0-beta.2-arm64-v8a.apk",
-      "size": 84724673,
-      "sha256": "4bc6f94ea2c7b93f7cd568685604d443b6d84ddff0c288d452bb76075e237f0b",
-      "notes": "Clear glass, sharp pictures at your screen's own resolution, live backgrounds that run into the headers, a new logo and boot animation, and a bottom bar that moves with you."
+      "file": "NuvioMax-1.0.0-beta.3-arm64-v8a.apk",
+      "size": 86490784,
+      "sha256": "879aed9328ec161ddddf111b5895cbdc13403f282fd1a27cf149101a946ad5d9",
+      "notes": "Cast to TV, whole seasons to download, twelve new themes, a Media tab, bar buttons you choose, ray-traced glass, light from the posters, a loading screen with only the artwork and an animation, and a first Rust engine."
     }
   ]
 }
