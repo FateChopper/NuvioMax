@@ -12,7 +12,7 @@
       "onAccent": "#2b1633",
       "font": "Geologica",
       "corner": 16,
-      "version": "a296779c"
+      "version": "50b9c0b6"
     },
     {
       "id": "liquid-glass",
@@ -26,7 +26,7 @@
       "onAccent": "#06223a",
       "font": "Inter",
       "corner": 28,
-      "version": "0123151d"
+      "version": "ef7042d0"
     },
     {
       "id": "plaza",
@@ -41,7 +41,7 @@
       "onAccent": "#ffffff",
       "font": "Rounded",
       "corner": 24,
-      "version": "0cc75e19"
+      "version": "1ee51e83"
     },
     {
       "id": "handheld",
@@ -55,7 +55,7 @@
       "onAccent": "#ffffff",
       "font": "Mplus",
       "corner": 12,
-      "version": "8ba4d851"
+      "version": "012b1956"
     },
     {
       "id": "binge-night",
@@ -69,7 +69,7 @@
       "onAccent": "#ffffff",
       "font": "Condensed",
       "corner": 6,
-      "version": "43375c33"
+      "version": "1fd9df2f"
     },
     {
       "id": "blue-hour",
@@ -83,7 +83,7 @@
       "onAccent": "#04192b",
       "font": "Sans3",
       "corner": 8,
-      "version": "82f90350"
+      "version": "6aa38e99"
     },
     {
       "id": "storybook",
@@ -98,7 +98,7 @@
       "onAccent": "#06263a",
       "font": "Commissioner",
       "corner": 28,
-      "version": "96f53073"
+      "version": "7f0b9e49"
     },
     {
       "id": "channels",
@@ -112,7 +112,7 @@
       "onAccent": "#ffffff",
       "font": "Inter",
       "corner": 20,
-      "version": "1a2c9259"
+      "version": "c613b688"
     },
     {
       "id": "spotlight",
@@ -126,7 +126,7 @@
       "onAccent": "#03152b",
       "font": "Sans3",
       "corner": 28,
-      "version": "22a2737d"
+      "version": "8c6b248a"
     },
     {
       "id": "mosaic",
@@ -140,7 +140,7 @@
       "onAccent": "#04140a",
       "font": "Sans3",
       "corner": 6,
-      "version": "efb8af7a"
+      "version": "85f0e605"
     },
     {
       "id": "swipe",
@@ -154,7 +154,7 @@
       "onAccent": "#ffffff",
       "font": "Commissioner",
       "corner": 10,
-      "version": "fa18e340"
+      "version": "9e2c73e5"
     },
     {
       "id": "mixtape",
@@ -168,7 +168,7 @@
       "onAccent": "#04160a",
       "font": "Inter",
       "corner": 24,
-      "version": "3c8e6e6e"
+      "version": "bf991916"
     },
     {
       "id": "rewind",
@@ -183,7 +183,7 @@
       "onAccent": "#1a1400",
       "font": "Condensed",
       "corner": 6,
-      "version": "af023ad8"
+      "version": "10873c35"
     },
     {
       "id": "bubbles",
@@ -198,7 +198,7 @@
       "onAccent": "#04223a",
       "font": "Rounded",
       "corner": 28,
-      "version": "36dfc8a5"
+      "version": "5284b50c"
     },
     {
       "id": "screening",
@@ -212,7 +212,7 @@
       "onAccent": "#0b0b0c",
       "font": "Inter",
       "corner": 28,
-      "version": "e6fbfe90"
+      "version": "8ebc3f9e"
     },
     {
       "id": "tonal",
@@ -226,7 +226,7 @@
       "onAccent": "#ffffff",
       "font": "Rounded",
       "corner": 28,
-      "version": "fb9d02a5"
+      "version": "a89184de"
     },
     {
       "id": "marquee",
@@ -241,7 +241,7 @@
       "onAccent": "#160b33",
       "font": "Commissioner",
       "corner": 14,
-      "version": "f5c94668"
+      "version": "221eafcb"
     },
     {
       "id": "greenroom",
@@ -256,7 +256,7 @@
       "onAccent": "#04170d",
       "font": "Mplus",
       "corner": 12,
-      "version": "a4614bf6"
+      "version": "d00f43aa"
     },
     {
       "id": "uploads",
@@ -270,7 +270,7 @@
       "onAccent": "#1a0000",
       "font": "Sans3",
       "corner": 24,
-      "version": "7824bc16"
+      "version": "89ea1b83"
     },
     {
       "id": "coverflow",
@@ -285,7 +285,7 @@
       "onAccent": "#00172e",
       "font": "Mplus",
       "corner": 24,
-      "version": "d5bdaaf3"
+      "version": "4ebaaef0"
     },
     {
       "id": "crossbar",
@@ -300,7 +300,7 @@
       "onAccent": "#04173a",
       "font": "Commissioner",
       "corner": 24,
-      "version": "c3dc8c63"
+      "version": "e96518ac"
     },
     {
       "id": "livetiles",
@@ -314,7 +314,7 @@
       "onAccent": "#00141f",
       "font": "Sans3",
       "corner": 0,
-      "version": "b68dc7e5"
+      "version": "b93c2422"
     },
     {
       "id": "dual",
@@ -329,7 +329,7 @@
       "onAccent": "#00262c",
       "font": "Rounded",
       "corner": 14,
-      "version": "2523470b"
+      "version": "c0651fa9"
     },
     {
       "id": "picks",
@@ -344,7 +344,7 @@
       "onAccent": "#ffffff",
       "font": "Commissioner",
       "corner": 28,
-      "version": "9e536347"
+      "version": "908f7138"
     },
     {
       "id": "pinboard",
@@ -358,7 +358,7 @@
       "onAccent": "#ffffff",
       "font": "Inter",
       "corner": 24,
-      "version": "ed4386b3"
+      "version": "7dfe9a69"
     },
     {
       "id": "spatial",
@@ -373,7 +373,7 @@
       "onAccent": "#1b2136",
       "font": "Inter",
       "corner": 28,
-      "version": "2d6bd4c7"
+      "version": "8b411935"
     }
   ],
   "progress": {
