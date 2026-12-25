@@ -1,11 +1,191 @@
 {
   "themes": [
-    {"id": "plaza", "name": "Wii U", "about": "Titles gather in a sunny plaza above pages of glossy tiles. There is a night version too.", "background": ["#f7fafc", "#cfe6f1"], "ink": "#33424e", "accent": "#00759a", "onAccent": "#ffffff", "font": "Rounded", "corner": 24},
-    {"id": "handheld", "name": "Switch", "about": "One row of big square covers, with everything else out of the way. Comes in white and black.", "background": ["#ebebeb"], "ink": "#2d2d2d", "accent": "#2b50d8", "onAccent": "#ffffff", "font": "Mplus", "corner": 3},
-    {"id": "liquid-glass", "name": "Liquid Glass", "about": "Panes of glass float over slow northern lights.", "background": ["#1f5fc4", "#5a2ba6", "#b5386f"], "ink": "#ffffff", "accent": "#ffffff", "onAccent": "#14245c", "font": "Inter", "corner": 22},
-    {"id": "binge-night", "name": "Netflix", "about": "Black as a cinema, with one big poster and a numbered top row.", "background": ["#000000"], "ink": "#ffffff", "accent": "#d3202f", "onAccent": "#ffffff", "font": "Condensed", "corner": 4},
-    {"id": "blue-hour", "name": "Prime Video", "about": "Deep navy and wide cards, with a plain bar of tabs below.", "background": ["#0d1722"], "ink": "#ffffff", "accent": "#3da9ff", "onAccent": "#0d1722", "font": "Sans3", "corner": 8},
-    {"id": "storybook", "name": "Disney+", "about": "A starry midnight, a rounded carousel and glowing worlds to step into.", "background": ["#0b1238", "#3a2478"], "ink": "#ffffff", "accent": "#9cc4ff", "onAccent": "#0b1238", "font": "Commissioner", "corner": 16}
+    {
+      "id": "liquid-glass",
+      "name": "Liquid Glass",
+      "about": "Everything floats. Rows sit in panes of clear glass over bright colour, and search has a bubble of its own beside the bar.",
+      "background": [
+        "#14245c"
+      ],
+      "ink": "#ffffff",
+      "accent": "#8fe3ff",
+      "onAccent": "#06223a",
+      "font": "Inter",
+      "corner": 28,
+      "version": "0123151d"
+    },
+    {
+      "id": "bubbles",
+      "name": "PS Vita",
+      "about": "Every title is a glossy bubble that floats, wobbles when you touch it and leans as you tilt. The waves behind take the colours of the title in front.",
+      "background": [
+        "#0a2a66",
+        "#0a416e"
+      ],
+      "ink": "#ffffff",
+      "accent": "#7fd8ff",
+      "onAccent": "#04223a",
+      "font": "Rounded",
+      "corner": 28,
+      "version": "36dfc8a5"
+    },
+    {
+      "id": "plaza",
+      "name": "Wii U",
+      "about": "Titles stand around in a sunny plaza and tell you about themselves. Below them are pages of glossy tiles to flick through.",
+      "background": [
+        "#f7fafc",
+        "#cfe6f1"
+      ],
+      "ink": "#33424e",
+      "accent": "#00759a",
+      "onAccent": "#ffffff",
+      "font": "Rounded",
+      "corner": 24,
+      "version": "0cc75e19"
+    },
+    {
+      "id": "handheld",
+      "name": "Switch",
+      "about": "Pick a shelf, then slide through large square tiles. The one you stop on is outlined, named and described.",
+      "background": [
+        "#ebebeb"
+      ],
+      "ink": "#2d2d2d",
+      "accent": "#2b50d8",
+      "onAccent": "#ffffff",
+      "font": "Mplus",
+      "corner": 12,
+      "version": "69cb7c19"
+    },
+    {
+      "id": "spotlight",
+      "name": "PlayStation",
+      "about": "The title you stop on fills the whole screen. The others wait as small squares above it, and a swipe or a tap brings the next one in.",
+      "background": [
+        "#05070d"
+      ],
+      "ink": "#ffffff",
+      "accent": "#4da6ff",
+      "onAccent": "#03152b",
+      "font": "Sans3",
+      "corner": 28,
+      "version": "8adf5074"
+    },
+    {
+      "id": "mosaic",
+      "name": "Xbox",
+      "about": "Your last title is the largest tile, and the rest of your shelves fit around it without a gap. Dark or light.",
+      "background": [
+        "#0e100e"
+      ],
+      "ink": "#ffffff",
+      "accent": "#52b752",
+      "onAccent": "#04140a",
+      "font": "Sans3",
+      "corner": 6,
+      "version": "c47b2ae4"
+    },
+    {
+      "id": "binge-night",
+      "name": "Netflix",
+      "about": "Black, red and loud: a billboard, giant numbers on your first row, and one-tap filters for series and films.",
+      "background": [
+        "#000000"
+      ],
+      "ink": "#ffffff",
+      "accent": "#e32636",
+      "onAccent": "#ffffff",
+      "font": "Condensed",
+      "corner": 6,
+      "version": "43375c33"
+    },
+    {
+      "id": "blue-hour",
+      "name": "Prime Video",
+      "about": "A wide carousel melts into rows of landscape cards. Unfolded, the tabs move to a pill at the top.",
+      "background": [
+        "#050b14"
+      ],
+      "ink": "#ffffff",
+      "accent": "#2e9bff",
+      "onAccent": "#04192b",
+      "font": "Sans3",
+      "corner": 8,
+      "version": "82f90350"
+    },
+    {
+      "id": "storybook",
+      "name": "Disney+",
+      "about": "A soft carousel on deep teal, glowing tiles that open whole catalogs, and a rail of icons when unfolded.",
+      "background": [
+        "#071a33",
+        "#0b4a5c"
+      ],
+      "ink": "#f9f9ff",
+      "accent": "#9fe4f2",
+      "onAccent": "#06263a",
+      "font": "Commissioner",
+      "corner": 28,
+      "version": "96f53073"
+    },
+    {
+      "id": "channels",
+      "name": "Twitch",
+      "about": "What you are watching waits in a row of circles, one tap away. Below it, wide previews fill the screen under quick tabs, and on a big screen your titles stay listed at the side.",
+      "background": [
+        "#0e0e10"
+      ],
+      "ink": "#efeff1",
+      "accent": "#8a3ffc",
+      "onAccent": "#ffffff",
+      "font": "Inter",
+      "corner": 20,
+      "version": "1a2c9259"
+    },
+    {
+      "id": "swipe",
+      "name": "TikTok",
+      "about": "One title to a page. Swipe up until something looks good; opening and saving it are right at your thumb.",
+      "background": [
+        "#000000"
+      ],
+      "ink": "#ffffff",
+      "accent": "#e0194a",
+      "onAccent": "#ffffff",
+      "font": "Commissioner",
+      "corner": 10,
+      "version": "0c940abb"
+    },
+    {
+      "id": "mixtape",
+      "name": "Spotify",
+      "about": "Eight shortcuts to what you started sit at the top. Below them are square covers, and a bar to carry on follows you down the page.",
+      "background": [
+        "#121212"
+      ],
+      "ink": "#ffffff",
+      "accent": "#1ed760",
+      "onAccent": "#04160a",
+      "font": "Inter",
+      "corner": 24,
+      "version": "3c8e6e6e"
+    },
+    {
+      "id": "rewind",
+      "name": "Blockbuster",
+      "about": "Your last tape lies ready on the counter, boxes stand on the shelves and the rest is in piles. Blue walls, yellow tickets.",
+      "background": [
+        "#0a2566",
+        "#061740"
+      ],
+      "ink": "#ffffff",
+      "accent": "#ffc72c",
+      "onAccent": "#1a1400",
+      "font": "Condensed",
+      "corner": 6,
+      "version": "af023ad8"
+    }
   ],
   "progress": {
     "mobile": "First test version built, not yet tried on a real phone",
@@ -15,9 +195,25 @@
     "mac": "First test version built, not yet tried on a real Mac"
   },
   "news": [
-    {"date": "2026-12-25", "text": "The first mobile test version is built, with themes, collections and watching with friends."},
-    {"date": "2026-12-25", "text": "The first Mac test version is built."},
-    {"date": "2026-12-25", "text": "The first Windows test version is built, as an installer and as a portable folder."},
-    {"date": "2026-12-24", "text": "Android TV and Linux have their first test versions."}
+    {
+      "date": "2026-12-25",
+      "text": "Seven more themes: PlayStation, Xbox, PS Vita, Twitch, TikTok, Spotify and Blockbuster."
+    },
+    {
+      "date": "2026-12-25",
+      "text": "The first mobile test version is built, with themes, collections and watching with friends."
+    },
+    {
+      "date": "2026-12-25",
+      "text": "The first Mac test version is built."
+    },
+    {
+      "date": "2026-12-25",
+      "text": "The first Windows test version is built, as an installer and as a portable folder."
+    },
+    {
+      "date": "2026-12-24",
+      "text": "Android TV and Linux have their first test versions."
+    }
   ]
 }
