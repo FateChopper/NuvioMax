@@ -196,7 +196,7 @@ const showNews = () => {
   const entries = [
     ...news,
     ...builds.map(({ date, name }) => ({ date, text: `${name} is out.`, link: '#devices' })),
-  ].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 5)
+  ].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 6)
   const area = $('#news')
   area.hidden = !entries.length
   area.querySelector('ol').replaceChildren(...entries.map(({ date, text, link }) => {
