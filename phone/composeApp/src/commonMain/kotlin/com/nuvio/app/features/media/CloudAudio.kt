@@ -1,0 +1,192 @@
+package com.nuvio.app.features.media
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.nuvio.app.features.cloud.CloudLibraryFile
+import com.nuvio.app.features.cloud.CloudLibraryItem
+import com.nuvio.app.features.cloud.CloudLibraryItemType
+import com.nuvio.app.features.cloud.CloudLibraryPlaybackResult
+import com.nuvio.app.features.cloud.CloudLibraryRepository
+import com.nuvio.app.features.cloud.CloudLibraryUiState
+import com.nuvio.app.features.debrid.DebridProviderCapability
+import com.nuvio.app.features.debrid.DebridProviders
+import com.nuvio.app.features.debrid.DebridSettingsRepository
+import com.nuvio.app.features.debrid.supports
+import io.ktor.http.decodeURLPart
+import io.ktor.http.encodeURLPathPart
+import kotlinx.coroutines.flow.first
+import kotlin.time.Duration.Companion.minutes
+import kotlin.time.TimeMark
+import kotlin.time.TimeSource
+
+/** The music and audiobooks the user has put in their own cloud account, such as TorBox. */
+internal object CloudAudio {
+    const val IdPrefix = "cloud:"
+
+    /** The address of a cloud file until it plays. The real one holds for a few hours only, so it is never kept. */
+    const val Scheme = "nuvio-cloud"
+    private var links = mapOf<String, Pair<TimeMark, String>>()
+
+    suspend fun tracks(collectionId: String): List<AudioTrack> {
+        CloudLibraryRepository.ensureLoaded()
+        val cloud = CloudLibraryRepository.uiState.first { it.isLoaded && !it.isRefreshing }
+        return cloud.items.firstOrNull { IdPrefix + it.stableKey == collectionId }?.audioTracks().orEmpty()
+    }
+
+    fun trackUrl(item: CloudLibraryItem, file: CloudLibraryFile): String =
+        "$Scheme://" + listOf(item.providerId, item.type.name, item.id, file.stableKey).joinToString("/") { it.encodeURLPathPart() }
+
+    /** Where the file behind [url] can be played now. */
+    suspend fun link(url: String): String {
+        links[url]?.let { (since, link) -> if (since.elapsedNow() < LinkLife) return link }
+        val link = when (val result = resolve(url)) {
+            is CloudLibraryPlaybackResult.Success -> result.url
+            is CloudLibraryPlaybackResult.Failed -> {
+                val message = result.message ?: "No link for this cloud file"
+                throw if (result.fileOnly) CloudFileMissing(message) else IllegalStateException(message)
+            }
+            else -> error("The cloud account is not connected")
+        }
+        links = links.filterValues { it.first.elapsedNow() < LinkLife } + (url to (TimeSource.Monotonic.markNow() to link))
+        return link
+    }
+
+    private suspend fun resolve(url: String): CloudLibraryPlaybackResult {
+        val parts = url.removePrefix("$Scheme://").split('/').map { it.decodeURLPart() }
+        val type = CloudLibraryItemType.entries.firstOrNull { it.name == parts.getOrNull(1) }
+        if (parts.size != 4 || type == null) return CloudLibraryPlaybackResult.NotPlayable
+        val (provider, _, itemId, fileId) = parts
+        val known = CloudLibraryRepository.uiState.value.items.firstOrNull { it.providerId == provider && it.type == type && it.id == itemId }
+        val file = known?.files?.firstOrNull { it.stableKey == fileId } ?: CloudLibraryFile(id = fileId, name = "")
+        return CloudLibraryRepository.resolvePlayback(
+            known ?: CloudLibraryItem(provider, provider, itemId, type, name = ""),
+            // To the cloud library, only films are playable. A link it already has may be as old as the list.
+            file.copy(playable = true, playbackUrl = null),
+        )
+    }
+
+    private val LinkLife = 30.minutes
+}
+
+internal sealed interface CloudShelf {
+    data object Loading : CloudShelf
+    data object NotConnected : CloudShelf
+    data object Failed : CloudShelf
+
+    /** Albums and books, and the songs that came as a single file. */
+    data class Ready(val collections: List<AudioCollection>, val songs: List<AudioTrack>) : CloudShelf
+}
+
+@Composable
+internal fun rememberCloudShelf(kind: AudioKind, library: MediaLibrary): CloudShelf {
+    val cloud by CloudLibraryRepository.uiState.collectAsStateWithLifecycle()
+    val settings by remember {
+        DebridSettingsRepository.ensureLoaded()
+        DebridSettingsRepository.uiState
+    }.collectAsStateWithLifecycle()
+    LaunchedEffect(settings.cloudLibraryEnabled, settings.providerApiKeys) { CloudLibraryRepository.ensureLoaded() }
+    val known = library.archiveItems
+    return remember(cloud, kind, known) { cloud.shelf(kind, known) }
+}
+
+/** Whether a cloud account is connected, known before anything of it has loaded. */
+@Composable
+internal fun rememberCloudConnected(): Boolean {
+    val settings by remember {
+        DebridSettingsRepository.ensureLoaded()
+        DebridSettingsRepository.uiState
+    }.collectAsStateWithLifecycle()
+    return settings.cloudLibraryEnabled && DebridProviders.configuredServices(settings).any { it.provider.supports(DebridProviderCapability.CloudLibrary) }
+}
+
+/** What the cloud holds of [kind]. An item that is one of [known] shows as that, with its cover and names. */
+internal fun CloudLibraryUiState.shelf(kind: AudioKind, known: List<AudioCollection> = emptyList()): CloudShelf = when {
+    !isLoaded || isRefreshing && items.isEmpty() -> CloudShelf.Loading
+    !isEnabled || !hasConnectedProvider -> CloudShelf.NotConnected
+    items.isEmpty() && providers.any { it.errorMessage != null } -> CloudShelf.Failed
+    else -> {
+        val copies = known.filter { copyOf(it.id)?.isWhole == true }
+        val names = copies.map { it.id.lowercase() }.toSet()
+        val (single, whole) = items.filter { it.name.trim().lowercase() !in names && it.audioKind() == kind }.partition { kind == AudioKind.Music && it.audioFiles().size == 1 }
+        CloudShelf.Ready(copies.filter { it.kind == kind } + whole.map { it.audioCollection() }, single.flatMap { it.audioTracks() })
+    }
+}
+
+/** Null when this is not something to listen to: a film with its theme tune is still a film. */
+private fun CloudLibraryItem.audioKind(): AudioKind? {
+    val audio = audioFiles()
+    if (audio.isEmpty() || (progressFraction ?: 1f) < 1f || files.count { it.playable } >= audio.size) return null
+    return if (audio.any { it.extension() == "m4b" } || BookName.containsMatchIn(name)) AudioKind.Book else AudioKind.Music
+}
+
+private fun CloudLibraryItem.audioFiles() =
+    files.filter { it.id != null && !it.playable && (it.extension() in AudioExtensions || it.mimeType?.startsWith("audio/") == true) }.withoutVersions()
+
+/** Of a song that is there as MP3 and as FLAC, or in two qualities, only the largest. Two files with one name are two songs. */
+private fun List<CloudLibraryFile>.withoutVersions(): List<CloudLibraryFile> {
+    val bySong = groupBy { it.name.substringBeforeLast('.').replace(Quality, "").lowercase() }
+    return filter { file ->
+        val versions = bySong.getValue(file.name.substringBeforeLast('.').replace(Quality, "").lowercase())
+        versions.distinctBy { it.name.lowercase() }.size < versions.size || file == versions.maxBy { it.sizeBytes ?: 0 }
+    }
+}
+
+private fun CloudLibraryFile.extension() = name.substringAfterLast('.', "").lowercase()
+
+internal fun CloudLibraryItem.audioCollection(): AudioCollection {
+    val (creator, title) = albumName(name)
+    return AudioCollection(CloudAudio.IdPrefix + stableKey, audioKind() ?: AudioKind.Music, title, creator)
+}
+
+internal fun CloudLibraryItem.audioTracks(): List<AudioTrack> {
+    val creator = albumName(name).first
+    val files = audioFiles()
+    val tracks = files.map { file ->
+        // A song on its own has no number, so "99 Red Kites" keeps its own.
+        val (place, title) = if (files.size == 1) null to spaced(file.name.substringBeforeLast('.')) else trackName(file.name)
+        val parts = title.split(" - ", limit = 2)
+        val named = parts.size == 2 && (creator.isEmpty() || parts[0].equals(creator, ignoreCase = true))
+        place to AudioTrack(
+            id = "${CloudAudio.IdPrefix}$stableKey/${file.stableKey}",
+            title = if (named) parts[1] else title,
+            artist = if (named) parts[0] else creator,
+            url = CloudAudio.trackUrl(this, file),
+        )
+    }
+    // Discs that each start at 1 without saying so are left in the order of the cloud.
+    val places = tracks.mapNotNull { it.first }
+    val numbered = places.size == tracks.size && places.toSet().size == places.size
+    return (if (numbered) tracks.sortedBy { it.first } else tracks).map { it.second }
+}
+
+/** The maker and title in a name such as "Mira Vale - Paper Lanterns (2019) [FLAC]". */
+internal fun albumName(name: String): Pair<String, String> {
+    val bare = spaced(if (name.substringAfterLast('.', "").lowercase() in AudioExtensions) name.substringBeforeLast('.') else name)
+        .replace(Tags, " ").replace(Spaces, " ").trim().ifEmpty { name }
+    val parts = bare.split(" - ", limit = 2).map(String::trim)
+    return if (parts.size == 2 && parts.none(String::isEmpty)) parts[0] to parts[1] else "" to bare
+}
+
+/** The place and title in a file name such as "1-03 Slow Tide.flac" or "03. Slow Tide.mp3". */
+internal fun trackName(file: String): Pair<Int?, String> {
+    val bare = spaced(file.substringBeforeLast('.')).trim()
+    val number = TrackNumber.find(bare) ?: return null to bare
+    val (disc, track) = number.destructured
+    val title = bare.substring(number.range.last + 1).trim().ifEmpty { bare }
+    return (disc.ifEmpty { "0" }.toInt() * 1000 + track.toInt()) to title
+}
+
+private fun spaced(name: String) = if (' ' in name) name else name.replace('_', ' ')
+
+private val AudioExtensions = setOf("mp3", "flac", "m4a", "m4b", "aac", "ogg", "oga", "opus", "wav")
+private val BookName = Regex("audio ?book|unabridged|librivox", RegexOption.IGNORE_CASE)
+private val Quality = Regex("_(?:64kb|128kb|vbr)$", RegexOption.IGNORE_CASE)
+private val Tags = Regex("\\[[^]]*]|\\{[^}]*\\}|\\((?:[^)]*\\b(?:flac|mp3|aac|web|cd|vinyl|320|v0|kbps|lossless)\\b[^)]*)\\)", RegexOption.IGNORE_CASE)
+private val Spaces = Regex("\\s+")
+private val TrackNumber = Regex("^(?:(\\d{1,2})[-.])?(\\d{1,3})(?:\\s*[-.)]\\s*|\\s+)(?=\\S)")
+
+/** The cloud account works, but it has no link for this one file. */
+internal class CloudFileMissing(message: String) : IllegalStateException(message)
