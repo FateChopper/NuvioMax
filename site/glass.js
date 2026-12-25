@@ -14,55 +14,57 @@ uniform vec2 size, centre;
 uniform float radius, turn;
 
 mat2 spin() { return mat2(cos(turn), -sin(turn), sin(turn), cos(turn)); }
-// Distance to a triangle that points right, with round corners.
+// Distance to the logo's rounded triangle, in units of radius. Negative inside.
 float shape(vec2 p) {
-  p = spin() * p;
-  p = vec2(p.y, p.x) / radius;
-  const float k = 1.7320508, r = .78;
-  p.x = abs(p.x) - r;
-  p.y += r / k;
-  if (p.x + k * p.y > 0.) p = vec2(p.x - k * p.y, -k * p.x - p.y) / 2.;
-  p.x -= clamp(p.x, -2. * r, 0.);
-  return (-length(p) * sign(p.y) - .13) * radius;
+  const float corner = .17, h = (1.08 - corner) * .5;
+  p = vec2(p.x + .18, abs(p.y));
+  float inside = max(-p.x - h, p.x * .5 + p.y * .8660254 - h);
+  if (inside < 0.) return inside - corner;
+  vec2 a = vec2(-h, h * 1.7320508), e = vec2(3. * h, -a.y), w = p - a;
+  return min(length(w - e * clamp(dot(w, e) / dot(e, e), 0., 1.)), length(vec2(p.x + h, max(w.y, 0.)))) - corner;
 }
-// Which way the surface leans: the three sides blended, so the lens has no creases.
-vec2 lean(vec2 p) {
-  p = spin() * p / radius;
-  const vec2 a = vec2(-1., 0.), b = vec2(.5, -.866), c = vec2(.5, .866);
-  vec3 near = exp(-7. * (.58 - vec3(dot(a, p), dot(b, p), dot(c, p))));
-  return (a * near.x + b * near.y + c * near.z) / (near.x + near.y + near.z) * spin();
+// The logo's colours, from the back to the tip.
+vec3 ramp(float u) {
+  vec3 c = mix(vec3(.434,.864,1.), vec3(.073,.409,1.), smoothstep(0., .2, u));
+  c = mix(c, vec3(.026,.073,1.), smoothstep(.16, .46, u));
+  c = mix(c, vec3(.252,.028,1.), smoothstep(.42, .7, u));
+  c = mix(c, vec3(1.,.073,.252), smoothstep(.66, .88, u));
+  return mix(c, vec3(1.,.384,.112), smoothstep(.86, 1.02, u));
 }
-vec3 ramp(float t) {
-  vec3 a = vec3(.56,.95,1.), b = vec3(.24,.48,1.), c = vec3(.48,.24,1.), d = vec3(1.,.31,.6), e = vec3(1.,.71,.37);
-  return t < .25 ? mix(a,b,t*4.) : t < .5 ? mix(b,c,t*4.-1.) : t < .75 ? mix(c,d,t*4.-2.) : mix(d,e,t*4.-3.);
-}
+vec3 light(vec2 p) { return ramp(dot(p, vec2(.93, .37)) * .6 + .5) * (1. - .25 * smoothstep(.1, 1.1, length(p + vec2(.2, .25)))); }
 vec3 look(vec2 at) { return texture2D(scene, clamp(at / size, 0., 1.)).rgb; }
 
 void main() {
   vec2 at = vec2(gl_FragCoord.x, size.y - gl_FragCoord.y);
-  vec2 p = at - centre;
-  float d = shape(p);
+  vec2 p = spin() * (at - centre) / radius;
+  float d = shape(p), pixel = 1. / radius;
   vec3 colour = look(at);
-  // A soft coloured light under the glass.
-  float shade = smoothstep(radius * .55, 0., shape(p - vec2(0., radius * .12)));
-  colour = mix(colour, colour * .78 + ramp(clamp(.5 + (p.x + p.y) / radius * .3, 0., 1.)) * .1, shade * step(0., d) * .75);
-  if (d < 1.) {
-    vec2 n = lean(p);
-    float depth = clamp(-d / (radius * .42), 0., 1.);
-    float slope = pow(1. - depth, 2.2);
-    // The middle enlarges, the edge bends hard. Each colour bends a little differently.
-    vec2 bend = -p * .2 * depth - n * slope * radius * .42;
-    vec3 inside = vec3(look(at + bend * .93).r, look(at + bend).g, look(at + bend * 1.08).b);
-    vec3 tint = ramp(clamp(.5 + (p.x * .75 + p.y * .8) / radius * .48, 0., 1.));
-    vec3 glass = mix(inside, tint, .24 + .3 * slope);
-    glass += tint * inside * .38;
-    float light = dot(normalize(n + 1e-5), normalize(vec2(-.55, -.83)));
-    float rim = smoothstep(radius * .035, 0., -d);
-    float band = smoothstep(.06, .1, -d / radius) * smoothstep(.2, .12, -d / radius);
-    glass += band * pow(max(light, 0.), 3.) * .55;
-    glass += band * pow(max(-light, 0.), 4.) * .3 * vec3(1.,.85,.7);
-    glass += rim * (.28 + .6 * abs(light));
-    colour = mix(colour, glass, smoothstep(1., -1., d));
+  // A soft shadow under the glass.
+  colour *= 1. - .3 * smoothstep(.3, -.2, shape(p - vec2(.02, .1)));
+  if (d < pixel) {
+    vec2 x = vec2(.028, 0.), y = vec2(0., .028);
+    vec2 n = normalize(vec2(shape(p + x) - shape(p - x), shape(p + y) - shape(p - y)) + 1e-6);
+    // The middle enlarges, the rounded lip bends hard. Each colour bends a little differently.
+    float lip = clamp(1. + d / .155, 0., 1.);
+    vec2 bend = n * lip * lip * .62;
+    vec2 through = (-p * .14 - bend * .4) * spin() * radius;
+    vec3 inside = vec3(look(at + through * .93).r, look(at + through).g, look(at + through * 1.08).b);
+    vec3 pane = vec3(light(p - bend * .88).r, light(p - bend).g, light(p - bend * 1.14).b);
+    inside *= inside;
+    vec3 glass = pane * (.5 + .5 * lip) + inside * (.3 + .55 * pane);
+
+    // Light from the top left: shade on the lip, light gathered on the far side, one highlight, a hairline edge.
+    float facing = dot(n, normalize(vec2(-.5547, -.8321)));
+    float lit = max(facing, 0.), far = max(-facing, 0.);
+    glass *= 1. - .42 * lip * clamp(.4 - facing * .6, 0., 1.) * (1. - lip * .5);
+    glass += glass * lip * lip * lip * far * 1.1;
+    vec2 corner = p + vec2(.62, .72);
+    float band = smoothstep(.56, .62, lip) * (1. - smoothstep(.74, .8, lip));
+    glass += band * pow(lit, 1.5) * exp(-dot(corner, corner) * 3.2) * .95;
+    float width = max(.0055, .9 * pixel), hair = (d + width * 1.3) / width;
+    glass += exp(-hair * hair) * (.16 + .95 * pow(lit, 1.6) + .6 * pow(far, 2.6));
+    glass = sqrt(clamp(glass / (1. + max(glass - .85, 0.) * .7), 0., 1.));
+    colour = mix(colour, glass, smoothstep(pixel, -pixel, d));
   }
   gl_FragColor = vec4(colour, 1.);
 }`
@@ -145,8 +147,8 @@ const start = () => {
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, scene)
 
     const tall = height > width
-    radius = tall ? width * .4 : Math.min(width * .2, height * .33)
-    home = tall ? { x: width * .56, y: name.bottom - box.top + radius * .75 } : { x: width * .56, y: name.bottom - box.top + radius * .42 }
+    radius = tall ? Math.min(width * .38, height * .28) : Math.min(width * .18, height * .29)
+    home = tall ? { x: width * .56, y: name.bottom - box.top + radius * .86 } : { x: width * .56, y: name.bottom - box.top + radius * .66 }
     Object.assign(goal, home)
     if (!first || calm.matches) Object.assign(now, home, { turn: 0 })
     else Object.assign(now, { x: width * .2, y: home.y })
@@ -156,7 +158,7 @@ const start = () => {
   }
 
   const follow = event => {
-    if (calm.matches) return
+    if (calm.matches || !width) return
     const box = hero.getBoundingClientRect()
     goal.x = Math.max(radius * .5, Math.min(width - radius * .5, event.clientX - box.left))
     goal.y = Math.max(radius * .5, Math.min(height - radius * .5, event.clientY - box.top))
