@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_playback_section_history">Watch history</string>
+    <string name="settings_playback_private_title">Private viewing</string>
+    <string name="settings_playback_private_description">Play without a trace. Nothing is saved to Continue watching or your history, and nothing is sent to trackers, servers or friends.</string>
+    <string name="settings_playback_watched_at_title">Counts as watched at</string>
+    <string name="settings_playback_skip_offset_title">Skip button timing</string>
+    <string name="settings_playback_skip_offset_none">On time</string>
+    <string name="settings_playback_skip_offset_later">%1$d s later</string>
+    <string name="settings_playback_skip_offset_earlier">%1$d s earlier</string>
+    <string name="settings_playback_films_next_title">Suggest a film at the end</string>
+    <string name="settings_playback_films_next_description">Shows films like the one you just watched while the credits roll</string>
+    <string name="player_private_badge">Private</string>
+    <string name="player_private_turn_off">Private viewing is on. Turn it off</string>
+    <string name="player_private_turned_off">Private viewing is off</string>
+    <string name="player_films_next">Watch next</string>
+    <string name="player_error_ended_early">The stream stopped before the end. Your place is saved.</string>
+    <string name="player_quality_title">Quality</string>
+    <string name="player_quality_button">Quality: %1$s</string>
+    <string name="player_quality_auto">Auto</string>
+    <string name="player_quality_auto_description">Follows your connection</string>
+    <string name="player_sync_by_ear">Sync by ear</string>
+    <string name="player_sync_by_ear_hint">Tap Heard when you hear a line and Saw when its subtitle appears, in either order.</string>
+    <string name="player_sync_by_ear_heard">Heard</string>
+    <string name="player_sync_by_ear_saw">Saw</string>
+    <string name="player_sync_by_ear_wait_saw">Now tap Saw when that line's subtitle appears.</string>
+    <string name="player_sync_by_ear_wait_heard">Now tap Heard when you hear that line.</string>
+    <string name="player_sync_by_ear_delay">Subtitle delay %1$s</string>
+    <string name="settings_playback_palm_guard_title">Ignore resting hands</string>
+    <string name="settings_playback_palm_guard_description">On the unfolded screen, a thumb that holds the edge no longer blocks taps and swipes of the other hand</string>
+    <string name="settings_licenses_attributions_forks_title">Other Nuvio apps</string>
+    <string name="settings_licenses_attributions_forks_body">Some features are ported from or inspired by Nuvio Enhanced (luqmanfadlli), Nuvio Reshaped (DavidVamaiotu), Nuvio Arc Plus (jsaxon2), Nuvio Pro (albertovinaroz) and Nuvio One M (zoga2o3-ops).</string>
+    <string name="player_buttons_title">Player buttons</string>
+    <string name="player_buttons_description">Choose which buttons come first</string>
+    <string name="player_buttons_description_legacy">Choose which buttons come first. The old player layout keeps its own order on a flat full screen.</string>
+    <string name="player_buttons_hint">Drag to change the order. The first ones show in the player, and the rest are behind the three dots.</string>
+    <string name="player_buttons_usual">Usual order</string>
+    <string name="player_buttons_picture_size">Picture size</string>
+    <string name="player_tent_left">%1$d min left  ·  ends at %2$s if you continue now</string>
+</resources>
