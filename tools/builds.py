@@ -9,7 +9,8 @@ version's source code.
 FOLDER holds the app files, one zip with "source" in its name, and
 release-text.md, whose list items before "What is new" are shown as the
 known problems.
-The entries of an update.json in it go into site/update.json.
+The entries of an update.json in it go into site/update.json,
+and an apps.json becomes site/apps.json.
 """
 import json
 import re
@@ -105,6 +106,9 @@ def main():
         before = json.loads(update_file.read_text())["builds"] if update_file.exists() else []
         update["builds"] += [each for each in before if each["app"] not in apps]
         update_file.write_text(json.dumps(update, indent=2, ensure_ascii=False) + "\n")
+    # The TV and computer apps look for new versions here.
+    if (folder / "apps.json").exists():
+        shutil.copyfile(folder / "apps.json", ROOT / "site/apps.json")
     print(f"{build['name']}: {len(files)} files, {len(problems)} known problems")
 
 

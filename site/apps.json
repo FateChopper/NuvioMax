@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "version": "0.3.0",
+  "notes": "Live TV, downloads, your own theme, Jellyfin, Emby and Plex, a calendar of new episodes, and a fix for light that got too bright.",
+  "files": {
+    "android-tv": {
+      "file": "downloads/tv-pc-0.3.0/NUVIO-MAX-android-tv.apk",
+      "size": 60178329,
+      "sha256": "59ab616bd5bfa245e99bde2e7091c23793037146aadb88cd5c22dd5cf75c32f4"
+    },
+    "windows": {
+      "file": "downloads/tv-pc-0.3.0/NUVIO-MAX-windows-setup.exe",
+      "size": 47074506,
+      "sha256": "17dcb5477e03e346cd8a938fbace74f87a9e871b1213f05d839d96a4106f8dc4"
+    },
+    "linux": {
+      "file": "downloads/tv-pc-0.3.0/NUVIO-MAX-x86_64.AppImage",
+      "size": 40770040,
+      "sha256": "a6958b31fd353626e10fabbcd054861cca95c381eb383a0cfae2f8de7bff76d4"
+    }
+  }
+}
