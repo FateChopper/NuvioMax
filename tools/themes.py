@@ -9,9 +9,10 @@ Set "soon" on a theme in site.json while it is not in a build yet.
 """
 import hashlib
 import json
-import subprocess
 import sys
 from pathlib import Path
+
+from pictures import both
 
 SITE = Path(__file__).resolve().parent.parent / "site"
 FONTS = {"App": "Geologica", "Glass": "Inter", "Rounded": "Rounded", "Plain": "Mplus",
@@ -36,8 +37,7 @@ def main():
             print("no pictures:", theme["id"])
             continue
         for shot in shots:
-            subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", shot, "-vf", "scale=640:-2",
-                            "-quality", "84", SITE / "themes" / f"{shot.stem}.webp"], check=True)
+            both(shot, SITE / "themes", 640)
         before = entries.get(theme["id"], {})
         palette = theme["palettes"][0] if theme["palettes"] else NUVIO
         background = [palette["background"], palette.get("backgroundEnd")]

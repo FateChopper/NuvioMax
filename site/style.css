@@ -117,6 +117,30 @@ html:not(.live) .themes{background:var(--bg)}
 .film button:hover{scale:1.05}
 .film svg{flex:none;width:1.5em;height:1.5em;fill:currentColor}
 
+/* Real films: the chosen one fills the screen, and melts into the waves above and below */
+.tonight{position:relative;isolation:isolate;min-height:min(100svh,1500px);display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;gap:clamp(12px,1.8svh,26px);padding:clamp(56px,10svh,130px) 0 clamp(92px,11svh,130px)}
+.wall{position:absolute;inset:0;z-index:-1;-webkit-mask:linear-gradient(#0000,#000 22%,#000 66%,#0000);mask:linear-gradient(#0000,#000 22%,#000 66%,#0000);transition:opacity .7s}
+.wall::after{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(78deg,#070719e6,#07071999 26%,#0000 58%),linear-gradient(#07071980,#0000 30%)}
+.wall img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 25%;opacity:0;transition:opacity .8s}
+.wall .here{opacity:1}
+.playing .wall{opacity:.22}
+.tonight h2{padding:0 var(--pad);font-size:clamp(2.35rem,5vw,5rem);text-shadow:0 0 40px #070719b3}
+.player{min-height:clamp(60px,24svh,420px);display:grid;place-items:center;padding:0 var(--pad)}
+.player iframe{width:min(100%,calc(56svh*16/9));aspect-ratio:16/9;height:auto;border:0;border-radius:clamp(12px,1.6vw,26px);background:#000;box-shadow:0 0 0 1px #ffffff2e,0 50px 120px #02020ecc}
+.tonight-about{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:18px 48px;padding:0 var(--pad)}
+.tonight-about h3{font-size:clamp(1.8rem,3.8vw,3.75rem);max-width:20ch;text-shadow:0 0 30px #070719b3}
+.tonight-about p{margin-top:.5em;text-shadow:0 0 14px #070719}
+.tonight-go{display:flex;flex-wrap:wrap;align-items:center;gap:4px 20px}
+.tonight .button{border:0}
+.tonight .plain{padding-inline:0;text-shadow:0 0 14px #070719;font-size:1rem;white-space:normal}
+.posters{--w:clamp(104px,min(13vw,16.5svh),200px);display:flex;gap:clamp(10px,1.1vw,18px);overflow-x:auto;scrollbar-width:none;padding:20px var(--pad) 16px;overscroll-behavior-x:contain}
+.posters::-webkit-scrollbar{display:none}
+.posters li{flex:none;width:var(--w)}
+.posters button{display:block;width:100%;padding:0;border:0;background:none;border-radius:clamp(10px,1vw,16px);transition:scale .6s var(--spring),box-shadow .3s}
+.posters img{width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:inherit;background:#ffffff14;box-shadow:0 14px 34px #02020e99}
+.posters button:hover{scale:1.03}
+.posters [aria-pressed=true]{scale:1.09;box-shadow:0 0 0 3px #fff}
+
 /* What it does */
 .does{overflow-x:clip;padding:clamp(60px,8vw,120px) var(--pad);display:grid;gap:clamp(90px,14vw,210px)}
 .does h2{max-width:11ch}
@@ -206,6 +230,8 @@ footer p{max-width:46rem}
   .themes fieldset{flex-wrap:nowrap;justify-content:start;overflow-x:auto;width:100%;scrollbar-width:none;padding-block:5px}
   .themes label{flex:none}
   .gets li{align-items:start;flex-direction:column}
+  .posters{--w:min(27vw,15svh)}
+  .wall::after{background:linear-gradient(#07071980,#0000 30%,#0000 45%,#070719e6 80%)}
 }
 @media (max-height:520px){
   .hero{min-height:300px}
