@@ -55,7 +55,7 @@
       "onAccent": "#ffffff",
       "font": "Mplus",
       "corner": 12,
-      "version": "69cb7c19"
+      "version": "8ba4d851"
     },
     {
       "id": "binge-night",
@@ -126,7 +126,7 @@
       "onAccent": "#03152b",
       "font": "Sans3",
       "corner": 28,
-      "version": "8adf5074"
+      "version": "22a2737d"
     },
     {
       "id": "mosaic",
@@ -140,7 +140,7 @@
       "onAccent": "#04140a",
       "font": "Sans3",
       "corner": 6,
-      "version": "c47b2ae4"
+      "version": "efb8af7a"
     },
     {
       "id": "swipe",
@@ -154,7 +154,7 @@
       "onAccent": "#ffffff",
       "font": "Commissioner",
       "corner": 10,
-      "version": "0c940abb"
+      "version": "fa18e340"
     },
     {
       "id": "mixtape",
@@ -212,8 +212,7 @@
       "onAccent": "#0b0b0c",
       "font": "Inter",
       "corner": 28,
-      "version": "e6fbfe90",
-      "soon": "It isn’t in the app yet and comes in a later build."
+      "version": "e6fbfe90"
     },
     {
       "id": "tonal",
@@ -227,8 +226,7 @@
       "onAccent": "#ffffff",
       "font": "Rounded",
       "corner": 28,
-      "version": "fb9d02a5",
-      "soon": "It isn’t in the app yet and comes in a later build."
+      "version": "fb9d02a5"
     },
     {
       "id": "marquee",
@@ -243,8 +241,7 @@
       "onAccent": "#160b33",
       "font": "Commissioner",
       "corner": 14,
-      "version": "f5c94668",
-      "soon": "It isn’t in the app yet and comes in a later build."
+      "version": "f5c94668"
     },
     {
       "id": "greenroom",
@@ -259,8 +256,7 @@
       "onAccent": "#04170d",
       "font": "Mplus",
       "corner": 12,
-      "version": "a4614bf6",
-      "soon": "It isn’t in the app yet and comes in a later build."
+      "version": "a4614bf6"
     },
     {
       "id": "uploads",
@@ -274,8 +270,7 @@
       "onAccent": "#1a0000",
       "font": "Sans3",
       "corner": 24,
-      "version": "7824bc16",
-      "soon": "It isn’t in the app yet and comes in a later build."
+      "version": "7824bc16"
     },
     {
       "id": "coverflow",
@@ -290,8 +285,7 @@
       "onAccent": "#00172e",
       "font": "Mplus",
       "corner": 24,
-      "version": "d5bdaaf3",
-      "soon": "It isn’t in the app yet and comes in a later build."
+      "version": "d5bdaaf3"
     },
     {
       "id": "crossbar",
@@ -306,8 +300,7 @@
       "onAccent": "#04173a",
       "font": "Commissioner",
       "corner": 24,
-      "version": "c3dc8c63",
-      "soon": "It isn’t in the app yet and comes in a later build."
+      "version": "c3dc8c63"
     },
     {
       "id": "livetiles",
@@ -321,8 +314,7 @@
       "onAccent": "#00141f",
       "font": "Sans3",
       "corner": 0,
-      "version": "b68dc7e5",
-      "soon": "It isn’t in the app yet and comes in a later build."
+      "version": "b68dc7e5"
     },
     {
       "id": "dual",
@@ -337,8 +329,7 @@
       "onAccent": "#00262c",
       "font": "Rounded",
       "corner": 14,
-      "version": "2523470b",
-      "soon": "It isn’t in the app yet and comes in a later build."
+      "version": "2523470b"
     },
     {
       "id": "picks",
@@ -353,8 +344,7 @@
       "onAccent": "#ffffff",
       "font": "Commissioner",
       "corner": 28,
-      "version": "9e536347",
-      "soon": "It isn’t in the app yet and comes in a later build."
+      "version": "9e536347"
     },
     {
       "id": "pinboard",
@@ -368,8 +358,7 @@
       "onAccent": "#ffffff",
       "font": "Inter",
       "corner": 24,
-      "version": "ed4386b3",
-      "soon": "It isn’t in the app yet and comes in a later build."
+      "version": "ed4386b3"
     },
     {
       "id": "spatial",
@@ -384,8 +373,7 @@
       "onAccent": "#1b2136",
       "font": "Inter",
       "corner": 28,
-      "version": "2d6bd4c7",
-      "soon": "It isn’t in the app yet and comes in a later build."
+      "version": "2d6bd4c7"
     }
   ],
   "progress": {
@@ -398,41 +386,35 @@
   "news": [
     {
       "date": "2026-12-25",
-      "text": "Seven more themes are on their way: iPod, PS3, Windows Phone, Nintendo 3DS, Tinder, Pinterest and Vision Pro."
+      "text": "The mobile app can cast to a TV, download whole seasons and has a Media tab for music, videos, live streams and audiobooks."
     },
     {
       "date": "2026-12-25",
-      "text": "Five more themes are on their way: Apple TV, Material You, Max, Hulu and YouTube."
-    },
-    {
-      "date": "2026-12-25",
-      "text": "Seven more themes: PlayStation, Xbox, PS Vita, Twitch, TikTok, Spotify and Blockbuster."
+      "text": "Twelve new themes: Apple TV, Material You, Max, Hulu, YouTube, iPod, PS3, Windows Phone, Nintendo 3DS, Tinder, Pinterest and Vision Pro."
     }
   ],
   "builds": [
     {
       "id": "phone",
-      "name": "NUVIO MAX 1.0.0-beta.2 for mobile",
+      "name": "NUVIO MAX 1.0.0-beta.3 for mobile",
       "date": "2026-12-25",
       "files": [
         {
           "device": "mobile",
           "label": "Download",
-          "file": "downloads/phone-1.0.0-beta.2/NuvioMax-1.0.0-beta.2-arm64-v8a.apk",
-          "size": 84724673
+          "file": "downloads/phone-1.0.0-beta.3/NuvioMax-1.0.0-beta.3-arm64-v8a.apk",
+          "size": 86490784
         }
       ],
       "problems": [
-        "If you have beta.1, install this version by hand over it. Your settings and downloads stay. Beta.1 can't fetch it by itself.",
+        "If you have beta.2, the app offers this version by itself, or install it by hand over the old one. Your settings and downloads stay.",
         "This is a test build. It was checked on simulated screens, including both OnePlus Open sizes, but not on a real phone. Smoothness at 120 Hz has not been measured on a device.",
+        "Cast to TV has not been tried on a real TV yet. Leaving the player stops the TV, and the file's own subtitles and sound tracks can't be chosen there.",
+        "Smooth motion is off until you turn it on. It is made for videos up to 1080p without HDR and has not been tried on a real phone.",
         "Trakt sign-in needs your own Trakt keys.",
-        "New texts are in English only.",
-        "Live TV search can lose the keyboard focus when the phone is half folded.",
-        "A trailer starts again when you move from the cover screen to the inner screen.",
-        "Some styled subtitles stay on the picture instead of moving below the hinge.",
-        "Android 12 or older shows a simpler glass without light bending at the edges."
+        "New texts are in English only."
       ],
-      "source": "downloads/phone-1.0.0-beta.2/NuvioMax-1.0.0-beta.2-source.zip"
+      "source": "downloads/phone-1.0.0-beta.3/NuvioMax-1.0.0-beta.3-source.zip"
     },
     {
       "id": "tv-pc",
