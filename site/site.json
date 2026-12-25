@@ -386,7 +386,7 @@
   "news": [
     {
       "date": "2026-12-25",
-      "text": "Android TV and Windows get ray-traced glass, new player controls and sign-in with a Nuvio account. Windows also has an interface of its own."
+      "text": "Android TV, Windows and Linux get ray-traced glass, new player panels and sign-in with a Nuvio account. Windows and Linux also have an interface of their own, and the Linux download is much smaller."
     },
     {
       "date": "2026-12-25",
@@ -400,7 +400,7 @@
   "builds": [
     {
       "id": "tv-pc",
-      "name": "NUVIO MAX 0.2.0 for Android TV and Windows",
+      "name": "NUVIO MAX 0.2.0 for Android TV, Windows and Linux",
       "date": "2026-12-25",
       "files": [
         {
@@ -420,6 +420,12 @@
           "label": "Portable folder",
           "file": "downloads/tv-pc-0.2.0/NUVIO-MAX-windows-portable.zip",
           "size": 62866702
+        },
+        {
+          "device": "linux",
+          "label": "Download",
+          "file": "downloads/tv-pc-0.2.0/NUVIO-MAX-x86_64.AppImage",
+          "size": 39889400
         }
       ],
       "problems": [
@@ -435,7 +441,7 @@
     },
     {
       "id": "tv-pc",
-      "name": "NUVIO MAX 0.1.1 for Mac and Linux",
+      "name": "NUVIO MAX 0.1.1 for Mac",
       "date": "2026-12-25",
       "files": [
         {
@@ -443,19 +449,12 @@
           "label": "Download",
           "file": "downloads/tv-pc-0.1.1/NUVIO-MAX-macos.dmg",
           "size": 51868919
-        },
-        {
-          "device": "linux",
-          "label": "Download",
-          "file": "downloads/tv-pc-0.1.1/NUVIO-MAX-x86_64.AppImage",
-          "size": 103442936
         }
       ],
       "problems": [
         "Windows and Mac will warn you that they don't know the app, because the files aren't signed by Microsoft or Apple.",
         "It hasn't been tried on a real TV, Windows PC or Mac yet. It has run on test machines and a TV emulator only.",
         "Mac: it works on test Macs with Intel and Apple chips. In early tests on an Intel Mac the video sometimes stayed black, and we don't know why. The last fifteen starts there were fine.",
-        "Linux: needs a recent system, such as Ubuntu 24.04 or newer (glibc 2.39).",
         "Signing in to a Nuvio account and Trakt aren't there yet."
       ],
       "source": "downloads/tv-pc-0.1.1/NUVIO-MAX-tv-pc-0.1.1-source.zip"
