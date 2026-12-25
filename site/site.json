@@ -1,6 +1,20 @@
 {
   "themes": [
     {
+      "id": "nuvio",
+      "name": "Nuvio",
+      "about": "The app as you know it: a tall hero, calm shelves and a glass dock at your thumb. It follows the colours you pick in Appearance.",
+      "background": [
+        "#54406f"
+      ],
+      "ink": "#ffffff",
+      "accent": "#ffd9b8",
+      "onAccent": "#2b1633",
+      "font": "Geologica",
+      "corner": 16,
+      "version": "a296779c"
+    },
+    {
       "id": "liquid-glass",
       "name": "Liquid Glass",
       "about": "Everything floats. Rows sit in panes of clear glass over bright colour, and search has a bubble of its own beside the bar.",
@@ -13,21 +27,6 @@
       "font": "Inter",
       "corner": 28,
       "version": "0123151d"
-    },
-    {
-      "id": "bubbles",
-      "name": "PS Vita",
-      "about": "Every title is a glossy bubble that floats, wobbles when you touch it and leans as you tilt. The waves behind take the colours of the title in front.",
-      "background": [
-        "#0a2a66",
-        "#0a416e"
-      ],
-      "ink": "#ffffff",
-      "accent": "#7fd8ff",
-      "onAccent": "#04223a",
-      "font": "Rounded",
-      "corner": 28,
-      "version": "36dfc8a5"
     },
     {
       "id": "plaza",
@@ -57,34 +56,6 @@
       "font": "Mplus",
       "corner": 12,
       "version": "69cb7c19"
-    },
-    {
-      "id": "spotlight",
-      "name": "PlayStation",
-      "about": "The title you stop on fills the whole screen. The others wait as small squares above it, and a swipe or a tap brings the next one in.",
-      "background": [
-        "#05070d"
-      ],
-      "ink": "#ffffff",
-      "accent": "#4da6ff",
-      "onAccent": "#03152b",
-      "font": "Sans3",
-      "corner": 28,
-      "version": "8adf5074"
-    },
-    {
-      "id": "mosaic",
-      "name": "Xbox",
-      "about": "Your last title is the largest tile, and the rest of your shelves fit around it without a gap. Dark or light.",
-      "background": [
-        "#0e100e"
-      ],
-      "ink": "#ffffff",
-      "accent": "#52b752",
-      "onAccent": "#04140a",
-      "font": "Sans3",
-      "corner": 6,
-      "version": "c47b2ae4"
     },
     {
       "id": "binge-night",
@@ -120,7 +91,7 @@
       "about": "A soft carousel on deep teal, glowing tiles that open whole catalogs, and a rail of icons when unfolded.",
       "background": [
         "#071a33",
-        "#0b4a5c"
+        "#0a4354"
       ],
       "ink": "#f9f9ff",
       "accent": "#9fe4f2",
@@ -142,6 +113,34 @@
       "font": "Inter",
       "corner": 20,
       "version": "1a2c9259"
+    },
+    {
+      "id": "spotlight",
+      "name": "PlayStation",
+      "about": "The title you stop on fills the whole screen. The others wait as small squares above it, and a swipe or a tap brings the next one in.",
+      "background": [
+        "#05070d"
+      ],
+      "ink": "#ffffff",
+      "accent": "#4da6ff",
+      "onAccent": "#03152b",
+      "font": "Sans3",
+      "corner": 28,
+      "version": "8adf5074"
+    },
+    {
+      "id": "mosaic",
+      "name": "Xbox",
+      "about": "Your last title is the largest tile, and the rest of your shelves fit around it without a gap. Dark or light.",
+      "background": [
+        "#0e100e"
+      ],
+      "ink": "#ffffff",
+      "accent": "#52b752",
+      "onAccent": "#04140a",
+      "font": "Sans3",
+      "corner": 6,
+      "version": "c47b2ae4"
     },
     {
       "id": "swipe",
@@ -185,6 +184,98 @@
       "font": "Condensed",
       "corner": 6,
       "version": "af023ad8"
+    },
+    {
+      "id": "bubbles",
+      "name": "PS Vita",
+      "about": "Every title is a glossy bubble that floats, wobbles when you touch it and leans as you tilt. The waves behind take the colours of the title in front.",
+      "background": [
+        "#0a2a66",
+        "#0a416e"
+      ],
+      "ink": "#ffffff",
+      "accent": "#7fd8ff",
+      "onAccent": "#04223a",
+      "font": "Rounded",
+      "corner": 28,
+      "version": "36dfc8a5"
+    },
+    {
+      "id": "screening",
+      "name": "Apple TV",
+      "about": "One film fills the screen from edge to edge. Below it are large cards, a numbered chart and a small capsule that floats over it all.",
+      "background": [
+        "#000000"
+      ],
+      "ink": "#f5f5f7",
+      "accent": "#f5f5f7",
+      "onAccent": "#0b0b0c",
+      "font": "Inter",
+      "corner": 28,
+      "version": "e6fbfe90",
+      "soon": "It isn’t in the app yet and comes in a later build."
+    },
+    {
+      "id": "tonal",
+      "name": "Material You",
+      "about": "Playful shapes, big type and a floating toolbar in the colours your phone makes from its wallpaper. Light or dark.",
+      "background": [
+        "#f7fbf1"
+      ],
+      "ink": "#181d16",
+      "accent": "#3b6939",
+      "onAccent": "#ffffff",
+      "font": "Rounded",
+      "corner": 28,
+      "version": "fb9d02a5",
+      "soon": "It isn’t in the app yet and comes in a later build."
+    },
+    {
+      "id": "marquee",
+      "name": "Max",
+      "about": "Titles stand side by side like posters outside a cinema. Tap one and it opens up while the others make room, under slow beams of violet light.",
+      "background": [
+        "#0b0618",
+        "#171040"
+      ],
+      "ink": "#ffffff",
+      "accent": "#a98bff",
+      "onAccent": "#160b33",
+      "font": "Commissioner",
+      "corner": 14,
+      "version": "f5c94668",
+      "soon": "It isn’t in the app yet and comes in a later build."
+    },
+    {
+      "id": "greenroom",
+      "name": "Hulu",
+      "about": "Flick through a deck of large cards, with the next one always in sight. The bar rises around the tab you are on.",
+      "background": [
+        "#0b0c0f",
+        "#06291f"
+      ],
+      "ink": "#ffffff",
+      "accent": "#1ce783",
+      "onAccent": "#04170d",
+      "font": "Mplus",
+      "corner": 12,
+      "version": "a4614bf6",
+      "soon": "It isn’t in the app yet and comes in a later build."
+    },
+    {
+      "id": "uploads",
+      "name": "YouTube",
+      "about": "A feed of large previews from edge to edge, with tall clips and your shelves in between. The bar is a timeline you can drag. Dark or light.",
+      "background": [
+        "#0f0f0f"
+      ],
+      "ink": "#f1f1f1",
+      "accent": "#ff4e45",
+      "onAccent": "#1a0000",
+      "font": "Sans3",
+      "corner": 24,
+      "version": "7824bc16",
+      "soon": "It isn’t in the app yet and comes in a later build."
     }
   ],
   "progress": {
@@ -195,6 +286,10 @@
     "mac": "First test version built, not yet tried on a real Mac"
   },
   "news": [
+    {
+      "date": "2026-12-25",
+      "text": "Five more themes are on their way: Apple TV, Material You, Max, Hulu and YouTube."
+    },
     {
       "date": "2026-12-25",
       "text": "Seven more themes: PlayStation, Xbox, PS Vita, Twitch, TikTok, Spotify and Blockbuster."
