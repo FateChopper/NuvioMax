@@ -10,11 +10,12 @@
   "progress": {
     "mobile": "All the parts are in, last checks running",
     "tv": "First test version built, not yet tried on a real TV",
-    "linux": "First test version built, being tried now",
+    "linux": "First test version built, not yet tried on a real PC",
     "windows": "First test version built, not yet tried on a real PC",
-    "mac": "In the works. Video still fails in some tests"
+    "mac": "First test version built, not yet tried on a real Mac"
   },
   "news": [
+    {"date": "2026-12-25", "text": "The first Mac test version is built."},
     {"date": "2026-12-25", "text": "The first Windows test version is built, as an installer and as a portable folder."},
     {"date": "2026-12-24", "text": "Android TV and Linux have their first test versions."}
   ]
