@@ -77,7 +77,7 @@ const showNews = () => {
     ...news,
     ...releases.map(release => ({
       date: release.published_at.slice(0, 10),
-      text: `${release.name || release.tag_name} is ready to download.`,
+      text: `${release.name || release.tag_name} is out.`,
       link: release.html_url,
     })),
   ].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 5)
@@ -95,17 +95,23 @@ const showNews = () => {
 const showDownloads = () => {
   for (const [device, kinds] of Object.entries(files)) {
     const cell = document.querySelector(`[data-device=${device}] .progress`).parentElement
-    cell.querySelectorAll('.get').forEach(button => button.remove())
+    cell.querySelectorAll('.get, .version').forEach(old => old.remove())
+    let newest
     const buttons = kinds.flatMap(([label, fits]) => {
       // GitHub lists the newest release first.
       for (const release of releases) {
         const asset = release.assets.find(({ name }) => fits(name.toLowerCase()))
-        if (asset) return element('a', { className: 'get', href: asset.browser_download_url, textContent: label, title: asset.name })
+        if (asset) {
+          newest ??= release
+          return element('a', { className: 'get', href: asset.browser_download_url, textContent: label, title: asset.name })
+        }
       }
       return []
     })
     cell.querySelector('.progress').hidden = buttons.length > 0
     cell.append(...buttons)
+    // The version's page has the known problems and the source code.
+    if (newest) cell.append(element('a', { className: 'version', href: newest.html_url, textContent: `About ${newest.name || newest.tag_name}` }))
   }
 }
 

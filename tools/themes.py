@@ -40,7 +40,7 @@ def main():
         background = [palette["background"], palette.get("backgroundEnd")]
         entries[theme["id"]] = {
             "id": theme["id"],
-            "name": theme["ownName"],
+            "name": theme["name"],
             "about": theme["description"],
             "background": [colour(each) for each in background if each],
             "ink": colour(palette["ink"]),
