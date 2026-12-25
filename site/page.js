@@ -1,6 +1,6 @@
 // Themes, builds, progress and news come from site.json, which is read again while the page is open.
 import { calmMotion } from './scene.js?3'
-import { setThemeLight } from './motion.js?3'
+import { setThemeLight } from './motion.js?4'
 
 const $ = selector => document.querySelector(selector)
 const section = $('#themes'), rail = $('#rail'), choices = $('#choices')
