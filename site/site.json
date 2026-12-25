@@ -276,6 +276,69 @@
       "corner": 24,
       "version": "7824bc16",
       "soon": "It isn’t in the app yet and comes in a later build."
+    },
+    {
+      "id": "coverflow",
+      "name": "iPod",
+      "about": "Your titles stand in a row and turn to face you one by one. Run your thumb around the wheel to flip through them, press its middle to open one. Black or silver.",
+      "background": [
+        "#000000",
+        "#14161b"
+      ],
+      "ink": "#ffffff",
+      "accent": "#6db3ff",
+      "onAccent": "#00172e",
+      "font": "Mplus",
+      "corner": 24,
+      "version": "d5bdaaf3",
+      "soon": "It isn’t in the app yet and comes in a later build."
+    },
+    {
+      "id": "crossbar",
+      "name": "PS3",
+      "about": "Slide sideways between your shelves and up and down through their titles, on a wave that never stops moving. In cobalt, crimson or forest.",
+      "background": [
+        "#0b2f7a",
+        "#041033"
+      ],
+      "ink": "#ffffff",
+      "accent": "#9cc8ff",
+      "onAccent": "#04173a",
+      "font": "Commissioner",
+      "corner": 24,
+      "version": "c3dc8c63",
+      "soon": "It isn’t in the app yet and comes in a later build."
+    },
+    {
+      "id": "livetiles",
+      "name": "Windows Phone",
+      "about": "Flat tiles that turn over by themselves to tell you what a title is about, under large plain words. They lean away from your finger. Dark or light.",
+      "background": [
+        "#000000"
+      ],
+      "ink": "#ffffff",
+      "accent": "#2fb4f0",
+      "onAccent": "#00141f",
+      "font": "Sans3",
+      "corner": 0,
+      "version": "b68dc7e5",
+      "soon": "It isn’t in the app yet and comes in a later build."
+    },
+    {
+      "id": "dual",
+      "name": "Nintendo 3DS",
+      "about": "Pick a title below and it comes alive above, with depth that follows how you tilt your phone. Half folded, each screen gets its own half.",
+      "background": [
+        "#06363f",
+        "#04161c"
+      ],
+      "ink": "#ffffff",
+      "accent": "#5fe3f2",
+      "onAccent": "#00262c",
+      "font": "Rounded",
+      "corner": 14,
+      "version": "2523470b",
+      "soon": "It isn’t in the app yet and comes in a later build."
     }
   ],
   "progress": {
@@ -288,15 +351,15 @@
   "news": [
     {
       "date": "2026-12-25",
+      "text": "Four more themes are on their way: iPod, PS3, Windows Phone and Nintendo 3DS."
+    },
+    {
+      "date": "2026-12-25",
       "text": "Five more themes are on their way: Apple TV, Material You, Max, Hulu and YouTube."
     },
     {
       "date": "2026-12-25",
       "text": "Seven more themes: PlayStation, Xbox, PS Vita, Twitch, TikTok, Spotify and Blockbuster."
-    },
-    {
-      "date": "2026-12-25",
-      "text": "The first mobile test version is built, with themes, collections and watching with friends."
     }
   ],
   "builds": [
