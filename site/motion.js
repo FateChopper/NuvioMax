@@ -42,7 +42,7 @@ const scenes = $$('[data-scene]')
 
 const captions = $$('.captions li')
 const [tv, laptop, phone] = ['.tv', '.laptop', '.phone'].map(kind => set.querySelector(kind))
-const RATIO = { tv: 1920 / 1080, laptop: 1600 / 1035, phone: .458 }
+const RATIO = { tv: 1920 / 1080, laptop: 1.711, phone: .458 }
 let W = 0, H = 0
 
 // Places are the middle of each device, as parts of the space, and a height in pixels.

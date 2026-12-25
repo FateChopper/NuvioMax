@@ -16,8 +16,8 @@
 <link rel="preload" href="site/fonts/geologica.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="modulepreload" href="site/scene.js">
 <link rel="stylesheet" href="site/style.css?4">
-<script src="site/motion.js?3" type="module"></script>
-<script src="site/page.js?4" type="module"></script>
+<script src="site/motion.js?4" type="module"></script>
+<script src="site/page.js?5" type="module"></script>
 <script src="site/films.js" type="module"></script>
 <link rel="preconnect" href="https://image.tmdb.org">
 </head>
@@ -41,8 +41,8 @@
   <div class="stage-view">
     <h2 id="stage-title">Every screen you own</h2>
     <div class="set" aria-hidden="true">
-      <div class="device tv"><img src="site/tv.webp" width="1920" height="1080" alt=""></div>
-      <div class="device laptop"><img src="site/computer.webp" width="1600" height="1000" alt=""><i></i></div>
+      <div class="device tv"><img src="site/tv-home.webp" srcset="site/tv-home.webp 1280w, site/tv-home-full.webp 3840w" sizes="90vw" width="1920" height="1080" alt=""></div>
+      <div class="device laptop"><img src="site/computer-series.webp" srcset="site/computer-series.webp 1280w, site/computer-series-full.webp 3840w" sizes="(max-aspect-ratio:1/1) 70vw, 40vw" width="1920" height="1080" alt=""><i></i></div>
       <div class="device phone"><img src="site/themes/liquid-glass-home.webp" width="640" height="1422" alt=""></div>
     </div>
     <ul class="captions">
@@ -111,7 +111,7 @@
   </div>
 
   <div class="wide sharper">
-    <div class="device tv"><img src="site/upscaled.webp" width="1280" height="720" loading="lazy" alt="A film scene playing with AI upscaling"></div>
+    <div class="device tv"><img src="site/tv-playing-upscaled.webp" srcset="site/tv-playing-upscaled.webp 1280w, site/tv-playing-upscaled-full.webp 3840w" sizes="(max-width:760px) 100vw, 64vw" width="1920" height="1080" loading="lazy" alt="A film scene playing with AI upscaling"></div>
     <div><h3>Old films, sharper</h3><p>AI upscaling cleans up low-resolution films and anime while you watch, on devices quick enough to do it live.</p></div>
   </div>
 
