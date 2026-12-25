@@ -1,0 +1,21 @@
+{
+  "themes": [
+    {"id": "plaza", "name": "Plaza", "about": "Titles gather in a sunny plaza above pages of glossy tiles. There is a night version too.", "background": ["#f7fafc", "#cfe6f1"], "ink": "#33424e", "accent": "#00759a", "onAccent": "#ffffff", "font": "Rounded", "corner": 24},
+    {"id": "handheld", "name": "Handheld", "about": "One row of big square covers, with everything else out of the way. Comes in white and black.", "background": ["#ebebeb"], "ink": "#2d2d2d", "accent": "#2b50d8", "onAccent": "#ffffff", "font": "Mplus", "corner": 3},
+    {"id": "liquid-glass", "name": "Liquid Glass", "about": "Panes of glass float over slow northern lights.", "background": ["#1f5fc4", "#5a2ba6", "#b5386f"], "ink": "#ffffff", "accent": "#ffffff", "onAccent": "#14245c", "font": "Inter", "corner": 22},
+    {"id": "binge-night", "name": "Binge Night", "about": "Black as a cinema, with one big poster and a numbered top row.", "background": ["#000000"], "ink": "#ffffff", "accent": "#d3202f", "onAccent": "#ffffff", "font": "Condensed", "corner": 4},
+    {"id": "blue-hour", "name": "Blue Hour", "about": "Deep navy and wide cards, with a plain bar of tabs below.", "background": ["#0d1722"], "ink": "#ffffff", "accent": "#3da9ff", "onAccent": "#0d1722", "font": "Sans3", "corner": 8},
+    {"id": "storybook", "name": "Storybook", "about": "A starry midnight, a rounded carousel and glowing worlds to step into.", "background": ["#0b1238", "#3a2478"], "ink": "#ffffff", "accent": "#9cc4ff", "onAccent": "#0b1238", "font": "Commissioner", "corner": 16}
+  ],
+  "progress": {
+    "mobile": "All the parts are in, last checks running",
+    "tv": "First test version built, not yet tried on a real TV",
+    "linux": "First test version built, being tried now",
+    "windows": "First test version built, not yet tried on a real PC",
+    "mac": "In the works. Video still fails in some tests"
+  },
+  "news": [
+    {"date": "2026-12-25", "text": "The first Windows test version is built, as an installer and as a portable folder."},
+    {"date": "2026-12-24", "text": "Android TV and Linux have their first test versions."}
+  ]
+}

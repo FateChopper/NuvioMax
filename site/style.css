@@ -39,13 +39,8 @@ a{color:inherit;text-underline-offset:.2em}
 .button:hover{background:var(--sun)}
 .button:focus-visible{outline-color:#fff}
 
-.themes{--bg:linear-gradient(#f7fafc,#cfe6f1);--fg:#16323f;--on:#00759a;--on-fg:#fff;--font:Rounded;--r:99px;
+.themes{--bg:linear-gradient(#f7fafc,#cfe6f1);--fg:#33424e;--on:#00759a;--on-fg:#fff;--font:Rounded;--r:99px;
   background:var(--bg);color:var(--fg);font-family:var(--font),Geologica,sans-serif;padding:clamp(72px,10vw,150px) var(--pad);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(36px,6vw,96px);align-items:center}
-.themes[data-theme=handheld]{--bg:#ebebeb;--fg:#2d2d2d;--on:#2b50d8;--font:Mplus;--r:3px}
-.themes[data-theme=liquid]{--bg:linear-gradient(125deg,#1f5fc4,#5a2ba6 55%,#b5386f);--fg:#fff;--on:#ffffff;--on-fg:#14245c;--font:Inter;--r:22px}
-.themes[data-theme=binge]{--bg:#000;--fg:#fff;--on:#d3202f;--font:Condensed;--r:4px}
-.themes[data-theme=blue]{--bg:#0d1722;--fg:#fff;--on:#3da9ff;--on-fg:#0d1722;--font:Sans3;--r:8px}
-.themes[data-theme=storybook]{--bg:linear-gradient(160deg,#0b1238,#3a2478);--fg:#fff;--on:#9cc4ff;--on-fg:#0b1238;--font:Commissioner;--r:16px}
 .themes-copy{display:grid;gap:22px}
 .themes fieldset{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px;min-width:0}
 .themes label{position:relative;cursor:pointer}
@@ -90,6 +85,17 @@ tbody th{font-size:clamp(1.25rem,2.1vw,1.75rem);font-weight:650;letter-spacing:-
 td:nth-child(2){width:28%}
 .bring{margin-top:clamp(40px,6vw,80px);max-width:36rem}
 
+.news{margin-top:clamp(40px,6vw,80px);max-width:44rem}
+.news ol{list-style:none;margin:0;padding:0}
+.news li{display:grid;grid-template-columns:8rem 1fr;gap:4px 24px;padding:8px 0}
+.news time{font-weight:650}
+.get{display:inline-block;padding:9px 20px;margin:2px 10px 2px 0;border-radius:99px;background:var(--ink);color:#fff;font-weight:600;text-decoration:none}
+.get:hover{background:var(--dusk)}
+
+.trailer{background:var(--sea);padding:clamp(56px,8vw,120px) var(--pad) 0}
+.trailer video{display:block;width:100%;height:auto;aspect-ratio:16/9;margin:clamp(24px,3vw,44px) 0 18px;background:#000;border-radius:clamp(8px,1.2vw,18px)}
+.trailer p{max-width:46rem;font-size:.95rem;color:#d9cfe0}
+
 footer{background:var(--sea);color:#d9cfe0;padding:44px var(--pad) 56px;display:grid;gap:12px;font-size:.95rem}
 footer p{max-width:44rem}
 
@@ -97,6 +103,7 @@ footer p{max-width:44rem}
   .themes,.pair,.pair.second,.more{grid-template-columns:minmax(0,1fr)}
   .phone{max-width:62%}
   .extra{max-width:78%}
+  .news li{grid-template-columns:1fr}
   .hero-art{object-position:52% 100%}
     tbody tr{display:grid;gap:2px;padding:16px 0}
   tbody th,td,td:nth-child(2){width:auto;padding:0}

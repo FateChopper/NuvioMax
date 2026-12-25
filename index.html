@@ -31,6 +31,12 @@
 </header>
 
 <main>
+<section class="trailer">
+  <h2>Watch the trailer</h2>
+  <video controls playsinline preload="none" poster="site/trailer.jpg" width="1280" height="720" src="site/trailer.mp4" aria-label="NUVIO MAX trailer, one minute twelve seconds"></video>
+  <p>These are concept scenes, so some features and designs may change before release. Films by the <a href="https://studio.blender.org/films/">Blender Foundation</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY</a>: Sintel, Tears of Steel, Big Buck Bunny, Cosmos Laundromat, Spring, Sprite Fright, Charge and Coffee Run.</p>
+</section>
+
 <section class="screens">
   <h2>Mobile, Android TV and PC</h2>
   <div class="pair">
@@ -58,18 +64,13 @@
   </div>
 </section>
 
-<section class="themes" id="themes" data-theme="plaza">
+<section class="themes" id="themes">
   <div class="themes-copy">
     <h2>Pick a theme and the whole app changes</h2>
     <p>Layout, menus, type and corners change along with the colours. Every profile keeps its own. Themes come to mobile first.</p>
     <fieldset>
       <legend class="sr">Theme</legend>
       <label><input type="radio" name="theme" value="plaza" checked><span>Plaza</span></label>
-      <label><input type="radio" name="theme" value="handheld"><span>Handheld</span></label>
-      <label><input type="radio" name="theme" value="liquid"><span>Liquid Glass</span></label>
-      <label><input type="radio" name="theme" value="binge"><span>Binge Night</span></label>
-      <label><input type="radio" name="theme" value="blue"><span>Blue Hour</span></label>
-      <label><input type="radio" name="theme" value="storybook"><span>Storybook</span></label>
     </fieldset>
     <p class="about" id="about" aria-live="polite">Titles gather in a sunny plaza above pages of glossy tiles. There is a night version too.</p>
   </div>
@@ -104,20 +105,24 @@
 
 <section class="devices" id="devices">
   <h2>Where it runs</h2>
-  <p>NUVIO MAX is being tested with friends first. Download buttons will appear here as each version is ready.</p>
+  <p>NUVIO MAX is being tested with friends first. A download button appears here the moment a version is ready.</p>
   <table>
     <thead class="sr"><tr><th scope="col">Device</th><th scope="col">What you’ll need</th><th scope="col">Progress</th></tr></thead>
     <tbody>
-      <tr><th scope="row">Mobile</th><td>An Android phone. Foldables work too</td><td>First version being put together</td></tr>
-      <tr><th scope="row">Android TV</th><td>Android TV 8 or newer</td><td>First test version built, not yet tried on a real TV</td></tr>
-      <tr><th scope="row">PC with Linux</th><td>A recent 64-bit system</td><td>First test version built, being tried now</td></tr>
-      <tr><th scope="row">PC with Windows</th><td>Installer or portable folder</td><td>After Linux and Android TV</td></tr>
-      <tr><th scope="row">Mac</th><td>Apple silicon or Intel</td><td>After Linux and Android TV</td></tr>
+      <tr data-device="mobile"><th scope="row">Mobile</th><td>An Android phone. Foldables work too</td><td><span class="progress">In the works</span></td></tr>
+      <tr data-device="tv"><th scope="row">Android TV</th><td>Android TV 8 or newer</td><td><span class="progress">In the works</span></td></tr>
+      <tr data-device="linux"><th scope="row">PC with Linux</th><td>A recent 64-bit system</td><td><span class="progress">In the works</span></td></tr>
+      <tr data-device="windows"><th scope="row">PC with Windows</th><td>Installer or portable folder</td><td><span class="progress">In the works</span></td></tr>
+      <tr data-device="mac"><th scope="row">Mac</th><td>Apple silicon or Intel</td><td><span class="progress">In the works</span></td></tr>
     </tbody>
   </table>
+  <div class="news" id="news" hidden>
+    <h3>What’s new</h3>
+    <ol></ol>
+  </div>
   <div class="bring">
     <h3>You bring what you watch</h3>
-    <p>NUVIO MAX comes without films, series, channels or add-ons. You connect your own. The titles in these pictures are invented.</p>
+    <p>NUVIO MAX comes without films, series, channels or add-ons. You connect your own. The titles in these pictures are invented, and the films in the trailer are free to share.</p>
   </div>
 </section>
 </main>
