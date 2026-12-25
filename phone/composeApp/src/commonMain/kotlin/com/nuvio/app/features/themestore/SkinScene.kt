@@ -1,0 +1,312 @@
+package com.nuvio.app.features.themestore
+
+import androidx.compose.foundation.background
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.graphics.drawscope.withTransform
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.dp
+import com.nuvio.app.foldable.glass.FoldAmbienceLight
+import com.nuvio.app.foldable.glass.LocalFoldAmbience
+import com.nuvio.app.foldable.home.FoldAmbientState
+import kotlin.math.abs
+import kotlin.math.exp
+import kotlin.math.sin
+import kotlin.random.Random
+
+/** What a theme's pages have behind them. FoldPageGlass draws it under the page and again under pinned headers, as one picture. */
+internal enum class SkinScene { Waves, Stars, Motes, Orbs, Ribbons, TwoRibbons, Discs }
+
+/** The colours of a scene: deep between its lights, so that the page is clear and text stands on calm ground. */
+@Immutable
+internal data class SkinSceneColors(val top: Color, val bottom: Color, val accent: Color, val other: Color, val lights: List<FoldAmbienceLight> = emptyList())
+
+/** The scene of the theme in use, or the ribbons in the user's own colours for a theme without one. */
+@Composable
+internal fun rememberScenePainting(): Pair<SkinScene, SkinSceneColors> {
+    val choice = LocalSkin.current
+    val scheme = MaterialTheme.colorScheme
+    return remember(choice, scheme.background, scheme.primary, scheme.secondary) {
+        val palette = choice.palette
+        val colors = if (palette != null) SkinSceneColors(palette.background, palette.backgroundEnd, palette.accent, palette.accentAlt, choice.skin.lights.orEmpty())
+        else SkinSceneColors(scheme.background, scheme.background, scheme.primary, scheme.secondary)
+        (choice.scene ?: SkinScene.Ribbons) to colors
+    }
+}
+
+/** The scene behind every page; a light version has none, as text over a scene is white. */
+internal val SkinChoice.scene: SkinScene? get() = skin.scene.takeIf { palette != null && !palette.light }
+
+/** The page colour of a Home, left out where the theme's scene is behind it. */
+@Composable
+internal fun Modifier.skinPage(brush: Brush): Modifier = if (LocalFoldAmbience.current && LocalSkin.current.scene != null) this else background(brush)
+
+@Composable
+internal fun Modifier.skinPage(color: Color): Modifier = if (LocalFoldAmbience.current && LocalSkin.current.scene != null) this else background(color)
+
+/**
+ * The water of [SkinScene.Waves] worked out for each pixel of the screen, however many it has: four waves with a bright crest
+ * and light that sinks into them. The numbers are those of [SkinScenePainter]'s outlines.
+ */
+internal const val WaterShader = """
+uniform float2 window;
+uniform float density;
+uniform float time;
+uniform float tilt;
+uniform float2 touched;
+uniform float ripple;
+uniform float since;
+uniform float3 color;
+
+half4 main(float2 p) {
+    float across = p.x / window.x;
+    float away = abs(p.x - touched.x);
+    float push = 22.0 * density * (1.0 - ripple) * exp(-1.8 * since - away / (220.0 * density)) * sin(9.0 * since - away / (60.0 * density));
+    float3 light = float3(0.0);
+    float cover = 0.0;
+    float way = 1.0;
+    for (int i = 0; i < 4; i++) {
+        float n = float(i);
+        float top = window.y * (0.34 + 0.15 * n);
+        float high = window.y * (0.020 + 0.007 * n);
+        float t = time * (0.34 + 0.09 * n) * way;
+        float y = top + high * sin(across * (4.2 + n * 0.9) + t * 2.0 + n * 1.4)
+            + high * 0.6 * sin(across * (9.0 - n) - t * 1.3 + n)
+            + tilt * (across - 0.5) * window.y * (0.10 + 0.02 * n) + push;
+        float under = p.y - y;
+        float inside = smoothstep(-0.7, 0.7, under);
+        float body = mix(0.13, 0.015, clamp((p.y - top + 0.06 * window.y) / (0.40 * window.y), 0.0, 1.0));
+        float sheen = 0.10 * exp(-max(under, 0.0) / (22.0 * density));
+        float crest = 0.42 * (1.0 - smoothstep(0.3 * density, 1.3 * density, abs(under)));
+        float one = inside * (body + sheen);
+        light = light * (1.0 - one) + color * one;
+        cover += one * (1.0 - cover);
+        light = light * (1.0 - crest) + mix(color, float3(1.0), 0.6) * crest;
+        cover += crest * (1.0 - cover);
+        way = -way;
+    }
+    // A grain finer than one step of colour, or a wide, dark gradient shows bands.
+    float grain = fract(52.9829189 * fract(dot(p, float2(0.06711056, 0.00583715)))) - 0.5;
+    cover = clamp(cover, 0.0, 1.0);
+    return half4(half3(clamp(light + grain / 255.0, 0.0, cover)), half(cover));
+}
+"""
+
+internal interface WaterBrush {
+    val brush: Brush
+    fun set(window: Size, density: Float, live: SkinLive, color: Color)
+}
+
+/** Null where the system has no shaders of this kind. */
+internal expect fun waterShader(): WaterBrush?
+
+/** Draws [scene] over [window]; made once per size, so that a frame allocates next to nothing. */
+internal class SkinScenePainter(private val scene: SkinScene, private val colors: SkinSceneColors, private val window: Size, density: Density) {
+    private val base = Brush.verticalGradient(listOf(colors.top, colors.top, colors.bottom), 0f, window.height)
+    private val line = Stroke(with(density) { 1.2.dp.toPx() })
+    private val shader = if (scene == SkinScene.Waves) waterShader() else null
+
+    /** Where there are no shaders, the same waves as outlines. */
+    private val waves = if (scene == SkinScene.Waves && shader == null) List(WaveCount) { Path() to Path() } else emptyList()
+    private val fills = waves.indices.map { index ->
+        val top = window.height * waveTop(index)
+        Brush.verticalGradient(listOf(colors.accent.copy(alpha = 0.13f), colors.accent.copy(alpha = 0.015f)), top - window.height * 0.06f, top + window.height * 0.34f)
+    }
+    private val stars = if (scene == SkinScene.Stars) {
+        val random = Random(7)
+        List(90) { Star(Offset(random.nextFloat() * window.width, random.nextFloat() * window.height * 0.85f), random.nextFloat(), random.nextFloat()) }
+    } else {
+        emptyList()
+    }
+
+    private val spots = colors.lights.map { spot ->
+        val radius = spot.radius * window.maxDimension
+        val centre = Offset(spot.center.x * window.width, spot.center.y * window.height)
+        Triple(Brush.radialGradient(listOf(spot.color, spot.color.copy(alpha = 0f)), centre, radius), centre, radius)
+    }
+    private val threads = List(RibbonCount * 2) { Path() }
+
+    private class Star(val at: Offset, val big: Float, val bright: Float)
+
+    fun DrawScope.draw(live: SkinLive, art: FoldAmbientState?) {
+        drawRect(base, size = window)
+        spots.forEachIndexed { index, (brush, centre, radius) ->
+            val reach = window.minDimension * 0.10f
+            translate(
+                reach * (live.wave(29f + index * 6f, index * 2f) + live.tiltX * 0.8f),
+                reach * (live.wave(37f - index * 5f, index * 3f) - live.tiltY * 0.8f),
+            ) { drawRect(brush, centre - Offset(radius, radius), Size(radius * 2, radius * 2)) }
+        }
+        if (art != null) {
+            drifting(live, window) { with(art) { draw(window) } }
+            // Only a tint of it: that picture is out of focus, and at full strength the page would look foggy.
+            if (art.lit) drawRect(base, size = window, alpha = 0.66f)
+        }
+        when (scene) {
+            SkinScene.Waves -> {
+                shader?.set(window, density, live, colors.accent)
+                if (shader != null) drawRect(shader.brush, size = window) else water(live)
+            }
+            SkinScene.Stars -> sky(live)
+            SkinScene.Motes -> {
+                ribbons(live, colors.accent, 0f)
+                motes(live, Color.White, window)
+            }
+            SkinScene.Orbs -> orbs(live)
+            SkinScene.Ribbons -> ribbons(live, colors.accent, 0f)
+            SkinScene.TwoRibbons -> {
+                ribbons(live, colors.other, 0f)
+                ribbons(live, colors.accent, 2.4f)
+            }
+            SkinScene.Discs -> discs(live, colors.other.copy(alpha = 0.16f), window)
+        }
+        fingerLight(live)
+    }
+
+    /** Water that stays level when the device is tilted; a touch sends a wave through it. */
+    private fun DrawScope.water(live: SkinLive) = waves.forEachIndexed { index, (body, crest) ->
+        crest.rewind()
+        val high = window.height * (0.020f + 0.007f * index)
+        val time = live.seconds * (0.34f + 0.09f * index) * if (index % 2 == 0) 1f else -1f
+        val ripple = live.ripple
+        val since = ripple * SkinLive.RippleSeconds
+        for (step in 0..WaveSteps) {
+            val across = step / WaveSteps.toFloat()
+            val x = window.width * across
+            var y = window.height * waveTop(index) +
+                high * sin(across * (4.2f + index * 0.9f) + time * 2f + index * 1.4f) +
+                high * 0.6f * sin(across * (9f - index) - time * 1.3f + index) +
+                live.tiltX * (across - 0.5f) * window.height * (0.10f + 0.02f * index)
+            if (ripple < 1f) {
+                val distance = abs(x - live.touched.x)
+                y += 22.dp.toPx() * (1f - ripple) * exp(-1.8f * since) * exp(-distance / 220.dp.toPx()) * sin(9f * since - distance / 60.dp.toPx())
+            }
+            if (step == 0) crest.moveTo(x, y) else crest.lineTo(x, y)
+        }
+        body.rewind()
+        body.addPath(crest)
+        body.lineTo(window.width, window.height)
+        body.lineTo(0f, window.height)
+        body.close()
+        drawPath(body, fills[index])
+        drawPath(crest, lerp(colors.accent, Color.White, 0.6f).copy(alpha = 0.42f), style = line)
+    }
+
+    /** Stars that twinkle and lean with the device, and now and then one falls. */
+    private fun DrawScope.sky(live: SkinLive) {
+        val lean = Offset(live.tiltX, -live.tiltY) * 14.dp.toPx()
+        stars.forEachIndexed { index, star ->
+            val twinkle = 0.6f + 0.4f * live.wave(3f + star.bright * 5f, index.toFloat())
+            drawCircle(Color.White, (0.5f + star.big * 1.1f).dp.toPx(), star.at + lean * (0.3f + star.big), alpha = (0.10f + star.bright * 0.42f) * twinkle)
+        }
+        val part = (live.seconds % FallEvery) / 0.9f
+        if (part >= 1f || part <= 0f) return
+        val random = Random((live.seconds / FallEvery).toInt())
+        val from = Offset(window.width * (0.25f + random.nextFloat() * 0.7f), window.height * random.nextFloat() * 0.35f)
+        val way = Offset(-window.minDimension * 0.42f, window.minDimension * 0.20f)
+        val head = from + way * part
+        val tail = from + way * (part - 0.22f).coerceAtLeast(0f)
+        drawLine(Brush.linearGradient(listOf(Color.Transparent, Color.White.copy(alpha = 0.75f * (1f - part))), tail, head), tail, head, 1.8.dp.toPx(), StrokeCap.Round)
+    }
+
+    /** Large balls of soft light that circle each other. */
+    private fun DrawScope.orbs(live: SkinLive) = repeat(5) { index ->
+        val radius = window.minDimension * (0.24f + 0.07f * (index * 3 % 5))
+        val centre = Offset(
+            window.width * (0.5f + 0.46f * live.wave(31f + index * 7f, index * 1.7f)) + live.tiltX * radius * 0.20f,
+            window.height * (0.5f + 0.44f * live.wave(37f - index * 4f, index * 2.6f)) - live.tiltY * radius * 0.20f,
+        )
+        val color = if (index % 2 == 0) colors.other else colors.accent
+        drawCircle(color.copy(alpha = 0.26f), radius, centre, style = line)
+        drawCircle(Brush.radialGradient(0f to color.copy(alpha = 0.02f), 0.7f to color.copy(alpha = 0.05f), 1f to color.copy(alpha = 0.17f), center = centre, radius = radius), radius, centre)
+    }
+
+    /** Fine threads of light that cross behind the header, sharp at any resolution, over a low glow in the same colour. */
+    private fun DrawScope.ribbons(live: SkinLive, color: Color, phase: Float) {
+        glow(live, color.copy(alpha = 0.13f), window, phase)
+        val first = if (phase == 0f) 0 else RibbonCount
+        for (index in 0 until RibbonCount) {
+            val thread = threads[first + index]
+            thread.rewind()
+            val high = window.height * (0.030f + 0.010f * index)
+            for (step in 0..WaveSteps) {
+                val across = step / WaveSteps.toFloat()
+                val x = window.width * across
+                val away = abs(x - live.touched.x)
+                val pull = if (live.ripple < 1f) 18.dp.toPx() * (1f - live.ripple) * exp(-away / 160.dp.toPx()) * sin(9f * live.ripple * SkinLive.RippleSeconds) else 0f
+                val y = window.height * (0.10f + 0.022f * index) +
+                    high * sin(across * (3.1f + 0.5f * index) + live.seconds * (0.22f + 0.05f * index) + phase + index) +
+                    high * 0.5f * sin(across * 7f - live.seconds * 0.31f + index * 2f + phase) +
+                    live.tiltX * (across - 0.5f) * window.height * 0.06f + pull
+                if (step == 0) thread.moveTo(x, y) else thread.lineTo(x, y)
+            }
+            // Faint, because words and cards lie over them.
+            drawPath(thread, color.copy(alpha = 0.20f - 0.05f * index), style = line)
+        }
+    }
+
+    private companion object {
+        const val RibbonCount = 3
+        const val WaveCount = 4
+        const val WaveSteps = 36
+        const val FallEvery = 11f
+        fun waveTop(index: Int) = 0.34f + 0.15f * index
+    }
+}
+
+/** A light that wanders along the top of the page, behind the header and the status bar. */
+private fun DrawScope.glow(live: SkinLive, color: Color, window: Size, phase: Float) {
+    val centre = Offset(window.width * (0.5f + 0.40f * live.wave(17f, phase) + 0.12f * live.tiltX), window.height * (0.03f + 0.03f * live.wave(23f, phase)))
+    val radius = window.maxDimension * (0.46f + 0.05f * live.wave(7f, phase))
+    drawCircle(Brush.radialGradient(listOf(color, color.copy(alpha = 0f)), centre, radius), radius, centre)
+}
+
+internal fun DrawScope.motes(live: SkinLive, color: Color, window: Size) = repeat(26) { index ->
+    val random = Random(index * 17 + 3)
+    val near = random.nextFloat()
+    val y = window.height - (random.nextFloat() * window.height + live.seconds * (5f + near * 12f).dp.toPx()) % window.height
+    val x = random.nextFloat() * window.width + (live.wave(7f + near * 6f, index.toFloat()) * 10f + live.tiltX * 26f * near).dp.toPx()
+    drawCircle(color, (0.8f + near * 1.8f).dp.toPx(), Offset(x, y), alpha = (0.16f + 0.34f * near) * (0.6f + 0.4f * live.wave(2.4f + near * 3f, index * 2f)))
+}
+
+internal fun DrawScope.discs(live: SkinLive, color: Color, window: Size) = repeat(9) { index ->
+    val random = Random(index * 31 + 5)
+    val radius = window.minDimension * (0.05f + random.nextFloat() * 0.13f)
+    val climb = window.height + radius * 2
+    val y = climb - (random.nextFloat() * climb + live.seconds * (6f + random.nextFloat() * 9f).dp.toPx()) % climb - radius
+    val x = random.nextFloat() * window.width + live.wave(9f + index, index.toFloat()) * 12.dp.toPx() + live.tiltX * radius * 0.4f
+    drawCircle(color, radius, Offset(x, y))
+}
+
+/** Draws a light as large as [window] a little larger, so that it can wander and lean without showing an edge. */
+internal inline fun DrawScope.drifting(live: SkinLive, window: Size, light: DrawScope.() -> Unit) = withTransform(
+    {
+        translate(
+            window.width * 0.045f * (0.7f * live.wave(31f) + 0.3f * live.tiltX),
+            window.height * 0.045f * (0.7f * live.wave(43f, 1f) - 0.3f * live.tiltY),
+        )
+        scale(1.12f, 1.12f, Offset(window.width / 2, window.height / 2))
+    },
+    light,
+)
+
+/** Light that spreads from where a finger came down. */
+internal fun DrawScope.fingerLight(live: SkinLive) {
+    val ripple = live.ripple
+    if (ripple >= 1f) return
+    val radius = (60f + 200f * ripple).dp.toPx()
+    drawCircle(Brush.radialGradient(listOf(Color.White.copy(alpha = 0.12f * (1f - ripple)), Color.Transparent), live.touched, radius), radius, live.touched)
+}
