@@ -391,7 +391,7 @@
     },
     {
       "date": "2026-12-25",
-      "text": "Android TV, Windows, Mac and Linux get a Cloud tab in the library. It shows and plays what your TorBox, Premiumize and Real-Debrid accounts hold, and can save streams there. It has only been tried with test accounts."
+      "text": "Android TV, Windows, Mac and Linux have moving wallpapers behind the screens, a different one for each kind of theme. The next episode or a similar film is now only offered during the credits."
     },
     {
       "date": "2026-12-25",
@@ -405,38 +405,38 @@
   "builds": [
     {
       "id": "tv-pc",
-      "name": "NUVIO MAX 0.7.0 for TV and PC",
+      "name": "NUVIO MAX 0.8.0 for TV and PC",
       "date": "2026-12-25",
       "files": [
         {
           "device": "windows",
           "label": "Download installer",
-          "file": "downloads/tv-pc-0.7.0/NUVIO-MAX-windows-setup.exe",
-          "size": 48011526
+          "file": "downloads/tv-pc-0.8.0/NUVIO-MAX-windows-setup.exe",
+          "size": 48005203
         },
         {
           "device": "tv",
           "label": "Download",
-          "file": "downloads/tv-pc-0.7.0/NUVIO-MAX-android-tv.apk",
-          "size": 66541223
+          "file": "downloads/tv-pc-0.8.0/NUVIO-MAX-android-tv.apk",
+          "size": 66417654
         },
         {
           "device": "mac",
           "label": "Download",
-          "file": "downloads/tv-pc-0.7.0/NUVIO-MAX-macos.dmg",
-          "size": 62576228
+          "file": "downloads/tv-pc-0.8.0/NUVIO-MAX-macos.dmg",
+          "size": 62491495
         },
         {
           "device": "windows",
           "label": "Portable folder",
-          "file": "downloads/tv-pc-0.7.0/NUVIO-MAX-windows-portable.zip",
-          "size": 65254556
+          "file": "downloads/tv-pc-0.8.0/NUVIO-MAX-windows-portable.zip",
+          "size": 65232929
         },
         {
           "device": "linux",
           "label": "Download",
-          "file": "downloads/tv-pc-0.7.0/NUVIO-MAX-x86_64.AppImage",
-          "size": 41953784
+          "file": "downloads/tv-pc-0.8.0/NUVIO-MAX-x86_64.AppImage",
+          "size": 41945592
         }
       ],
       "problems": [
@@ -446,13 +446,14 @@
         "Friends has only been tried against a test service, not with real friends or the phone app.",
         "Nuvio accounts: the real server gives the apps a sign-in code, but nobody has finished signing in with these apps yet.",
         "Debrid services, ratings, Jellyfin and Plex have only been tried against test servers. Emby hasn't been tried at all.",
-        "Android TV: the app is signed with a test key. It should install over versions 0.3.0 to 0.6.0.",
+        "Android TV: the app is signed with a test key. It should install over versions 0.3.0 to 0.7.0.",
         "Linux: needs a recent system, such as Ubuntu 24.04 or newer (glibc 2.39).",
         "Mac: needs macOS 11 or newer, on Apple silicon or Intel. The app isn't signed by Apple, so the first time macOS refuses to open it. Then go to System Settings, Privacy & Security, and choose Open Anyway. It has shown video on test Macs only in a small window, because those have no graphics chip, and it hasn't been tried on a real Mac.",
         "The Cloud tab has only been tried with pretend TorBox, Premiumize and Real-Debrid accounts, not with real ones.",
+        "Moving wallpapers have been seen on Linux and on a TV emulator, not yet on a Mac, a Windows PC or a real TV.",
         "Trakt isn't there yet."
       ],
-      "source": "downloads/tv-pc-0.7.0/NUVIO-MAX-tv-pc-0.7.0-source.zip"
+      "source": "downloads/tv-pc-0.8.0/NUVIO-MAX-tv-pc-0.8.0-source.zip"
     },
     {
       "id": "phone",

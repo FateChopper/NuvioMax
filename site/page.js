@@ -162,10 +162,17 @@ document.querySelector(`[data-device=${yours}]`)?.classList.add('yours')
 const megabytes = size => element('small', { textContent: `${Math.round(size / 1e6)} MB` })
 const filesFor = device => builds.flatMap(build => build.files).filter(file => file.device === device)
 
+// Noon keeps the day the same in every time zone.
+const day = date => new Date(`${date}T12:00`).toLocaleDateString('en', { day: 'numeric', month: 'short', year: 'numeric' })
+
 const showDownloads = progress => {
   for (const [device, state] of Object.entries(progress)) {
     const cell = document.querySelector(`[data-device=${device}] .state`)
     const files = filesFor(device)
+    const about = cell.previousElementSibling
+    about.querySelector('.version')?.remove()
+    const build = builds.find(each => each.files.some(file => file.device === device))
+    if (build) about.append(element('p', { className: 'version', textContent: `Version ${build.name.split(' ')[2]}, ${day(build.date)}` }))
     cell.querySelectorAll('.get').forEach(old => old.remove())
     cell.querySelector('.progress').hidden = files.length > 0
     cell.querySelector('.progress').textContent = state
@@ -200,10 +207,8 @@ const showNews = () => {
   const area = $('#news')
   area.hidden = !entries.length
   area.querySelector('ol').replaceChildren(...entries.map(({ date, text, link }) => {
-    // Noon keeps the day the same in every time zone.
-    const day = new Date(`${date}T12:00`).toLocaleDateString('en', { day: 'numeric', month: 'short', year: 'numeric' })
     return element('li', {},
-      element('time', { dateTime: date, textContent: day }),
+      element('time', { dateTime: date, textContent: day(date) }),
       link ? element('a', { href: link, textContent: text }) : element('span', { textContent: text }))
   }))
 }

@@ -1,27 +1,27 @@
 {
   "schema": 1,
-  "version": "0.7.0",
-  "notes": "See and play what your TorBox, Premiumize and Real-Debrid accounts hold, in the library. Save streams that are not ready to your cloud.",
+  "version": "0.8.0",
+  "notes": "Moving wallpapers behind the screens. The next episode and similar films are only offered during the credits. Several fixes.",
   "files": {
     "android-tv": {
-      "file": "downloads/tv-pc-0.7.0/NUVIO-MAX-android-tv.apk",
-      "size": 66541223,
-      "sha256": "f7ea07d8e102baf127edcfdc812f375d009a893ee92ff2e5390c3ec851aeb2af"
+      "file": "downloads/tv-pc-0.8.0/NUVIO-MAX-android-tv.apk",
+      "size": 66417654,
+      "sha256": "6247454f2dffa72845a4f71dacd3e4ed965068affa23ee477479f7a42ce4d22b"
     },
     "windows": {
-      "file": "downloads/tv-pc-0.7.0/NUVIO-MAX-windows-setup.exe",
-      "size": 48011526,
-      "sha256": "3f8778be548206584253eb3dabe7b8a889ce69ca7cdf88575b5f031b2f671369"
+      "file": "downloads/tv-pc-0.8.0/NUVIO-MAX-windows-setup.exe",
+      "size": 48005203,
+      "sha256": "f8c298149f69ff626aeb501f229ddcdbd1a54e3a1cd61ed5088bef5d53e37779"
     },
     "linux": {
-      "file": "downloads/tv-pc-0.7.0/NUVIO-MAX-x86_64.AppImage",
-      "size": 41953784,
-      "sha256": "0d6c805f17df5e66cdbfce7894470e9551fb9b2d62f6e48b98639688082b95d8"
+      "file": "downloads/tv-pc-0.8.0/NUVIO-MAX-x86_64.AppImage",
+      "size": 41945592,
+      "sha256": "b8da0b230fbbf2b84eb69cce2d7617a5487fcaf60faff80d0b376f189935b564"
     },
     "macos": {
-      "file": "downloads/tv-pc-0.7.0/NUVIO-MAX-macos.dmg",
-      "size": 62576228,
-      "sha256": "d425c7167247d3c0282dfbd73444e18e8150410c9221b1e511ccbdae8be3046d"
+      "file": "downloads/tv-pc-0.8.0/NUVIO-MAX-macos.dmg",
+      "size": 62491495,
+      "sha256": "a20529b310fd5cab1411276c7341e666ab4f266643ec35fc03177d2ea96799da"
     }
   }
 }
