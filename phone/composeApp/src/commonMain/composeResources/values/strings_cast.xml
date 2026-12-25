@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cast_title">Play on a TV</string>
+    <string name="cast_searching">Looking for TVs</string>
+    <string name="cast_hint">Your phone and TV need to be on the same Wi-Fi. Works with Chromecast, Google TV and TVs with Google Cast.</string>
+    <string name="cast_connecting">Connecting to %1$s</string>
+    <string name="cast_playing_on">Playing on %1$s</string>
+    <string name="cast_stop">Play on this phone</string>
+    <string name="cast_volume">TV volume</string>
+    <string name="cast_problem_unreachable">Could not reach the TV. It plays on your phone again.</string>
+    <string name="cast_problem_cannot_play">The TV can\'t play this file. Try another source.</string>
+</resources>
