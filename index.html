@@ -2,129 +2,145 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- Remove this line for the public launch, so search engines may list the site. -->
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#54406f">
+<meta name="theme-color" content="#070719">
 <title>NUVIO MAX</title>
 <meta name="description" content="One app for the films and series you watch, on mobile, Android TV and PC.">
 <meta property="og:title" content="NUVIO MAX">
 <meta property="og:description" content="One app for the films and series you watch, on mobile, Android TV and PC.">
-<meta property="og:image" content="https://fatechopper.github.io/NuvioMax/site/share.jpg">
+<meta property="og:image" content="https://fatechopper.github.io/NuvioMax/site/share.jpg?3">
 <link rel="icon" href="site/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="site/touch-icon.png">
 <link rel="preload" href="site/fonts/geologica.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="site/style.css">
-<script src="site/glass.js" defer></script>
-<script src="site/page.js" defer></script>
+<link rel="modulepreload" href="site/scene.js">
+<link rel="stylesheet" href="site/style.css?3">
+<script src="site/motion.js?3" type="module"></script>
+<script src="site/page.js?3" type="module"></script>
 </head>
 <body>
-<header class="hero" id="hero">
-  <img class="hero-art" id="art" src="site/hero.webp" alt="" fetchpriority="high">
-  <h1><img id="wordmark" src="site/wordmark.svg" alt="NUVIO MAX" width="10811" height="1448"></h1>
-  <img class="hero-glass" id="still" src="site/logo-glass.webp" alt="">
-  <canvas id="glass" aria-hidden="true"></canvas>
+<canvas id="scene" aria-hidden="true"></canvas>
+
+<header class="hero" id="top" data-scene="dawn">
+  <h1 id="name"><img src="site/wordmark.svg" alt="NUVIO MAX" width="10811" height="1448"></h1>
+  <img class="still" src="site/logo-glass.webp" alt="" width="640" height="720">
   <div class="hero-copy">
     <p>One app for the films and series you watch, on mobile, Android TV and PC.</p>
-    <a class="button" href="#devices">See where it runs</a>
+    <div class="hero-go">
+      <a class="button" id="go" href="#devices">Download</a>
+      <a class="plain" id="others" href="#devices" hidden>Other devices</a>
+    </div>
   </div>
 </header>
 
 <main>
-<section class="trailer">
-  <h2>Watch the trailer</h2>
-  <video controls playsinline preload="none" poster="site/trailer.jpg?2" width="1280" height="720" src="site/trailer.mp4?2" aria-label="NUVIO MAX trailer, one minute eleven seconds"></video>
-  <p>These are concept scenes, so some features and designs may change before release. The theme designs are our own, and the companies didn’t make or approve them. NUVIO MAX is not affiliated with YouTube. Films by the <a href="https://studio.blender.org/films/">Blender Foundation</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY</a>: Sintel, Tears of Steel, Big Buck Bunny, Cosmos Laundromat, Spring, Sprite Fright, Charge and Coffee Run. Songs and artists are made up.</p>
+<section class="stage" id="screens" data-scene="night" aria-labelledby="stage-title">
+  <div class="stage-view">
+    <h2 id="stage-title">Every screen you own</h2>
+    <div class="set" aria-hidden="true">
+      <div class="device tv"><img src="site/tv.webp" width="1920" height="1080" alt=""></div>
+      <div class="device laptop"><img src="site/computer.webp" width="1600" height="1000" alt=""><i></i></div>
+      <div class="device phone"><img src="site/themes/liquid-glass-home.webp" width="640" height="1422" alt=""></div>
+    </div>
+    <ul class="captions">
+      <li><h3>Mobile</h3><p>Menus sit close to your thumb.</p></li>
+      <li><h3>Android TV</h3><p>Everything works from the remote.</p></li>
+      <li><h3>PC</h3><p>One app for Linux, Windows and Mac.</p></li>
+    </ul>
+  </div>
 </section>
 
-<section class="screens">
-  <h2>Mobile, Android TV and PC</h2>
-  <div class="pair">
-    <figure>
-      <img class="phone" src="site/phone.webp" width="640" height="1422" alt="Home on a phone">
-      <figcaption><h3>Mobile</h3><p>Menus sit close to your thumb.</p></figcaption>
-    </figure>
-    <figure>
-      <img class="tv" src="site/tv.webp" width="1920" height="1080" alt="Home on a TV, with one poster picked out by the remote">
-      <figcaption><h3>Android TV</h3><p>Everything works from the remote. Long add-on links can be sent from your phone.</p></figcaption>
-    </figure>
+<section class="themes" id="themes" aria-labelledby="themes-title">
+  <h2 id="themes-title">Pick a theme and the whole app changes</h2>
+  <div class="rail" id="rail" tabindex="-1"></div>
+  <div class="themes-about" aria-live="polite">
+    <p class="theme-name" id="theme-name">Wii U</p>
+    <p id="about"></p>
   </div>
-  <div class="pair second">
-    <figure>
-      <img class="computer" src="site/computer.webp" width="1600" height="1000" alt="A series page with its episodes on a PC">
-      <figcaption><h3>PC</h3><p>One app for Linux, Windows and Mac. Use the mouse, the keyboard or both.</p></figcaption>
-    </figure>
-    <figure class="extra">
-      <div class="stand-shot" role="img" aria-label="The player on a half-open foldable: the film fills the upper half, the controls fill the lower half">
-        <img src="site/player-top.webp" width="1400" height="651" alt="">
-        <img src="site/player-bottom.webp" width="1400" height="651" alt="">
+  <fieldset id="choices">
+    <legend class="sr">Theme</legend>
+  </fieldset>
+  <p class="note">Tap the phone to see its settings. Every profile keeps its own theme, and themes come to mobile first. They are our own take on apps and consoles we like, drawn from scratch. The companies behind those names didn’t make or approve them.</p>
+</section>
+
+<section class="trailer" id="trailer" data-scene="night" aria-labelledby="trailer-title">
+  <h2 id="trailer-title">See it move</h2>
+  <div class="film" id="film">
+    <video playsinline controls preload="none" poster="site/trailer.jpg?2" width="1280" height="720" src="site/trailer.mp4?2" aria-label="NUVIO MAX trailer, one minute eleven seconds"></video>
+    <button id="play" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.6v12.8a1 1 0 0 0 1.5.87l10.6-6.4a1 1 0 0 0 0-1.74L9.5 4.73A1 1 0 0 0 8 5.6z"/></svg>Play the trailer</button>
+  </div>
+  <p class="note">These are concept scenes, so some features and designs may change before release. The theme designs are our own, and the companies didn’t make or approve them. NUVIO MAX is not affiliated with YouTube. Films by the <a href="https://studio.blender.org/films/">Blender Foundation</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY</a>: Sintel, Tears of Steel, Big Buck Bunny, Cosmos Laundromat, Spring, Sprite Fright, Charge and Coffee Run. Songs and artists are made up.</p>
+</section>
+
+<section class="does" id="does" data-scene="ember" aria-labelledby="does-title">
+  <h2 id="does-title">More than a place to press play</h2>
+  <div class="follow">
+    <div class="follow-phone" aria-hidden="true">
+      <div class="device phone">
+        <img src="site/collections-home.webp" width="540" height="1199" alt="">
+        <img src="site/collections-arrange.webp" width="540" height="1199" loading="lazy" alt="">
+        <img src="site/livetv.webp" width="640" height="1422" loading="lazy" alt="">
       </div>
-      <figcaption><p>Got a foldable? Stand it half open and the controls move below the film.</p></figcaption>
-    </figure>
+    </div>
+    <div class="steps">
+      <article><h3>Browse by mood</h3><p>Collections gather films by genre, mood, decade or season, so you can start from how you feel instead of a title.</p></article>
+      <article><h3>Drag it into your order</h3><p>Hold a tile and move it. Home keeps the order you chose.</p></article>
+      <article><h3>Bring your channels</h3><p>Add your own M3U playlist and its channels get their own Live TV page, with what’s on now.</p></article>
+    </div>
+  </div>
+
+  <div class="wide sharper">
+    <div class="device tv"><img src="site/upscaled.webp" width="1280" height="720" loading="lazy" alt="A film scene playing with AI upscaling"></div>
+    <div><h3>Old films, sharper</h3><p>AI upscaling cleans up low-resolution films and anime while you watch, on devices quick enough to do it live.</p></div>
+  </div>
+
+  <div class="wide ask">
+    <div><h3>Describe it, find it</h3><p>A small private AI inside the app searches by description. You download it once, when you turn this on, and what you type stays on your device.</p></div>
+    <div class="ask-demo" id="ask" aria-hidden="true">
+      <p class="field glass"><svg viewBox="0 0 24 24"><path d="M10.5 4a6.5 6.5 0 1 0 4 11.6l4.7 4.7 1.4-1.4-4.7-4.7A6.5 6.5 0 0 0 10.5 4zm0 2a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9z"/></svg><span id="typed">something calm for a rainy night</span></p>
+      <div class="found">
+        <figure><img src="site/art-harbor.webp" width="640" height="360" loading="lazy" alt=""><figcaption>Paper Harbor</figcaption></figure>
+        <figure><img src="site/art-lanterns.webp" width="640" height="360" loading="lazy" alt=""><figcaption>Lanterns Over Vell</figcaption></figure>
+        <figure><img src="site/art-undertow.webp" width="640" height="360" loading="lazy" alt=""><figcaption>Undertow Signal</figcaption></figure>
+      </div>
+    </div>
+  </div>
+
+  <div class="wide together">
+    <div class="two">
+      <div class="device phone"><img src="site/friends.webp" width="640" height="1422" loading="lazy" alt="The Friends page, with what friends are watching"></div>
+      <div class="device phone"><img src="site/party.webp" width="640" height="1422" loading="lazy" alt="A watch party with its code and the friends you can invite"></div>
+    </div>
+    <div><h3>Watch with friends</h3><p>See what friends are watching, get ideas from it and invite them to a watch party. Sharing stays off until you turn it on.</p></div>
+  </div>
+
+  <div class="wide half">
+    <div><h3>Got a foldable?</h3><p>Stand it half open and the controls move below the film.</p></div>
+    <div class="stand" role="img" aria-label="The player on a half-open foldable: the film fills the upper half, the controls fill the lower half">
+      <img src="site/player-top.webp" width="1400" height="651" loading="lazy" alt=""><img src="site/player-bottom.webp" width="1400" height="651" loading="lazy" alt="">
+    </div>
   </div>
 </section>
 
-<section class="themes" id="themes">
-  <div class="themes-copy">
-    <h2>Pick a theme and the whole app changes</h2>
-    <p>Layout, menus, type and corners change along with the colours. Every profile keeps its own. Themes come to mobile first.</p>
-    <fieldset>
-      <legend class="sr">Theme</legend>
-      <label><input type="radio" name="theme" value="plaza" checked><span>Wii U</span></label>
-    </fieldset>
-    <p class="about" id="about" aria-live="polite">Titles gather in a sunny plaza above pages of glossy tiles. There is a night version too.</p>
-    <p class="note">The themes are our own take on apps and consoles we like, drawn from scratch. The companies behind those names didn’t make or approve them.</p>
-  </div>
-  <div class="phones">
-    <img class="shot" id="shot-home" src="site/themes/plaza-home.webp" width="640" height="1422" alt="Home in the Wii U theme">
-    <img class="shot" id="shot-settings" src="site/themes/plaza-settings.webp" width="640" height="1422" alt="Settings in the Wii U theme">
-  </div>
-</section>
-
-<section class="more">
-  <div class="phones">
-    <img class="shot" src="site/collections-home.webp" width="540" height="1199" loading="lazy" alt="Home with rows of genre and mood collections, each drawn as a poster">
-    <img class="shot" src="site/collections-arrange.webp" width="540" height="1199" loading="lazy" alt="Dragging the genre tiles into a new order">
-  </div>
-  <div>
-    <h2>Being built into the first version</h2>
-    <p>Most of these reach mobile first.</p>
-    <dl>
-      <dt>Watch with friends</dt>
-      <dd>See what friends are watching, get ideas from it and invite them to a watch party. Sharing stays off until you turn it on.</dd>
-      <dt>Collections</dt>
-      <dd>Browse by genre, mood, decade or season, and drag the tiles into the order you like.</dd>
-      <dt>Live TV</dt>
-      <dd>Add your own M3U playlist and its channels get their own page.</dd>
-      <dt>Sharper video</dt>
-      <dd>AI upscaling cleans up low-resolution films and anime on devices quick enough to do it live.</dd>
-      <dt>Search by description</dt>
-      <dd>Type “something calm for a rainy night”. A small private AI inside the app finds it. You download it once, when you turn this on.</dd>
-    </dl>
-  </div>
-</section>
-
-<section class="devices" id="devices">
-  <h2>Where it runs</h2>
-  <p>Every new build appears here as soon as it’s made, for you to try early. Some will have problems, and the known ones are listed below.</p>
-  <table>
-    <thead class="sr"><tr><th scope="col">Device</th><th scope="col">What you’ll need</th><th scope="col">Progress</th></tr></thead>
-    <tbody>
-      <tr data-device="mobile"><th scope="row">Mobile</th><td>An Android phone. Foldables work too</td><td><span class="progress">In the works</span></td></tr>
-      <tr data-device="tv"><th scope="row">Android TV</th><td>Android TV 8 or newer</td><td><span class="progress">In the works</span></td></tr>
-      <tr data-device="linux"><th scope="row">PC with Linux</th><td>A recent 64-bit system</td><td><span class="progress">In the works</span></td></tr>
-      <tr data-device="windows"><th scope="row">PC with Windows</th><td>Installer or portable folder</td><td><span class="progress">In the works</span></td></tr>
-      <tr data-device="mac"><th scope="row">Mac</th><td>Apple silicon or Intel</td><td><span class="progress">In the works</span></td></tr>
-    </tbody>
-  </table>
-  <div class="builds" id="builds" hidden></div>
-  <div class="news" id="news" hidden>
-    <h3>What’s new</h3>
-    <ol></ol>
-  </div>
-  <div class="bring">
-    <h3>You bring what you watch</h3>
-    <p>NUVIO MAX comes without films, series, channels or add-ons. You connect your own. The titles in these pictures are invented, and the films in the trailer are free to share.</p>
+<section class="devices" id="devices" data-scene="deep" aria-labelledby="devices-title">
+  <h2 id="devices-title">Get NUVIO MAX</h2>
+  <p class="lead">Every new build appears here as soon as it’s made, for you to try early. Some will have problems, and the known ones are listed below.</p>
+  <ul class="gets">
+    <li data-device="mobile"><div><h3>Mobile</h3><p>An Android phone. Foldables work too</p></div><div class="state"><span class="progress">In the works</span></div></li>
+    <li data-device="tv"><div><h3>Android TV</h3><p>Android TV 8 or newer</p></div><div class="state"><span class="progress">In the works</span></div></li>
+    <li data-device="windows"><div><h3>Windows</h3><p>Installer or portable folder</p></div><div class="state"><span class="progress">In the works</span></div></li>
+    <li data-device="linux"><div><h3>Linux</h3><p>A recent 64-bit system</p></div><div class="state"><span class="progress">In the works</span></div></li>
+    <li data-device="mac"><div><h3>Mac</h3><p>Apple silicon or Intel</p></div><div class="state"><span class="progress">In the works</span></div></li>
+  </ul>
+  <noscript><p>The buttons need JavaScript. You can also take the files from the <a href="https://github.com/FateChopper/NuvioMax/tree/main/downloads">downloads folder</a>.</p></noscript>
+  <div class="after">
+    <div id="builds" hidden></div>
+    <div>
+      <div id="news" hidden><h3>What’s new</h3><ol></ol></div>
+      <h3>You bring what you watch</h3>
+      <p>NUVIO MAX comes without films, series, channels or add-ons. You connect your own. The titles in these pictures are invented, and the films in the trailer are free to share.</p>
+    </div>
   </div>
 </section>
 </main>
@@ -133,5 +149,15 @@
   <p>NUVIO MAX grew out of <a href="https://fatechopper.github.io/NuvioFold/">Nuvio Fold</a>, which is based on <a href="https://github.com/NuvioMedia/NuvioMobile">Nuvio Mobile</a> by NuvioMedia. It is an independent project, not made or endorsed by them.</p>
   <p>Free software under the <a href="https://github.com/FateChopper/NuvioMax/blob/main/LICENSE">GPL-3.0 licence</a>. <a href="https://github.com/FateChopper/NuvioMax">Source and credits on GitHub</a></p>
 </footer>
+
+<nav class="dock" id="dock" aria-label="Page">
+  <i class="bubble" aria-hidden="true"></i>
+  <a href="#top" aria-label="Top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.9v14.2a1.2 1.2 0 0 0 1.8 1l12-7.1a1.2 1.2 0 0 0 0-2l-12-7.1a1.2 1.2 0 0 0-1.8 1z"/></svg></a>
+  <a href="#screens"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16a1.5 1.5 0 0 1 1.5 1.5V9H20V6.5H4V16h9v1.5H4A1.5 1.5 0 0 1 2.5 16V6.5A1.5 1.5 0 0 1 4 5zm12.5 5.5h4A1.5 1.5 0 0 1 22 12v6.5a1.5 1.5 0 0 1-1.5 1.5h-4A1.5 1.5 0 0 1 15 18.5V12a1.5 1.5 0 0 1 1.5-1.5zm0 1.5v6.5h4V12z"/></svg><span>Screens</span></a>
+  <a href="#themes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 0 0 0 18c1.2 0 2-.9 2-2 0-.6-.2-1-.5-1.4-.3-.3-.5-.8-.5-1.3 0-1.1.9-2 2-2h2.3A3.7 3.7 0 0 0 21 10.6C21 6.3 17 3 12 3zM7.2 13a1.4 1.4 0 1 1 0-2.8 1.4 1.4 0 0 1 0 2.8zm2.5-4.2a1.4 1.4 0 1 1 0-2.8 1.4 1.4 0 0 1 0 2.8zm4.6 0a1.4 1.4 0 1 1 0-2.8 1.4 1.4 0 0 1 0 2.8zm2.6 3.2a1.4 1.4 0 1 1 0-2.8 1.4 1.4 0 0 1 0 2.8z"/></svg><span>Themes</span></a>
+  <a href="#trailer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 4.5h15A1.5 1.5 0 0 1 21 6v12a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18V6a1.5 1.5 0 0 1 1.5-1.5zm0 1.5v12h15V6zm5.2 2.7 5.3 3.3-5.3 3.3z"/></svg><span>Trailer</span></a>
+  <a href="#devices"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11.2 4h1.6v9.3l3.6-3.6 1.1 1.1L12 16.3l-5.5-5.5 1.1-1.1 3.6 3.6zM5 18.4h14V20H5z"/></svg><span>Get it</span></a>
+</nav>
+<svg class="sr" width="0" height="0" aria-hidden="true"><filter id="lens" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB"><feImage id="lens-map" result="map" preserveAspectRatio="none" x="0" y="0"/><feDisplacementMap in="SourceGraphic" in2="map" scale="46" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
 </body>
 </html>
