@@ -1,0 +1,126 @@
+package com.nuvio.app.features.media
+
+import kotlinx.serialization.Serializable
+
+/** The parts of the Media tab, in the order of its switch. */
+@Serializable
+internal enum class MediaSection { Music, YouTube, Streams, Audiobooks }
+
+@Serializable
+internal enum class AudioKind { Music, Book }
+
+/** One song or chapter. [url] is a web address, or a content address for a file on the phone. */
+@Serializable
+internal data class AudioTrack(
+    val id: String,
+    val title: String,
+    val artist: String = "",
+    val url: String,
+    val artworkUrl: String? = null,
+    /** 0 when unknown. */
+    val durationMs: Long = 0,
+)
+
+/** A concert, album or book. Its tracks are fetched when it is opened. */
+@Serializable
+internal data class AudioCollection(
+    val id: String,
+    val kind: AudioKind,
+    val title: String,
+    val creator: String = "",
+    val artworkUrl: String? = null,
+    /** 0 when unknown. */
+    val durationMs: Long = 0,
+)
+
+/** Songs in the order the user put them in, from any of the catalogues. */
+@Serializable
+internal data class Playlist(val id: String, val name: String, val tracks: List<AudioTrack>) {
+    val collection: AudioCollection
+        get() = AudioCollection(IdPrefix + id, AudioKind.Music, name, artworkUrl = tracks.firstNotNullOfOrNull { it.artworkUrl }, durationMs = tracks.sumOf { it.durationMs })
+
+    companion object {
+        const val IdPrefix = "playlist:"
+    }
+}
+
+/** What plays: [tracks] of [source], or loose songs when it is null. */
+internal data class AudioQueue(val tracks: List<AudioTrack>, val source: AudioCollection? = null) {
+    val kind: AudioKind get() = source?.kind ?: AudioKind.Music
+}
+
+/** How far a book was listened to. */
+@Serializable
+internal data class BookProgress(
+    val book: AudioCollection,
+    val chapter: Int,
+    val positionMs: Long,
+    val chapters: Int,
+    val updatedAtMs: Long,
+)
+
+/** A page of a [VideoSite] the user keeps: a video or a channel. */
+@Serializable
+internal data class SavedPage(val url: String, val title: String)
+
+/** All that a profile keeps in the Media tab, newest first. */
+@Serializable
+internal data class MediaLibrary(
+    val section: MediaSection = MediaSection.Music,
+    val songs: List<AudioTrack> = emptyList(),
+    val collections: List<AudioCollection> = emptyList(),
+    val books: List<BookProgress> = emptyList(),
+    val bookSpeed: Float = 1f,
+    val pages: List<SavedPage> = emptyList(),
+    val blockAds: Boolean = true,
+    val playlists: List<Playlist> = emptyList(),
+) {
+    fun hasSong(id: String): Boolean = songs.any { it.id == id }
+
+    fun hasCollection(id: String): Boolean = collections.any { it.id == id }
+
+    fun progressOf(bookId: String): BookProgress? = books.firstOrNull { it.book.id == bookId }
+
+    fun withProgress(progress: BookProgress): MediaLibrary =
+        copy(books = (listOf(progress) + books.filter { it.book.id != progress.book.id }).take(MaxBooks))
+
+    fun withoutProgress(bookId: String): MediaLibrary = copy(books = books.filter { it.book.id != bookId })
+
+    fun playlist(collectionId: String): Playlist? = playlists.firstOrNull { Playlist.IdPrefix + it.id == collectionId }
+
+    /** A song is in a playlist once. */
+    fun added(song: AudioTrack, playlistId: String): MediaLibrary =
+        withPlaylist(playlistId) { list -> if (list.tracks.any { it.id == song.id }) list else list.copy(tracks = list.tracks + song) }
+
+    fun removed(songId: String, playlistId: String): MediaLibrary =
+        withPlaylist(playlistId) { list -> list.copy(tracks = list.tracks.filter { it.id != songId }) }
+
+    private fun withPlaylist(id: String, change: (Playlist) -> Playlist) = copy(playlists = playlists.map { if (it.id == id) change(it) else it })
+
+    fun toggled(song: AudioTrack): MediaLibrary =
+        copy(songs = if (hasSong(song.id)) songs.filter { it.id != song.id } else listOf(song) + songs)
+
+    fun toggled(collection: AudioCollection): MediaLibrary = copy(
+        collections = if (hasCollection(collection.id)) collections.filter { it.id != collection.id } else listOf(collection) + collections,
+    )
+
+    fun toggled(page: SavedPage): MediaLibrary =
+        copy(pages = if (pages.any { it.url == page.url }) pages.filter { it.url != page.url } else listOf(page) + pages)
+}
+
+private const val MaxBooks = 50
+
+/** 3:05, or 1:02:03 from an hour on. */
+internal fun mediaTime(ms: Long): String {
+    val seconds = (ms / 1000).coerceAtLeast(0)
+    val hours = seconds / 3600
+    fun two(value: Long) = value.toString().padStart(2, '0')
+    return if (hours > 0) "$hours:${two(seconds / 60 % 60)}:${two(seconds % 60)}" else "${seconds / 60}:${two(seconds % 60)}"
+}
+
+/** Reads "3906.74", "65:06" and "1:12:14" as ms; 0 for anything else. */
+internal fun mediaDurationMs(text: String?): Long {
+    val parts = text?.trim()?.split(':')?.map { it.toDoubleOrNull() ?: return 0 } ?: return 0
+    if (parts.size > 3) return 0
+    return (parts.fold(0.0) { total, part -> total * 60 + part } * 1000).toLong().coerceAtLeast(0)
+}
