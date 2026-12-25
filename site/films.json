@@ -1,0 +1,337 @@
+[
+ {
+  "name": "Dune: Part Two",
+  "year": "2024",
+  "type": "movie",
+  "genres": [
+   "Science fiction",
+   "Adventure"
+  ],
+  "minutes": 167,
+  "poster": "/6izwz7rsy95ARzTR3poZ8H6c5pp.jpg",
+  "backdrop": "/xOMo8BRK7PfcJv9JCnx7s5hj0PX.jpg",
+  "trailer": "_YUzQa_1RCE",
+  "channel": "Warner Bros."
+ },
+ {
+  "name": "Avatar: Fire and Ash",
+  "year": "2025",
+  "type": "movie",
+  "genres": [
+   "Science fiction",
+   "Adventure"
+  ],
+  "minutes": 198,
+  "poster": "/bRBeSHfGHwkEpImlhxPmOcUsaeg.jpg",
+  "backdrop": "/sdZSjtGUTSN8B3al5o0f2WoQfQQ.jpg",
+  "trailer": "nb_fFj_0rq8",
+  "channel": "Avatar"
+ },
+ {
+  "name": "F1",
+  "year": "2025",
+  "type": "movie",
+  "genres": [
+   "Action",
+   "Drama"
+  ],
+  "minutes": 156,
+  "poster": "/vqBmyAj0Xm9LnS1xe1MSlMAJyHq.jpg",
+  "backdrop": "/ZtcGMc204JsNqfjS9lU6udRgpo.jpg",
+  "trailer": "8yh9BPUBbbQ",
+  "channel": "Warner Bros."
+ },
+ {
+  "name": "Blade Runner 2049",
+  "year": "2017",
+  "type": "movie",
+  "genres": [
+   "Science fiction",
+   "Drama"
+  ],
+  "minutes": 164,
+  "poster": "/gajva2L0rPYkEWjzgFlBXCAVBE5.jpg",
+  "backdrop": "/uKbX1ha7KWyTecvpPpRCB3iFfj3.jpg",
+  "trailer": "geFtxCSz8xI",
+  "channel": "Warner Bros. Entertainment"
+ },
+ {
+  "name": "Furiosa: A Mad Max Saga",
+  "year": "2024",
+  "type": "movie",
+  "genres": [
+   "Action",
+   "Science fiction"
+  ],
+  "minutes": 149,
+  "poster": "/iADOJ8Zymht2JPMoy3R7xceZprc.jpg",
+  "backdrop": "/raph7qjAGTMXaIjVxt6ZDSXRzUr.jpg",
+  "trailer": "XJMuhwVlca4",
+  "channel": "Warner Bros."
+ },
+ {
+  "name": "The Boy and the Heron",
+  "year": "2023",
+  "type": "movie",
+  "genres": [
+   "Animation",
+   "Adventure"
+  ],
+  "minutes": 124,
+  "poster": "/f4oZTcfGrVTXKTWg157AwikXqmP.jpg",
+  "backdrop": "/75nSb1fbWooipwcSU5bUttiOriI.jpg",
+  "trailer": "t5khm-VjEu4",
+  "channel": "GKIDS Films"
+ },
+ {
+  "name": "Ballerina",
+  "year": "2025",
+  "type": "movie",
+  "genres": [
+   "Action",
+   "Thriller"
+  ],
+  "minutes": 125,
+  "poster": "/2VUmvqsHb6cEtdfscEA6fqqVzLg.jpg",
+  "backdrop": "/1yktYsxkmUtUFTUnCAUaqG6FEiz.jpg",
+  "trailer": "0FSwsrFpkbw",
+  "channel": "Lionsgate Movies"
+ },
+ {
+  "name": "Alien: Earth",
+  "year": "2025",
+  "type": "series",
+  "genres": [
+   "Science fiction",
+   "Drama"
+  ],
+  "seasons": 1,
+  "poster": "/yueXS3q8BtoWekcHOATFHicLl3e.jpg",
+  "backdrop": "/biIBy2LPOOtGCgUYOls3dUEWU3v.jpg",
+  "trailer": "ZbsiKjVAV28",
+  "channel": "FX Networks"
+ },
+ {
+  "name": "Barbie",
+  "year": "2023",
+  "type": "movie",
+  "genres": [
+   "Comedy",
+   "Adventure"
+  ],
+  "minutes": 114,
+  "poster": "/iuFNMS8U5cb6xfzi51Dbkovj7vM.jpg",
+  "backdrop": "/3N5QNUqS76GFYNoEayfkkJyAyTN.jpg",
+  "trailer": "pBk4NYhWNMM",
+  "channel": "Warner Bros."
+ },
+ {
+  "name": "Beetlejuice Beetlejuice",
+  "year": "2024",
+  "type": "movie",
+  "genres": [
+   "Comedy",
+   "Fantasy"
+  ],
+  "minutes": 105,
+  "poster": "/kKgQzkUCnQmeTPkyIwHly2t6ZFI.jpg",
+  "backdrop": "/kF8ljC7Y4p1UsmKBi2LxelZpqw.jpg",
+  "trailer": "As-vKW4ZboU",
+  "channel": "Warner Bros."
+ },
+ {
+  "name": "Black Panther: Wakanda Forever",
+  "year": "2022",
+  "type": "movie",
+  "genres": [
+   "Action",
+   "Adventure"
+  ],
+  "minutes": 162,
+  "poster": "/sv1xJUazXeYqALzczSZ3O6nkH75.jpg",
+  "backdrop": "/xDMIl84Qo5Tsu62c9DGWhmPI67A.jpg",
+  "trailer": "iFUV2MMlj4w",
+  "channel": "Dolby"
+ },
+ {
+  "name": "Elio",
+  "year": "2025",
+  "type": "movie",
+  "genres": [
+   "Family",
+   "Comedy"
+  ],
+  "minutes": 98,
+  "poster": "/7z8jDiTZZco9moIKpTUImFtTy7o.jpg",
+  "backdrop": "/ukPu5xYOBAnh5H46uK4aQOirW2b.jpg",
+  "trailer": "ETVi5_cnnaE",
+  "channel": "Pixar"
+ },
+ {
+  "name": "The Conjuring: Last Rites",
+  "year": "2025",
+  "type": "movie",
+  "genres": [
+   "Horror"
+  ],
+  "minutes": 136,
+  "poster": "/byWgphT74ClOVa8EOGzYDkl8DVL.jpg",
+  "backdrop": "/tcBX2dtkNozZ0uDLVaxXrE6rqyN.jpg",
+  "trailer": "bMgfsdYoEEo",
+  "channel": "Warner Bros."
+ },
+ {
+  "name": "Avatar: The Way of Water",
+  "year": "2022",
+  "type": "movie",
+  "genres": [
+   "Action",
+   "Adventure"
+  ],
+  "minutes": 192,
+  "poster": "/t6HIqrRAclMCA60NsSmeqe9RmNV.jpg",
+  "backdrop": "/cd8YDn7M0lfaHhZdU6MvCDxPalP.jpg",
+  "trailer": "a6VVrAZUnsc",
+  "channel": "IMAX"
+ },
+ {
+  "name": "Black Mirror",
+  "year": "2011",
+  "type": "series",
+  "genres": [
+   "Science fiction",
+   "Drama"
+  ],
+  "seasons": 7,
+  "poster": "/seN6rRfN0I6n8iDXjlSMk1QjNcq.jpg",
+  "backdrop": "/dg3OindVAGZBjlT3xYKqIAdukPL.jpg",
+  "trailer": "1iqra1ojEvM",
+  "channel": "Netflix"
+ },
+ {
+  "name": "Dungeons & Dragons: Honor Among Thieves",
+  "year": "2023",
+  "type": "movie",
+  "genres": [
+   "Adventure",
+   "Fantasy"
+  ],
+  "minutes": 134,
+  "poster": "/v7UF7ypAqjsFZFdjksjQ7IUpXdn.jpg",
+  "backdrop": "/AdBXP8e6K3FYdDrMx3Wr6WZqCYF.jpg",
+  "trailer": "wWCVxPWFcP8",
+  "channel": "Dolby"
+ },
+ {
+  "name": "Final Destination Bloodlines",
+  "year": "2025",
+  "type": "movie",
+  "genres": [
+   "Horror",
+   "Mystery"
+  ],
+  "minutes": 110,
+  "poster": "/6WxhEvFsauuACfv8HyoVX6mZKFj.jpg",
+  "backdrop": "/uIpJPDNFoeX0TVml9smPrs9KUVx.jpg",
+  "trailer": "UWMzKXsY9A4",
+  "channel": "Warner Bros."
+ },
+ {
+  "name": "The Bride!",
+  "year": "2026",
+  "type": "movie",
+  "genres": [
+   "Science fiction",
+   "Horror"
+  ],
+  "minutes": 126,
+  "poster": "/vu1cbpWza1F0OSUTqVMlJYcNgC2.jpg",
+  "backdrop": "/pMlCbasyAqBLV18CLEkDm07VKtn.jpg",
+  "trailer": "IhgcUArO3Uo",
+  "channel": "Warner Bros."
+ },
+ {
+  "name": "Adolescence",
+  "year": "2025",
+  "type": "series",
+  "genres": [
+   "Drama",
+   "Crime"
+  ],
+  "seasons": 1,
+  "poster": "/20i4nShZZg1g1VFHSB8xpaYM4r7.jpg",
+  "backdrop": "/llZodlkVKRkTdUsiRxvn8h80hhx.jpg",
+  "trailer": "Wk5OxqtpBR4",
+  "channel": "Netflix"
+ },
+ {
+  "name": "Aquaman and the Lost Kingdom",
+  "year": "2023",
+  "type": "movie",
+  "genres": [
+   "Action",
+   "Adventure"
+  ],
+  "minutes": 124,
+  "poster": "/7lTnXOy0iNtBAdRP3TZvaKJ77F6.jpg",
+  "backdrop": "/7S0bXv3BqCuPfImKRf5kkmBVYZR.jpg",
+  "trailer": "UGc5Tzz19UY",
+  "channel": "Warner Bros."
+ },
+ {
+  "name": "Companion",
+  "year": "2025",
+  "type": "movie",
+  "genres": [
+   "Horror",
+   "Science fiction"
+  ],
+  "minutes": 97,
+  "poster": "/oCoTgC3UyWGfyQ9thE10ulWR7bn.jpg",
+  "backdrop": "/qA6MHDGDY0LyutjLUgFJRbPXLpW.jpg",
+  "trailer": "Qr_kX0D3DNA",
+  "channel": "Warner Bros."
+ },
+ {
+  "name": "Ballad of a Small Player",
+  "year": "2025",
+  "type": "movie",
+  "genres": [
+   "Crime",
+   "Drama"
+  ],
+  "minutes": 101,
+  "poster": "/yiXpXNiBWENaSJmdKfoT5DU0bL4.jpg",
+  "backdrop": "/cc48kfehVAkgG73BsPcFLMoxa8h.jpg",
+  "trailer": "z1B5W55TFyo",
+  "channel": "Netflix"
+ },
+ {
+  "name": "The Flash",
+  "year": "2023",
+  "type": "movie",
+  "genres": [
+   "Action",
+   "Science fiction"
+  ],
+  "minutes": 144,
+  "poster": "/rktDFPbfHfUbArZ6OOOKsXcv0Bm.jpg",
+  "backdrop": "/yF1eOkaYvwiORauRCPWznV9xVvi.jpg",
+  "trailer": "hebWYacbdvc",
+  "channel": "Warner Bros."
+ },
+ {
+  "name": "Den of Thieves 2: Pantera",
+  "year": "2025",
+  "type": "movie",
+  "genres": [
+   "Action",
+   "Crime"
+  ],
+  "minutes": 144,
+  "poster": "/rxcyxxarD17xMliStDEhM6y2AYQ.jpg",
+  "backdrop": "/aXLxxKVZA37sntSQwOyUEwA48a9.jpg",
+  "trailer": "1kmjAnvFw3I",
+  "channel": "Lionsgate Movies"
+ }
+]

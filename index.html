@@ -15,9 +15,11 @@
 <link rel="apple-touch-icon" href="site/touch-icon.png">
 <link rel="preload" href="site/fonts/geologica.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="modulepreload" href="site/scene.js">
-<link rel="stylesheet" href="site/style.css?3">
+<link rel="stylesheet" href="site/style.css?4">
 <script src="site/motion.js?3" type="module"></script>
 <script src="site/page.js?4" type="module"></script>
+<script src="site/films.js" type="module"></script>
+<link rel="preconnect" href="https://image.tmdb.org">
 </head>
 <body>
 <canvas id="scene" aria-hidden="true"></canvas>
@@ -73,6 +75,24 @@
   <p class="note">These are concept scenes, so some features and designs may change before release. The theme designs are our own, and the companies didn’t make or approve them. NUVIO MAX is not affiliated with YouTube. Films by the <a href="https://studio.blender.org/films/">Blender Foundation</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY</a>: Sintel, Tears of Steel, Big Buck Bunny, Cosmos Laundromat, Spring, Sprite Fright, Charge and Coffee Run. Songs and artists are made up.</p>
 </section>
 
+<section class="tonight" id="tonight" data-scene="deep" aria-labelledby="tonight-title" hidden>
+  <div class="wall" id="wall" aria-hidden="true"></div>
+  <h2 id="tonight-title">What’s on tonight?</h2>
+  <div class="player" id="player"></div>
+  <div class="tonight-about">
+    <div aria-live="polite">
+      <h3 id="tonight-name">Dune: Part Two</h3>
+      <p id="tonight-facts"></p>
+    </div>
+    <div class="tonight-go">
+      <button class="button" id="tonight-play" type="button">Play the trailer</button>
+      <button class="button" id="tonight-close" type="button" hidden>Close the trailer</button>
+      <a class="plain" id="tonight-credit" href="https://www.youtube.com/watch?v=_YUzQa_1RCE">Official trailer on YouTube</a>
+    </div>
+  </div>
+  <ul class="posters" id="posters" aria-label="Films and series"></ul>
+</section>
+
 <section class="does" id="does" data-scene="ember" aria-labelledby="does-title">
   <h2 id="does-title">More than a place to press play</h2>
   <div class="follow">
@@ -100,17 +120,17 @@
     <div class="ask-demo" id="ask" aria-hidden="true">
       <p class="field glass"><svg viewBox="0 0 24 24"><path d="M10.5 4a6.5 6.5 0 1 0 4 11.6l4.7 4.7 1.4-1.4-4.7-4.7A6.5 6.5 0 0 0 10.5 4zm0 2a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9z"/></svg><span id="typed">something calm for a rainy night</span></p>
       <div class="found">
-        <figure><img src="site/art-harbor.webp" width="640" height="360" loading="lazy" alt=""><figcaption>Paper Harbor</figcaption></figure>
-        <figure><img src="site/art-lanterns.webp" width="640" height="360" loading="lazy" alt=""><figcaption>Lanterns Over Vell</figcaption></figure>
-        <figure><img src="site/art-undertow.webp" width="640" height="360" loading="lazy" alt=""><figcaption>Undertow Signal</figcaption></figure>
+        <figure><img src="https://image.tmdb.org/t/p/w780/j2ZvLJyz163MlmBFsoaDYOwxgws.jpg" srcset="https://image.tmdb.org/t/p/w780/j2ZvLJyz163MlmBFsoaDYOwxgws.jpg 780w, https://image.tmdb.org/t/p/w1280/j2ZvLJyz163MlmBFsoaDYOwxgws.jpg 1280w" sizes="(max-width:760px) 30vw, 19vw" width="640" height="360" loading="lazy" alt=""><figcaption>Castle in the Sky</figcaption></figure>
+        <figure><img src="https://image.tmdb.org/t/p/w780/5ZoFGrFCKP0QrcfVwOIHiAwunBg.jpg" srcset="https://image.tmdb.org/t/p/w780/5ZoFGrFCKP0QrcfVwOIHiAwunBg.jpg 780w, https://image.tmdb.org/t/p/w1280/5ZoFGrFCKP0QrcfVwOIHiAwunBg.jpg 1280w" sizes="(max-width:760px) 30vw, 19vw" width="640" height="360" loading="lazy" alt=""><figcaption>About Time</figcaption></figure>
+        <figure><img src="https://image.tmdb.org/t/p/w780/jXZ2tyJl44yKvh22I6ooQwU5rFM.jpg" srcset="https://image.tmdb.org/t/p/w780/jXZ2tyJl44yKvh22I6ooQwU5rFM.jpg 780w, https://image.tmdb.org/t/p/w1280/jXZ2tyJl44yKvh22I6ooQwU5rFM.jpg 1280w" sizes="(max-width:760px) 30vw, 19vw" width="640" height="360" loading="lazy" alt=""><figcaption>Breakfast at Tiffany’s</figcaption></figure>
       </div>
     </div>
   </div>
 
   <div class="wide together">
     <div class="two">
-      <div class="device phone"><img src="site/friends.webp" width="640" height="1422" loading="lazy" alt="The Friends page, with what friends are watching"></div>
-      <div class="device phone"><img src="site/party.webp" width="640" height="1422" loading="lazy" alt="A watch party with its code and the friends you can invite"></div>
+      <div class="device phone"><img src="site/friends.webp?2" srcset="site/friends.webp?2 640w, site/friends-full.webp?2 1440w" sizes="(max-width:760px) 44vw, 310px" width="640" height="1422" loading="lazy" alt="The Friends page, with what friends are watching"></div>
+      <div class="device phone"><img src="site/party.webp?2" srcset="site/party.webp?2 640w, site/party-full.webp?2 1440w" sizes="(max-width:760px) 44vw, 310px" width="640" height="1422" loading="lazy" alt="A watch party with its code and the friends you can invite"></div>
     </div>
     <div><h3>Watch with friends</h3><p>See what friends are watching, get ideas from it and invite them to a watch party. Sharing stays off until you turn it on.</p></div>
   </div>
@@ -139,7 +159,7 @@
     <div>
       <div id="news" hidden><h3>What’s new</h3><ol></ol></div>
       <h3>You bring what you watch</h3>
-      <p>NUVIO MAX comes without films, series, channels or add-ons. You connect your own. The titles in these pictures are invented, and the films in the trailer are free to share.</p>
+      <p>NUVIO MAX comes without films, series, channels or add-ons. You connect your own. The posters and trailers on this page belong to their studios.</p>
     </div>
   </div>
 </section>
@@ -147,6 +167,7 @@
 
 <footer>
   <p>NUVIO MAX grew out of <a href="https://fatechopper.github.io/NuvioFold/">Nuvio Fold</a>, which is based on <a href="https://github.com/NuvioMedia/NuvioMobile">Nuvio Mobile</a> by NuvioMedia. It is an independent project, not made or endorsed by them.</p>
+  <p>Posters, pictures and film details come from <a href="https://www.themoviedb.org/">TMDB</a>. This product uses the TMDB API but is not endorsed or certified by TMDB. Trailers play from the studios’ own YouTube channels. All of them belong to their owners, who have no part in NUVIO MAX.</p>
   <p>Free software under the <a href="https://github.com/FateChopper/NuvioMax/blob/main/LICENSE">GPL-3.0 licence</a>. <a href="https://github.com/FateChopper/NuvioMax">Source and credits on GitHub</a></p>
 </footer>
 
