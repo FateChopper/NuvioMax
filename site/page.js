@@ -17,7 +17,7 @@ const element = (tag, props, ...children) => {
 
 // ---- Themes
 
-const picture = (theme, page) => `site/themes/${theme.id}-${page}.webp${theme.version ? `?${theme.version}` : ''}`
+const picture = (theme, page, full = '') => `site/themes/${theme.id}-${page}${full}.webp?${theme.version}`
 
 const wear = theme => {
   if (current === theme.id) return
@@ -136,7 +136,7 @@ const showThemes = () => {
     element('input', { type: 'radio', name: 'theme', value: id }), element('span', { textContent: name }))))
   rail.replaceChildren(...themes.map(theme => {
     const shot = page => element('span', { className: 'device phone' },
-      element('img', { loading: 'lazy', decoding: 'async', width: 640, height: 1422, src: picture(theme, page), alt: `${page === 'home' ? 'Home' : 'Settings'} in the ${theme.name} theme` }))
+      element('img', { loading: 'lazy', decoding: 'async', width: 640, height: 1422, sizes: '(max-width:760px) 60vw, 330px', srcset: `${picture(theme, page)} 640w, ${picture(theme, page, '-full')} 1440w`, alt: `${page === 'home' ? 'Home' : 'Settings'} in the ${theme.name} theme` }))
     // The names below do the same for a keyboard, so the phones stay out of its way.
     return element('button', { type: 'button', tabIndex: -1 }, element('span', { className: 'flip' }, shot('home'), shot('settings')))
   }))
