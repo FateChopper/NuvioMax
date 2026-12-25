@@ -1,22 +1,22 @@
 {
   "schema": 1,
-  "version": "0.3.0",
-  "notes": "Live TV, downloads, your own theme, Jellyfin, Emby and Plex, a calendar of new episodes, and a fix for light that got too bright.",
+  "version": "0.4.0",
+  "notes": "Watching together, a TV guide with a timeline, TorBox, Premiumize and Real-Debrid, more ratings, and downloads of torrents.",
   "files": {
     "android-tv": {
-      "file": "downloads/tv-pc-0.3.0/NUVIO-MAX-android-tv.apk",
-      "size": 60178329,
-      "sha256": "59ab616bd5bfa245e99bde2e7091c23793037146aadb88cd5c22dd5cf75c32f4"
+      "file": "downloads/tv-pc-0.4.0/NUVIO-MAX-android-tv.apk",
+      "size": 63236177,
+      "sha256": "739b648d031881f2316974dd979df61105f8acb142d00be4a7997a3de11b73f8"
     },
     "windows": {
-      "file": "downloads/tv-pc-0.3.0/NUVIO-MAX-windows-setup.exe",
-      "size": 47074506,
-      "sha256": "17dcb5477e03e346cd8a938fbace74f87a9e871b1213f05d839d96a4106f8dc4"
+      "file": "downloads/tv-pc-0.4.0/NUVIO-MAX-windows-setup.exe",
+      "size": 47513314,
+      "sha256": "61c9e621ac90a77de7e75600978d30a4fd9b8ff70ec670b42998999c76c9e635"
     },
     "linux": {
-      "file": "downloads/tv-pc-0.3.0/NUVIO-MAX-x86_64.AppImage",
-      "size": 40770040,
-      "sha256": "a6958b31fd353626e10fabbcd054861cca95c381eb383a0cfae2f8de7bff76d4"
+      "file": "downloads/tv-pc-0.4.0/NUVIO-MAX-x86_64.AppImage",
+      "size": 41306616,
+      "sha256": "b4c76d486049280dda4cc58612baf6b3c9f2b984f4af1f94a975d8eace4ab80c"
     }
   }
 }
