@@ -1,22 +1,22 @@
 {
   "schema": 1,
-  "version": "0.5.0",
-  "notes": "Friends as in the phone app, a watch history with a chart, a recap for series after a long break, and a page that picks something to watch.",
+  "version": "0.6.0",
+  "notes": "Sort and search the list of streams, back up your settings, library and history to a file, and see a similar film suggested during the credits.",
   "files": {
     "android-tv": {
-      "file": "downloads/tv-pc-0.5.0/NUVIO-MAX-android-tv.apk",
-      "size": 66021139,
-      "sha256": "0d572c6853e80e34c6752de5953a4fe8487853f9fed4550e284de94f4d071eed"
+      "file": "downloads/tv-pc-0.6.0/NUVIO-MAX-android-tv.apk",
+      "size": 66326707,
+      "sha256": "dccd3ff953cd2fc8e5297f75327e44f5df4d025a555651f44c88630382fe8923"
     },
     "windows": {
-      "file": "downloads/tv-pc-0.5.0/NUVIO-MAX-windows-setup.exe",
-      "size": 47866367,
-      "sha256": "ce697d69edd71b6baeb3145791a82743cd9d3b49832efdf41f6b4c518938a7b9"
+      "file": "downloads/tv-pc-0.6.0/NUVIO-MAX-windows-setup.exe",
+      "size": 47957706,
+      "sha256": "7b690cac206a5a16b79a618620d8794f8fb75613a99cde305a67ce663c69e73b"
     },
     "linux": {
-      "file": "downloads/tv-pc-0.5.0/NUVIO-MAX-x86_64.AppImage",
-      "size": 41769464,
-      "sha256": "d6232c8f80a06261bd77c05e2c220e81f045bda367e4019d9ac8291b88ab55ae"
+      "file": "downloads/tv-pc-0.6.0/NUVIO-MAX-x86_64.AppImage",
+      "size": 41867768,
+      "sha256": "6229cdbcaa92501dec0f1a808bd3b0546a665efcc3d7c1ddec68c9cf15f69b99"
     }
   }
 }

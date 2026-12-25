@@ -386,7 +386,7 @@
   "news": [
     {
       "date": "2026-12-25",
-      "text": "Android TV, Windows and Linux get friends, a watch history with a chart, a recap when you come back to a series, and a page that picks something to watch."
+      "text": "Android TV, Windows and Linux can sort and search the list of streams, back up your settings, library and history to a file, and suggest a similar film during the credits."
     },
     {
       "date": "2026-12-25",
@@ -400,32 +400,32 @@
   "builds": [
     {
       "id": "tv-pc",
-      "name": "NUVIO MAX 0.5.0 for Android TV, Windows and Linux",
+      "name": "NUVIO MAX 0.6.0 for Android TV, Windows and Linux",
       "date": "2026-12-25",
       "files": [
         {
           "device": "windows",
           "label": "Download installer",
-          "file": "downloads/tv-pc-0.5.0/NUVIO-MAX-windows-setup.exe",
-          "size": 47866367
+          "file": "downloads/tv-pc-0.6.0/NUVIO-MAX-windows-setup.exe",
+          "size": 47957706
         },
         {
           "device": "tv",
           "label": "Download",
-          "file": "downloads/tv-pc-0.5.0/NUVIO-MAX-android-tv.apk",
-          "size": 66021139
+          "file": "downloads/tv-pc-0.6.0/NUVIO-MAX-android-tv.apk",
+          "size": 66326707
         },
         {
           "device": "windows",
           "label": "Portable folder",
-          "file": "downloads/tv-pc-0.5.0/NUVIO-MAX-windows-portable.zip",
-          "size": 65054862
+          "file": "downloads/tv-pc-0.6.0/NUVIO-MAX-windows-portable.zip",
+          "size": 65181345
         },
         {
           "device": "linux",
           "label": "Download",
-          "file": "downloads/tv-pc-0.5.0/NUVIO-MAX-x86_64.AppImage",
-          "size": 41769464
+          "file": "downloads/tv-pc-0.6.0/NUVIO-MAX-x86_64.AppImage",
+          "size": 41867768
         }
       ],
       "problems": [
@@ -433,13 +433,14 @@
         "It hasn't been tried on a real TV or Windows PC yet. It has run on test machines and a TV emulator only.",
         "Watching together has been tried between two computers and with a test friend, but not yet through Nuvio's real servers or with the phone app.",
         "Friends has only been tried against a test service, not with real friends or the phone app.",
-        "Nuvio accounts, debrid services, ratings, Jellyfin, Emby and Plex have only been tried against test servers. Emby hasn't been tried at all.",
-        "Android TV: the app is signed with a test key. It should install over versions 0.3.0 and 0.4.0.",
+        "Nuvio accounts: the real server gives the apps a sign-in code, but nobody has finished signing in with these apps yet.",
+        "Debrid services, ratings, Jellyfin and Plex have only been tried against test servers. Emby hasn't been tried at all.",
+        "Android TV: the app is signed with a test key. It should install over versions 0.3.0 to 0.5.0.",
         "Linux: needs a recent system, such as Ubuntu 24.04 or newer (glibc 2.39).",
-        "Mac is still version 0.1.1.",
+        "Mac is still version 0.1.1. Its 0.6.0 is being tried and follows when it shows video there.",
         "Trakt isn't there yet."
       ],
-      "source": "downloads/tv-pc-0.5.0/NUVIO-MAX-tv-pc-0.5.0-source.zip"
+      "source": "downloads/tv-pc-0.6.0/NUVIO-MAX-tv-pc-0.6.0-source.zip"
     },
     {
       "id": "tv-pc",
