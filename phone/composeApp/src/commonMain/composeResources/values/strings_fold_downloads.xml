@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="fold_dl_title">Download</string>
+    <string name="fold_dl_more_like_this">Download more episodes like this</string>
+    <string name="fold_dl_quality">Picture quality</string>
+    <string name="fold_dl_quality_best">Best there is</string>
+    <string name="fold_dl_quality_hint">A smaller size takes less space. Nuvio picks the source for you.</string>
+    <string name="fold_dl_same_source">Same source as you picked</string>
+    <string name="fold_dl_select_all">All</string>
+    <string name="fold_dl_select_unwatched">Unwatched</string>
+    <string name="fold_dl_select_none">None</string>
+    <string name="fold_dl_here">Downloaded</string>
+    <string name="fold_dl_waiting">Waiting for its turn</string>
+    <string name="fold_dl_searching">Looking for a source</string>
+    <string name="fold_dl_not_found">No source found at this quality</string>
+    <string name="fold_dl_not_out">No episode is out yet.</string>
+    <string name="fold_dl_empty">Open a film or show and choose Download to watch it offline.</string>
+    <string name="fold_dl_section_next">Up next</string>
+    <string name="fold_dl_remove_all">Remove all</string>
+    <string name="fold_dl_remove">Remove</string>
+    <string name="fold_dl_start_film">Download film</string>
+    <string name="fold_dl_already">Already downloading</string>
+    <plurals name="fold_dl_start_episodes">
+        <item quantity="one">Download %1$d episode</item>
+        <item quantity="other">Download %1$d episodes</item>
+    </plurals>
+    <plurals name="fold_dl_added">
+        <item quantity="one">Added to your downloads</item>
+        <item quantity="other">%1$d added to your downloads</item>
+    </plurals>
+</resources>
