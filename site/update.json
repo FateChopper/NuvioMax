@@ -3,13 +3,13 @@
   "builds": [
     {
       "app": "com.nuviomax.mobile",
-      "version": "1.0.0-beta.8",
-      "code": 308,
+      "version": "1.0.0-beta.9",
+      "code": 309,
       "abi": "arm64-v8a",
-      "file": "NuvioMax-1.0.0-beta.8-arm64-v8a.apk",
-      "size": 86035136,
-      "sha256": "2508b92ab2ec164f4b69b629ab3087b84fd4b2e65c7948d498ec2ab6ee6f6ce8",
-      "notes": "Home fills itself, posters from BTTTR, songs, podcasts and radio in Music, volume normalization, the NUVIO logo in liquid glass while loading, videos that start sooner, and lighter wallpapers."
+      "file": "NuvioMax-1.0.0-beta.9-arm64-v8a.apk",
+      "size": 86300921,
+      "sha256": "b519b202b2980de6d9875ac1663026220defef1b3cbaba8da1bb9aaa9ae25eaa",
+      "notes": "The same version as the TV and computer apps, a new pause screen, wide films that fill the screen, subtitles translated on the phone, playback that repairs itself, and a new music player."
     }
   ]
 }
