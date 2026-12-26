@@ -1,27 +1,28 @@
 {
   "schema": 1,
-  "version": "0.9.0",
-  "notes": "Volume normalization for quiet and loud scenes, smooth motion for films, and night mode's sound fixed on Mac. Both new switches are in Settings.",
+  "version": "1.0.0",
+  "name": "1.0.0-beta.9",
+  "notes": "Music, podcasts and radio, subtitles translated into your language, Trakt and Simkl, a pause scene, and a Home that fills itself.",
   "files": {
     "android-tv": {
-      "file": "downloads/tv-pc-0.9.0/NUVIO-MAX-android-tv.apk",
-      "size": 66435194,
-      "sha256": "d5d0f0450f489c4c460335007e1b64089189cceaf41f7feb064f47a006ac096b"
+      "file": "downloads/tv-pc-1.0.0-beta.9/NUVIO-MAX-android-tv.apk",
+      "size": 80183726,
+      "sha256": "ab02d4644d9a1b5c97b986d9e158f82e04a2c99d761b52b6b581d81ea2bf2fa0"
     },
     "windows": {
-      "file": "downloads/tv-pc-0.9.0/NUVIO-MAX-windows-setup.exe",
-      "size": 47998253,
-      "sha256": "192b6bb6ea5318c520ae38a385424a69e32d5db34ed004642d443c6e99d26ab0"
+      "file": "downloads/tv-pc-1.0.0-beta.9/NUVIO-MAX-windows-setup.exe",
+      "size": 50201898,
+      "sha256": "14bf2b7b90f335146ea282bb357e341d3f309b29211e777462cfe21cdb32d314"
     },
     "linux": {
-      "file": "downloads/tv-pc-0.9.0/NUVIO-MAX-x86_64.AppImage",
-      "size": 41941496,
-      "sha256": "2493223ceaac68d9c304c8b6df9fd10632d4f26853dd9a326e8e0b69b348c691"
+      "file": "downloads/tv-pc-1.0.0-beta.9/NUVIO-MAX-x86_64.AppImage",
+      "size": 44198392,
+      "sha256": "f7301d6662d8e85d0ee482e967a02fe70cbbba5279e58e94adf085ca3b70a72b"
     },
     "macos": {
-      "file": "downloads/tv-pc-0.9.0/NUVIO-MAX-macos.dmg",
-      "size": 62560411,
-      "sha256": "0a59da801b0f75be2f1d12eaf3cc340f49575bf074ec7c46ea0b725c33b31b49"
+      "file": "downloads/tv-pc-1.0.0-beta.9/NUVIO-MAX-macos.dmg",
+      "size": 67812864,
+      "sha256": "73fbd01851e1b7d48e6fe694487e219d5c2aec8b807ca74142f3d526f83cc8e7"
     }
   }
 }
