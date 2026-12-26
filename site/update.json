@@ -3,13 +3,13 @@
   "builds": [
     {
       "app": "com.nuviomax.mobile",
-      "version": "1.0.0-beta.10",
-      "code": 310,
+      "version": "1.0.0-beta.11",
+      "code": 311,
       "abi": "arm64-v8a",
-      "file": "NuvioMax-1.0.0-beta.10-arm64-v8a.apk",
-      "size": 86325497,
-      "sha256": "2f73bf6477767110bed005d8439ab96a72338d89702cc6db5b331d78b543909e",
-      "notes": "The same version as the TV and computer apps again, real pictures for the collections, pages that use the whole screen, silent previews on Home, colors that follow the title in front of you, and a smoother start of scrolling."
+      "file": "NuvioMax-1.0.0-beta.11-arm64-v8a.apk",
+      "size": 86444588,
+      "sha256": "82e1163f8569bc3d6cc52f7e079a6a407f8ce56d85fdc4c933af48191d77d5ec",
+      "notes": "A player and buttons that move and click under your finger, a calmer Home with softer light, Maximum AI upscaling, smooth motion up to your own number, lyrics for music, and sound mixed for what you have connected."
     }
   ]
 }

@@ -386,11 +386,7 @@
   "news": [
     {
       "date": "2026-12-26",
-      "text": "The mobile app uses your whole screen, shows real pictures on the collections and plays silent trailers on Home. Backgrounds take their colors from the title in front of you."
-    },
-    {
-      "date": "2026-12-26",
-      "text": "Android TV, Windows, Mac and Linux start without waiting, let artwork reach every edge and show real pictures on the collections. On computers there is no window frame, and touchscreens work."
+      "text": "Every app has new player controls, buttons that answer your touch and lyrics that follow the song. AI upscaling has a Maximum setting, and smooth motion can go up to 60, 120, 240 or your own number of pictures a second."
     },
     {
       "date": "2026-12-25",
@@ -405,71 +401,74 @@
   "builds": [
     {
       "id": "phone",
-      "name": "NUVIO MAX 1.0.0-beta.10 for mobile",
+      "name": "NUVIO MAX 1.0.0-beta.11 for mobile",
       "date": "2026-12-26",
       "files": [
         {
           "device": "mobile",
           "label": "Download",
-          "file": "downloads/phone-1.0.0-beta.10/NuvioMax-1.0.0-beta.10-arm64-v8a.apk",
-          "size": 86325497
+          "file": "downloads/phone-1.0.0-beta.11/NuvioMax-1.0.0-beta.11-arm64-v8a.apk",
+          "size": 86444588
         }
       ],
       "problems": [
         "If you have an earlier beta, the app offers this version by itself, or install it by hand over the old one. Your settings and downloads stay.",
         "This is a test build. It was checked on simulated screens, including both OnePlus Open sizes, and on a virtual Android phone, but it has not been on a real phone. Smoothness at 120 Hz has not been measured on a device.",
-        "On the virtual phone these worked with this version: the first run, Home, a silent trailer preview on Home and playing an episode with the ExoPlayer player. The previews were tried with a direct trailer, not with one from YouTube. \"Use the whole screen\" was tried on simulated screens only.",
-        "On a slow connection the banner on Home can move on before its preview begins. The next version waits for it.",
-        "The mpv player was not tried on the virtual phone with this version. In it only add-on subtitles can be translated.",
+        "On the virtual phone these worked with this version: the first start, making a profile, Home, a series page, the list of sources, and playing an episode in the ExoPlayer player with Maximum upscaling and smooth motion switched on. That phone has no graphics chip, so nothing can be said about how smooth they are.",
+        "Once, the list of sources took almost two minutes to come on the virtual phone. It took 1 to 4 seconds in the next tries, and the cause wasn't found.",
+        "With upscaling or smooth motion on, the player starts a second time when it knows the video's size, so the first picture can come a little later.",
+        "The \"Maximum\" upscaling and smooth motion need a fast graphics chip. They have not been judged on a real phone. Both together are the heaviest thing the app can do. If the phone can't keep up, it lowers them one step at a time.",
+        "Smooth motion is off until you turn it on. It is made for the ExoPlayer player and for videos up to 1080p without HDR.",
+        "Surround sound sent to a TV or receiver over a cable has not been tried with a real receiver.",
+        "The clicks you feel in buttons depend on the phone's motor and have not been felt on a real phone.",
+        "Lyrics come from the free service LRCLIB, and songs of the charts can come as sound from Audius. Both were tried with stand-ins only.",
         "Song charts, podcasts and BTTTR posters could not be loaded on the virtual phone, because it has no internet.",
         "Cast to TV has not been tried on a real TV yet. Leaving the player stops the TV, and the file's own subtitles and sound tracks can't be chosen there.",
-        "Smooth motion is off until you turn it on. It is made for videos up to 1080p without HDR and has not been tried on a real phone.",
+        "In the mpv player only add-on subtitles can be translated.",
         "Xtream and Stalker sign-ins, several live channels at once, the widget and programme reminders have not been tried with a real provider or phone.",
-        "Tent mode needs a phone that reports its hinge angle and keeps the cover screen on while half open. It has not been tried on a real foldable.",
-        "Fold to listen has not been tried on a real foldable, and looking up a word has not been tried against the real Wiktionary.",
-        "Songs from Eclipse addons were tried with test addons, not with every addon there is. YouTube, podcasts, radio stations and torrents have not been heard playing on a real phone.",
+        "Tent mode needs a phone that reports its hinge angle and keeps the cover screen on while half open. It and Fold to listen have not been tried on a real foldable.",
+        "YouTube, podcasts, radio stations and torrents have not been heard playing on a real phone.",
         "TorBox, Real-Debrid and Premiumize were tried with stand-in accounts, not with real ones.",
         "Playing a free audiobook or concert from the Internet Archive also adds it to your connected cloud account, once per title. The switch for that is in Media, under My cloud.",
-        "The live wallpapers need Android 13 or newer. Older phones keep the simple lines.",
         "Trakt sign-in needs your own Trakt keys.",
         "New texts are in English only."
       ],
-      "source": "downloads/phone-1.0.0-beta.10/NuvioMax-1.0.0-beta.10-source.zip"
+      "source": "downloads/phone-1.0.0-beta.11/NuvioMax-1.0.0-beta.11-source.zip"
     },
     {
       "id": "tv-pc",
-      "name": "NUVIO MAX 1.0.0-beta.10 for TV and PC",
+      "name": "NUVIO MAX 1.0.0-beta.11 for TV and PC",
       "date": "2026-12-26",
       "files": [
         {
           "device": "windows",
           "label": "Download installer",
-          "file": "downloads/tv-pc-1.0.0-beta.10/NUVIO-MAX-windows-setup.exe",
-          "size": 50491047
+          "file": "downloads/tv-pc-1.0.0-beta.11/NUVIO-MAX-windows-setup.exe",
+          "size": 50874344
         },
         {
           "device": "tv",
           "label": "Download",
-          "file": "downloads/tv-pc-1.0.0-beta.10/NUVIO-MAX-android-tv.apk",
-          "size": 81698412
+          "file": "downloads/tv-pc-1.0.0-beta.11/NUVIO-MAX-android-tv.apk",
+          "size": 83833665
         },
         {
           "device": "mac",
           "label": "Download",
-          "file": "downloads/tv-pc-1.0.0-beta.10/NUVIO-MAX-macos.dmg",
-          "size": 68671998
+          "file": "downloads/tv-pc-1.0.0-beta.11/NUVIO-MAX-macos.dmg",
+          "size": 70759456
         },
         {
           "device": "windows",
           "label": "Portable folder",
-          "file": "downloads/tv-pc-1.0.0-beta.10/NUVIO-MAX-windows-portable.zip",
-          "size": 68675968
+          "file": "downloads/tv-pc-1.0.0-beta.11/NUVIO-MAX-windows-portable.zip",
+          "size": 69247782
         },
         {
           "device": "linux",
           "label": "Download",
-          "file": "downloads/tv-pc-1.0.0-beta.10/NUVIO-MAX-x86_64.AppImage",
-          "size": 47454712
+          "file": "downloads/tv-pc-1.0.0-beta.11/NUVIO-MAX-x86_64.AppImage",
+          "size": 47933944
         }
       ],
       "problems": [
@@ -479,7 +478,7 @@
         "Friends has only been tried against a test service, not with real friends or the phone app.",
         "Nuvio accounts: the real server gives the apps a sign-in code, but nobody has finished signing in with these apps yet.",
         "Debrid services, ratings, Jellyfin and Plex have only been tried against test servers. Emby hasn't been tried at all.",
-        "Android TV: the app is signed with a test key. It should install over versions 0.3.0 to 1.0.0-beta.9.",
+        "Android TV: the app is signed with a test key. It should install over versions 0.3.0 to 1.0.0-beta.10.",
         "Linux: needs a recent system, such as Ubuntu 24.04 or newer (glibc 2.39).",
         "Mac: needs macOS 11 or newer, on Apple silicon or Intel. The app isn't signed by Apple, so the first time macOS refuses to open it. Then go to System Settings, Privacy & Security, and choose Open Anyway. It has shown video on test Macs only in a small window, because those have no graphics chip, and it hasn't been tried on a real Mac.",
         "The Cloud tab has only been tried with pretend TorBox, Premiumize and Real-Debrid accounts, not with real ones.",
@@ -489,9 +488,15 @@
         "Touchscreens have only been tried with a mouse standing in for the finger.",
         "Silent trailers behind Home come from YouTube and haven't been tried with a real trailer.",
         "Fire TV: the new wide logo hasn't been seen on a real Fire TV. Fire TV keeps the old logo until the old app is removed. Fire OS 7 or newer is needed.",
-        "Translated subtitles and moved subtitle files have been tried on Linux and on a TV emulator, not yet on Windows or a Mac."
+        "Translated subtitles and moved subtitle files have been tried on Linux and on a TV emulator, not yet on Windows or a Mac.",
+        "Lyrics come from the free service LRCLIB and have been tried on Linux with a pretend service, not yet on Android TV.",
+        "Maximum upscaling and smooth motion need a fast graphics chip. They have only been tried on test machines without one, where they were far too slow to judge. Start with a lower setting if a film stutters.",
+        "Surround sound sent to a receiver hasn't been tried with a real receiver.",
+        "Live TV logins in your Nuvio account have only been tried against a test server, not with a real account.",
+        "Android TV: subtitles can sit on top of the buttons while the player's bar is showing.",
+        "Mac: this file was built just before the last repair. While the app lines up subtitles by listening, a film may hitch for a moment. The next version mends that."
       ],
-      "source": "downloads/tv-pc-1.0.0-beta.10/NUVIO-MAX-tv-pc-1.0.0-beta.10-source.zip"
+      "source": "downloads/tv-pc-1.0.0-beta.11/NUVIO-MAX-tv-pc-1.0.0-beta.11-source.zip"
     }
   ]
 }
