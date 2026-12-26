@@ -1,28 +1,28 @@
 {
   "schema": 1,
   "version": "1.0.0",
-  "name": "1.0.0-beta.9",
-  "notes": "Music, podcasts and radio, subtitles translated into your language, Trakt and Simkl, a pause scene, and a Home that fills itself.",
+  "name": "1.0.0-beta.10",
+  "notes": "Home opens complete behind the logo, menus fade away, touchscreens, examples of every theme, real pictures on collections, backgrounds that follow you.",
   "files": {
     "android-tv": {
-      "file": "downloads/tv-pc-1.0.0-beta.9/NUVIO-MAX-android-tv.apk",
-      "size": 80183726,
-      "sha256": "ab02d4644d9a1b5c97b986d9e158f82e04a2c99d761b52b6b581d81ea2bf2fa0"
+      "file": "downloads/tv-pc-1.0.0-beta.10/NUVIO-MAX-android-tv.apk",
+      "size": 81698412,
+      "sha256": "6ac3486e61bb059d00daa132ea33685a2c51cae4799783f91f1b3810bc173936"
     },
     "windows": {
-      "file": "downloads/tv-pc-1.0.0-beta.9/NUVIO-MAX-windows-setup.exe",
-      "size": 50201898,
-      "sha256": "14bf2b7b90f335146ea282bb357e341d3f309b29211e777462cfe21cdb32d314"
+      "file": "downloads/tv-pc-1.0.0-beta.10/NUVIO-MAX-windows-setup.exe",
+      "size": 50491047,
+      "sha256": "e4a4bbfdfc932e2814f955031d362118d09cdcfae7c2dc3911f9f4de617f1854"
     },
     "linux": {
-      "file": "downloads/tv-pc-1.0.0-beta.9/NUVIO-MAX-x86_64.AppImage",
-      "size": 44198392,
-      "sha256": "f7301d6662d8e85d0ee482e967a02fe70cbbba5279e58e94adf085ca3b70a72b"
+      "file": "downloads/tv-pc-1.0.0-beta.10/NUVIO-MAX-x86_64.AppImage",
+      "size": 47454712,
+      "sha256": "0fc665008ef839133a277c5ea6662603a35b2f510f94d51633d8d6ae7f1357c0"
     },
     "macos": {
-      "file": "downloads/tv-pc-1.0.0-beta.9/NUVIO-MAX-macos.dmg",
-      "size": 67812864,
-      "sha256": "73fbd01851e1b7d48e6fe694487e219d5c2aec8b807ca74142f3d526f83cc8e7"
+      "file": "downloads/tv-pc-1.0.0-beta.10/NUVIO-MAX-macos.dmg",
+      "size": 68671998,
+      "sha256": "0fe600f879e155e7a1bf77db647328dd6c301f0261f60c30f97106ed80091f09"
     }
   }
 }
