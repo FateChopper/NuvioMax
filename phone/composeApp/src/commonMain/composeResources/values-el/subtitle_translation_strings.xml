@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="subtitle_translation_source">AI</string>
+    <string name="subtitle_translation_description">Μετάφραση σε αυτή τη συσκευή</string>
+    <string name="subtitle_translation_downloading">Λήψη της γλώσσας… %1$d%%</string>
+    <string name="subtitle_translation_downloading_toast">Ετοιμάζονται υπότιτλοι (%1$s). Την πρώτη φορά χρειάζεται λήψη.</string>
+    <string name="subtitle_translation_no_source">Αυτός ο τίτλος δεν έχει υπότιτλους που μπορούν να μεταφραστούν.</string>
+    <string name="subtitle_translation_no_download">Η λήψη της γλώσσας απέτυχε. Επιλέξτε την ξανά για νέα προσπάθεια.</string>
+    <string name="subtitle_translation_failed">Οι υπότιτλοι δεν μπόρεσαν να μεταφραστούν.</string>
+    <string name="subtitle_translation_setting_title">Μετάφραση υποτίτλων που λείπουν</string>
+    <string name="subtitle_translation_setting_description">Όταν ένας τίτλος δεν έχει υπότιτλους στη γλώσσα που προτιμάτε, μεταφράζονται άλλοι σε αυτή τη συσκευή. Κάθε γλώσσα είναι λήψη 15 έως 80 MB, μία φορά, και μόνο με Wi-Fi εκτός αν την επιλέξετε εσείς.</string>
+    <string name="licenses_attributions_translation_title">Μετάφραση υποτίτλων</string>
+    <string name="licenses_attributions_translation_body">Χρησιμοποιεί τα μοντέλα Firefox Translations (MPL-2.0, Mozilla), που λαμβάνονται από τη Mozilla όταν χρειαστεί μια γλώσσα.</string>
+    <string name="licenses_attributions_translation_license">MPL-2.0</string>
+</resources>
