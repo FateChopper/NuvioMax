@@ -1,0 +1,36 @@
+// The light the mark lets fall on what is around it. It is soft, so it is drawn small and stretched. Goes behind the mark.
+const float Turn = 6.2831853;
+
+// The light that reaches a place beside the mark: looks around it and gathers the colour of every part of the glass it sees.
+float3 spill(float2 p, float near) {
+    float3 sum = float3(0.0);
+    for (int i = 0; i < 28; i++) {
+        float a = float(i) * Turn / 28.0;
+        float2 ray = float2(cos(a), sin(a));
+        float t = max(near, 0.0);
+        float d = near;
+        for (int j = 0; j < 7; j++) {
+            if (d < 0.004 || t > 1.5) break;
+            d = outline(p + ray * t);
+            t += d;
+        }
+        if (d < 0.05 && t < 1.5) {
+            float fall = 1.0 - t / 1.5;
+            sum += behind(p + ray * (t + 0.10)) * fall * fall * sat(1.25 - d * 25.0);
+        }
+    }
+    return sum / 28.0;
+}
+
+half4 main(float2 pixel) {
+    float2 p = (pixel - uCenter) / uUnit;
+    float far = length(p);
+    float near = outline(p);
+    // Too far for its light, or under the mark.
+    if (far > 1.75 || near < -0.12) return half4(0.0);
+    float edge = 1.0 - smoothstep(0.75, 1.75, far);
+    float3 light = spill(p, near) * edge * edge * 1.15;
+    light = light / (1.0 + light * 0.6);
+    float3 shown = sqrt(clamp(light, 0.0, 1.0)) * mix(0.85, 0.55, uOnLight);
+    return half4(float4(shown, max(shown.r, max(shown.g, shown.b))));
+}
