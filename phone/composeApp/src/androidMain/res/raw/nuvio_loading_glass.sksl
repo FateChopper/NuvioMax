@@ -1,0 +1,186 @@
+// The mark itself, traced ray by ray. Transparent and premultiplied outside the glass.
+uniform float uTrace;     // 1 follows the rays through the glass, 0 paints it flat
+uniform float4 uOne;      // the drops where they are, with the radius last
+uniform float4 uTwo;
+uniform float3x3 uPose;   // how it leans
+
+// How strongly crown glass bends red, green and blue.
+const float3 Index = float3(1.470, 1.500, 1.540);
+
+float solid(float3 p) {
+    float d = shape(p.xy);
+    // Thicker towards the middle, like a lens.
+    float deep = 0.28 - 0.13 * smoothstep(-0.50, 0.02, d);
+    const float Round = 0.125;
+    float2 w = float2(d + Round, abs(p.z) - deep + Round);
+    float pane = min(max(w.x, w.y), 0.0) + length(max(w, 0.0)) - Round;
+    pane = join(pane, length(p - uOne.xyz) - uOne.w, 0.30);
+    return join(pane, length(p - uTwo.xyz) - uTwo.w, 0.24);
+}
+
+float3 normalAt(float3 p) {
+    const float2 e = float2(1.0, -1.0);
+    const float s = 0.012;
+    return normalize(e.xyy * solid(p + e.xyy * s) + e.yyx * solid(p + e.yyx * s) +
+        e.yxy * solid(p + e.yxy * s) + e.xxx * solid(p + e.xxx * s));
+}
+
+// The room it hangs in: a large soft lamp above to the left, a slim one to the right, and a dim sky.
+float3 room(float3 d) {
+    float3 c = float3(0.10, 0.13, 0.20) * (0.5 - 0.5 * d.y);
+    float2 key = float2(dot(d, float3(0.84, -0.54, 0.0)), dot(d, float3(-0.30, -0.47, -0.83)));
+    float front = smoothstep(0.35, 0.55, dot(d, normalize(float3(-0.45, -0.70, 0.55))));
+    c += float3(3.4, 3.5, 3.7) * front * (1.0 - smoothstep(0.28, 0.36, abs(key.x))) * (1.0 - smoothstep(0.22, 0.30, abs(key.y + 0.05)));
+    c += float3(1.5, 1.7, 2.2) * (1.0 - smoothstep(0.03, 0.08, abs(d.x - 0.80))) * (1.0 - smoothstep(0.35, 0.65, abs(d.y - 0.1)));
+    return c;
+}
+
+// Follows a ray from the outside; the last value is how far it went, or -1.
+float march(float3 from, float3 ray, float far) {
+    float t = 0.0;
+    for (int i = 0; i < 22; i++) {
+        float d = solid(from + ray * t);
+        if (d < 0.004) return t;
+        t += d * 0.95;
+        if (t > far) return -1.0;
+    }
+    return -1.0;
+}
+
+// How far a ray inside the glass gets before it meets the other side.
+float through(float3 from, float3 ray) {
+    float t = 0.03;
+    for (int i = 0; i < 18; i++) {
+        float d = -solid(from + ray * t);
+        if (d < 0.003) break;
+        t += max(d, 0.006);
+    }
+    return t;
+}
+
+// What a ray that left the glass at [p] meets: the light behind it, or the room.
+float3 met(float3 p, float3 ray) {
+    if (ray.z > -0.05) return room(ray) * 0.8 + behind(p.xy) * 0.35;
+    float2 at = p.xy + ray.xy * min((p.z + 0.62) / -ray.z, 1.6);
+    return behind(at);
+}
+
+// Whether a ray comes near a drop.
+bool meets(float3 p, float3 ray, float4 ball) {
+    float3 to = ball.xyz - p;
+    float3 off = to - ray * max(dot(to, ray), 0.0);
+    float reach = ball.w + 0.16;
+    return dot(off, off) < reach * reach;
+}
+
+float3 glass(float3 p, float3 ray, float3 n) {
+    float facing = sat(-dot(ray, n));
+    float bare = 1.0 - facing;
+    float mirror = 0.04 + 0.96 * bare * bare * bare * bare * bare;
+
+    // What the surface mirrors: the room, or another part of the glass where one is in the way.
+    float3 away = reflect(ray, n);
+    float3 seen = room(away);
+    // The pane alone can't mirror itself: a drop has to be near.
+    if (meets(p, away, uOne) || meets(p, away, uTwo)) {
+        float other = march(p + n * 0.03, away, 1.6);
+        if (other > 0.0) seen = behind((p + away * other).xy) * 0.9;
+    }
+
+    // Through the glass, with one more turn inside where the far wall sends the ray back.
+    float3 inner = refract(ray, n, 1.0 / Index.y);
+    float t = through(p, inner);
+    float3 q = p + inner * t;
+    float3 m = -normalAt(q);
+    float way = t;
+    float3 out_ = refract(inner, m, Index.y);
+    if (dot(out_, out_) < 0.5) {
+        inner = reflect(inner, m);
+        t = through(q, inner);
+        q += inner * t;
+        way += t;
+        m = -normalAt(q);
+    }
+    float3 c;
+    float3 leaves = refract(inner, m, Index.x);
+    c.r = met(q, dot(leaves, leaves) < 0.5 ? reflect(inner, m) : leaves).r;
+    leaves = refract(inner, m, Index.y);
+    c.g = met(q, dot(leaves, leaves) < 0.5 ? reflect(inner, m) : leaves).g;
+    leaves = refract(inner, m, Index.z);
+    c.b = met(q, dot(leaves, leaves) < 0.5 ? reflect(inner, m) : leaves).b;
+    // Long ways through the glass gather more of its colour.
+    c *= mix(float3(1.0), 0.55 + 0.75 * behind(q.xy), sat(way * 0.55));
+    return mix(c, seen, mirror) + seen * 0.05;
+}
+
+// The mark without rays: a rounded lip that bends the light behind it.
+float3 painted(float2 p, float d) {
+    const float2 s = float2(0.028, 0.0);
+    float2 n = normalize(float2(outline(p + s.xy) - outline(p - s.xy), outline(p + s.yx) - outline(p - s.yx)) + 1e-6);
+    float lip = 1.0 - sat(-d / 0.155);
+    float2 bend = n * lip * lip * 0.62;
+    float3 c = float3(behind(p - bend * 0.88).r, behind(p - bend).g, behind(p - bend * 1.14).b);
+    float facing = dot(n, float2(-0.5547, -0.8321));
+    c *= 1.0 - 0.42 * lip * sat(0.4 - facing * 0.6) * (1.0 - lip * 0.5);
+    c += c * lip * lip * lip * sat(-facing) * 1.1;
+    float width = max(0.0055, 0.9 / uUnit);
+    float hair = (d + width * 1.3) / width;
+    return c + exp(-hair * hair) * (0.16 + 0.95 * pow(sat(facing), 1.6) + 0.60 * pow(sat(-facing), 2.6));
+}
+
+// One ray from the eye. Premultiplied; the last value is the part of the pixel the glass fills.
+float4 traced(float2 p, float px) {
+    float3 ray = -uPose[2];
+    float3 from = uPose * float3(p, 1.0);
+    // Nothing of the glass is farther out than this.
+    float t = max((from.z - 0.36) / uPose[2].z, 0.0);
+    float nearest = 9.0;
+    float best = t;
+    for (int i = 0; i < 24; i++) {
+        float d = solid(from + ray * t);
+        if (d < nearest) { nearest = d; best = t; }
+        if (d < 0.0008 || t > 2.2) break;
+        t += d * 0.95;
+    }
+    // A ray that only just misses still counts for the part of the pixel the glass fills.
+    float cover = sat(1.0 - (nearest - 0.0008) / px);
+    if (cover <= 0.0) return float4(0.0);
+    float3 at = from + ray * best;
+    float3 n = normalAt(at);
+    // At the outline the ray grazes the glass; it must not start from behind it.
+    n = normalize(n - ray * max(dot(n, ray) + 0.06, 0.0));
+    float3 c = glass(at, ray, n);
+    c = c / (1.0 + max(c - 0.85, 0.0) * 0.7);
+    return float4(sqrt(clamp(c, 0.0, 1.0)), 1.0) * cover;
+}
+
+half4 main(float2 pixel) {
+    float2 p = (pixel - uCenter) / uUnit;
+    float px = 1.0 / uUnit;
+    float d = outline(p);
+    float4 mark = float4(0.0);
+    if (uTrace > 0.5) {
+        if (d > 0.05) return half4(0.0);
+        if (d < -0.15) {
+            mark = traced(p, px);
+        } else {
+            // The rim, where the glass is steep, is seen with four rays for each pixel, and what follows it with two.
+            float rays = d < -0.08 ? 2.0 : 4.0;
+            for (int i = 0; i < 4; i++) {
+                if (float(i) >= rays) break;
+                float2 at = i < 2 ? float2(0.125, 0.375) : float2(0.375, -0.125);
+                mark += traced(p + px * (i == 0 || i == 2 ? at : -at), px * 0.5) / rays;
+            }
+        }
+    } else {
+        float cover = clamp(0.5 - d * uUnit, 0.0, 1.0);
+        if (cover <= 0.0) return half4(0.0);
+        float3 c = painted(p, d);
+        c = c / (1.0 + max(c - 0.85, 0.0) * 0.7);
+        mark = float4(sqrt(clamp(c, 0.0, 1.0)), 1.0) * cover;
+    }
+    // A touch of noise, so the soft colours don't band.
+    float grain = fract(sin(dot(pixel, float2(12.9898, 78.233))) * 43758.5453);
+    mark.rgb = clamp(mark.rgb + (grain - 0.5) / 255.0 * mark.a, 0.0, 1.0);
+    return half4(mark);
+}
