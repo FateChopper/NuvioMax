@@ -385,6 +385,10 @@
   },
   "news": [
     {
+      "date": "2026-12-26",
+      "text": "The Windows and Linux app starts without waiting, fills the whole screen without a window frame and shows real pictures on the collections. It also works with a touchscreen."
+    },
+    {
       "date": "2026-12-25",
       "text": "24 films and series with their official 4K trailers",
       "link": "#tonight"
@@ -405,15 +409,54 @@
   "builds": [
     {
       "id": "tv-pc",
-      "name": "NUVIO MAX 1.0.0-beta.9 for TV and PC",
-      "date": "2026-12-25",
+      "name": "NUVIO MAX 1.0.0-beta.10 for Windows and Linux",
+      "date": "2026-12-26",
       "files": [
         {
           "device": "windows",
           "label": "Download installer",
-          "file": "downloads/tv-pc-1.0.0-beta.9/NUVIO-MAX-windows-setup.exe",
-          "size": 50201898
+          "file": "downloads/tv-pc-1.0.0-beta.10/NUVIO-MAX-windows-setup.exe",
+          "size": 50491047
         },
+        {
+          "device": "windows",
+          "label": "Portable folder",
+          "file": "downloads/tv-pc-1.0.0-beta.10/NUVIO-MAX-windows-portable.zip",
+          "size": 68675968
+        },
+        {
+          "device": "linux",
+          "label": "Download",
+          "file": "downloads/tv-pc-1.0.0-beta.10/NUVIO-MAX-x86_64.AppImage",
+          "size": 47454712
+        }
+      ],
+      "problems": [
+        "Windows will warn you that it doesn't know the app, because the file isn't signed by Microsoft.",
+        "It hasn't been tried on a real TV or Windows PC yet. It has run on test machines and a TV emulator only.",
+        "Watching together has been tried between two computers and with a test friend, but not yet through Nuvio's real servers or with the phone app.",
+        "Friends has only been tried against a test service, not with real friends or the phone app.",
+        "Nuvio accounts: the real server gives the apps a sign-in code, but nobody has finished signing in with these apps yet.",
+        "Debrid services, ratings, Jellyfin and Plex have only been tried against test servers. Emby hasn't been tried at all.",
+        "Android TV: the app is signed with a test key. It should install over versions 0.3.0 to 1.0.0-beta.9.",
+        "Linux: needs a recent system, such as Ubuntu 24.04 or newer (glibc 2.39).",
+        "Mac: needs macOS 11 or newer, on Apple silicon or Intel. The app isn't signed by Apple, so the first time macOS refuses to open it. Then go to System Settings, Privacy & Security, and choose Open Anyway. It has shown video on test Macs only in a small window, because those have no graphics chip, and it hasn't been tried on a real Mac.",
+        "The Cloud tab has only been tried with pretend TorBox, Premiumize and Real-Debrid accounts, not with real ones.",
+        "Moving wallpapers have been seen on Linux and on a TV emulator, not yet on a Mac, a Windows PC or a real TV.",
+        "Trakt and Simkl have only been tried against test services, not with real accounts.",
+        "Voice search hasn't been tried, because the TV emulator can't listen.",
+        "Touchscreens have only been tried with a mouse standing in for the finger.",
+        "Silent trailers behind Home come from YouTube and haven't been tried with a real trailer.",
+        "Fire TV: the new wide logo hasn't been seen on a real Fire TV. Fire TV keeps the old logo until the old app is removed. Fire OS 7 or newer is needed.",
+        "Translated subtitles and moved subtitle files have been tried on Linux and on a TV emulator, not yet on Windows or a Mac."
+      ],
+      "source": "downloads/tv-pc-1.0.0-beta.10/NUVIO-MAX-tv-pc-1.0.0-beta.10-source.zip"
+    },
+    {
+      "id": "tv-pc",
+      "name": "NUVIO MAX 1.0.0-beta.9 for Android TV and Mac",
+      "date": "2026-12-25",
+      "files": [
         {
           "device": "tv",
           "label": "Download",
@@ -425,18 +468,6 @@
           "label": "Download",
           "file": "downloads/tv-pc-1.0.0-beta.9/NUVIO-MAX-macos.dmg",
           "size": 67812864
-        },
-        {
-          "device": "windows",
-          "label": "Portable folder",
-          "file": "downloads/tv-pc-1.0.0-beta.9/NUVIO-MAX-windows-portable.zip",
-          "size": 68245711
-        },
-        {
-          "device": "linux",
-          "label": "Download",
-          "file": "downloads/tv-pc-1.0.0-beta.9/NUVIO-MAX-x86_64.AppImage",
-          "size": 44198392
         }
       ],
       "problems": [
@@ -447,7 +478,6 @@
         "Nuvio accounts: the real server gives the apps a sign-in code, but nobody has finished signing in with these apps yet.",
         "Debrid services, ratings, Jellyfin and Plex have only been tried against test servers. Emby hasn't been tried at all.",
         "Android TV: the app is signed with a test key. It should install over versions 0.3.0 to 0.9.0.",
-        "Linux: needs a recent system, such as Ubuntu 24.04 or newer (glibc 2.39).",
         "Mac: needs macOS 11 or newer, on Apple silicon or Intel. The app isn't signed by Apple, so the first time macOS refuses to open it. Then go to System Settings, Privacy & Security, and choose Open Anyway. It has shown video on test Macs only in a small window, because those have no graphics chip, and it hasn't been tried on a real Mac.",
         "The Cloud tab has only been tried with pretend TorBox, Premiumize and Real-Debrid accounts, not with real ones.",
         "Moving wallpapers have been seen on Linux and on a TV emulator, not yet on a Mac, a Windows PC or a real TV.",
