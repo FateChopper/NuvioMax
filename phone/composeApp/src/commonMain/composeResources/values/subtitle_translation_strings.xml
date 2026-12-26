@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="subtitle_translation_source">AI</string>
+    <string name="subtitle_translation_description">Translated on this device</string>
+    <string name="subtitle_translation_downloading">Downloading the language… %1$d%%</string>
+    <string name="subtitle_translation_downloading_toast">Getting %1$s subtitles ready. The first time takes a download.</string>
+    <string name="subtitle_translation_no_source">This title has no subtitles that can be translated.</string>
+    <string name="subtitle_translation_no_download">The language could not be downloaded. Pick it again to retry.</string>
+    <string name="subtitle_translation_failed">The subtitles could not be translated.</string>
+    <string name="subtitle_translation_setting_title">Translate missing subtitles</string>
+    <string name="subtitle_translation_setting_description">When a title has no subtitles in your preferred language, others are translated on this device. A language is a download of 15 to 80 MB, once, and only over Wi-Fi unless you pick it yourself.</string>
+    <string name="licenses_attributions_translation_title">Subtitle translation</string>
+    <string name="licenses_attributions_translation_body">Uses the Firefox Translations models (MPL-2.0, Mozilla), downloaded from Mozilla when a language is needed.</string>
+    <string name="licenses_attributions_translation_license">MPL-2.0</string>
+</resources>

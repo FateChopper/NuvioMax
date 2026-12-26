@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_backup_section">Settings backup</string>
+    <string name="settings_backup_save">Save settings to a file</string>
+    <string name="settings_backup_save_description">Settings, Home rows and collections of this profile. Sign-ins and keys stay out.</string>
+    <string name="settings_backup_saved">Saved</string>
+    <string name="settings_backup_failed">The file could not be saved. Try another folder.</string>
+    <string name="settings_backup_links">Include add-ons</string>
+    <string name="settings_backup_links_description">Add-on links can hold private keys. Don't share the file when this is on.</string>
+    <string name="settings_backup_restore">Restore from a file</string>
+    <string name="settings_backup_restore_description">Replaces the settings of this profile</string>
+    <string name="settings_backup_restore_action">Restore</string>
+    <string name="settings_backup_restoring">Restoring…</string>
+    <string name="settings_backup_restored">Settings restored</string>
+    <string name="settings_backup_restored_without">Settings restored. %1$d add-ons could not be added.</string>
+    <string name="settings_backup_not_a_backup">This file is not a settings backup</string>
+    <string name="settings_backup_confirm_title">Restore settings?</string>
+    <string name="settings_backup_confirm_message">The settings, Home rows and collections of this profile are replaced by the ones in the file. Your watch history and library stay as they are.</string>
+</resources>

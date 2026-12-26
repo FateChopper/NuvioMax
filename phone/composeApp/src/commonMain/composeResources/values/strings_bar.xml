@@ -1,0 +1,16 @@
+<resources>
+    <string name="bar_more">More</string>
+    <string name="bar_books">Books</string>
+    <string name="bar_streams">Streams</string>
+    <string name="bar_buttons">Bar buttons</string>
+    <string name="bar_choose">Choose bar buttons</string>
+    <string name="bar_hint">Drag to change the order. Home and your profile always stay.</string>
+    <string name="bar_full">The bar is full. Take a button off to make room for another.</string>
+    <string name="bar_in_menu">In the More menu</string>
+    <string name="bar_not_shown">Inside Media. Put one on the bar to open it directly.</string>
+    <string name="bar_put_on">Put %1$s on the bar</string>
+    <string name="bar_take_off">Take %1$s off the bar</string>
+    <string name="bar_reorder">Reorder %1$s</string>
+    <string name="bar_earlier">Move earlier</string>
+    <string name="bar_later">Move later</string>
+</resources>
