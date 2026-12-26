@@ -386,7 +386,7 @@
   "news": [
     {
       "date": "2026-12-26",
-      "text": "The mobile app fills your screen with wide films, translates subtitles into 58 languages on the phone, and has a new pause screen and music player."
+      "text": "The mobile app uses your whole screen, shows real pictures on the collections and plays silent trailers on Home. Backgrounds take their colors from the title in front of you."
     },
     {
       "date": "2026-12-26",
@@ -403,6 +403,39 @@
     }
   ],
   "builds": [
+    {
+      "id": "phone",
+      "name": "NUVIO MAX 1.0.0-beta.10 for mobile",
+      "date": "2026-12-26",
+      "files": [
+        {
+          "device": "mobile",
+          "label": "Download",
+          "file": "downloads/phone-1.0.0-beta.10/NuvioMax-1.0.0-beta.10-arm64-v8a.apk",
+          "size": 86325497
+        }
+      ],
+      "problems": [
+        "If you have an earlier beta, the app offers this version by itself, or install it by hand over the old one. Your settings and downloads stay.",
+        "This is a test build. It was checked on simulated screens, including both OnePlus Open sizes, and on a virtual Android phone, but it has not been on a real phone. Smoothness at 120 Hz has not been measured on a device.",
+        "On the virtual phone these worked with this version: the first run, Home, a silent trailer preview on Home and playing an episode with the ExoPlayer player. The previews were tried with a direct trailer, not with one from YouTube. \"Use the whole screen\" was tried on simulated screens only.",
+        "On a slow connection the banner on Home can move on before its preview begins. The next version waits for it.",
+        "The mpv player was not tried on the virtual phone with this version. In it only add-on subtitles can be translated.",
+        "Song charts, podcasts and BTTTR posters could not be loaded on the virtual phone, because it has no internet.",
+        "Cast to TV has not been tried on a real TV yet. Leaving the player stops the TV, and the file's own subtitles and sound tracks can't be chosen there.",
+        "Smooth motion is off until you turn it on. It is made for videos up to 1080p without HDR and has not been tried on a real phone.",
+        "Xtream and Stalker sign-ins, several live channels at once, the widget and programme reminders have not been tried with a real provider or phone.",
+        "Tent mode needs a phone that reports its hinge angle and keeps the cover screen on while half open. It has not been tried on a real foldable.",
+        "Fold to listen has not been tried on a real foldable, and looking up a word has not been tried against the real Wiktionary.",
+        "Songs from Eclipse addons were tried with test addons, not with every addon there is. YouTube, podcasts, radio stations and torrents have not been heard playing on a real phone.",
+        "TorBox, Real-Debrid and Premiumize were tried with stand-in accounts, not with real ones.",
+        "Playing a free audiobook or concert from the Internet Archive also adds it to your connected cloud account, once per title. The switch for that is in Media, under My cloud.",
+        "The live wallpapers need Android 13 or newer. Older phones keep the simple lines.",
+        "Trakt sign-in needs your own Trakt keys.",
+        "New texts are in English only."
+      ],
+      "source": "downloads/phone-1.0.0-beta.10/NuvioMax-1.0.0-beta.10-source.zip"
+    },
     {
       "id": "tv-pc",
       "name": "NUVIO MAX 1.0.0-beta.10 for TV and PC",
@@ -459,37 +492,6 @@
         "Translated subtitles and moved subtitle files have been tried on Linux and on a TV emulator, not yet on Windows or a Mac."
       ],
       "source": "downloads/tv-pc-1.0.0-beta.10/NUVIO-MAX-tv-pc-1.0.0-beta.10-source.zip"
-    },
-    {
-      "id": "phone",
-      "name": "NUVIO MAX 1.0.0-beta.9 for mobile",
-      "date": "2026-12-26",
-      "files": [
-        {
-          "device": "mobile",
-          "label": "Download",
-          "file": "downloads/phone-1.0.0-beta.9/NuvioMax-1.0.0-beta.9-arm64-v8a.apk",
-          "size": 86300921
-        }
-      ],
-      "problems": [
-        "If you have an earlier beta, the app offers this version by itself, or install it by hand over the old one. Your settings and downloads stay.",
-        "This is a test build. It was checked on simulated screens, including both OnePlus Open sizes, and on a virtual Android phone, but it has not been on a real phone. Smoothness at 120 Hz has not been measured on a device.",
-        "On the virtual phone these worked with the ExoPlayer player: the new pause screen, a film with black bars that fills the screen, a film with DTS sound, and English add-on subtitles translated to Greek without internet. The mpv player was not tried there with this version. In the mpv player only add-on subtitles can be translated.",
-        "Song charts, podcasts and BTTTR posters could not be loaded on the virtual phone, because it has no internet.",
-        "Cast to TV has not been tried on a real TV yet. Leaving the player stops the TV, and the file's own subtitles and sound tracks can't be chosen there.",
-        "Smooth motion is off until you turn it on. It is made for videos up to 1080p without HDR and has not been tried on a real phone.",
-        "Xtream and Stalker sign-ins, several live channels at once, the widget and programme reminders have not been tried with a real provider or phone.",
-        "Tent mode needs a phone that reports its hinge angle and keeps the cover screen on while half open. It has not been tried on a real foldable.",
-        "Fold to listen has not been tried on a real foldable, and looking up a word has not been tried against the real Wiktionary.",
-        "Songs from Eclipse addons were tried with test addons, not with every addon there is. YouTube, podcasts, radio stations and torrents have not been heard playing on a real phone.",
-        "TorBox, Real-Debrid and Premiumize were tried with stand-in accounts, not with real ones.",
-        "Playing a free audiobook or concert from the Internet Archive also adds it to your connected cloud account, once per title. The switch for that is in Media, under My cloud.",
-        "The live wallpapers need Android 13 or newer. Older phones keep the simple lines.",
-        "Trakt sign-in needs your own Trakt keys.",
-        "New texts are in English only."
-      ],
-      "source": "downloads/phone-1.0.0-beta.9/NuvioMax-1.0.0-beta.9-source.zip"
     }
   ]
 }
