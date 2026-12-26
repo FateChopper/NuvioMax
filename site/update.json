@@ -3,13 +3,13 @@
   "builds": [
     {
       "app": "com.nuviomax.mobile",
-      "version": "1.0.0-beta.7",
-      "code": 307,
+      "version": "1.0.0-beta.8",
+      "code": 308,
       "abi": "arm64-v8a",
-      "file": "NuvioMax-1.0.0-beta.7-arm64-v8a.apk",
-      "size": 85948799,
-      "sha256": "bf0ba71c11abcd6c807f48bd5099c66371c53951736820c9f0e4cba09403de92",
-      "notes": "Your debrid accounts used fully, for music too, YouTube songs in Music, live wallpapers, next episode only during the credits, and faster loading."
+      "file": "NuvioMax-1.0.0-beta.8-arm64-v8a.apk",
+      "size": 86035136,
+      "sha256": "2508b92ab2ec164f4b69b629ab3087b84fd4b2e65c7948d498ec2ab6ee6f6ce8",
+      "notes": "Home fills itself, posters from BTTTR, songs, podcasts and radio in Music, volume normalization, the NUVIO logo in liquid glass while loading, videos that start sooner, and lighter wallpapers."
     }
   ]
 }
