@@ -395,7 +395,7 @@
     },
     {
       "date": "2026-12-25",
-      "text": "The mobile app makes full use of your debrid accounts, for music and audiobooks too, plays YouTube songs in Music, has live wallpapers in every theme and loads faster. The next episode is only offered during the credits."
+      "text": "The mobile app fills Home from what you watch, and Music now has charts, podcasts and live radio. Films, channels and songs can play at about the same loudness, and videos start sooner."
     },
     {
       "date": "2026-12-25",
@@ -405,32 +405,33 @@
   "builds": [
     {
       "id": "phone",
-      "name": "NUVIO MAX 1.0.0-beta.7 for mobile",
+      "name": "NUVIO MAX 1.0.0-beta.8 for mobile",
       "date": "2026-12-25",
       "files": [
         {
           "device": "mobile",
           "label": "Download",
-          "file": "downloads/phone-1.0.0-beta.7/NuvioMax-1.0.0-beta.7-arm64-v8a.apk",
-          "size": 85948799
+          "file": "downloads/phone-1.0.0-beta.8/NuvioMax-1.0.0-beta.8-arm64-v8a.apk",
+          "size": 86035136
         }
       ],
       "problems": [
         "If you have an earlier beta, the app offers this version by itself, or install it by hand over the old one. Your settings and downloads stay.",
         "This is a test build. It was checked on simulated screens, including both OnePlus Open sizes, and its main pages were opened on a virtual Android phone without a crash, but it has not been on a real phone. Smoothness at 120 Hz has not been measured on a device.",
+        "On the virtual phone an episode played with volume normalization on, but only with the ExoPlayer player, not with mpv. Song charts, podcasts and BTTTR posters could not be loaded there, because it has no internet.",
         "Cast to TV has not been tried on a real TV yet. Leaving the player stops the TV, and the file's own subtitles and sound tracks can't be chosen there.",
         "Smooth motion is off until you turn it on. It is made for videos up to 1080p without HDR and has not been tried on a real phone.",
         "Xtream and Stalker sign-ins, several live channels at once, the widget and programme reminders have not been tried with a real provider or phone.",
         "Tent mode needs a phone that reports its hinge angle and keeps the cover screen on while half open. It has not been tried on a real foldable.",
         "Fold to listen has not been tried on a real foldable, and looking up a word has not been tried against the real Wiktionary.",
-        "Songs from Eclipse addons were tried with test addons, not with every addon there is. YouTube has not been heard playing on a real phone.",
+        "Songs from Eclipse addons were tried with test addons, not with every addon there is. YouTube, podcasts, radio stations and torrents have not been heard playing on a real phone.",
         "TorBox, Real-Debrid and Premiumize were tried with stand-in accounts, not with real ones.",
         "Playing a free audiobook or concert from the Internet Archive also adds it to your connected cloud account, once per title. The switch for that is in Media, under My cloud.",
         "The live wallpapers need Android 13 or newer. Older phones keep the simple lines.",
         "Trakt sign-in needs your own Trakt keys.",
         "New texts are in English only."
       ],
-      "source": "downloads/phone-1.0.0-beta.7/NuvioMax-1.0.0-beta.7-source.zip"
+      "source": "downloads/phone-1.0.0-beta.8/NuvioMax-1.0.0-beta.8-source.zip"
     },
     {
       "id": "tv-pc",
