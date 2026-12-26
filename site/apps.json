@@ -1,28 +1,28 @@
 {
   "schema": 1,
   "version": "1.0.0",
-  "name": "1.0.0-beta.11",
-  "notes": "New player bars, lyrics, maximum upscaling, smooth motion, stronger light, springy buttons, livelier backgrounds and sound that fits your speakers.",
+  "name": "1.0.0-beta.12",
+  "notes": "Four channels at once, 30 languages, plugins, AI search, casting from computers, offline music, YouTube and Twitch, and word lookup.",
   "files": {
     "android-tv": {
-      "file": "downloads/tv-pc-1.0.0-beta.11/NUVIO-MAX-android-tv.apk",
-      "size": 83833665,
-      "sha256": "92579ca3e7036290a41f22baa50abb86160de2718fed4f3db018a95a8347c8a7"
+      "file": "downloads/tv-pc-1.0.0-beta.12/NUVIO-MAX-android-tv.apk",
+      "size": 93040119,
+      "sha256": "8065b2b3fb51be17e824e2386df0ae7f56ee3ebe375194b300e8b961ce9e4221"
     },
     "windows": {
-      "file": "downloads/tv-pc-1.0.0-beta.11/NUVIO-MAX-windows-setup.exe",
-      "size": 50874344,
-      "sha256": "ddcf45b4db1ff422907ec314bcb199103fb94fe8d44a99e836187f88717b7fff"
+      "file": "downloads/tv-pc-1.0.0-beta.12/NUVIO-MAX-windows-setup.exe",
+      "size": 58801931,
+      "sha256": "5f9d5da99bbbeb76f3e1f475765a694794b3633165ced1d3c3c48e43cc73afc3"
     },
     "linux": {
-      "file": "downloads/tv-pc-1.0.0-beta.11/NUVIO-MAX-x86_64.AppImage",
-      "size": 47933944,
-      "sha256": "c4cf247ff6a16a0f4bfaafbe3d3d44dc2adde01760563b623fa71b7938d52656"
+      "file": "downloads/tv-pc-1.0.0-beta.12/NUVIO-MAX-x86_64.AppImage",
+      "size": 56199672,
+      "sha256": "ba13255fce2d37b01d87fcfe938a68ae207d2f0e0b369bdb762d50c6410b122f"
     },
     "macos": {
-      "file": "downloads/tv-pc-1.0.0-beta.11/NUVIO-MAX-macos.dmg",
-      "size": 70759456,
-      "sha256": "171ced9575774d540120821321d51eff373008d1adb52d5157bf9972bd3325c8"
+      "file": "downloads/tv-pc-1.0.0-beta.12/NUVIO-MAX-macos.dmg",
+      "size": 100318722,
+      "sha256": "701c22d6a16a3ebf644911c53d8810499f1eb54e46ebe154efcd149c1349b8cb"
     }
   }
 }

@@ -386,7 +386,7 @@
   "news": [
     {
       "date": "2026-12-26",
-      "text": "Every app has new player controls, buttons that answer your touch and lyrics that follow the song. AI upscaling has a Maximum setting, and smooth motion can go up to 60, 120, 240 or your own number of pictures a second."
+      "text": "The TV and computer apps speak 30 languages, show four live channels at once and take Nuvio plugins. Computers also get AI search and casting. On phones, an unfolded OnePlus Open gets the big layouts, and the next episode button and Skip Intro are back."
     },
     {
       "date": "2026-12-25",
@@ -401,14 +401,14 @@
   "builds": [
     {
       "id": "phone",
-      "name": "NUVIO MAX 1.0.0-beta.11 for mobile",
+      "name": "NUVIO MAX 1.0.0-beta.12 for mobile",
       "date": "2026-12-26",
       "files": [
         {
           "device": "mobile",
           "label": "Download",
-          "file": "downloads/phone-1.0.0-beta.11/NuvioMax-1.0.0-beta.11-arm64-v8a.apk",
-          "size": 86444588
+          "file": "downloads/phone-1.0.0-beta.12/NuvioMax-1.0.0-beta.12-arm64-v8a.apk",
+          "size": 86469164
         }
       ],
       "problems": [
@@ -433,42 +433,42 @@
         "Trakt sign-in needs your own Trakt keys.",
         "New texts are in English only."
       ],
-      "source": "downloads/phone-1.0.0-beta.11/NuvioMax-1.0.0-beta.11-source.zip"
+      "source": "downloads/phone-1.0.0-beta.12/NuvioMax-1.0.0-beta.12-source.zip"
     },
     {
       "id": "tv-pc",
-      "name": "NUVIO MAX 1.0.0-beta.11 for TV and PC",
+      "name": "NUVIO MAX 1.0.0-beta.12 for TV and PC",
       "date": "2026-12-26",
       "files": [
         {
           "device": "windows",
           "label": "Download installer",
-          "file": "downloads/tv-pc-1.0.0-beta.11/NUVIO-MAX-windows-setup.exe",
-          "size": 50874344
+          "file": "downloads/tv-pc-1.0.0-beta.12/NUVIO-MAX-windows-setup.exe",
+          "size": 58801931
         },
         {
           "device": "tv",
           "label": "Download",
-          "file": "downloads/tv-pc-1.0.0-beta.11/NUVIO-MAX-android-tv.apk",
-          "size": 83833665
+          "file": "downloads/tv-pc-1.0.0-beta.12/NUVIO-MAX-android-tv.apk",
+          "size": 93040119
         },
         {
           "device": "mac",
           "label": "Download",
-          "file": "downloads/tv-pc-1.0.0-beta.11/NUVIO-MAX-macos.dmg",
-          "size": 70759456
+          "file": "downloads/tv-pc-1.0.0-beta.12/NUVIO-MAX-macos.dmg",
+          "size": 100318722
         },
         {
           "device": "windows",
           "label": "Portable folder",
-          "file": "downloads/tv-pc-1.0.0-beta.11/NUVIO-MAX-windows-portable.zip",
-          "size": 69247782
+          "file": "downloads/tv-pc-1.0.0-beta.12/NUVIO-MAX-windows-portable.zip",
+          "size": 79657953
         },
         {
           "device": "linux",
           "label": "Download",
-          "file": "downloads/tv-pc-1.0.0-beta.11/NUVIO-MAX-x86_64.AppImage",
-          "size": 47933944
+          "file": "downloads/tv-pc-1.0.0-beta.12/NUVIO-MAX-x86_64.AppImage",
+          "size": 56199672
         }
       ],
       "problems": [
@@ -478,7 +478,7 @@
         "Friends has only been tried against a test service, not with real friends or the phone app.",
         "Nuvio accounts: the real server gives the apps a sign-in code, but nobody has finished signing in with these apps yet.",
         "Debrid services, ratings, Jellyfin and Plex have only been tried against test servers. Emby hasn't been tried at all.",
-        "Android TV: the app is signed with a test key. It should install over versions 0.3.0 to 1.0.0-beta.10.",
+        "Android TV: the app is signed with a test key. It should install over versions 0.3.0 to 1.0.0-beta.11.",
         "Linux: needs a recent system, such as Ubuntu 24.04 or newer (glibc 2.39).",
         "Mac: needs macOS 11 or newer, on Apple silicon or Intel. The app isn't signed by Apple, so the first time macOS refuses to open it. Then go to System Settings, Privacy & Security, and choose Open Anyway. It has shown video on test Macs only in a small window, because those have no graphics chip, and it hasn't been tried on a real Mac.",
         "The Cloud tab has only been tried with pretend TorBox, Premiumize and Real-Debrid accounts, not with real ones.",
@@ -493,10 +493,15 @@
         "Maximum upscaling and smooth motion need a fast graphics chip. They have only been tried on test machines without one, where they were far too slow to judge. Start with a lower setting if a film stutters.",
         "Surround sound sent to a receiver hasn't been tried with a real receiver.",
         "Live TV logins in your Nuvio account have only been tried against a test server, not with a real account.",
-        "Android TV: subtitles can sit on top of the buttons while the player's bar is showing.",
-        "Mac: this file was built just before the last repair. While the app lines up subtitles by listening, a film may hitch for a moment. The next version mends that."
+        "Plugins have only been tried on Linux with pretend ones. Only add plugins from people you trust.",
+        "Usenet has only been tried on Linux with a pretend provider. You need your own news server and indexer. On a Mac it needs macOS 12 or newer.",
+        "AI search is for computers only and needs a download of 3.3 GB. It runs on your computer, so an older one can be slow. Its answers can be wrong.",
+        "Google Cast has only been tried with a pretend TV, not with a real one. It is for computers only.",
+        "YouTube, Twitch and Kick open as the real sites inside the app, with their own sign-in and adverts.",
+        "The other languages were translated by a computer and not checked by native speakers. A few rare messages are still in English.",
+        "The second player on Android TV, for formats the TV can't play, has only been tried on an emulator."
       ],
-      "source": "downloads/tv-pc-1.0.0-beta.11/NUVIO-MAX-tv-pc-1.0.0-beta.11-source.zip"
+      "source": "downloads/tv-pc-1.0.0-beta.12/NUVIO-MAX-tv-pc-1.0.0-beta.12-source.zip"
     }
   ]
 }
