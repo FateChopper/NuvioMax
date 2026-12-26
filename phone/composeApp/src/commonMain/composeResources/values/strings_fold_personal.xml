@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="personal_source">Made for you</string>
+    <string name="personal_because">Because you watched %1$s</string>
+    <string name="personal_watchlist">From your watchlist</string>
+    <string name="personal_genre">%1$s for you</string>
+    <string name="personal_trending">Trending this week</string>
+    <string name="personal_country">Popular in %1$s</string>
+    <string name="personal_popular">Popular right now</string>
+    <string name="personal_top_rated">Highest rated</string>
+    <string name="settings_custom_poster_bttr">Use BTTTR posters</string>
+    <string name="settings_custom_poster_bttr_active">BTTTR posters are on. They come from btttr.cc, which is asked for each title it shows. Titles it doesn't have keep their own poster.</string>
+    <string name="settings_custom_poster_turn_off">Turn off</string>
+</resources>
