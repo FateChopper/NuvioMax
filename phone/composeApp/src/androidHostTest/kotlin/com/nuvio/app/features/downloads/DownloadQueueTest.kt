@@ -9,6 +9,8 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
@@ -183,6 +185,16 @@ class DownloadQueueTest {
         queue.remove("show|1|1")
         runCurrent()
         assertEquals(listOf(2), work.episodes())
+    }
+
+    @Test
+    fun restoringDuplicateQueueEntriesOnlyStartsEachEpisodeOnce() = runTest {
+        val work = FakeWork().apply {
+            stored = Json.encodeToString(WantedDownloads(listOf(episode(1), episode(1), episode(2))))
+        }
+        runner(work).load()
+        runCurrent()
+        assertEquals(listOf(1, 2), work.episodes())
     }
 
     @Test

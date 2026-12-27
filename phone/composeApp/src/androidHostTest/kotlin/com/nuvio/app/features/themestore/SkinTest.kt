@@ -134,6 +134,24 @@ class SkinTileGroupsTest {
     }
 
     @Test
+    fun `duplicate hero and progress entries do not share a key in a pager or row`() {
+        val first = started.copy(parentMetaId = "ab", videoId = "c")
+        val another = started.copy(parentMetaId = "a", videoId = "bc")
+        val episode = first.copy(videoId = "d", seasonNumber = 1, episodeNumber = 3)
+        val state = SkinHomeState(
+            heroes = listOf(film, film.copy(name = "Other provider"), film.copy(type = "series")),
+            resume = listOf(first, first, another, episode),
+            upcoming = listOf(episode, episode),
+        )
+        assertEquals(listOf("movie", "series"), state.heroes.map { it.type })
+        assertEquals(listOf(first, another, episode), state.resume)
+        assertEquals(listOf(episode), state.upcoming)
+        val tiles = state.tileGroups("Resume", "Next", "All").first().tiles
+        assertEquals(3, tiles.map { it.key }.distinct().size)
+        assertEquals(state.resume.map { it.skinKey() }, tiles.map { it.key })
+    }
+
+    @Test
     fun `a catalog shown whole has no tile for the rest`() {
         val state = SkinHomeState(shelves = listOf(SkinTitles("k", section, listOf(film), opensAll = false)), onShelf = {})
         assertEquals(listOf("A"), state.tileGroups("", "", "All").single().tiles.map { it.title })

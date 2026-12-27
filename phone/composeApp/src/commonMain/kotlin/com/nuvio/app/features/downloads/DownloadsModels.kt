@@ -5,6 +5,8 @@ import com.nuvio.app.features.streams.StreamSubtitle
 import kotlinx.serialization.Serializable
 import kotlinx.coroutines.runBlocking
 import nuvio.composeapp.generated.resources.Res
+import nuvio.composeapp.generated.resources.download_failed
+import nuvio.composeapp.generated.resources.downloads_enqueue_already_downloaded
 import nuvio.composeapp.generated.resources.downloads_enqueue_missing_url
 import nuvio.composeapp.generated.resources.downloads_enqueue_p2p_disabled
 import nuvio.composeapp.generated.resources.downloads_enqueue_replaced
@@ -100,6 +102,8 @@ data class DownloadTorrentSource(
 enum class DownloadEnqueueResult {
     Started,
     Replaced,
+    AlreadyDownloaded,
+    Failed,
     MissingUrl,
     UnsupportedFormat,
     P2pDisabled;
@@ -107,6 +111,8 @@ enum class DownloadEnqueueResult {
     fun toastMessage(): String = runBlocking {
         when (this@DownloadEnqueueResult) {
             Started -> getString(Res.string.downloads_enqueue_started)
+            AlreadyDownloaded -> getString(Res.string.downloads_enqueue_already_downloaded)
+            Failed -> getString(Res.string.download_failed)
             Replaced -> getString(Res.string.downloads_enqueue_replaced)
             MissingUrl -> getString(Res.string.downloads_enqueue_missing_url)
             UnsupportedFormat -> getString(Res.string.downloads_enqueue_unsupported_format)

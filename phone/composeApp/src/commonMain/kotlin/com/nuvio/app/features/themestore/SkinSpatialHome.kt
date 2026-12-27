@@ -174,6 +174,7 @@ private fun AroundYou(tiles: List<SkinTile>, state: SkinHomeState, margin: Dp, s
 /** A soft light that lies on the glass and slides over it as the device is tilted. */
 private fun Modifier.lit(live: SkinLive, index: Int): Modifier = drawWithContent {
     drawContent()
+    if (size.minDimension <= 0f) return@drawWithContent
     val at = Offset(size.width * (0.3f - 0.5f * live.tiltX + 0.08f * live.wave(9f, index * 1.3f)), 0f)
     drawRect(Brush.radialGradient(listOf(Color.White.copy(alpha = 0.26f), Color.Transparent), at, size.width * 0.9f))
 }

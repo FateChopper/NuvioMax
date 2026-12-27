@@ -2,6 +2,7 @@ package com.nuvio.app
 
 import com.nuvio.app.foldable.art.FoldArtInterceptor
 import com.nuvio.app.foldable.art.foldArt
+import android.app.ActivityManager
 import android.app.Application
 import android.content.ComponentCallbacks2
 import android.os.Build
@@ -49,12 +50,14 @@ class NuvioApplication : Application(), SingletonImageLoader.Factory {
         ResumeWidget.initialize(this)
     }
 
-    /** In the background the app keeps the pictures of what was on screen and gives the rest back, so it is closed less often. */
+    // A background download can start the process without ever displaying a poster.
+    // Never construct the image loader in response to a request to release memory.
+    @Volatile private var artworkLoader: ImageLoader? = null
+
     override fun onTrimMemory(level: Int) {
         super.onTrimMemory(level)
-        if (level >= ComponentCallbacks2.TRIM_MEMORY_BACKGROUND) {
-            coil3.SingletonImageLoader.get(this).memoryCache?.run { trimToSize(maxSize / 4) }
-        }
+        val cache = artworkLoader?.memoryCache ?: return
+        artworkCacheTarget(level, cache.maxSize)?.let { cache.trimToSize(it) }
     }
 
     private companion object {
@@ -63,11 +66,13 @@ class NuvioApplication : Application(), SingletonImageLoader.Factory {
     }
 
     private val artworkClient by lazy {
+        val lowRam = getSystemService(ActivityManager::class.java)?.isLowRamDevice == true
         HttpClient(OkHttp) {
             engine {
                 config {
                     dns(AppDns)
-                    dispatcher(Dispatcher().apply { maxRequestsPerHost = PicturesAtOnce })
+                    // Keep OkHttp's smaller default on low-RAM devices during poster-heavy transitions.
+                    if (!lowRam) dispatcher(Dispatcher().apply { maxRequestsPerHost = PicturesAtOnce })
                 }
                 addInterceptor(NetworkErrorInterceptor())
             }
@@ -114,5 +119,16 @@ class NuvioApplication : Application(), SingletonImageLoader.Factory {
                 }
             }
             .build()
+            .also { artworkLoader = it }
     }
+}
+
+// UI_HIDDEN alone is not a memory warning. The running levels apply on older Android releases.
+@Suppress("DEPRECATION")
+internal fun artworkCacheTarget(level: Int, maxSize: Long): Long? = when {
+    level == ComponentCallbacks2.TRIM_MEMORY_RUNNING_CRITICAL ||
+        level >= ComponentCallbacks2.TRIM_MEMORY_COMPLETE -> 0L
+    level == ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW ||
+        level >= ComponentCallbacks2.TRIM_MEMORY_BACKGROUND -> maxSize / 4
+    else -> null
 }

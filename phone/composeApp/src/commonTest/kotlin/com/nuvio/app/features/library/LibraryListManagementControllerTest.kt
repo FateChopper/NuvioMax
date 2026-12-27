@@ -1,6 +1,8 @@
 package com.nuvio.app.features.library
 
 import com.nuvio.app.features.tracking.LibraryListPrivacy
+import com.nuvio.app.features.tracking.TrackingLibraryTab
+import com.nuvio.app.features.tracking.TrackingLibraryTabKind
 import com.nuvio.app.features.tracking.TrackingListManagementCapabilities
 import com.nuvio.app.features.tracking.TrackingListManager
 import kotlinx.coroutines.CompletableDeferred
@@ -54,6 +56,29 @@ class LibraryListManagementControllerTest {
     }
 
     @Test
+    fun existingListTapsCannotCrossProfilesBeforeTheOldSheetCloses() = runTest {
+        val original = LibraryManagementContext(1, LibrarySourceMode.MDBLIST, 1)
+        var context = original
+        val manager = TestListManager()
+        val controller = LibraryListManagementController({ context }, { manager })
+        val tab = TrackingLibraryTab("list", "Movies", null, TrackingLibraryTabKind.PERSONAL)
+        controller.open()
+        context = original.copy(profileId = 2)
+        controller.edit(tab)
+        assertNull(controller.state.value)
+
+        context = original
+        controller.open()
+        controller.edit(tab)
+        assertEquals("Movies", controller.state.value?.name)
+        context = original.copy(profileId = 2)
+        controller.requestDelete(tab)
+        controller.submit()
+        assertNull(controller.state.value)
+        assertTrue(manager.calls.isEmpty())
+    }
+
+    @Test
     fun failedSaveKeepsDraftAndCanBeRetried() = runTest {
         val context = LibraryManagementContext(1, LibrarySourceMode.MDBLIST, 1)
         val manager = TestListManager().apply { action = { error("Unavailable") } }
@@ -70,8 +95,35 @@ class LibraryListManagementControllerTest {
         assertEquals(listOf("create:Movies:PUBLIC", "create:Movies:PUBLIC"), manager.calls)
     }
 
-    private class TestListManager : TrackingListManager {
-        override val capabilities = TrackingListManagementCapabilities(listOf(LibraryListPrivacy.PRIVATE, LibraryListPrivacy.PUBLIC))
+    @Test
+    fun providerDisappearingAtTapOrSubmitClosesDraft() = runTest {
+        val context = LibraryManagementContext(1, LibrarySourceMode.MDBLIST, 1)
+        val manager = TestListManager()
+        var available = false
+        val controller = LibraryListManagementController({ context }, { manager.takeIf { available } })
+        controller.create()
+        assertNull(controller.state.value)
+        available = true
+        controller.create()
+        controller.setName("Draft")
+        available = false
+        controller.submit()
+        assertTrue(manager.calls.isEmpty())
+        assertNull(controller.state.value)
+    }
+
+    @Test
+    fun emptyProviderPrivacyChoicesDoNotCrashOrStartAnInvalidDraft() {
+        val context = LibraryManagementContext(1, LibrarySourceMode.MDBLIST, 1)
+        val controller = LibraryListManagementController({ context }, { TestListManager(emptyList()) })
+        controller.create()
+        assertNull(controller.state.value)
+    }
+
+    private class TestListManager(
+        privacyOptions: List<LibraryListPrivacy> = listOf(LibraryListPrivacy.PRIVATE, LibraryListPrivacy.PUBLIC),
+    ) : TrackingListManager {
+        override val capabilities = TrackingListManagementCapabilities(privacyOptions)
         val calls = mutableListOf<String>()
         var action: suspend () -> Unit = {}
         override suspend fun createList(name: String, description: String?, privacy: LibraryListPrivacy) { calls += "create:$name:$privacy"; action() }

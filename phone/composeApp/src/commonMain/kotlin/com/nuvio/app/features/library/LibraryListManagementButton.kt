@@ -43,7 +43,7 @@ internal fun LibraryListManagementButton() {
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
-    state?.let { dialog ->
+    state?.takeIf { it.context == context }?.let { dialog ->
         LibraryListManagementDialog(
             state = dialog,
             errorMessage = dialog.error?.takeIf { provider.providerId == TrackingProviderId.MDBLIST }

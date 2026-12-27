@@ -8,7 +8,6 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
-import android.graphics.BitmapFactory
 import android.os.Build
 import androidx.activity.ComponentActivity
 import androidx.core.app.ActivityCompat
@@ -22,17 +21,21 @@ import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.Operation
 import androidx.work.WorkManager
 import com.nuvio.app.core.network.NetworkErrorInterceptor
+import com.nuvio.app.core.network.readBoundedResponseBytes
+import com.nuvio.app.core.poster.decodeNotificationArtwork
 import com.nuvio.app.core.storage.ProfileScopedKey
 import com.nuvio.app.features.settings.AppIconPlatform
 import com.nuvio.app.foldable.AppDns
 import io.ktor.client.HttpClient
-import io.ktor.client.call.body
 import io.ktor.client.engine.okhttp.OkHttp
 import kotlinx.coroutines.runBlocking
 import nuvio.composeapp.generated.resources.*
 import org.jetbrains.compose.resources.getString
 import io.ktor.client.plugins.HttpTimeout
-import io.ktor.client.request.get
+import io.ktor.client.request.prepareGet
+import io.ktor.client.statement.bodyAsChannel
+import io.ktor.http.contentLength
+import kotlinx.coroutines.CancellationException
 import java.time.LocalDate
 import java.time.ZoneId
 import java.util.concurrent.TimeUnit
@@ -42,6 +45,7 @@ import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
 
 internal actual object EpisodeReleaseNotificationPlatform {
+    private const val maxBackdropBytes = 4 * 1024 * 1024
     private const val permissionRequestCode = 4607
     private const val platformPreferencesName = "nuvio_episode_release_notifications_platform"
     private const val scheduledIdsKey = "scheduled_episode_release_ids"
@@ -229,10 +233,19 @@ internal actual object EpisodeReleaseNotificationPlatform {
 
     internal suspend fun loadBackdropBitmap(backdropUrl: String?): Bitmap? {
         val imageUrl = backdropUrl?.trim().takeUnless { it.isNullOrEmpty() } ?: return null
-        return runCatching {
-            val bytes: ByteArray = httpClient.get(imageUrl).body()
-            BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
-        }.getOrNull()
+        return try {
+            // Stream the response. A regular get() can buffer it before the limit is checked.
+            httpClient.prepareGet(imageUrl).execute { response ->
+                if (response.status.value !in 200..299) return@execute null
+                val bytes = readBoundedResponseBytes(response.bodyAsChannel(), response.contentLength(), maxBackdropBytes)
+                decodeNotificationArtwork(bytes)
+            }
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
+            // The notification can still be shown without the picture.
+            null
+        }
     }
 
     private fun buildPendingIntent(

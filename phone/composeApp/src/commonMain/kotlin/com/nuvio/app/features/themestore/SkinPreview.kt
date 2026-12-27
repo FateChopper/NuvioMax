@@ -27,6 +27,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.LocalSaveableStateRegistry
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -46,7 +47,9 @@ import com.nuvio.app.core.ui.LocalFold
 import com.nuvio.app.core.ui.LocalFoldPosture
 import com.nuvio.app.core.ui.LocalPosterCardStyle
 import com.nuvio.app.core.ui.LocalPosterSources
+import com.nuvio.app.core.ui.LocalScreenActive
 import com.nuvio.app.core.ui.LocalVerticalBarPadding
+import com.nuvio.app.core.ui.withDuplicateSafeLazyKeys
 import com.nuvio.app.core.ui.NuvioTheme
 import com.nuvio.app.features.home.HomeRepository
 import com.nuvio.app.features.home.canOpenCatalog
@@ -66,10 +69,11 @@ internal fun rememberPreviewHome(): SkinHomeState {
     val home by HomeRepository.uiState.collectAsStateWithLifecycle()
     return remember(home) {
         if (home.sections.all { it.items.isEmpty() }) return@remember SampleHome
+        val sections = home.sections.filter { it.items.isNotEmpty() }.take(6)
         previewState(
-            heroes = home.heroItems.ifEmpty { home.sections.firstOrNull()?.items.orEmpty() }.take(5),
-            shelves = home.sections.filter { it.items.isNotEmpty() }.take(6).map { section ->
-                SkinTitles(section.key, section, section.items, section.canOpenCatalog(PreviewRow))
+            heroes = home.heroItems.ifEmpty { sections.first().items }.take(PreviewHeroes),
+            shelves = sections.withDuplicateSafeLazyKeys { it.key }.map { (section, key) ->
+                SkinTitles("catalog:$key", section, section.items, section.canOpenCatalog(PreviewRow))
             },
         )
     }
@@ -116,10 +120,14 @@ internal fun SkinPreview(choice: SkinChoice, screen: DpSize, state: SkinHomeStat
     BoxWithConstraints(
         modifier.aspectRatio(screen.width / screen.height).clearAndSetSemantics {}.focusProperties { canFocus = false },
     ) {
+        // In a collapsing frame a scaled grid cell and its spacing can both round to zero pixels.
+        if (!constraints.hasBoundedWidth || minOf(constraints.maxWidth, constraints.maxHeight) < 16) return@BoxWithConstraints
         val density = LocalDensity.current.density * (maxWidth / screen.width)
         CompositionLocalProvider(
             LocalDensity provides Density(density, 1f),
             LocalSkinPreview provides true,
+            LocalScreenActive provides false,
+            LocalSaveableStateRegistry provides null,
             LocalBottomInsetsConsumed provides true,
             LocalFold provides null,
             LocalFoldPosture provides null,

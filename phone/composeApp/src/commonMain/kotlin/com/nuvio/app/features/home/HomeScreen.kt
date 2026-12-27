@@ -246,7 +246,9 @@ fun HomeScreen(
     }
     var observedOfflineState by remember { mutableStateOf(false) }
 
-    val skinScroll = remember(rowsListState) { SkinHomeScroll(rowsListState) }
+    // A theme can replace the list with a pager or grid. Never send Home taps to the old layout.
+    val homeKind = LocalSkin.current.skin.home
+    val skinScroll = remember(rowsListState, homeKind) { SkinHomeScroll(rowsListState) }
     ScreenActivityEffect(scrollToTopRequests, skinScroll) { active ->
         if (!active) return@ScreenActivityEffect
         scrollToTopRequests.collect {
@@ -1120,7 +1122,7 @@ fun HomeScreen(
         onInitialContentRendered?.invoke()
     }
 
-    val hasSkinHome = LocalSkin.current.skin.home != SkinHomeKind.Nuvio
+    val hasSkinHome = homeKind != SkinHomeKind.Nuvio
     val showsRows = !isInitialHomeContentLoading && !showNoSources &&
         (hasRenderableHomeRows || homeUiState.heroItems.isNotEmpty() || (continueWatchingPreferences.isVisible && hasContinueWatchingRows))
     if (hasSkinHome && showsRows) {

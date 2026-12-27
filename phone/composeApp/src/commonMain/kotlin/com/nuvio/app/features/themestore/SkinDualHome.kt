@@ -185,8 +185,10 @@ private fun TouchScreen(
         }
         BoxWithConstraints(Modifier.fillMaxWidth().weight(1f)) {
             // Tiles of about a thumb's width to begin with; the two keys make them larger or smaller.
-            val usual = ((maxHeight - 12.dp) / if (maxHeight > maxWidth * 1.4f) (maxWidth - 24.dp) / 2.1f else 118.dp).toInt().coerceAtLeast(1)
-            val most = ((maxHeight - 12.dp) / 64.dp).toInt().coerceAtLeast(usual)
+            // A closing pane can be exactly as wide as the padding. Never divide by its remaining width.
+            val target = if (maxHeight > maxWidth * 1.4f) ((maxWidth - 24.dp) / 2.1f).coerceAtLeast(64.dp) else 118.dp
+            val usual = ((maxHeight - 12.dp) / target).toInt().coerceAtLeast(1)
+            val most = ((maxHeight - 12.dp) / 64.dp).toInt().coerceAtLeast(1)
             val count = (usual + rows).coerceIn(1, most)
             val gap = 10.dp
             val side = ((maxHeight - 24.dp - gap * (count - 1)) / count).coerceAtLeast(40.dp)

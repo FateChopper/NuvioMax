@@ -80,14 +80,17 @@ internal fun Modifier.skinPage(color: Color): Modifier = if (LocalFoldAmbience.c
 internal class SkinScenePainter(private val scene: SkinScene, private val colors: SkinSceneColors, private val window: Size, density: Density) {
     private val density = density.density
     private val base = Brush.verticalGradient(listOf(colors.top, colors.top, colors.bottom), 0f, window.height)
-    private val wallpaper = wallpaperBrush(scene)
-    private val spots = colors.lights.map { spot ->
+    private val hasWindow = window.width > 0f && window.height > 0f
+    private val wallpaper = if (hasWindow) wallpaperBrush(scene) else null
+    private val spots = if (!hasWindow) emptyList() else colors.lights.map { spot ->
         val radius = spot.radius * window.maxDimension
         val centre = Offset(spot.center.x * window.width, spot.center.y * window.height)
         Triple(Brush.radialGradient(listOf(spot.color.copy(alpha = spot.color.alpha * 0.7f), spot.color.copy(alpha = 0f)), centre, radius), centre, radius)
     }
 
     fun DrawScope.draw(live: SkinLive, art: FoldAmbientState?) {
+        // Window information can be empty while a fold or a dialog moves to another surface.
+        if (!hasWindow || size.width <= 0f || size.height <= 0f) return
         drawRect(base, size = window)
         spots.forEachIndexed { index, (brush, centre, radius) ->
             val reach = window.minDimension * 0.10f
@@ -104,7 +107,7 @@ internal class SkinScenePainter(private val scene: SkinScene, private val colors
         }
         val accent = art?.tinted(colors.accent, second = false, colors.tintShare) ?: colors.accent
         val other = art?.tinted(colors.other, second = true, colors.tintShare) ?: colors.other
-        if (wallpaper != null) {
+        if (wallpaper != null && wallpaper.canDrawOn(drawContext.canvas)) {
             wallpaper.set(window, density, live, accent, other)
             drawRect(wallpaper.brush, size = window)
         } else {
@@ -115,15 +118,18 @@ internal class SkinScenePainter(private val scene: SkinScene, private val colors
 }
 
 /** Three large lights that wander past each other, the near ones further with the tilt. */
-internal fun DrawScope.softLights(live: SkinLive, accent: Color, other: Color, window: Size, start: Float = 0f, strength: Float = 0.17f) = repeat(3) { index ->
-    val radius = window.maxDimension * (0.50f - 0.06f * index)
-    val lean = window.minDimension * 0.04f * (index + 1)
-    val centre = Offset(
-        window.width * (0.5f + 0.48f * live.wave(23f + index * 7f, start + index * 2.1f)) + live.tiltX * lean,
-        window.height * (0.30f + 0.26f * live.wave(29f - index * 4f, start + index * 1.3f)) - live.tiltY * lean,
-    )
-    val color = if (index == 1) other else accent
-    drawCircle(Brush.radialGradient(listOf(color.copy(alpha = strength), color.copy(alpha = strength * 0.4f), color.copy(alpha = 0f)), centre, radius), radius, centre)
+internal fun DrawScope.softLights(live: SkinLive, accent: Color, other: Color, window: Size, start: Float = 0f, strength: Float = 0.17f) {
+    if (window.width <= 0f || window.height <= 0f) return
+    repeat(3) { index ->
+        val radius = window.maxDimension * (0.50f - 0.06f * index)
+        val lean = window.minDimension * 0.04f * (index + 1)
+        val centre = Offset(
+            window.width * (0.5f + 0.48f * live.wave(23f + index * 7f, start + index * 2.1f)) + live.tiltX * lean,
+            window.height * (0.30f + 0.26f * live.wave(29f - index * 4f, start + index * 1.3f)) - live.tiltY * lean,
+        )
+        val color = if (index == 1) other else accent
+        drawCircle(Brush.radialGradient(listOf(color.copy(alpha = strength), color.copy(alpha = strength * 0.4f), color.copy(alpha = 0f)), centre, radius), radius, centre)
+    }
 }
 
 /** Draws a light as large as [window] a little larger, so that it can wander and lean without showing an edge. */

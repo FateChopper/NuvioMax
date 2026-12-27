@@ -971,8 +971,16 @@ internal fun MainAppContent(
             }
         }
 
+        val missingDownloadText = stringResource(Res.string.downloads_file_missing)
+        var openingExternalDownload by remember { mutableStateOf(false) }
         fun openDownloadedItem(item: DownloadItem) {
-            val sourceUrl = DownloadsRepository.playableLocalFileUri(item) ?: return
+            // A second tap may arrive while the old list is still animating out.
+            if (navController.currentRoute is PlayerRoute || openingExternalDownload) return
+            val sourceUrl = DownloadsRepository.playableLocalFileUri(item)
+            if (sourceUrl == null) {
+                NuvioToastController.show(missingDownloadText)
+                return
+            }
             val resumeEntry = item.videoId
                 .takeIf { it.isNotBlank() }
                 ?.let(WatchProgressRepository::progressForVideo)
@@ -1005,7 +1013,14 @@ internal fun MainAppContent(
                 initialProgressFraction = resumeEntry?.progressFraction?.takeIf { it > 0f },
             )
             if (playerSettingsUiState.externalPlayerEnabled) {
-                coroutineScope.launch { openExternalPlayback(playerLaunch) }
+                openingExternalDownload = true
+                coroutineScope.launch {
+                    try {
+                        openExternalPlayback(playerLaunch)
+                    } finally {
+                        openingExternalDownload = false
+                    }
+                }
                 return
             }
             val launchId = PlayerLaunchStore.put(playerLaunch)
@@ -1629,7 +1644,12 @@ internal fun MainAppContent(
                                         activateTab(AppScreenTab.Settings)
                                     }
                                 },
-                                onDownloadsClick = { navController.navigate(DownloadsRoute(downloadsTitle)) },
+                                onDownloadsClick = { navController.navigate(DownloadsRoute(downloadsTitle)) { launchSingleTop = true } },
+                                onOpenDownload = ::openDownloadedItem,
+                                onOpenDownloadDetails = navController::openDownloadDetails,
+                                onOpenDownloadShow = { id, title ->
+                                    navController.navigate(DownloadShowRoute(id, title)) { launchSingleTop = true }
+                                },
                                 onCalendarClick = { navController.navigate(CalendarRoute(calendarTitle)) },
                                 onSearchClick = { handleRootTabClick(AppScreenTab.Search) },
                                 onJournalClick = { navController.navigate(JournalRoute(journalTitle)) },

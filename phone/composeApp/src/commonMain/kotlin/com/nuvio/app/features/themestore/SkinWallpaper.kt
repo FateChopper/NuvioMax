@@ -2,6 +2,7 @@ package com.nuvio.app.features.themestore
 
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Canvas
 import androidx.compose.ui.graphics.Color
 
 /**
@@ -10,6 +11,7 @@ import androidx.compose.ui.graphics.Color
  */
 internal interface WallpaperBrush {
     val brush: Brush
+    fun canDrawOn(canvas: Canvas): Boolean
     fun set(window: Size, density: Float, live: SkinLive, accent: Color, other: Color)
 }
 

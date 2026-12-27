@@ -19,6 +19,7 @@ import com.nuvio.app.foldable.glass.FoldPageGlass
 import com.nuvio.app.features.home.HomeCatalogSection
 import com.nuvio.app.features.home.HomeScreen
 import com.nuvio.app.features.home.MetaPreview
+import com.nuvio.app.features.downloads.DownloadItem
 import com.nuvio.app.features.library.LibraryItem
 import com.nuvio.app.features.library.LibraryScreen
 import com.nuvio.app.features.library.LibrarySection
@@ -85,6 +86,9 @@ internal data class AppTabActions(
     val onCloudFilePlay: ((CloudLibraryItem, CloudLibraryFile) -> Unit)? = null,
     val onConnectCloudClick: (() -> Unit)? = null,
     val onDownloadsClick: () -> Unit = {},
+    val onOpenDownload: ((DownloadItem) -> Unit)? = null,
+    val onOpenDownloadDetails: ((DownloadItem) -> Unit)? = null,
+    val onOpenDownloadShow: ((String, String) -> Unit)? = null,
     val onCalendarClick: () -> Unit = {},
     val onJournalClick: () -> Unit = {},
     val onPickTitleClick: () -> Unit = {},
@@ -183,6 +187,9 @@ internal fun AppTabHost(
                         onPreviewClick = actions.onPosterClick,
                         onPreviewLongClick = actions.onPosterLongClick,
                         onDownloadsClick = actions.onDownloadsClick,
+                        onOpenDownload = actions.onOpenDownload,
+                        onOpenDownloadDetails = actions.onOpenDownloadDetails,
+                        onOpenDownloadShow = actions.onOpenDownloadShow,
                         onCalendarClick = actions.onCalendarClick,
                         onJournalClick = actions.onJournalClick,
                         onPickTitleClick = actions.onPickTitleClick,

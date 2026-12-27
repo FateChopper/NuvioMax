@@ -49,7 +49,7 @@ internal fun LibraryListRows(
         return
     }
     LazyColumn(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        items(tabs, key = { it.key }) { tab ->
+        items(tabs.distinctBy { it.key }, key = { it.key }) { tab ->
             val press = remember { MutableInteractionSource() }
             Surface(onClick = { onEdit(tab) }, modifier = Modifier.animateItem().pressScale(press), interactionSource = press, shape = tokens.shapes.compactCard,
                 color = tokens.colors.surfaceCard, contentColor = tokens.colors.textPrimary) {

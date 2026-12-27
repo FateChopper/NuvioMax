@@ -7,6 +7,8 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onStart
@@ -33,7 +35,8 @@ internal fun observeLibraryProviderOrders(
         else -> return flowOf(LibraryProviderOrders())
     }
     return combine(listKeys.distinct().map { key ->
-        observe(key).map { keys ->
+        // Defer construction too, so a synchronous provider failure uses the same fallback.
+        flow { emitAll(observe(key)) }.map { keys ->
             key to keys?.withIndex()?.associate { (index, item) -> item to index }
         }.onStart { emit(key to null) }
     }) { orders ->

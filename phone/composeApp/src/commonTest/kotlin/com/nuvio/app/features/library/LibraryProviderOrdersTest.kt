@@ -121,6 +121,15 @@ class LibraryProviderOrdersTest {
     }
 
     @Test
+    fun `a provider unavailable while opening the library falls back to local order`() = runTest {
+        val sorter = object : TrackingLibrarySorter {
+            override fun observeAddedOrder(listKey: String, descending: Boolean) = error("Disconnected")
+        }
+        val result = observeLibraryProviderOrders(sorter, listOf(firstKey), LibrarySortOption.ADDED_ASC).first { it.failed }
+        assertTrue(result.ranks.isEmpty())
+    }
+
+    @Test
     fun `changing sort cancels pending requests without reporting failure`() = runTest {
         var cancelled = false
         val sorter = object : TrackingLibrarySorter {

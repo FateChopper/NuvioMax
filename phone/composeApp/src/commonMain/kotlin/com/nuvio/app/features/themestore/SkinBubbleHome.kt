@@ -82,7 +82,8 @@ internal fun BubbleHome(state: SkinHomeState, posture: SkinPosture, scroll: Skin
     val groups = rememberTileGroups(state)
     if (groups.isEmpty()) return
     val cards = remember(state, groups) {
-        (state.resume.map { resumed -> groups.first().tiles.first { it.key == com.nuvio.app.features.watchprogress.continueWatchingItemKey(resumed) } } + state.heroes.map(state::tile))
+        val started = groups.firstOrNull { it.key == "resume" }?.tiles.orEmpty()
+        (started + state.heroes.map(state::tile))
             .ifEmpty { groups.first().titles() }.distinctBy { it.title }.take(8)
     }
     val card = rememberPagerState { cards.size }
@@ -98,7 +99,7 @@ internal fun BubbleHome(state: SkinHomeState, posture: SkinPosture, scroll: Skin
             val margin = if (wide) 28.dp else 18.dp
             val grid = remember(room) {
                 val across = ((room - margin * 2) / if (wide) 116.dp else 88.dp).toInt().coerceIn(3, 10).let { if (wide) it / 2 * 2 else it }
-                val side = minOf((room - margin * 2) / across - 12.dp, if (wide) 96.dp else 84.dp)
+                val side = ((room - margin * 2) / across - 12.dp).coerceIn(48.dp, if (wide) 96.dp else 84.dp)
                 BubbleGrid(across, side, side + 47.dp, wide)
             }
             val free = tall - start - end - 52.dp - 10.dp - if (wide) grid.rowHeight * 0.28f else 0.dp

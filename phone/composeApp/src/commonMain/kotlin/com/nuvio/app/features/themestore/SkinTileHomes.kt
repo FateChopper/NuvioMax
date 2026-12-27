@@ -204,7 +204,8 @@ private fun Bubble(tile: SkinTile, pointer: Dp, tall: Boolean, modifier: Modifie
             Modifier.fillMaxWidth().height(16.dp).drawBehind {
                 val across = pointer.toPx()
                 val x = if (layoutDirection == LayoutDirection.Ltr) across else size.width - across
-                val foot = x.coerceIn(34.dp.toPx(), size.width - 34.dp.toPx())
+                val inset = minOf(34.dp.toPx(), size.width / 2)
+                val foot = x.coerceIn(inset, size.width - inset)
                 val tail = Path().apply {
                     moveTo(foot - 12.dp.toPx(), 0f)
                     lineTo(x, size.height)
@@ -229,7 +230,8 @@ private fun TileGrid(groups: List<SkinTileGroup>, state: SkinHomeState, scroll: 
         // An even number of columns on a wide page keeps the crease between two of them.
         val fit = ((maxWidth - margin * 2 + gap) / (target + gap)).toInt().coerceAtLeast(3)
         val columns = if (maxWidth >= 600.dp) (fit / 2 * 2).coerceAtLeast(4) else fit
-        val byWidth = (maxWidth - margin * 2 - gap * (columns - 1)) / columns
+        // Clamp before calculating the row count, even when the pane is narrower than its margins.
+        val byWidth = ((maxWidth - margin * 2 - gap * (columns - 1)) / columns).coerceAtLeast(48.dp)
         val rows = ((gridHeight + gap) / (byWidth * 0.8f + gap)).toInt().coerceAtLeast(1)
         val side = minOf(byWidth, (gridHeight - gap * (rows - 1)) / rows).coerceAtLeast(48.dp)
         val perPage = columns * rows

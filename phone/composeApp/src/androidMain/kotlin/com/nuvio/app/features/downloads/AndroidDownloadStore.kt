@@ -2,6 +2,7 @@ package com.nuvio.app.features.downloads
 
 import android.util.AtomicFile
 import java.io.File
+import java.io.IOException
 import java.security.MessageDigest
 import java.util.UUID
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -48,7 +49,19 @@ internal class AndroidDownloadStore(private val directory: File) {
         transform: (AndroidDownloadTransfer) -> AndroidDownloadTransfer,
     ): AndroidDownloadTransfer? = synchronized(lock) {
         val current = get(fileName)?.takeIf { it.generation == generation } ?: return@synchronized null
-        transform(current).also(::save)
+        val updated = transform(current)
+        try {
+            save(updated)
+        } catch (error: IOException) {
+            // A full disk must not stop a user from pausing or cancelling a transfer.
+            // The profile also persists the item. Don't let an old running job override
+            // a terminal state on restart if its new checkpoint could not be written.
+            if (updated.item.status != DownloadStatus.Downloading) {
+                AtomicFile(recordFile(fileName)).delete()
+            }
+            state.value = state.value + (fileName to updated)
+        }
+        updated
     }
 
     fun remove(fileName: String) = synchronized(lock) {
@@ -57,7 +70,7 @@ internal class AndroidDownloadStore(private val directory: File) {
     }
 
     private fun save(transfer: AndroidDownloadTransfer) {
-        check(directory.isDirectory || directory.mkdirs()) { "Cannot create download state directory" }
+        if (!directory.isDirectory && !directory.mkdirs()) throw IOException("Cannot create download state directory")
         val file = AtomicFile(recordFile(transfer.item.fileName))
         val output = file.startWrite()
         try {

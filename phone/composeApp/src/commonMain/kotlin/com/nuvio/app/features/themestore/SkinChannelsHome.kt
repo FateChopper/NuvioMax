@@ -63,7 +63,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.nuvio.app.features.home.components.shouldBlurContinueWatchingArtwork
 import com.nuvio.app.features.watchprogress.ContinueWatchingItem
-import com.nuvio.app.features.watchprogress.continueWatchingItemKey
 import kotlinx.coroutines.launch
 import nuvio.composeapp.generated.resources.Res
 import nuvio.composeapp.generated.resources.compose_settings_page_continue_watching
@@ -171,7 +170,7 @@ private fun ShelfTabs(tabs: List<SkinTileGroup>, chosen: SkinTileGroup, modifier
 private fun Circles(state: SkinHomeState, margin: Dp, modifier: Modifier = Modifier) {
     val colors = MaterialTheme.colorScheme
     LazyRow(modifier, contentPadding = PaddingValues(horizontal = margin - 6.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-        items(state.resume, key = { continueWatchingItemKey(it) + it.videoId }) { item ->
+        items(state.resume, key = { it.skinKey() }) { item ->
             Column(
                 Modifier.width(80.dp).sinks().clip(RoundedCornerShape(12.dp))
                     .combinedClickable(enabled = state.onResume != null, role = Role.Button, onLongClick = state.onResumeMenu?.let { { it(item) } }) { state.onResume?.invoke(item) }
@@ -220,7 +219,7 @@ private fun ChannelList(state: SkinHomeState, modifier: Modifier, top: Dp) {
                 overflow = TextOverflow.Ellipsis,
             )
         }
-        items(state.resume, key = { continueWatchingItemKey(it) + it.videoId }) { item ->
+        items(state.resume, key = { it.skinKey() }) { item ->
             Row(
                 Modifier.fillMaxWidth()
                     .combinedClickable(enabled = state.onResume != null, role = Role.Button, onLongClick = state.onResumeMenu?.let { { it(item) } }) { state.onResume?.invoke(item) }

@@ -82,7 +82,6 @@ import com.nuvio.app.features.home.components.HomeCollectionRowSection
 import com.nuvio.app.features.home.components.shouldBlurContinueWatchingArtwork
 import com.nuvio.app.features.home.stableKey
 import com.nuvio.app.features.watchprogress.ContinueWatchingItem
-import com.nuvio.app.features.watchprogress.continueWatchingItemKey
 import com.nuvio.app.foldable.home.HomePreview
 import com.nuvio.app.foldable.home.HomePreviewTurn
 import com.nuvio.app.foldable.motion.pressScale
@@ -121,8 +120,9 @@ internal fun SkinArt(
     var failed by remember(url, backup) { mutableStateOf(0) }
     val source = listOf(url, backup).filter { !it.isNullOrBlank() }.distinct().getOrNull(failed)
     var loaded by remember(source) { mutableStateOf<Image?>(null) }
-    // Only a hero is seen with depth: there is one of them on a page, and it is large.
-    val light = if (preview != null) rememberFoldArtLight(source, loaded, rememberFoldLightStyle()) else null
+    // A theme thumbnail is a still picture, even when its title is also playing on Home.
+    val hero = if (LocalSkinPreview.current) null else preview
+    val light = if (hero != null) rememberFoldArtLight(source, loaded, rememberFoldLightStyle()) else null
     Box(modifier) {
         if (source == null) {
             FoldMissingArtwork(title)
@@ -133,11 +133,11 @@ internal fun SkinArt(
                 modifier = Modifier.fillMaxSize().seenWithDepth(LocalSkinLive.current, light, alignment, 1f),
                 contentScale = ContentScale.Crop,
                 alignment = alignment,
-                onSuccess = { if (preview != null) loaded = it.result.image },
+                onSuccess = { if (hero != null) loaded = it.result.image },
                 onError = { failed++ },
             )
         }
-        if (preview != null) HomePreview(preview, front = HomePreviewTurn.onHome.front == preview.stableKey())
+        if (hero != null) HomePreview(hero, front = HomePreviewTurn.onHome.front == hero.stableKey())
     }
 }
 
@@ -298,7 +298,7 @@ internal fun SkinHomeState.openAll(shelf: SkinShelf): (() -> Unit)? =
 @Composable
 internal fun SkinResumeRow(items: List<ContinueWatchingItem>, state: SkinHomeState, margin: Dp, width: Dp, corner: Dp = LocalSkin.current.skin.posterCorner) {
     LazyRow(contentPadding = PaddingValues(horizontal = margin), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        items(items, key = { continueWatchingItemKey(it) + it.videoId }) { SkinResumeCard(it, state, Modifier.width(width), corner) }
+        items(items, key = { it.skinKey() }) { SkinResumeCard(it, state, Modifier.width(width), corner) }
     }
 }
 

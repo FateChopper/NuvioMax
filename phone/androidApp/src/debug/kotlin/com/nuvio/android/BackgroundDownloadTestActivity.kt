@@ -21,6 +21,10 @@ class BackgroundDownloadTestActivity : MainActivity() {
         val url = requireNotNull(intent.getStringExtra("downloadUrl"))
         require(Uri.parse(url).host == "10.0.2.2") { "Only the emulator's local fixture server is supported" }
         val id = "nuvio-background-download-fixture"
+        // Reruns need a fresh scheduler job. Only clear the emulator fixture we created.
+        DownloadsRepository.findPlayableDownloadByVideoId(id)
+            ?.takeIf { it.providerAddonId == "test" && Uri.parse(it.sourceUrl).host == "10.0.2.2" }
+            ?.let { DownloadsRepository.cancelDownload(it.id) }
         val result = DownloadsRepository.enqueueFromStream(
             contentType = "movie", videoId = id, parentMetaId = id, parentMetaType = "movie",
             title = "Background download test", logo = null, poster = null, background = null,

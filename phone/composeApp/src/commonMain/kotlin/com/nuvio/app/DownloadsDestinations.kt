@@ -21,7 +21,7 @@ internal fun DownloadsDestination(
         onOpenDownload = onOpenDownload,
         onOpenDetails = navController::openDownloadDetails,
         onNavigateToShow = if (useNativeNavigation) {
-            { showId, title -> navController.navigate(DownloadShowRoute(showId, title)) }
+            { showId, title -> navController.navigate(DownloadShowRoute(showId, title)) { launchSingleTop = true } }
         } else {
             null
         },
@@ -44,12 +44,12 @@ internal fun DownloadShowDestination(
     )
 }
 
-private fun NuvioNavigator.openDownloadDetails(item: DownloadItem) {
+internal fun NuvioNavigator.openDownloadDetails(item: DownloadItem) {
     navigate(
         DetailRoute(
             type = item.parentMetaType,
             id = item.parentMetaId,
             title = item.title,
         ),
-    )
+    ) { launchSingleTop = true }
 }

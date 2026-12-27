@@ -2,10 +2,12 @@ package com.nuvio.app.foldable.glass
 
 import android.app.Application
 import androidx.compose.material3.Text
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import com.nuvio.app.FoldOptions
 import com.nuvio.app.features.player.PlayerSettingsStorage
+import com.nuvio.app.features.themestore.LocalSkinPreview
 import org.junit.Rule
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -42,6 +44,18 @@ class FoldGlassEffectsAgreementTest {
         assertFalse(foldGlassLensOff(automaticEffects = true, effectsReduced = false))
         assertTrue(foldGlassLensOff(automaticEffects = true, effectsReduced = true))
         assertFalse(foldGlassLensOff(automaticEffects = false, effectsReduced = true), "automatic off: user's choice")
+    }
+
+    @Test
+    fun `theme thumbnails leave live glass slots free for the page and its sheet`() {
+        val before = FoldGlassLiveSlots.queued
+        compose.setContent {
+            CompositionLocalProvider(LocalSkinPreview provides true) {
+                Text("policy ${rememberFoldGlassPolicyTier()} surface ${rememberFoldGlassTier(FoldGlassTier.Liquid, hasBackdrop = true)}")
+            }
+        }
+        compose.onNodeWithText("policy Tinted surface Tinted").assertExists()
+        compose.runOnIdle { assertTrue(FoldGlassLiveSlots.queued == before) }
     }
 
     @Test

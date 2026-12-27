@@ -5,9 +5,11 @@ import android.os.Build
 import android.util.Log
 import androidx.annotation.RequiresApi
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Canvas
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shader
 import androidx.compose.ui.graphics.ShaderBrush
+import androidx.compose.ui.graphics.nativeCanvas
 
 internal actual fun wallpaperBrush(scene: SkinScene): WallpaperBrush? {
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return null
@@ -16,6 +18,9 @@ internal actual fun wallpaperBrush(scene: SkinScene): WallpaperBrush? {
 
 @RequiresApi(Build.VERSION_CODES.TIRAMISU)
 private class Wallpaper(private val shader: RuntimeShader, scene: SkinScene) : WallpaperBrush {
+    // A preview or a captured frame may be a software bitmap even on Android 13+.
+    override fun canDrawOn(canvas: Canvas): Boolean = canvas.nativeCanvas.isHardwareAccelerated
+
     override val brush = object : ShaderBrush() {
         override fun createShader(size: Size): Shader = shader
     }

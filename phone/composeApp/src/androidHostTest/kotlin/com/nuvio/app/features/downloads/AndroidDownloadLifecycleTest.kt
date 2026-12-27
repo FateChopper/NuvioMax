@@ -64,6 +64,19 @@ class AndroidDownloadLifecycleTest {
     }
 
     @Test
+    fun pauseIsStillObservableWhenTheCheckpointDirectoryBecomesUnwritable() {
+        val directory = temporary.newFolder()
+        val store = AndroidDownloadStore(directory)
+        val transfer = store.begin(downloadItem())
+        assertTrue(directory.deleteRecursively())
+        assertTrue(directory.createNewFile())
+        store.update(transfer.item.fileName, transfer.generation) {
+            it.copy(item = it.item.copy(status = DownloadStatus.Paused))
+        }
+        assertEquals(DownloadStatus.Paused, store.get(transfer.item.fileName)?.item?.status)
+    }
+
+    @Test
     fun aRunningJobCarriesOnADownloadAndroidWouldNotStart(): Unit = runBlocking {
         val scheduler = AndroidDownloadScheduler(RuntimeEnvironment.getApplication(), schedule = { false })
         val alone = scheduler.enqueue(downloadItem("https://example.test/1").copy(id = "1", fileName = "one.mkv"))

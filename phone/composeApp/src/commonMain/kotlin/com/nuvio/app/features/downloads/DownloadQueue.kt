@@ -108,7 +108,7 @@ internal class DownloadQueueRunner(
             ?.let { runCatching { json.decodeFromString<WantedDownloads>(it) }.getOrNull() }
             ?: WantedDownloads()
         // A search the app was closed in starts again.
-        _state.value = stored.copy(items = stored.items.map { if (it.state == WantedState.Searching) it.copy(state = WantedState.Waiting) else it })
+        _state.value = stored.copy(items = stored.items.distinctBy { it.key }.map { if (it.state == WantedState.Searching) it.copy(state = WantedState.Waiting) else it })
         run()
     }
 
@@ -231,7 +231,10 @@ internal class DownloadQueueRunner(
             if (isHeld(wanted.key)) return true
             if (!work.canStart()) return false
             when (work.start(wanted, ready)) {
-                DownloadEnqueueResult.Started, DownloadEnqueueResult.Replaced -> return true
+                // A failed start is already visible as a retryable transfer. Trying every
+                // provider again here would duplicate the row and hammer a full disk.
+                DownloadEnqueueResult.Started, DownloadEnqueueResult.Replaced,
+                DownloadEnqueueResult.AlreadyDownloaded, DownloadEnqueueResult.Failed -> return true
                 else -> Unit
             }
         }

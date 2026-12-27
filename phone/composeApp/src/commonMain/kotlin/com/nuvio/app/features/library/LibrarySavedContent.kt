@@ -326,11 +326,13 @@ private fun LibraryFilterRow(
         val width = constraints.maxWidth
         val gap = LibraryChipGap.roundToPx()
         val chips = subcompose(LibraryChipLine.First, content)
-        val widths = chips.map { it.maxIntrinsicWidth(Constraints.Infinity) }
+        // A long custom list/genre label can exceed the maximum width representable by
+        // Constraints.fixedWidth. Cap even the chips on the scrolling line to one pane.
+        val widths = chips.map { it.maxIntrinsicWidth(Constraints.Infinity).coerceIn(0, width) }
         val wrapAt = libraryChipsOnFirstLine(widths, gap, width)
         val restWidths = widths.drop(wrapAt)
         val firstWidths = when {
-            stretch && restWidths.isEmpty() -> stretchedWidths(widths, gap, width)
+            stretch && restWidths.isEmpty() -> stretchedLibraryChipWidths(widths, gap, width)
             else -> widths.take(wrapAt).map { minOf(it, width) } // a lone chip wider than the row ellipsizes
         }
         val lines = buildList {
@@ -358,16 +360,17 @@ private enum class LibraryChipLine { First, ScrollingSecond }
 
 /** How many chips of [widths] px, [gap] px apart, fit on a first line of [width] px; always at least one. */
 internal fun libraryChipsOnFirstLine(widths: List<Int>, gap: Int, width: Int): Int {
-    var end = 0
+    var end = 0L
     widths.forEachIndexed { index, chip ->
-        end += if (index == 0) chip else gap + chip
+        end += chip.toLong() + if (index == 0) 0 else gap
         if (index > 0 && end > width) return index
     }
     return widths.size
 }
 
 /** Grows chips of [widths] to fill [width]: equal shares when each fits one, otherwise each gains the same extra. */
-private fun stretchedWidths(widths: List<Int>, gap: Int, width: Int): List<Int> {
+internal fun stretchedLibraryChipWidths(widths: List<Int>, gap: Int, width: Int): List<Int> {
+    if (widths.isEmpty()) return emptyList()
     val count = widths.size
     val free = width - gap * (count - 1)
     val equalShare = free / count

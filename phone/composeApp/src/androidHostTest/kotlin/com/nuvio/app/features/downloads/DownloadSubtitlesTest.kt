@@ -42,6 +42,30 @@ class DownloadSubtitlesTest {
     @get:Rule val temporary = TemporaryFolder()
 
     @Test
+    fun unusableSubtitlePathsSkipOnlyThoseTracks() {
+        val uri = temporary.newFile("movie.mkv").toURI().toString()
+        val storage = DownloadSubtitleStorage(uri)
+        storage.write("0.srt", srt)
+        storage.write("manifest.json", """{"complete":true,"tracks":[
+            {"sourceUrl":"a","fileName":"../bad.srt","language":"fr"},
+            {"sourceUrl":"b","fileName":"0.srt","language":"en"},
+            {"sourceUrl":"c","fileName":"..","language":"fr"}
+        ]}""")
+        assertEquals(listOf("en"), DownloadSubtitles.localSubtitles(uri).map { it.language })
+        assertTrue(DownloadSubtitles.localSubtitles("file:%").isEmpty())
+    }
+
+    @Test
+    fun aDirectoryOrRemovedFileIsNotPlayable() {
+        val movie = temporary.newFile("movie.mkv")
+        val uri = movie.toURI().toString()
+        assertEquals(uri, DownloadsPlatformDownloader.resolveLocalFileUri(uri, movie.name))
+        assertTrue(movie.delete())
+        assertEquals(null, DownloadsPlatformDownloader.resolveLocalFileUri(uri, movie.name))
+        assertEquals(null, DownloadsPlatformDownloader.resolveLocalFileUri(temporary.root.toURI().toString(), ""))
+    }
+
+    @Test
     fun backgroundDownloadSavesAddonAndStreamSubtitlesBeforeVideo(): Unit = runBlocking {
         val context = RuntimeEnvironment.getApplication()
         val paths = Collections.synchronizedList(mutableListOf<String>())

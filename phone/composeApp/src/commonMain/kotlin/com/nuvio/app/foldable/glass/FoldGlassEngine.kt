@@ -31,6 +31,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.nuvio.app.features.player.PlayerSettingsStorage
 import com.nuvio.app.features.themestore.LocalSkin
+import com.nuvio.app.features.themestore.LocalSkinPreview
 import dev.chrisbanes.haze.HazeInputScale
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.HazeTint
@@ -270,16 +271,18 @@ internal object FoldGlassLiveSlots {
 /** The user's choice, unless the theme in use has a flat look of its own. */
 @Composable
 private fun currentFoldGlassPreference(): FoldGlassPreference {
+    if (!LocalSkin.current.skin.glass) return FoldGlassPreference.Solid
     val chosen by FoldGlassSettings.preference.collectAsState()
-    return if (LocalSkin.current.skin.glass) chosen else FoldGlassPreference.Solid
+    return chosen
 }
 
 /** The tier this surface may draw now. Reads every input live; holds a live slot while composed and granted Liquid or Frosted. */
 @Composable
 internal fun rememberFoldGlassTier(requested: FoldGlassTier, hasBackdrop: Boolean): FoldGlassTier {
     val preference = currentFoldGlassPreference()
+    if (preference == FoldGlassPreference.Solid) return FoldGlassTier.Solid
     val reduced = rememberFoldGlassReducedBySystem()
-    val blurOff = rememberFoldGlassPowerSave()
+    val blurOff = LocalSkinPreview.current || rememberFoldGlassPowerSave()
     val sdkInt = foldGlassSdkInt()
     val wanted = resolveFoldGlassTier(requested, preference, sdkInt, hasBackdrop, reduced, blurOff, liveSlotFree = true)
     val wantsLive = wanted == FoldGlassTier.Liquid || wanted == FoldGlassTier.Frosted
@@ -300,8 +303,9 @@ internal fun rememberFoldGlassTier(requested: FoldGlassTier, hasBackdrop: Boolea
 @Composable
 internal fun rememberFoldGlassPolicyTier(): FoldGlassTier {
     val preference = currentFoldGlassPreference()
+    if (preference == FoldGlassPreference.Solid) return FoldGlassTier.Solid
     val reduced = rememberFoldGlassReducedBySystem()
-    val blurOff = rememberFoldGlassPowerSave()
+    val blurOff = LocalSkinPreview.current || rememberFoldGlassPowerSave()
     val lensOff = currentFoldGlassLensOff()
     return resolveFoldGlassTier(
         FoldGlassTier.Liquid, preference, foldGlassSdkInt(), hasBackdrop = true,

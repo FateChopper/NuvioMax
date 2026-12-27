@@ -28,4 +28,6 @@
         <item quantity="one">Added to your downloads</item>
         <item quantity="other">%1$d added to your downloads</item>
     </plurals>
+    <string name="downloads_file_missing">This download is missing. Download it again to watch offline.</string>
+    <string name="downloads_enqueue_already_downloaded">Already downloaded. Delete it from Downloads before choosing another source.</string>
 </resources>

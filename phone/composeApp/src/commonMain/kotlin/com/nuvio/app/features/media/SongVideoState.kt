@@ -89,6 +89,15 @@ internal class SongVideoState(songs: List<AudioTrack>, start: Int, private val s
         if (videoId != null) playNextVideo()
     }
 
+    /** Retry the same song after losing the player, without advancing or restarting in a loop. */
+    fun onPlayerLost() {
+        finding?.cancel()
+        show = {}
+        videoId = null
+        refused = false
+        failed = true
+    }
+
     fun shuffle(on: Boolean) {
         if (on == shuffled) return
         val now = song

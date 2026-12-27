@@ -74,7 +74,11 @@ internal object DownloadSubtitles {
 
     fun localSubtitles(localVideoUri: String): List<StreamSubtitle> {
         if (!localVideoUri.startsWith("file:")) return emptyList()
-        val storage = DownloadSubtitleStorage(localVideoUri)
+        val storage = try {
+            DownloadSubtitleStorage(localVideoUri)
+        } catch (_: IllegalArgumentException) {
+            return emptyList()
+        }
         return readManifest(storage).tracks.mapNotNull { track ->
             val uri = storage.localFileUri(track.fileName) ?: return@mapNotNull null
             StreamSubtitle(url = uri, language = track.language, name = track.name)
@@ -84,7 +88,14 @@ internal object DownloadSubtitles {
     private fun readManifest(storage: DownloadSubtitleStorage): SubtitleManifest =
         runCatching {
             storage.read("manifest.json")?.let { json.decodeFromString<SubtitleManifest>(it) }
-        }.getOrNull() ?: SubtitleManifest()
+        }.getOrNull()?.let { manifest ->
+            // Older or corrupt manifests can name a path that storage rejects.
+            val tracks = manifest.tracks.filter {
+                val name = it.fileName
+                name.isNotBlank() && name != "." && name != ".." && '/' !in name && '\\' !in name
+            }
+            manifest.copy(complete = manifest.complete && tracks.size == manifest.tracks.size, tracks = tracks)
+        } ?: SubtitleManifest()
 }
 
 @Serializable

@@ -54,7 +54,10 @@ internal actual object DownloadsPlatformDownloader {
                     val item = current.item
                     when (item.status) {
                         DownloadStatus.Downloading -> onProgress(item.downloadedBytes, item.totalBytes)
-                        DownloadStatus.Completed -> onSuccess(checkNotNull(item.localFileUri), item.totalBytes)
+                        DownloadStatus.Completed -> {
+                            val uri = resolveLocalFileUri(item.localFileUri, item.fileName)
+                            if (uri != null) onSuccess(uri, item.totalBytes) else onFailure("")
+                        }
                         DownloadStatus.Failed -> onFailure(item.errorMessage ?: "Download failed")
                         DownloadStatus.Paused -> onPaused()
                     }
@@ -86,7 +89,7 @@ internal actual object DownloadsPlatformDownloader {
     actual fun resolveLocalFileUri(localFileUri: String?, destinationFileName: String): String? {
         localFileUri
             ?.toLocalFileOrNull()
-            ?.takeIf { it.exists() }
+            ?.takeIf { it.isFile && it.canRead() }
             ?.let { return it.toURI().toString() }
 
         val context = appContext ?: return null
@@ -98,7 +101,7 @@ internal actual object DownloadsPlatformDownloader {
             ?: return null
         val downloadsDir = File(context.filesDir, "downloads")
         val localFile = File(downloadsDir, fileName)
-        return localFile.takeIf { it.exists() }?.toURI()?.toString()
+        return localFile.takeIf { it.isFile && it.canRead() }?.toURI()?.toString()
     }
 
     actual fun openDownloadsDirectory(): Boolean {

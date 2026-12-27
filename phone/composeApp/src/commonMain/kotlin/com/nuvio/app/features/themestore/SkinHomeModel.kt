@@ -17,7 +17,6 @@ import com.nuvio.app.features.home.components.shouldBlurContinueWatchingArtwork
 import com.nuvio.app.features.home.stableKey
 import com.nuvio.app.features.player.bookPostureOrNull
 import com.nuvio.app.features.watchprogress.ContinueWatchingItem
-import com.nuvio.app.features.watchprogress.continueWatchingItemKey
 
 /** One row of Home, in the user's order. */
 @Immutable
@@ -43,9 +42,9 @@ internal class SkinFolders(override val key: String, val collection: Collection)
 /** What a skin's Home shows and does. HomeScreen builds it from the same state as the app's own Home. */
 @Immutable
 internal class SkinHomeState(
-    val heroes: List<MetaPreview> = emptyList(),
-    val resume: List<ContinueWatchingItem> = emptyList(),
-    val upcoming: List<ContinueWatchingItem> = emptyList(),
+    heroes: List<MetaPreview> = emptyList(),
+    resume: List<ContinueWatchingItem> = emptyList(),
+    upcoming: List<ContinueWatchingItem> = emptyList(),
     val shelves: List<SkinShelf> = emptyList(),
     val blurUnwatched: Boolean = false,
     val showRatings: Boolean = false,
@@ -58,7 +57,16 @@ internal class SkinHomeState(
     val onResumeMenu: ((ContinueWatchingItem) -> Unit)? = null,
     val onFolder: ((collectionId: String, folderId: String) -> Unit)? = null,
     val onShelf: ((HomeCatalogSection) -> Unit)? = null,
-)
+) {
+    // The same title can come from several sources. Every keyed pager and row must see it only once.
+    val heroes = heroes.distinctBy { it.stableKey() }
+    val resume = resume.distinctBy { it.skinKey() }
+    val upcoming = upcoming.distinctBy { it.skinKey() }
+}
+
+/** One key per episode. Provider IDs may contain separators, so keep the parent and video boundaries unambiguous. */
+internal fun ContinueWatchingItem.skinKey(): String =
+    "${parentMetaType.length}:$parentMetaType:${parentMetaId.length}:$parentMetaId:$seasonNumber:$episodeNumber:$videoId"
 
 /** The scroll position of a Home that is not one list; tapping the Home tab again calls [toTop]. */
 internal class SkinHomeScroll(val list: LazyListState) {
@@ -177,7 +185,7 @@ internal fun SkinHomeState.tile(item: MetaPreview) = SkinTile(
 private fun SkinHomeState.tile(item: ContinueWatchingItem): SkinTile {
     val art = item.skinArt(wide = false)
     return SkinTile(
-        key = continueWatchingItemKey(item),
+        key = item.skinKey(),
         title = item.title,
         detail = item.subtitle,
         about = item.pauseDescription.takeUnless { blurUnwatched },

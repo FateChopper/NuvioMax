@@ -6,6 +6,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.ActivityInfo
 import android.graphics.Bitmap
+import android.os.Build
 import android.os.PowerManager
 import android.view.View
 import android.view.ViewGroup
@@ -104,6 +105,8 @@ private fun SitePage(state: SiteBrowserState, modifier: Modifier, onGone: () -> 
 @SuppressLint("AddJavascriptInterface") // It hears a few numbers and does nothing else.
 @Composable
 internal actual fun SongVideo(state: SongVideoState, blockAds: Boolean, goesOn: Boolean, modifier: Modifier) {
+    // A dead renderer cannot be reused. The existing retry button will create a fresh view.
+    if (state.failed) return
     val context = LocalContext.current
     val activity = LocalActivity.current
     val site = remember { SiteBrowserState(VideoSite.YouTube, YouTube.Home, blockAds) }
@@ -115,15 +118,23 @@ internal actual fun SongVideo(state: SongVideoState, blockAds: Boolean, goesOn: 
             settings.mediaPlaybackRequiresUserGesture = false
             setBackgroundColor(android.graphics.Color.BLACK)
             webChromeClient = PageChrome(site, fullscreen)
-            webViewClient = PlayerLinks(site)
+            webViewClient = PlayerLinks(site) {
+                if (active) {
+                    active = false
+                    background.page = null
+                    background.close()
+                    state.onPlayerLost()
+                }
+            }
             val events = PlayerEvents(
                 onState = { code, positionMs, durationMs ->
                     post {
+                        if (!active) return@post
                         background.onState(code, positionMs, durationMs)
                         if (code == Ended) state.onEnded()
                     }
                 },
-                onRefused = { post(state::onRefused) },
+                onRefused = { post { if (active) state.onRefused() } },
             )
             addJavascriptInterface(events, "nuvio")
             if (blockAds) blockAds(VideoSite.YouTube)
@@ -132,7 +143,7 @@ internal actual fun SongVideo(state: SongVideoState, blockAds: Boolean, goesOn: 
         }
     }
     if (page == null) {
-        LaunchedEffect(state.song.id) { state.onRefused() }
+        LaunchedEffect(Unit) { state.onPlayerLost() }
         return
     }
     DisposableEffect(page) {
@@ -143,29 +154,36 @@ internal actual fun SongVideo(state: SongVideoState, blockAds: Boolean, goesOn: 
         }
         state.videoId?.let { background.onSong(state.song) }
         onDispose {
+            page.active = false
             state.show = {}
+            background.page = null
             background.close()
             fullscreen.leave()
         }
     }
     LaunchedEffect(page, goesOn) {
+        if (!page.active) return@LaunchedEffect
         page.goesOn = goesOn
         background.allow(goesOn)
         // The page would otherwise be the first to go when memory is short.
-        page.setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_IMPORTANT, !goesOn)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            page.setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_IMPORTANT, !goesOn)
+        }
     }
     LifecycleResumeEffect(page) {
-        page.onResume()
-        onPauseOrDispose { if (!page.goesOn) page.onPause() }
+        if (page.active) page.onResume()
+        onPauseOrDispose { if (page.active && !page.goesOn) page.onPause() }
     }
     // Between two songs there is nothing to hear, and the last one must not go on.
-    LaunchedEffect(page, state.videoId == null) { if (state.videoId == null) page.evaluateJavascript("hush()", null) }
+    LaunchedEffect(page, state.videoId == null) { if (page.active && state.videoId == null) page.evaluateJavascript("hush()", null) }
     AndroidView(factory = { page }, modifier = modifier, onRelease = WebView::destroy)
     PlatformBackHandler(enabled = site.fullscreen, onBack = fullscreen::leave)
 }
 
 /** A page that is not told when nobody sees it, while [goesOn]. */
 private class SongPage(context: Context) : WebView(context) {
+    // Checked on the main thread, including callbacks already posted by the JS bridge.
+    var active = true
     var goesOn = false
 
     override fun onWindowVisibilityChanged(visibility: Int) = super.onWindowVisibilityChanged(if (goesOn) View.VISIBLE else visibility)
@@ -269,7 +287,12 @@ function make() {
 """
 
 /** The player stays where it is. A link that is tapped in it opens in the browser, or in YouTube's app. */
-private class PlayerLinks(private val state: SiteBrowserState) : WebViewClient() {
+private class PlayerLinks(private val state: SiteBrowserState, private val onGone: () -> Unit) : WebViewClient() {
+    override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail): Boolean {
+        onGone()
+        return true
+    }
+
     override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
         if (!request.isForMainFrame) return false
         if (request.hasGesture() && request.url.scheme == "https") {

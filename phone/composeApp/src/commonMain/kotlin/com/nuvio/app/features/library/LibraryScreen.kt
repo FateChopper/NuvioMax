@@ -57,6 +57,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.foundation.gestures.stopScroll
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -93,12 +94,16 @@ import com.nuvio.app.core.ui.nuvioConsumePointerEvents
 import com.nuvio.app.core.ui.shimmer
 import com.nuvio.app.core.ui.LocalVerticalBarPadding
 import com.nuvio.app.core.ui.nuvioHorizontalScrollBleed
+import com.nuvio.app.core.ui.withDuplicateSafeLazyKeys
+import com.nuvio.app.core.ui.withVerticalBar
 import com.nuvio.app.features.cloud.CloudLibraryFile
 import com.nuvio.app.features.cloud.CloudLibraryItem
 import com.nuvio.app.features.cloud.CloudLibraryItemType
 import com.nuvio.app.features.cloud.CloudLibraryRepository
 import com.nuvio.app.features.cloud.CloudLibraryUiState
 import com.nuvio.app.features.debrid.DebridSettingsRepository
+import com.nuvio.app.features.downloads.DownloadItem
+import com.nuvio.app.features.downloads.libraryDownloadItems
 import com.nuvio.app.features.home.HomeCatalogSection
 import com.nuvio.app.features.home.MetaPreview
 import com.nuvio.app.features.home.components.HomeEmptyStateCard
@@ -146,6 +151,9 @@ fun LibraryScreen(
     onPickTitleClick: (() -> Unit)? = null,
     onSearchClick: () -> Unit = {},
     disintegrationRequest: DisintegrationRequest<String>? = null,
+    onOpenDownload: ((DownloadItem) -> Unit)? = null,
+    onOpenDownloadDetails: ((DownloadItem) -> Unit)? = null,
+    onOpenDownloadShow: ((String, String) -> Unit)? = null,
 ) {
     val uiState by remember {
         LibraryRepository.ensureLoaded()
@@ -181,12 +189,13 @@ fun LibraryScreen(
     }.collectAsStateWithLifecycle()
     val hasServers = serversUiState.connections.any { it.enabled }
     var sourceModeName by rememberSaveable { mutableStateOf(LibraryViewMode.Saved.name) }
-    val sourceMode = remember(sourceModeName, hasServers) {
-        runCatching { LibraryViewMode.valueOf(sourceModeName) }.getOrDefault(LibraryViewMode.Saved)
-            .takeUnless { it == LibraryViewMode.Servers && !hasServers }
-            ?: LibraryViewMode.Saved
+    val downloads = if (onOpenDownload != null && onOpenDownloadDetails != null && onOpenDownloadShow != null) {
+        LibraryDownloadActions(onOpenDownload, onOpenDownloadDetails, onOpenDownloadShow)
+    } else {
+        null
     }
-    var serverShelves by remember { mutableStateOf<List<LibraryServerShelf>?>(null) }
+    val sourceMode = libraryViewMode(sourceModeName, hasServers, hasDownloads = downloads != null)
+    var serverShelves by remember(serversUiState.revision) { mutableStateOf<List<LibraryServerShelf>?>(null) }
     var serverShelvesRequest by remember { mutableStateOf(0) }
     var selectedProviderId by rememberSaveable { mutableStateOf<String?>(null) }
     var selectedTypeName by rememberSaveable { mutableStateOf<String?>(null) }
@@ -348,7 +357,14 @@ fun LibraryScreen(
         // Alpha's poster column count; our FoldGridState splits it per side when a vertical hinge crosses the grid.
         val gridState = rememberFoldGridState(maxWidth, fallbackColumns = foldPosterGridColumns(maxWidth))
         val gridColumns = gridState.columns
-        FoldPageArt {
+        val downloadItems = if (sourceMode == LibraryViewMode.Downloads && downloads != null) {
+            libraryDownloadItems(downloads.play, downloads.details, downloads.show)
+        } else {
+            null
+        }
+        val contentPadding = if (downloadItems != null) LibraryRowPadding else 0.dp
+        val headerPadding = if (LocalFold.current != null) 0.dp else contentPadding
+        if (downloadItems == null) FoldPageArt {
             val scrolled = (listState.firstVisibleItemIndex - 1).coerceAtLeast(0)
             val item = librarySectionsDisplay.getOrNull(scrolled)?.previewEntries?.firstOrNull()?.item
                 ?: verticalProjection.entries.getOrNull(scrolled * gridColumns)?.item
@@ -360,7 +376,7 @@ fun LibraryScreen(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .nuvioHorizontalScrollBleed(LocalVerticalBarPadding.current),
+                    .nuvioHorizontalScrollBleed(PaddingValues(horizontal = headerPadding).withVerticalBar()),
             ) {
                 Box(
                     modifier = Modifier
@@ -440,8 +456,12 @@ fun LibraryScreen(
                     LibrarySourceSwitch(
                         selectedMode = sourceMode,
                         showServers = hasServers,
+                        showDownloads = downloads != null,
                         onModeSelected = { mode ->
-                            sourceModeName = mode.name
+                            if (sourceMode != mode) {
+                                listState.requestScrollToItem(0)
+                                sourceModeName = mode.name
+                            }
                         },
                         modifier = Modifier.padding(horizontal = 16.dp),
                     )
@@ -477,7 +497,9 @@ fun LibraryScreen(
         }
 
         val contentItems: LazyListScope.() -> Unit = {
-            if (sourceMode == LibraryViewMode.Cloud) {
+            if (downloadItems != null) {
+                downloadItems()
+            } else if (sourceMode == LibraryViewMode.Cloud) {
                 cloudLibraryContent(
                     uiState = cloudUiState,
                     selectedProviderId = selectedProviderId,
@@ -609,11 +631,14 @@ fun LibraryScreen(
             }
         }
 
-        KeepRowInColumns(
-            state = listState,
-            columns = if (hasControls && displaySettings.layoutMode == LibraryLayoutMode.VERTICAL) gridColumns else 1,
-            header = if (LocalFold.current != null) 0 else if (hasControls) 2 else 1,
-        )
+        // Column changes preserve the first poster within a source, never across unrelated sources.
+        key(sourceMode) {
+            KeepRowInColumns(
+                state = listState,
+                columns = if (hasControls && displaySettings.layoutMode == LibraryLayoutMode.VERTICAL) gridColumns else 1,
+                header = if (LocalFold.current != null) 0 else if (hasControls) 2 else 1,
+            )
+        }
         if (LocalFold.current != null) {
             // Tabletop: the header and filters above the hinge, the rows or grid below it, each scrolling on its own.
             HingeStack(
@@ -625,7 +650,7 @@ fun LibraryScreen(
                     }
                 },
                 bottom = {
-                    NuvioScreen(horizontalPadding = 0.dp, topPadding = NuvioTokens.Space.s16, listState = listState) {
+                    NuvioScreen(horizontalPadding = contentPadding, topPadding = NuvioTokens.Space.s16, listState = listState) {
                         contentItems()
                     }
                 },
@@ -633,7 +658,7 @@ fun LibraryScreen(
         } else {
             NuvioScreen(
                 modifier = Modifier.fillMaxSize(),
-                horizontalPadding = 0.dp,
+                horizontalPadding = contentPadding,
                 listState = listState,
             ) {
                 stickyHeader { header() }
@@ -689,8 +714,11 @@ private fun LazyListScope.cloudLibraryContent(
         }
 
         else -> {
-            val providerItems = if (selectedProviderId == null) uiState.items else
-                uiState.items.filter { item -> item.providerId == selectedProviderId }
+            // Providers can return the same entry on overlapping pages. The file picker
+            // and playback routes already identify one entry by this key.
+            val providerItems = uiState.items
+                .filter { selectedProviderId == null || it.providerId == selectedProviderId }
+                .distinctBy { it.stableKey }
             val availableTypes = providerItems
                 .map { item -> item.type }
                 .distinct()
@@ -847,11 +875,12 @@ private fun LazyListScope.cloudLibrarySkeletonItems() {
 private fun LibrarySourceSwitch(
     selectedMode: LibraryViewMode,
     showServers: Boolean,
+    showDownloads: Boolean,
     onModeSelected: (LibraryViewMode) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Row(
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         LibraryChip(
@@ -859,6 +888,13 @@ private fun LibrarySourceSwitch(
             selected = selectedMode == LibraryViewMode.Saved,
             onClick = { onModeSelected(LibraryViewMode.Saved) },
         )
+        if (showDownloads) {
+            LibraryChip(
+                label = stringResource(Res.string.compose_settings_root_downloads_title),
+                selected = selectedMode == LibraryViewMode.Downloads,
+                onClick = { onModeSelected(LibraryViewMode.Downloads) },
+            )
+        }
         LibraryChip(
             label = stringResource(Res.string.library_source_cloud),
             selected = selectedMode == LibraryViewMode.Cloud,
@@ -1347,11 +1383,25 @@ private fun CloudLibrarySkeletonRow(
     }
 }
 
-private enum class LibraryViewMode {
+private class LibraryDownloadActions(
+    val play: (DownloadItem) -> Unit,
+    val details: (DownloadItem) -> Unit,
+    val show: (String, String) -> Unit,
+)
+
+internal enum class LibraryViewMode {
     Saved,
+    Downloads,
     Cloud,
     Servers,
 }
+
+internal fun libraryViewMode(savedName: String, hasServers: Boolean, hasDownloads: Boolean): LibraryViewMode =
+    when (val mode = LibraryViewMode.entries.firstOrNull { it.name == savedName }) {
+        LibraryViewMode.Servers -> if (hasServers) mode else LibraryViewMode.Saved
+        LibraryViewMode.Downloads -> if (hasDownloads) mode else LibraryViewMode.Saved
+        else -> mode ?: LibraryViewMode.Saved
+    }
 
 private fun LazyListScope.librarySections(
     displaySections: List<LibraryDisplaySection>,
@@ -1365,9 +1415,10 @@ private fun LazyListScope.librarySections(
     onDisintegrated: (String) -> Unit,
 ) {
     items(
-        items = displaySections,
-        key = { section -> "library-horizontal:${section.type}" },
-    ) { section ->
+        items = displaySections.withDuplicateSafeLazyKeys { "library-horizontal:${it.type}" },
+        key = { it.lazyKey },
+    ) { entry ->
+        val section = entry.value
         val rowState = rememberLazyListState()
         val hingeRow = rememberHingeAlignedRow(
             state = rowState,

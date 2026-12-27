@@ -8,7 +8,6 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
-import android.graphics.BitmapFactory
 import android.media.MediaMetadata
 import android.media.session.MediaSession
 import android.media.session.PlaybackState
@@ -19,6 +18,7 @@ import android.os.SystemClock
 import android.util.Log
 import com.nuvio.app.R
 import com.nuvio.app.core.build.AppFeaturePolicy
+import com.nuvio.app.core.poster.decodeNotificationArtwork
 import java.io.ByteArrayOutputStream
 import java.lang.ref.WeakReference
 import java.net.HttpURLConnection
@@ -29,7 +29,6 @@ import kotlin.math.abs
 
 private const val SEEK_INTERVAL_MS = 10_000L
 private const val MAX_ARTWORK_DOWNLOAD_BYTES = 12 * 1024 * 1024
-private const val MAX_ARTWORK_EDGE_PX = 1_024
 
 private const val ACTION_PLAY = "com.nuvio.app.nowplaying.PLAY"
 private const val ACTION_PAUSE = "com.nuvio.app.nowplaying.PAUSE"
@@ -302,18 +301,23 @@ internal class AndroidPlayerNowPlayingController(
         if (urlString.isNullOrBlank()) return
 
         artworkExecutor.execute {
+            if (generation != artworkGeneration.get()) return@execute
             val bitmap = runCatching { downloadArtwork(urlString) }
                 .onFailure { error -> Log.w(NOW_PLAYING_TAG, "Failed to load artwork", error) }
                 .getOrNull()
 
+            if (generation != artworkGeneration.get()) return@execute
+            val albumArt = bitmap?.let(::copyArtwork)
+            val displayIcon = bitmap?.let(::copyArtwork)
+            val notificationIcon = bitmap?.let(::copyArtwork)
             mainHandler.post {
                 if (released || generation != artworkGeneration.get() || metadata?.artworkUrl != urlString) {
                     return@post
                 }
                 artworkArt = bitmap
-                artworkAlbumArt = bitmap?.let(::copyArtwork)
-                artworkDisplayIcon = bitmap?.let(::copyArtwork)
-                artworkNotificationIcon = bitmap?.let(::copyArtwork)
+                artworkAlbumArt = albumArt
+                artworkDisplayIcon = displayIcon
+                artworkNotificationIcon = notificationIcon
                 publishMetadata()
                 publishNotification()
             }
@@ -485,7 +489,7 @@ private fun downloadArtwork(urlString: String): Bitmap? {
             }
             output.toByteArray()
         }
-        decodeSampledBitmap(bytes, MAX_ARTWORK_EDGE_PX)
+        decodeNotificationArtwork(bytes)
     } finally {
         connection.disconnect()
     }
@@ -493,20 +497,3 @@ private fun downloadArtwork(urlString: String): Bitmap? {
 
 private fun copyArtwork(bitmap: Bitmap): Bitmap? =
     if (bitmap.isRecycled) null else runCatching { bitmap.copy(bitmap.config ?: Bitmap.Config.ARGB_8888, false) }.getOrNull()
-
-private fun decodeSampledBitmap(bytes: ByteArray, maxEdgePx: Int): Bitmap? {
-    val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-    BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
-    if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return null
-
-    var sampleSize = 1
-    while (bounds.outWidth / sampleSize > maxEdgePx || bounds.outHeight / sampleSize > maxEdgePx) {
-        sampleSize *= 2
-    }
-
-    val options = BitmapFactory.Options().apply {
-        inSampleSize = sampleSize
-        inPreferredConfig = Bitmap.Config.ARGB_8888
-    }
-    return BitmapFactory.decodeByteArray(bytes, 0, bytes.size, options)
-}

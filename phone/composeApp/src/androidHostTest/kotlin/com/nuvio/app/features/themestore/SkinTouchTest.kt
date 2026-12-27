@@ -5,16 +5,20 @@ import androidx.activity.ComponentActivity
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.click
@@ -26,6 +30,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import com.nuvio.app.core.ui.NuvioTheme
 import com.nuvio.app.core.ui.AppTheme
@@ -34,6 +39,9 @@ import com.nuvio.app.features.home.HomeCatalogSection
 import com.nuvio.app.features.home.MetaPreview
 import com.nuvio.app.features.library.LibraryMembershipLookup
 import com.nuvio.app.features.library.LocalLibraryMembershipLookup
+import com.nuvio.app.foldable.glass.FoldPageGlass
+import com.nuvio.app.foldable.glass.LocalFoldAmbience
+import com.nuvio.app.foldable.home.HomePreviewTurn
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -55,6 +63,91 @@ class SkinTouchTest {
 
     private var opened: String? = null
     private var saved by mutableStateOf(emptyList<String>())
+
+    @Test
+    fun `grid themes can be measured while a pane collapses`() {
+        val films = listOf(MetaPreview("one", "movie", "Film"))
+        val section = HomeCatalogSection("a", "Movies", "", "", CatalogTarget.Addon("", "movie", "a"), films)
+        val state = SkinHomeState(shelves = listOf(SkinTitles("a", section, films, opensAll = false)))
+        // Two Screens leaves 24dp inside the bezel at 62dp. Plaza's row pitch used to reach zero at 14.5dp.
+        val cases = listOf(Skins.TwoScreens to 62.dp, Skins.Plaza to 14.5.dp, Skins.Bubbles to 48.dp)
+        var frame by mutableStateOf(cases.first())
+        compose.setContent {
+            CompositionLocalProvider(LocalDensity provides Density(2f), LocalSkinPreview provides true) {
+                NuvioTheme(Skins.decode(frame.first.id), AppTheme.WHITE) {
+                    val list = rememberLazyListState()
+                    SkinHome(state, remember { SkinHomeScroll(list) }, Modifier.requiredSize(frame.second, 640.dp).testTag("pane"), SkinPosture.Flat)
+                }
+            }
+        }
+        cases.forEach { case ->
+            compose.runOnIdle { frame = case }
+            compose.onNodeWithTag("pane").assertExists()
+        }
+    }
+
+    @Test
+    fun `changing the page between opaque and glass keeps the running picker mounted`() {
+        var mounts = 0
+        var applied: String? = null
+        var glass: Boolean? = null
+        val skin = Skins.Channels
+        var choice by mutableStateOf(SkinChoice(skin, skin.palettes.first { it.light }))
+        compose.mainClock.autoAdvance = false
+        compose.setContent {
+            NuvioTheme(choice, AppTheme.WHITE) {
+                FoldPageGlass {
+                    DisposableEffect(Unit) {
+                        mounts++
+                        onDispose { }
+                    }
+                    val name = LocalSkin.current.palette?.name.orEmpty()
+                    val ambience = LocalFoldAmbience.current
+                    SideEffect {
+                        applied = name
+                        glass = ambience
+                    }
+                    Text(name)
+                }
+            }
+        }
+        // Wait for the palette to be committed, including the initial light frame.
+        // A fixed number of virtual milliseconds can elapse before Android posts that frame.
+        fun checkPalette() {
+            val expected = choice.palette!!
+            compose.waitForIdle()
+            compose.mainClock.advanceTimeUntil(timeoutMillis = 2_000) { applied == expected.name }
+            compose.onNodeWithText(expected.name).assertExists()
+            assertEquals(!expected.light, glass)
+        }
+        checkPalette()
+        repeat(4) { index ->
+            compose.runOnIdle { choice = SkinChoice(skin, skin.palettes.first { it.light == (index % 2 != 0) }) }
+            checkPalette()
+        }
+        assertEquals(1, mounts)
+    }
+
+    @Test
+    fun `a theme thumbnail never takes control of the trailer on Home`() {
+        val turn = HomePreviewTurn.onHome
+        val previous = turn.front
+        val hero = MetaPreview("one", "movie", "Thumbnail")
+        var width by mutableStateOf(180.dp)
+        try {
+            turn.front = "movie:playing"
+            compose.setContent {
+                SkinPreview(Skins.decode(Skins.BlueHour.id), CoverScreen, SkinHomeState(heroes = listOf(hero)), Modifier.size(width, width * 2))
+            }
+            compose.runOnIdle {
+                assertEquals("movie:playing", turn.front)
+                width = 0.dp
+            }
+            compose.runOnIdle { assertEquals("movie:playing", turn.front) }
+        } finally {
+            turn.front = previous
+        }
+    }
 
     private fun wheel(count: Int, skin: Skin = Skins.CoverWheel) {
         val films = List(count) { MetaPreview(id = "$it", type = "movie", name = "Film ${it + 1}") }

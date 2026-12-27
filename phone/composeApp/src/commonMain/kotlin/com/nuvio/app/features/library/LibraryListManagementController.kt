@@ -24,7 +24,7 @@ data class LibraryListDialogState(
 
 class LibraryListManagementController(
     private val currentContext: () -> LibraryManagementContext?,
-    private val manager: (LibraryManagementContext) -> TrackingListManager,
+    private val manager: (LibraryManagementContext) -> TrackingListManager?,
 ) {
     private var sequence = 0L
     private val mutableState = MutableStateFlow<LibraryListDialogState?>(null)
@@ -44,16 +44,20 @@ class LibraryListManagementController(
 
     fun edit(tab: TrackingLibraryTab?) {
         val context = currentContext() ?: return dismiss()
-        val capabilities = manager(context).capabilities
+        // A profile switch may reach the repository before the old sheet has closed.
+        if (tab != null && mutableState.value?.context != context) return dismiss()
+        val capabilities = manager(context)?.capabilities ?: return dismiss()
+        val defaultPrivacy = capabilities.privacyOptions.firstOrNull() ?: return dismiss()
         mutableState.value = LibraryListDialogState(
             context, ++sequence, LibraryListDialogMode.EDIT, tab?.key, tab?.title.orEmpty(),
             if (capabilities.supportsDescription) tab?.description.orEmpty() else "",
-            tab?.privacy?.takeIf { it in capabilities.privacyOptions } ?: capabilities.privacyOptions.first(),
+            tab?.privacy?.takeIf { it in capabilities.privacyOptions } ?: defaultPrivacy,
         )
     }
 
     fun requestDelete(tab: TrackingLibraryTab) {
         val context = currentContext() ?: return dismiss()
+        if (mutableState.value?.context != context) return dismiss()
         mutableState.value = LibraryListDialogState(context, ++sequence, LibraryListDialogMode.DELETE, tab.key, tab.title)
     }
 
@@ -68,7 +72,7 @@ class LibraryListManagementController(
         if (currentContext() != draft.context) return dismiss()
         mutableState.value = draft.copy(isPending = true, error = null)
         try {
-            val target = manager(draft.context)
+            val target = manager(draft.context) ?: return dismiss()
             when {
                 draft.mode == LibraryListDialogMode.DELETE -> target.deleteList(requireNotNull(draft.key))
                 draft.key == null -> target.createList(draft.name, draft.description.takeIf(String::isNotBlank), draft.privacy)

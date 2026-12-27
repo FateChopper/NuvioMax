@@ -15,3 +15,16 @@ The result is unsigned. Align it with `zipalign -P 16 4` and sign it with your o
 Tests: `./gradlew :composeApp:testAndroidHostTest -Pnuvio.android.distribution=full`
 
 The version is in `iosApp/Configuration/Version.xcconfig`.
+
+## Check stability on phones and foldables
+
+Run from `phone/` after setting up the SDK. These host tests require no signing credentials.
+
+| Command | Coverage |
+| --- | --- |
+| `bash tools/check-stability.sh` | Library navigation, local downloads, missing or damaged data, theme changes, narrow panes and memory pressure |
+| `bash tools/check-stability.sh expanded` | The focused checks plus all Library, download and theme store test classes and the first theme picker |
+| `bash tools/check-stability.sh matrix` | Parameterized theme and posture tests, first theme picker and Library hinge tests. Allow extra time for rendering. |
+| `bash tools/check-stability.sh all` | The complete Android host test task |
+
+Open the HTML report in `composeApp/build/reports/tests/testAndroidHostTest/`. For a device check, start a transfer, switch themes, fold and unfold while scrolling Library, then play a completed movie and a grouped episode offline. Verify Back returns to the same source. Check that choosing a second source preserves the existing playable file.

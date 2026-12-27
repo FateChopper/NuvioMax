@@ -198,7 +198,7 @@ private fun ShelfStrip(groups: List<SkinTileGroup>, pager: PagerState, anchor: D
                         scaleY = scaleX
                         alpha = 0.62f + 0.38f * near
                     }.drawBehind {
-                        if (on) drawCircle(Brush.radialGradient(listOf(Color.White.copy(alpha = 0.34f + 0.12f * live.wave(3.2f)), Color.Transparent)), size.width * 0.9f)
+                        if (on && size.minDimension > 0f) drawCircle(Brush.radialGradient(listOf(Color.White.copy(alpha = 0.34f + 0.12f * live.wave(3.2f)), Color.Transparent)), size.width * 0.9f)
                     },
                     Color.White,
                 )

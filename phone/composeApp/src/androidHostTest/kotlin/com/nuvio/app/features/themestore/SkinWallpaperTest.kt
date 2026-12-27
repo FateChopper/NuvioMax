@@ -87,6 +87,26 @@ class SkinWallpaperTest {
     private fun Bitmap.all() = IntArray(width * height).also { getPixels(it, 0, width, 0, 0, width, height) }
 
     @Test
+    fun aSoftwareCaptureUsesSoftLightsAndAnEmptyWindowDrawsNothing() {
+        val bitmap = Bitmap.createBitmap(64, 64, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(android.graphics.Canvas(bitmap))
+        val density = Density(1f)
+        val (scene, colors) = nuvio.second
+        val area = Size(64f, 64f)
+        assertTrue(!assertNotNull(wallpaperBrush(scene)).canDrawOn(canvas))
+        fun render(window: Size) {
+            val painter = SkinScenePainter(scene, colors, window, density)
+            CanvasDrawScope().draw(density, LayoutDirection.Ltr, canvas, area) {
+                with(painter) { draw(SkinLive(), null) }
+            }
+        }
+        render(Size.Zero)
+        assertTrue(bitmap.all().all { it == 0 })
+        render(area)
+        assertTrue(bitmap.all().distinct().size > 1)
+    }
+
+    @Test
     fun everySceneIsDrawnByTheGraphicsChip() = SkinScene.entries.forEach { assertNotNull(wallpaperBrush(it), "$it") }
 
     @Test

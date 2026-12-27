@@ -47,7 +47,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.nuvio.app.core.ui.LocalPosterCardStyle
 import com.nuvio.app.features.home.components.HomePosterCard
-import com.nuvio.app.features.watchprogress.continueWatchingItemKey
 import com.nuvio.app.features.home.stableKey
 import com.nuvio.app.features.watching.application.WatchingState
 import com.nuvio.app.features.watchprogress.ContinueWatchingItem
@@ -76,7 +75,7 @@ internal fun ScreeningHome(state: SkinHomeState, posture: SkinPosture, list: Laz
                 Column {
                     SkinHeading(title, Modifier.padding(horizontal = margin), 21)
                     LazyRow(contentPadding = PaddingValues(horizontal = margin), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                        items(items, key = { continueWatchingItemKey(it) + it.videoId }) { NextCard(it, state, if (narrow) 276.dp else 320.dp) }
+                        items(items, key = { it.skinKey() }) { NextCard(it, state, if (narrow) 276.dp else 320.dp) }
                     }
                 }
             }

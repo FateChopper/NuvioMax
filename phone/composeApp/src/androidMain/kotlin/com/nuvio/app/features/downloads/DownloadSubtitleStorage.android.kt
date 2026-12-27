@@ -5,7 +5,7 @@ import java.io.File
 import java.net.URI
 
 internal actual class DownloadSubtitleStorage actual constructor(localVideoUri: String) {
-    private val directory = File(File(URI(localVideoUri)).path + ".subtitles")
+    private val directory = File(File(URI.create(localVideoUri)).path + ".subtitles")
 
     actual fun read(fileName: String): String? =
         runCatching { AtomicFile(file(fileName)).readFully().decodeToString() }.getOrNull()

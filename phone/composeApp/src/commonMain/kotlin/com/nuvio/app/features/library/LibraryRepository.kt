@@ -453,9 +453,10 @@ object LibraryRepository {
         return LibraryManagementContext(ProfileRepository.activeProfileId, source, account.accountGeneration)
     }
 
-    internal fun listManager(context: LibraryManagementContext): com.nuvio.app.features.tracking.TrackingListManager {
-        check(context == listManagementContext()) { "Library account changed" }
-        return requireNotNull(activeLibraryProvider(context.source)?.listManager)
+    internal fun listManager(context: LibraryManagementContext): com.nuvio.app.features.tracking.TrackingListManager? {
+        // A provider can disconnect between a button tap and opening the editor.
+        if (context != listManagementContext()) return null
+        return activeLibraryProvider(context.source)?.listManager
     }
 
     suspend fun getMembershipSnapshot(item: LibraryItem): Map<String, Boolean> {

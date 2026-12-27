@@ -73,9 +73,11 @@ internal val FoldAmbienceDanger = Color(0xFFFFD0DA)
 @Composable
 internal fun FoldPageGlass(backdrop: Boolean = true, rows: Boolean = false, content: @Composable () -> Unit) {
     val choice = LocalSkin.current
-    val scene = choice.scene.takeIf { !rememberFoldGlassReducedBySystem() }
-    val glass = rememberFoldGlassPolicyTier() != FoldGlassTier.Solid || scene != null
-    val light = if (glass && backdrop) rememberPageLight() else null
+    val scene = choice.scene?.takeUnless { rememberFoldGlassReducedBySystem() }
+    val glass = scene != null || rememberFoldGlassPolicyTier() != FoldGlassTier.Solid
+    // A thumbnail needs the colours, but no artwork sampling, touch tracking or offscreen page layers.
+    val interactive = backdrop && !LocalSkinPreview.current
+    val light = if (glass && interactive) rememberPageLight() else null
     val live = when {
         !backdrop -> LocalSkinLive.current
         scene == null && !choice.skin.live -> rememberSkinLive(glass)
@@ -83,17 +85,16 @@ internal fun FoldPageGlass(backdrop: Boolean = true, rows: Boolean = false, cont
     }
     CompositionLocalProvider(LocalFoldAmbience provides glass, LocalFoldPageLight provides light, LocalSkinLive provides live) {
         FoldOnGlass(glass, panels = true) {
-            val page = if (backdrop) Modifier.feelsTouch(live) else Modifier
+            val page = if (interactive) Modifier.feelsTouch(live) else Modifier
             Box(if (rows) page.endBeforeVerticalHinge(halfOpenedOnly = true) else page) {
                 // A layer of its own: when the light moves, nothing of the page is drawn again.
                 if (glass && backdrop) Box(Modifier.matchParentSize().graphicsLayer().foldPageLight())
-                if (glass && backdrop) {
-                    val lit = remember { RadianceScope() }
-                    CompositionLocalProvider(LocalRadianceScope provides lit) {
-                        Box(Modifier.foldRadiance(lit), propagateMinConstraints = true) { content() }
-                    }
-                } else {
-                    content()
+                // Keep one content slot across glass and opaque themes. Moving the page between
+                // branches would dispose the picker, its running pager animation and its saved state.
+                val lit = if (glass && interactive) remember { RadianceScope() } else null
+                CompositionLocalProvider(LocalRadianceScope provides (lit ?: LocalRadianceScope.current)) {
+                    val effect = if (lit != null) Modifier.foldRadiance(lit) else Modifier
+                    Box(effect, propagateMinConstraints = true) { content() }
                 }
             }
         }

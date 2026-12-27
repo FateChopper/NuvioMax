@@ -116,6 +116,8 @@ internal fun HomePreview(item: MetaPreview, front: Boolean, melting: Modifier = 
 /** Makes the title that [item] answers with the one that previews, for as long as this page shows it. */
 @Composable
 internal fun HomePreviewFront(item: () -> MetaPreview?) {
+    // Several miniature Homes can be visible in the theme store. Only the active page owns playback.
+    if (!LocalScreenActive.current) return
     val current by rememberUpdatedState(item)
     LaunchedEffect(Unit) {
         val turn = HomePreviewTurn.onHome

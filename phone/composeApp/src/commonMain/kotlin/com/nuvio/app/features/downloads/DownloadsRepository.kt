@@ -13,7 +13,11 @@ import kotlinx.coroutines.flow.update
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.encodeToString
+import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.decodeFromJsonElement
 import nuvio.composeapp.generated.resources.*
 import org.jetbrains.compose.resources.getString
 
@@ -171,6 +175,9 @@ object DownloadsRepository {
         val currentItems = _uiState.value.items.toMutableList()
         val existing = currentItems.firstOrNull { it.logicalContentKey == logicalKey }
         if (existing != null) {
+            // A manual source choice can bypass local playback. Keep the offline copy until
+            // explicitly deleted, but allow a replacement when its file has gone missing.
+            if (existing.hasPlayableLocalFile()) return DownloadEnqueueResult.AlreadyDownloaded
             replacedExisting = true
             activeHandles.remove(existing.id)?.cancel()
             DownloadsPlatformDownloader.removeFile(playableLocalFileUri(existing) ?: existing.localFileUri)
@@ -231,7 +238,7 @@ object DownloadsRepository {
         currentItems.add(0, item)
         publish(currentItems)
         persist()
-        startDownload(item)
+        if (!startDownload(item)) return DownloadEnqueueResult.Failed
 
         return if (replacedExisting) {
             DownloadEnqueueResult.Replaced
@@ -349,13 +356,28 @@ object DownloadsRepository {
             persist()
         }
         normalized.filter { it.status == DownloadStatus.Downloading && it.id !in activeHandles }
-            .forEach(::startDownload)
+            .forEach { startDownload(it) }
     }
 
-    private fun startDownload(item: DownloadItem) {
+    private fun startDownload(item: DownloadItem): Boolean {
         val request = DownloadPlatformRequest(item)
 
-        val handle = DownloadsPlatformDownloader.start(
+        val handle = try {
+            startTransfer(request)
+        } catch (error: Exception) {
+            if (error is kotlinx.coroutines.CancellationException) throw error
+            // For example, Android can fail to create the transfer record on a full disk.
+            mutateItem(item.id) { it.copy(status = DownloadStatus.Failed, errorMessage = null) }
+            return false
+        }
+        val status = _uiState.value.items.firstOrNull { it.id == item.id }?.status
+        if (status == DownloadStatus.Downloading) activeHandles[item.id] = handle
+        return status == DownloadStatus.Downloading || status == DownloadStatus.Completed
+    }
+
+    private fun startTransfer(request: DownloadPlatformRequest): DownloadsTaskHandle {
+        val item = request.item
+        return DownloadsPlatformDownloader.start(
             request = request,
             onProgress = { downloadedBytes, totalBytes ->
                 mutateItem(item.id) { current ->
@@ -411,8 +433,6 @@ object DownloadsRepository {
                 }
             },
         )
-
-        activeHandles[item.id] = handle
     }
 
     private fun mutateItem(downloadId: String, transform: (DownloadItem) -> DownloadItem) {
@@ -497,16 +517,34 @@ private data class StoredDownloadsPayload(
     val items: List<DownloadItem> = emptyList(),
 )
 
-private object DownloadsCodec {
+internal object DownloadsCodec {
     private val json = Json {
         ignoreUnknownKeys = true
         encodeDefaults = true
     }
 
-    fun decodeItems(payload: String): List<DownloadItem> =
-        runCatching {
+    fun decodeItems(payload: String): List<DownloadItem> {
+        // A single obsolete or damaged transfer must not hide every other offline title.
+        val items = try {
             json.decodeFromString<StoredDownloadsPayload>(payload).items
-        }.getOrDefault(emptyList())
+        } catch (_: SerializationException) {
+            val root = try {
+                json.parseToJsonElement(payload) as? JsonObject
+            } catch (_: SerializationException) {
+                null
+            }
+            val entries = root?.get("items") as? JsonArray ?: return emptyList()
+            entries.mapNotNull { entry ->
+                try {
+                    json.decodeFromJsonElement<DownloadItem>(entry)
+                } catch (_: SerializationException) {
+                    null
+                }
+            }
+        }
+        // Transfers, actions and lazy rows are all keyed by download ID.
+        return items.filter { it.id.isNotBlank() && it.fileName.isNotBlank() }.distinctBy { it.id }
+    }
 
     fun encodeItems(items: Collection<DownloadItem>): String =
         json.encodeToString(

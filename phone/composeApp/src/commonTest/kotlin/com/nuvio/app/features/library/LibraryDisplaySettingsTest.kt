@@ -4,6 +4,24 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class LibraryDisplaySettingsTest {
+    @Test
+    fun `filter sizing handles an empty row and a collapsed or narrow pane`() {
+        assertEquals(emptyList(), stretchedLibraryChipWidths(emptyList(), gap = 8, width = 0))
+        assertEquals(listOf(0), stretchedLibraryChipWidths(listOf(80), gap = 8, width = 0))
+        assertEquals(1, libraryChipsOnFirstLine(listOf(Int.MAX_VALUE, 8), gap = 8, width = 40))
+        assertEquals(listOf(80, 42), stretchedLibraryChipWidths(listOf(80, 42), gap = 8, width = 130))
+    }
+
+
+    @Test
+    fun `downloads restore independently from servers and missing sources fall back to Saved`() {
+        assertEquals(LibraryViewMode.Downloads, libraryViewMode("Downloads", hasServers = false, hasDownloads = true))
+        assertEquals(LibraryViewMode.Saved, libraryViewMode("Downloads", hasServers = true, hasDownloads = false))
+        assertEquals(LibraryViewMode.Saved, libraryViewMode("Servers", hasServers = false, hasDownloads = true))
+        assertEquals(LibraryViewMode.Saved, libraryViewMode("removed source", hasServers = true, hasDownloads = true))
+        assertEquals(LibraryViewMode.Cloud, libraryViewMode("Cloud", hasServers = false, hasDownloads = true))
+    }
+
 
     @Test
     fun `local default resolves to recently added while remote trackers preserve provider order`() {

@@ -185,6 +185,7 @@ private fun Previews(pager: PagerState, screen: DpSize, choiceOf: (Skin) -> Skin
     val home = rememberPreviewHome()
     BoxWithConstraints(modifier) {
         val width = minOf(maxHeight * (screen.width / screen.height), maxWidth - 72.dp)
+        if (width <= 0.dp) return@BoxWithConstraints
         HorizontalPager(
             pager,
             Modifier.fillMaxSize(),

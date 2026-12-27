@@ -33,6 +33,7 @@ import com.nuvio.app.core.ui.NuvioSectionLabel
 import com.nuvio.app.core.ui.NuvioStatusModal
 import com.nuvio.app.core.ui.NuvioToastController
 import com.nuvio.app.core.ui.NuvioTokens
+import com.nuvio.app.core.ui.ScreenActivityEffect
 import com.nuvio.app.core.ui.nuvio
 import com.nuvio.app.core.ui.nuvioTypeScale
 import com.nuvio.app.features.watched.WatchedRepository
@@ -74,40 +75,14 @@ fun DownloadsScreen(
     onNavigateToShow: ((showId: String, title: String) -> Unit)? = null,
     onBackFromShow: (() -> Unit)? = null,
 ) {
-    val uiState by remember {
-        DownloadsRepository.ensureLoaded()
-        DownloadsRepository.uiState
-    }.collectAsStateWithLifecycle()
-    val watchProgressState by remember {
-        WatchProgressRepository.ensureLoaded()
-        WatchProgressRepository.uiState
-    }.collectAsStateWithLifecycle()
-    val watchedState by remember {
-        WatchedRepository.ensureLoaded()
-        WatchedRepository.uiState
-    }.collectAsStateWithLifecycle()
-    LaunchedEffect(uiState.completedItems.size) {
-        DownloadsRepository.markCompletedSeen()
-    }
-
-    val queue by DownloadQueue.state.collectAsStateWithLifecycle()
-
     var selectedShowId by rememberSaveable(initialShowId) { mutableStateOf(initialShowId) }
-    var actionsItemId by rememberSaveable { mutableStateOf<String?>(null) }
-    var deleteItemId by rememberSaveable { mutableStateOf<String?>(null) }
-    val speeds = rememberDownloadSpeeds(uiState.items)
-    val watchStatusOf = remember(watchProgressState, watchedState) {
-        { item: DownloadItem -> item.watchStatus(watchProgressState) }
-    }
+    val downloads = rememberDownloadList(onOpenDownload, onOpenDetails)
     val openDownloadsDirectoryFailedText = stringResource(Res.string.downloads_open_directory_failed)
-    val selectedShowTitle = remember(selectedShowId, uiState.items) {
+    val selectedShowTitle = remember(selectedShowId, downloads.items) {
         selectedShowId?.let { showId ->
-            uiState.items.firstOrNull { it.isEpisode && it.parentMetaId == showId }?.title
+            downloads.items.firstOrNull { it.isEpisode && it.parentMetaId == showId }?.title
         }
     }
-    val onOpenActions: (DownloadItem) -> Unit = { actionsItemId = it.id }
-
-    FoldPageArt { uiState.items.firstOrNull()?.let { it.background ?: it.poster } }
     val pageStep = rememberPageStep(
         page = selectedShowId,
         order = if (selectedShowId == null) 0 else 1,
@@ -149,17 +124,9 @@ fun DownloadsScreen(
     }
     val showId = selectedShowId
     val twoPanes = roomForTwoPanes()
-    val lists = rootLists(
-        items = uiState.items,
-        wanted = queue,
-        speeds = speeds,
-        watchStatusOf = watchStatusOf,
-        onPlay = onOpenDownload,
-        onOpenShow = { item ->
-            onNavigateToShow?.invoke(item.parentMetaId, item.title) ?: run { selectedShowId = item.parentMetaId }
-        },
-        onOpenActions = onOpenActions,
-    )
+    val lists = downloads.rootLists(onOpenDownload) { item ->
+        onNavigateToShow?.invoke(item.parentMetaId, item.title) ?: run { selectedShowId = item.parentMetaId }
+    }
     // Once there, they stay: a download that finishes must not turn the page over under the reader.
     var panesShown by rememberSaveable { mutableStateOf(false) }
     val bothFilled = lists.loading.rows.isNotEmpty() && lists.ready.rows.isNotEmpty()
@@ -169,7 +136,7 @@ fun DownloadsScreen(
         FoldTwoPanes(
             header = {
                 header()
-                RootSummary(uiState.items, queue.items)
+                RootSummary(downloads.items, downloads.queue.items)
             },
             start = { DownloadPane(lists.loading) },
             end = { DownloadPane(lists.ready) },
@@ -179,23 +146,77 @@ fun DownloadsScreen(
         NuvioScreen(pageStep) {
             stickyHeader { header() }
             if (showId == null) {
-                downloadsRootContent(uiState.items, queue.items, lists, twoPanes)
+                downloadsRootContent(downloads.items, downloads.queue.items, lists, twoPanes)
             } else {
                 downloadsShowContent(
                     twoPanes = twoPanes,
-                    episodes = uiState.items
+                    episodes = downloads.items
                         .filter { it.isEpisode && it.parentMetaId == showId }
                         .sortedForSeriesDownloads(),
-                    wanted = queue.items.filter { it.seasonNumber != null && it.parentMetaId == showId },
-                    speeds = speeds,
-                    watchStatusOf = watchStatusOf,
+                    wanted = downloads.queue.items.filter { it.seasonNumber != null && it.parentMetaId == showId },
+                    speeds = downloads.speeds,
+                    watchStatusOf = downloads.watchStatusOf,
                     onPlay = onOpenDownload,
-                    onOpenActions = onOpenActions,
+                    onOpenActions = downloads.onOpenActions,
                 )
             }
         }
     }
+}
 
+/** Add to the Library's own lazy list so the header stays pinned and no vertical scrollers are nested. */
+@Composable
+internal fun libraryDownloadItems(
+    onOpenDownload: (DownloadItem) -> Unit,
+    onOpenDetails: (DownloadItem) -> Unit,
+    onOpenShow: (String, String) -> Unit,
+): LazyListScope.() -> Unit {
+    val downloads = rememberDownloadList(onOpenDownload, onOpenDetails)
+    val lists = downloads.rootLists(onOpenDownload) { item -> onOpenShow(item.parentMetaId, item.title) }
+    val twoPanes = roomForTwoPanes()
+    return { downloadsRootContent(downloads.items, downloads.queue.items, lists, twoPanes, readyFirst = true) }
+}
+
+private class DownloadList(
+    val items: List<DownloadItem>,
+    val queue: WantedDownloads,
+    val speeds: Map<String, Long>,
+    val watchStatusOf: (DownloadItem) -> DownloadWatchStatus,
+    val onOpenActions: (DownloadItem) -> Unit,
+)
+
+@Composable
+private fun rememberDownloadList(
+    onOpenDownload: (DownloadItem) -> Unit,
+    onOpenDetails: (DownloadItem) -> Unit,
+): DownloadList {
+    val uiState by remember {
+        DownloadsRepository.ensureLoaded()
+        DownloadsRepository.uiState
+    }.collectAsStateWithLifecycle()
+    val watchProgressState by remember {
+        WatchProgressRepository.ensureLoaded()
+        WatchProgressRepository.uiState
+    }.collectAsStateWithLifecycle()
+    val watchedState by remember {
+        WatchedRepository.ensureLoaded()
+        WatchedRepository.uiState
+    }.collectAsStateWithLifecycle()
+    ScreenActivityEffect(uiState.items.count { it.status == DownloadStatus.Completed }) { active ->
+        if (active) DownloadsRepository.markCompletedSeen()
+    }
+
+    val queue by DownloadQueue.state.collectAsStateWithLifecycle()
+
+    var actionsItemId by rememberSaveable { mutableStateOf<String?>(null) }
+    var deleteItemId by rememberSaveable { mutableStateOf<String?>(null) }
+    val speeds = rememberDownloadSpeeds(uiState.items)
+    val watchStatusOf = remember(watchProgressState, watchedState) {
+        { item: DownloadItem -> item.watchStatus(watchProgressState) }
+    }
+    val onOpenActions: (DownloadItem) -> Unit = { actionsItemId = it.id }
+
+    FoldPageArt { uiState.items.firstOrNull()?.let { it.background ?: it.poster } }
     val actionsItem = actionsItemId?.let { id -> uiState.items.firstOrNull { it.id == id } }
     DownloadActionSheet(
         item = actionsItem,
@@ -218,20 +239,17 @@ fun DownloadsScreen(
             onDismiss = { deleteItemId = null },
         )
     }
+    return DownloadList(uiState.items, queue, speeds, watchStatusOf, onOpenActions)
 }
 
 /** What is on its way, and what is there to watch. */
 private class RootLists(val loading: DownloadRowList, val ready: DownloadRowList)
 
-private fun rootLists(
-    items: List<DownloadItem>,
-    wanted: WantedDownloads,
-    speeds: Map<String, Long>,
-    watchStatusOf: (DownloadItem) -> DownloadWatchStatus,
+private fun DownloadList.rootLists(
     onPlay: (DownloadItem) -> Unit,
     onOpenShow: (DownloadItem) -> Unit,
-    onOpenActions: (DownloadItem) -> Unit,
 ): RootLists {
+    val wanted = queue
     val activeItems = items.filter { it.status != DownloadStatus.Completed }
     // The header of the active ones already offers "Resume all" for both lists when everything in it is paused.
     val resumeOfferedAbove = activeItems.any { it.status == DownloadStatus.Paused } &&
@@ -250,6 +268,7 @@ private fun LazyListScope.downloadsRootContent(
     wanted: List<WantedDownload>,
     lists: RootLists,
     twoPanes: Boolean,
+    readyFirst: Boolean = false,
 ) {
     if (items.isEmpty() && wanted.isEmpty()) {
         item(key = "empty") {
@@ -262,8 +281,9 @@ private fun LazyListScope.downloadsRootContent(
         return
     }
     item(key = "summary") { RootSummary(items, wanted) }
+    if (readyFirst) downloadList("ready", twoPanes, lists.ready)
     downloadList("loading", twoPanes, lists.loading)
-    downloadList("ready", twoPanes, lists.ready)
+    if (!readyFirst) downloadList("ready", twoPanes, lists.ready)
 }
 
 @Composable
@@ -305,7 +325,7 @@ private fun DownloadRowList.activeRows(
         )
     }
     items.forEach { item ->
-        row(item.id) {
+        row("active:${item.id}") {
             ActiveDownloadRow(
                 item = item,
                 speedBytesPerSecond = speeds[item.id],
@@ -398,7 +418,7 @@ private fun LazyListScope.downloadsShowContent(
             }
             val rows = DownloadRowList {
                 seasonEpisodes.forEach { item ->
-                    row(item.id) {
+                    row("episode:${item.id}") {
                         if (item.status == DownloadStatus.Completed) {
                             DownloadedEpisodeRow(
                                 item = item,
@@ -437,7 +457,7 @@ private fun DownloadRowList.wantedRows(wanted: List<WantedDownload>, offerResume
             },
         )
     }
-    wanted.forEach { item ->
+    wanted.distinctBy { it.key }.forEach { item ->
         row("wanted:${item.key}") {
             WantedDownloadRow(
                 item = item,
@@ -507,12 +527,12 @@ private fun DeleteDownloadDialog(
     )
 }
 
-private sealed interface DownloadedEntry {
+internal sealed interface DownloadedEntry {
     val key: String
     val addedAtEpochMs: Long
 
     data class Movie(val item: DownloadItem) : DownloadedEntry {
-        override val key: String get() = item.id
+        override val key: String get() = "movie:${item.id}"
         override val addedAtEpochMs: Long get() = item.createdAtEpochMs
     }
 
@@ -525,7 +545,7 @@ private sealed interface DownloadedEntry {
     }
 }
 
-private fun List<DownloadItem>.downloadedEntries(): List<DownloadedEntry> {
+internal fun List<DownloadItem>.downloadedEntries(): List<DownloadedEntry> {
     val completed = filter { it.status == DownloadStatus.Completed }
     val downloadingByShow = filter { it.isEpisode && it.status != DownloadStatus.Completed }
         .groupingBy { it.parentMetaId }
