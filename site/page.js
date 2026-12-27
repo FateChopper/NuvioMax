@@ -5,8 +5,6 @@ import { setThemeLight } from './motion.js?5'
 const $ = selector => document.querySelector(selector)
 const section = $('#themes'), rail = $('#rail'), choices = $('#choices')
 let themes = []
-let builds = []
-let news = []
 let current
 
 const element = (tag, props, ...children) => {
@@ -19,9 +17,15 @@ const element = (tag, props, ...children) => {
 
 const picture = (theme, page, full = '') => `site/themes/${theme.id}-${page}${full}.webp?${theme.version}`
 
-const wear = theme => {
-  if (current === theme.id) return
-  current = theme.id
+// The lighting code reads these colours when a theme is selected, even long after a refresh.
+const usableTheme = theme => typeof theme?.id === 'string' && theme.id &&
+  Array.isArray(theme.background) && theme.background.length &&
+  [...theme.background, theme.accent, theme.glow ?? theme.accent, theme.ink].every(color => typeof color === 'string')
+
+const wear = (theme, refresh = false) => {
+  if (!refresh && current === theme.id) return
+  const input = [...choices.querySelectorAll('input')].find(option => option.value === theme.id)
+  if (!input && !refresh) return // A scroll event can outlive its row of choices.
   const { background } = theme
   const look = {
     '--bg': background.length > 1 ? `linear-gradient(160deg,${background.join()})` : background[0],
@@ -35,12 +39,12 @@ const wear = theme => {
   setThemeLight(theme)
   $('#theme-name').textContent = theme.name
   $('#about').textContent = theme.soon ? `${theme.about} ${theme.soon}` : theme.about
-  const input = choices.querySelector(`[value="${theme.id}"]`)
   input.checked = true
   // Keep the chosen name in sight on a phone, without moving the page itself.
   const label = input.parentElement
   choices.scrollTo({ left: label.offsetLeft - (choices.clientWidth - label.offsetWidth) / 2, behavior: 'smooth' })
   rail.querySelectorAll('.settings').forEach(phone => phone.classList.remove('settings'))
+  current = theme.id
 }
 
 const phones = () => [...rail.children]
@@ -59,6 +63,7 @@ const letGo = () => {
   rail.classList.remove('held')
 }
 const goTo = index => {
+  if (!themes[index]) return
   letGo()
   aim = index
   wear(themes[index])
@@ -78,7 +83,7 @@ for (const kind of ['touchstart', 'wheel']) rail.addEventListener(kind, letGo, {
 
 // The phones stand on a curve and turn towards the middle.
 let bending = false
-const bend = () => {
+const bend = (available = themes) => {
   bending = false
   const at = middle()
   phones().forEach((phone, index) => {
@@ -88,9 +93,9 @@ const bend = () => {
     phone.style.zIndex = 20 - Math.round(far * 4)
   })
   const nearest = Math.round(at)
-  if (aim === null && themes[nearest]) wear(themes[nearest])
+  if (aim === null && available[nearest]) wear(available[nearest])
 }
-rail.addEventListener('scroll', () => { if (!bending) { bending = true; requestAnimationFrame(bend) } }, { passive: true })
+rail.addEventListener('scroll', () => { if (!bending) { bending = true; requestAnimationFrame(() => bend()) } }, { passive: true })
 new ResizeObserver(() => { if (themes.length) { letGo(); place(themes.findIndex(theme => theme.id === current)); bend() } }).observe(rail)
 
 rail.addEventListener('click', event => {
@@ -128,24 +133,25 @@ choices.addEventListener('change', event => {
   goTo(themes.findIndex(theme => theme.id === event.target.value))
 })
 
-const showThemes = () => {
-  const start = themes.find(theme => theme.id === current) ?? themes.find(theme => theme.id === 'liquid-glass') ?? themes[0]
+const showThemes = next => {
+  const start = next.find(theme => theme.id === current) ?? next.find(theme => theme.id === 'liquid-glass') ?? next[0]
   const focused = choices.contains(document.activeElement)
-  choices.querySelectorAll('label').forEach(label => label.remove())
-  choices.append(...themes.map(({ id, name }) => element('label', {},
-    element('input', { type: 'radio', name: 'theme', value: id }), element('span', { textContent: name }))))
-  rail.replaceChildren(...themes.map(theme => {
+  const labels = next.map(({ id, name }) => element('label', {},
+    element('input', { type: 'radio', name: 'theme', value: id }), element('span', { textContent: name })))
+  const phones = next.map(theme => {
     const shot = page => element('span', { className: 'device phone' },
       element('img', { loading: 'lazy', decoding: 'async', width: 640, height: 1422, sizes: '(max-width:760px) 60vw, 330px', srcset: `${picture(theme, page)} 640w, ${picture(theme, page, '-full')} 1440w`, alt: `${page === 'home' ? 'Home' : 'Settings'} in the ${theme.name} theme` }))
     // The names below do the same for a keyboard, so the phones stay out of its way.
     return element('button', { type: 'button', tabIndex: -1 }, element('span', { className: 'flip' }, shot('home'), shot('settings')))
-  }))
-  current = undefined
-  wear(start)
+  })
+  choices.querySelectorAll('label').forEach(label => label.remove())
+  choices.append(...labels)
+  rail.replaceChildren(...phones)
+  wear(start, true)
   if (focused) choices.querySelector('input:checked').focus()
   letGo()
-  place(themes.indexOf(start))
-  bend()
+  place(next.indexOf(start))
+  bend(next)
 }
 
 // ---- Downloads
@@ -160,12 +166,12 @@ const yours = (() => {
 document.querySelector(`[data-device=${yours}]`)?.classList.add('yours')
 
 const megabytes = size => element('small', { textContent: `${Math.round(size / 1e6)} MB` })
-const filesFor = device => builds.flatMap(build => build.files).filter(file => file.device === device)
 
 // Noon keeps the day the same in every time zone.
 const day = date => new Date(`${date}T12:00`).toLocaleDateString('en', { day: 'numeric', month: 'short', year: 'numeric' })
 
-const showDownloads = progress => {
+const showDownloads = ({ builds, progress }) => {
+  const filesFor = device => builds.flatMap(build => build.files).filter(file => file.device === device)
   for (const [device, state] of Object.entries(progress)) {
     const cell = document.querySelector(`[data-device=${device}] .state`)
     const files = filesFor(device)
@@ -199,7 +205,7 @@ const showDownloads = progress => {
     element('p', {}, element('a', { href: source, download: '', textContent: 'Source code of this version' })))))
 }
 
-const showNews = () => {
+const showNews = ({ news, builds }) => {
   const entries = [
     ...news,
     ...builds.map(({ date, name }) => ({ date, text: `${name} is out.`, link: '#devices' })),
@@ -216,21 +222,28 @@ const showNews = () => {
 // ---- Reading it, again and again
 
 let lastSite
+let needsRender = false
 const readSite = async () => {
   const response = await fetch('site/site.json', { cache: 'no-cache' })
   if (!response.ok) return
   const text = await response.text()
-  if (text === lastSite) return
+  if (!needsRender && text === lastSite) return
   const site = JSON.parse(text)
-  lastSite = text
-  builds = site.builds
-  news = site.news
-  showDownloads(site.progress)
-  showNews()
-  if (JSON.stringify(themes) !== JSON.stringify(site.themes)) {
-    themes = site.themes
-    showThemes()
+  if (!Array.isArray(site.themes) || (themes.length && !site.themes.length) || !site.themes.every(usableTheme)) {
+    throw new Error('Invalid themes in site.json')
   }
+  // A failed update may have changed parts of the page. Retry even if the server
+  // returns the same response, or goes back to the last successful one.
+  const redrawThemes = site.themes.length && (needsRender || JSON.stringify(themes) !== JSON.stringify(site.themes))
+  needsRender = true
+  showDownloads(site)
+  showNews(site)
+  if (redrawThemes) {
+    showThemes(site.themes)
+    themes = site.themes
+  }
+  lastSite = text
+  needsRender = false
 }
 
 // Without a connection the page keeps what it already shows.

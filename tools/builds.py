@@ -13,11 +13,14 @@ The entries of an update.json in it go into site/update.json,
 and an apps.json becomes site/apps.json.
 """
 import json
+import os
 import re
 import shutil
 import sys
+from contextlib import ExitStack
 from datetime import date
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 ROOT = Path(__file__).resolve().parent.parent
 LIMIT = 100 * 1024 * 1024  # GitHub refuses larger files.
@@ -58,8 +61,30 @@ def device(name):
     return None
 
 
+def install(staged, paths):
+    """Replace each file atomically and undo earlier replacements if a later one fails."""
+    with ExitStack() as rollback:
+        for index, name in enumerate(paths):
+            target = ROOT / name
+            target.parent.mkdir(parents=True, exist_ok=True)
+            if target.exists():
+                backup = staged / f"previous-{index}"
+                try:
+                    os.link(target, backup)
+                except OSError:
+                    # Some checkout filesystems do not support hard links.
+                    shutil.copy2(target, backup)
+                rollback.callback(backup.replace, target)
+            else:
+                rollback.callback(target.unlink, missing_ok=True)
+            (staged / name).replace(target)
+        rollback.pop_all()
+
+
 def main():
     kind, version, folder = sys.argv[1], sys.argv[2], Path(sys.argv[3])
+    if kind not in ("phone", "tv-pc") or Path(version).name != version or not version:
+        sys.exit("needs phone or tv-pc and a version without path separators")
     day = sys.argv[4] if len(sys.argv) > 4 else date.today().isoformat()
     place = f"downloads/{kind}-{version}"
     files, source = [], None
@@ -85,22 +110,10 @@ def main():
     devices = {each["device"] for each in files}
     older = [each for each in site["builds"] if each["id"] == kind and not each["source"].startswith(place + "/")]
     older = [left for each in older if (left := what_is_left(each, devices))]
-    keep = {name for each in older for name in [each["source"], *(one["file"] for one in each["files"])]}
-    # The apps update from the files in apps.json, so those stay until it names newer ones.
-    feed = next(each for each in (folder / "apps.json", ROOT / "site/apps.json") if each.exists())
-    keep |= {each["file"] for each in json.loads(feed.read_text())["files"].values()}
-    for old in (ROOT / "downloads").glob(f"{kind}-*/*"):
-        if str(old.relative_to(ROOT)) not in keep:
-            old.unlink()
-    target = ROOT / place
-    target.mkdir(parents=True, exist_ok=True)
-    for name in [Path(each["file"]).name for each in files] + [source.name]:
-        shutil.copyfile(folder / name, target / name)
-
     build = {"id": kind, "name": title(version, files), "date": day, "files": files,
              "problems": problems, "source": f"{place}/{source.name}"}
     site["builds"] = [build, *older] + [each for each in site["builds"] if each["id"] != kind]
-    site_file.write_text(json.dumps(site, indent=2, ensure_ascii=False) + "\n")
+    feeds = {"site/site.json": site}
     if (folder / "update.json").exists():
         # The phone and TV apps read the same file, so the other app's entries stay.
         update_file = ROOT / "site/update.json"
@@ -108,11 +121,42 @@ def main():
         apps = {each["app"] for each in update["builds"]}
         before = json.loads(update_file.read_text())["builds"] if update_file.exists() else []
         update["builds"] += [each for each in before if each["app"] not in apps]
-        update_file.write_text(json.dumps(update, indent=2, ensure_ascii=False) + "\n")
-    # The TV and computer apps look for new versions here.
-    if (folder / "apps.json").exists():
-        shutil.copyfile(folder / "apps.json", ROOT / "site/apps.json")
+        feeds["site/update.json"] = update
+
+    downloads = {each["file"]: each["size"] for each in files}
+    downloads[build["source"]] = source.stat().st_size
+    keep = set(downloads)
+    for each in older:
+        keep.add(each["source"])
+        keep.update(one["file"] for one in each["files"])
+    # Stage on the same filesystem for atomic renames. A failed copy or bad feed
+    # must leave every current download, including a same-version rebuild, intact.
+    with TemporaryDirectory(dir=ROOT, prefix=".release-") as temp:
+        staged = Path(temp)
+        (staged / "site").mkdir()
+        for name, contents in feeds.items():
+            (staged / name).write_text(json.dumps(contents, indent=2, ensure_ascii=False) + "\n")
+        # The apps update from the files in apps.json, so those stay until it names newer ones.
+        apps_file = "site/apps.json"
+        feed = ROOT / apps_file
+        paths = [*downloads, *feeds]
+        if (folder / "apps.json").exists():
+            feed = staged / apps_file
+            shutil.copyfile(folder / "apps.json", feed)
+            paths.append(apps_file)
+        keep |= {each["file"] for each in json.loads(feed.read_text())["files"].values()}
+        (staged / place).mkdir(parents=True)
+        for name, size in downloads.items():
+            shutil.copyfile(folder / Path(name).name, staged / name)
+            if (staged / name).stat().st_size != size:
+                raise OSError(f"file size changed while staging {name}")
+        install(staged, paths)
+
+    for old in (ROOT / "downloads").glob(f"{kind}-*/*"):
+        if old.is_file() and old.relative_to(ROOT).as_posix() not in keep:
+            old.unlink()
     print(f"{build['name']}: {len(files)} files, {len(problems)} known problems")
 
 
-main()
+if __name__ == "__main__":
+    main()
