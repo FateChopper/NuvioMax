@@ -28,3 +28,16 @@ Run from `phone/` after setting up the SDK. These host tests require no signing 
 | `bash tools/check-stability.sh all` | The complete Android host test task |
 
 Open the HTML report in `composeApp/build/reports/tests/testAndroidHostTest/`. For a device check, start a transfer, switch themes, fold and unfold while scrolling Library, then play a completed movie and a grouped episode offline. Verify Back returns to the same source. Check that choosing a second source preserves the existing playable file.
+
+## Check a signed APK before sending it to a phone
+
+Run the check from `phone/` with `ANDROID_HOME` set or SDK Build Tools 36.0.0 on `PATH`.
+
+```bash
+bash tools/check-phone-apk.sh preview /path/to/signed-preview.apk
+bash tools/check-phone-apk.sh release /path/to/signed-release.apk
+```
+
+Choose the mode matching the package. A preview uses `com.nuviomax.mobile.debug` and keeps its own data. A release uses `com.nuviomax.mobile`. Verify the intended signing certificate separately before distributing an update.
+
+For local debug builds use `./gradlew :androidApp:assembleFullDebug -Pnuvio.android.distribution=full` without IDE flags. Passing `-Pandroid.injected.build.abi` can mark the APK as `testOnly`, which blocks tap-to-install. Check the final signed file even if the build passed. For a device smoke test, open that file from Downloads on an ARM64 Android phone. A test install with `adb install -t` misses this failure.
