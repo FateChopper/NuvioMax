@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="personal_popular_on">%1$s پر مقبول</string>
+    <string name="personal_popular_movies">مقبول فلمیں</string>
+    <string name="personal_popular_series">مقبول سیریز</string>
+    <string name="settings_addon_catalogs">ایڈ آنز کے کیٹلاگ</string>
+    <string name="settings_addon_catalogs_description">ہوم پر ان کی اپنی قطاریں اور مجموعے۔ تلاش انہیں ہر حال میں استعمال کرتی ہے</string>
+    <string name="personal_because">کیونکہ آپ نے %1$s دیکھا</string>
+    <string name="personal_watchlist">آپ کی فہرست سے</string>
+    <string name="personal_genre">%1$s آپ کے لیے</string>
+    <string name="personal_trending">مقبول اس ہفتے</string>
+    <string name="personal_country">مقبول %1$s میں</string>
+    <string name="personal_top_rated">سب سے زیادہ درجہ</string>
+    <string name="personal_home_empty">جیسے ہی آپ کے پاس کیٹلاگ والا ایڈ آن یا اپنی مفت TMDB کلید ہو، یہ صفحہ خود بھر جاتا ہے۔</string>
+    <string name="licenses_justwatch_body">فلمیں اور سیریز کہاں سٹریم ہوتی ہیں، یہ معلومات TMDB کو JustWatch سے ملتی ہیں۔</string>
+</resources>

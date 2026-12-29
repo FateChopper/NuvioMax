@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_resume_name">Continuar a ver</string>
+    <string name="widget_resume_description">Os teus próximos episódios e filmes, à distância de um toque</string>
+    <string name="widget_resume_empty">O que começares a ver aparece aqui</string>
+</resources>

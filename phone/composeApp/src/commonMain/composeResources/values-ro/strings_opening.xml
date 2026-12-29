@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="opening_still">Încă se deschide</string>
+    <string name="opening_offline">Ești offline</string>
+    <string name="opening_downloads_play">Descărcările tale pot fi redate în continuare</string>
+    <string name="opening_open_downloads">Deschide descărcările</string>
+</resources>

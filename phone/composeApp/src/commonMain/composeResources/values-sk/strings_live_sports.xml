@@ -1,0 +1,21 @@
+<resources>
+    <string name="live_sport_american_football">Americký futbal</string>
+    <string name="live_sport_football">Futbal</string>
+    <string name="live_sport_basketball">Basketbal</string>
+    <string name="live_sport_tennis">Tenis</string>
+    <string name="live_sport_motorsport">Motošport</string>
+    <string name="live_sport_baseball">Bejzbal</string>
+    <string name="live_sport_ice_hockey">Ľadový hokej</string>
+    <string name="live_sport_cricket">Kriket</string>
+    <string name="live_sport_rugby">Ragby</string>
+    <string name="live_sport_golf">Golf</string>
+    <string name="live_sport_fighting">Box a MMA</string>
+    <string name="live_sport_cycling">Cyklistika</string>
+    <string name="live_sport_athletics">Atletika</string>
+    <string name="live_sport_handball">Hádzaná</string>
+    <string name="live_sport_volleyball">Volejbal</string>
+    <string name="live_sport_winter">Zimné športy</string>
+    <string name="live_sport_horse_racing">Dostihy</string>
+    <string name="live_sport_darts">Šípky a snooker</string>
+    <string name="live_sport_other">Ďalšie športy</string>
+</resources>

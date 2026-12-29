@@ -1,0 +1,19 @@
+<resources>
+    <string name="live_tv_all_channels">Minden csatorna</string>
+    <string name="live_tv_every_group">Minden csoport</string>
+    <string name="live_tv_guide">Műsorújság</string>
+    <string name="live_tv_reminders">Emlékeztetők</string>
+    <string name="live_tv_everywhere">Mindenhol</string>
+    <string name="live_tv_country">Ország</string>
+    <string name="live_tv_name_or_number">Név vagy szám</string>
+    <string name="live_tv_live_count">Most élőben: %1$d</string>
+    <string name="live_tv_later">Később</string>
+    <string name="live_tv_later_today">Ma később</string>
+    <string name="live_tv_find_group">Csoport keresése</string>
+    <string name="live_tv_no_reminders">Tarts lenyomva egy csatornát, és koppints egy harangra az emlékeztetőhöz.</string>
+    <string name="live_tv_no_guide">A lejátszási listáidnak nincs műsorújságja a következő órákra.</string>
+    <string name="live_tv_channel_number">%1$s. csatorna</string>
+    <string name="live_tv_yours_add">Hozzáadás a csatornáidhoz</string>
+    <string name="live_tv_yours_remove">Eltávolítás a csatornáid közül</string>
+    <string name="live_tv_beside">Nézés egymás mellett</string>
+</resources>

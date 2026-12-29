@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="personal_popular_on">%1$sで人気</string>
+    <string name="personal_popular_movies">人気の映画</string>
+    <string name="personal_popular_series">人気のシリーズ</string>
+    <string name="settings_addon_catalogs">アドオンのカタログ</string>
+    <string name="settings_addon_catalogs_description">ホームに表示するアドオン独自の列とコレクション。検索ではどちらでも使います</string>
+    <string name="personal_because">「%1$s」を観たあなたへ</string>
+    <string name="personal_watchlist">あなたのリストから</string>
+    <string name="personal_genre">あなたへのおすすめ: %1$s</string>
+    <string name="personal_trending">今週の話題</string>
+    <string name="personal_country">%1$sで人気</string>
+    <string name="personal_top_rated">高評価</string>
+    <string name="personal_home_empty">カタログのあるアドオンか、ご自身の無料のTMDBキーを追加すると、このページは自動で埋まります。</string>
+    <string name="licenses_justwatch_body">映画やシリーズの配信先のデータは、TMDBがJustWatchから取得しています。</string>
+</resources>

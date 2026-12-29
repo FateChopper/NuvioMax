@@ -1,0 +1,21 @@
+<resources>
+    <string name="live_sport_american_football">Amerikan futbolu</string>
+    <string name="live_sport_football">Futbol</string>
+    <string name="live_sport_basketball">Basketbol</string>
+    <string name="live_sport_tennis">Tenis</string>
+    <string name="live_sport_motorsport">Motor sporları</string>
+    <string name="live_sport_baseball">Beyzbol</string>
+    <string name="live_sport_ice_hockey">Buz hokeyi</string>
+    <string name="live_sport_cricket">Kriket</string>
+    <string name="live_sport_rugby">Ragbi</string>
+    <string name="live_sport_golf">Golf</string>
+    <string name="live_sport_fighting">Boks ve MMA</string>
+    <string name="live_sport_cycling">Bisiklet</string>
+    <string name="live_sport_athletics">Atletizm</string>
+    <string name="live_sport_handball">Hentbol</string>
+    <string name="live_sport_volleyball">Voleybol</string>
+    <string name="live_sport_winter">Kış sporları</string>
+    <string name="live_sport_horse_racing">At yarışı</string>
+    <string name="live_sport_darts">Dart ve snooker</string>
+    <string name="live_sport_other">Diğer sporlar</string>
+</resources>

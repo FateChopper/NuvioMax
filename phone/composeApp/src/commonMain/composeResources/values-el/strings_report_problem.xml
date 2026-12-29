@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="report_problem_title">Αναφορά προβλήματος</string>
+    <string name="report_problem_description">Ανοίγει μια φόρμα στο GitHub για να τη συμπληρώσετε.</string>
+    <string name="report_problem_notice">Όλοι μπορούν να διαβάσουν την αναφορά και χρειάζεστε λογαριασμό GitHub. Μπορείτε να αλλάξετε τα πάντα πριν τη στείλετε.</string>
+    <string name="report_problem_add_crash">Προσθήκη αναφοράς σφάλματος</string>
+    <string name="report_problem_open">Άνοιγμα φόρμας</string>
+</resources>

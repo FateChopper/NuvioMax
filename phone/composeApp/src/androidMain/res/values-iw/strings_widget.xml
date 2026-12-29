@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_resume_name">המשך צפייה</string>
+    <string name="widget_resume_description">הפרקים והסרטים הבאים, במרחק נגיעה</string>
+    <string name="widget_resume_empty">מה שמתחילים לצפות בו מופיע כאן</string>
+</resources>

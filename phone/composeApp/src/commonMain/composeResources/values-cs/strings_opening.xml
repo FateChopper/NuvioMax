@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="opening_still">Stále se otevírá</string>
+    <string name="opening_offline">Jste offline</string>
+    <string name="opening_downloads_play">Stažené soubory se dají přehrát</string>
+    <string name="opening_open_downloads">Otevřít stažené</string>
+</resources>

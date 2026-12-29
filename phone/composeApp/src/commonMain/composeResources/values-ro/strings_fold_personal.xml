@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="personal_popular_on">Popular pe %1$s</string>
+    <string name="personal_popular_movies">Filme populare</string>
+    <string name="personal_popular_series">Seriale populare</string>
+    <string name="settings_addon_catalogs">Cataloage din suplimente</string>
+    <string name="settings_addon_catalogs_description">Rândurile și colecțiile lor pe pagina principală. Căutarea le folosește oricum</string>
+    <string name="personal_because">Pentru că ai văzut %1$s</string>
+    <string name="personal_watchlist">Din lista ta</string>
+    <string name="personal_genre">%1$s pentru tine</string>
+    <string name="personal_trending">În tendințe săptămâna aceasta</string>
+    <string name="personal_country">Populare în %1$s</string>
+    <string name="personal_top_rated">Cele mai apreciate</string>
+    <string name="personal_home_empty">Această pagină se umple singură de îndată ce ai un supliment cu cataloage sau propria ta cheie TMDB gratuită.</string>
+    <string name="licenses_justwatch_body">TMDB primește de la JustWatch datele despre unde pot fi văzute filmele și serialele.</string>
+</resources>
