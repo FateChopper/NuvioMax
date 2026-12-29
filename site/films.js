@@ -1,4 +1,6 @@
 // Real films and series: posters to browse and their official trailers, played by YouTube once someone asks.
+import { glassBar } from './glass.js?1'
+
 const $ = selector => document.querySelector(selector)
 const section = $('#tonight'), wall = $('#wall'), row = $('#posters'), player = $('#player'), play = $('#tonight-play'), close = $('#tonight-close')
 const IMAGES = 'https://image.tmdb.org/t/p/'
@@ -98,3 +100,4 @@ new IntersectionObserver(([entry], watch) => {
   watch.disconnect()
   show(0)
 }, { rootMargin: '900px' }).observe(section)
+glassBar(row)

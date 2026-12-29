@@ -108,6 +108,25 @@ html:not(.live) .themes{background:var(--bg)}
 .themes input:focus-visible+span{outline:3px solid var(--fg);outline-offset:3px}
 .themes .note{color:inherit;padding:0 var(--pad);max-width:calc(44rem + 2*var(--pad))}
 
+/* The scroll bar under a row: a glass tube with light running through it, and a drop of glass on top */
+.slide{--drop:74px;position:relative;width:min(520px,100% - 2*var(--pad));height:44px;margin:0 auto;touch-action:none;cursor:grab;-webkit-tap-highlight-color:transparent}
+.slide.held{cursor:grabbing}
+.tube{position:absolute;inset:14px 0;overflow:clip;border-radius:99px;background:color-mix(in srgb,var(--fg,#fff) 12%,#ffffff14);box-shadow:inset 0 1px 1px #ffffff8c,inset 0 -1px 1px #ffffff40,inset 0 3px 8px #0000001f,0 6px 20px #02020e2e;-webkit-backdrop-filter:blur(10px) saturate(1.6);backdrop-filter:blur(10px) saturate(1.6)}
+.tube i{position:absolute;inset:3px auto 3px 3px;width:calc(var(--at,0px) + var(--drop)/2);border-radius:99px;background:linear-gradient(90deg,#5de4ff,#7b8cff 22%,#d77bff 42%,#ff8fb8 58%,#ffc48a 74%,#5de4ff) 0 0/440px 100%;box-shadow:0 0 14px #9a8cff99}
+.slide b{position:absolute;left:0;top:7px;width:var(--drop);height:30px;border-radius:99px;transform:translateX(var(--at,0px)) scale(var(--long,1),var(--thin,1));background:radial-gradient(60% 46% at 32% 12%,#ffffffd9,#fff0),radial-gradient(70% 50% at 70% 104%,#ffffff80,#fff0),linear-gradient(#ffffff3d,#ffffff12);box-shadow:inset 0 0 0 1px #ffffff73,inset 0 2px 3px #ffffffd9,inset 0 -3px 6px #ffffff59,inset 7px 0 10px -6px #7fe9ff8c,inset -7px 0 10px -6px #ff9be08c,0 8px 22px #02020e59,0 1px 3px #02020e40;-webkit-backdrop-filter:blur(2px) saturate(1.8) brightness(1.12);backdrop-filter:blur(2px) saturate(1.8) brightness(1.12);will-change:transform;transition:scale .5s var(--spring)}
+.slide.lens b{-webkit-backdrop-filter:none;backdrop-filter:url(#drop-lens) saturate(1.5) brightness(1.1)}
+.slide:hover b{scale:1.06}
+.slide.held b{scale:1.16}
+.has-slide{scrollbar-width:none}
+.has-slide::-webkit-scrollbar{display:none}
+.posters+.slide{margin-top:-6px}
+@media (prefers-reduced-motion:no-preference){
+  .flows .tube i{animation:flow 7s linear infinite}
+  .dock::before{animation:sheen 9s ease-in-out infinite}
+}
+@keyframes flow{to{background-position:440px 0}}
+@keyframes sheen{0%,55%{background-position:130% 0}100%{background-position:-60% 0}}
+
 /* Trailer */
 .trailer{padding:clamp(70px,9vw,130px) var(--pad) clamp(90px,12vw,170px);display:grid;gap:clamp(26px,4vw,52px);justify-items:center}
 .trailer h2{text-align:center}
@@ -200,8 +219,10 @@ footer{padding:40px var(--pad) 140px;display:grid;gap:12px;font-size:.95rem;colo
 footer p{max-width:46rem}
 
 /* The dock, like the one in the app */
-.dock{position:fixed;z-index:5;left:50%;bottom:max(16px,env(safe-area-inset-bottom));translate:-50% 0;display:flex;padding:6px;border-radius:99px;--dock:#fff;color:var(--dock);background:#0a0a2438;box-shadow:var(--rim),0 16px 44px #02020e73;-webkit-backdrop-filter:blur(12px) saturate(1.6);backdrop-filter:blur(12px) saturate(1.6);transition:color .4s,background-color .4s;-webkit-user-select:none;user-select:none}
-.dock.lens{-webkit-backdrop-filter:none;backdrop-filter:blur(3px) url(#lens) saturate(1.45)}
+.dock{position:fixed;z-index:5;left:50%;bottom:max(16px,env(safe-area-inset-bottom));translate:-50% 0;display:flex;padding:6px;border-radius:99px;--dock:#fff;color:var(--dock);background:linear-gradient(#ffffff2b,#ffffff0f 45%,#ffffff1a);box-shadow:inset 0 1.5px 1px #ffffff8c,inset 0 -1px 1px #ffffff40,inset 1px 0 0 #ffffff33,inset -1px 0 0 #ffffff33,0 16px 44px #02020e59;-webkit-backdrop-filter:blur(12px) saturate(1.6);backdrop-filter:blur(12px) saturate(1.6);transition:color .4s,background-color .4s;-webkit-user-select:none;user-select:none}
+.dock.lens{-webkit-backdrop-filter:none;backdrop-filter:blur(5px) url(#lens) saturate(1.5)}
+/* A gleam that passes over the glass now and then */
+.dock::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(105deg,#fff0 40%,#ffffff3d 50%,#fff0 60%) 130% 0/220% 100% no-repeat}
 .dock.day{--dock:#0b0b22;background:#ffffff52}
 .dock a{position:relative;display:grid;justify-items:center;align-content:center;gap:2px;min-width:clamp(58px,17vw,82px);height:56px;padding:0 6px;border-radius:99px;text-decoration:none;font-size:.75rem;font-weight:560;-webkit-tap-highlight-color:transparent}
 .dock a:first-of-type{min-width:56px}

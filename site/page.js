@@ -1,6 +1,7 @@
 // Themes, builds, progress and news come from site.json, which is read again while the page is open.
 import { calmMotion } from './scene.js?3'
-import { setThemeLight } from './motion.js?5'
+import { setThemeLight } from './motion.js?7'
+import { glassBar } from './glass.js?1'
 
 const $ = selector => document.querySelector(selector)
 const section = $('#themes'), rail = $('#rail'), choices = $('#choices')
@@ -123,6 +124,12 @@ addEventListener('pointerup', () => {
   if (dragged) goTo(Math.min(themes.length - 1, Math.max(0, Math.round(middle() - grip.speed / 40))))
   grip = null
 })
+
+glassBar(rail, {
+  grab: () => { letGo(); rail.classList.add('held') },
+  drop: () => goTo(Math.min(themes.length - 1, Math.max(0, Math.round(middle())))),
+})
+glassBar(choices)
 
 choices.addEventListener('change', event => {
   goTo(themes.findIndex(theme => theme.id === event.target.value))
