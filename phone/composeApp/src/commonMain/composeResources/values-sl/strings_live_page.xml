@@ -1,0 +1,19 @@
+<resources>
+    <string name="live_tv_all_channels">Vsi programi</string>
+    <string name="live_tv_every_group">Vse skupine</string>
+    <string name="live_tv_guide">Spored</string>
+    <string name="live_tv_reminders">Opomniki</string>
+    <string name="live_tv_everywhere">Povsod</string>
+    <string name="live_tv_country">Država</string>
+    <string name="live_tv_name_or_number">Ime ali številka</string>
+    <string name="live_tv_live_count">Zdaj v živo: %1$d</string>
+    <string name="live_tv_later">Pozneje</string>
+    <string name="live_tv_later_today">Pozneje danes</string>
+    <string name="live_tv_find_group">Poišči skupino</string>
+    <string name="live_tv_no_reminders">Pridržite program in tapnite zvonec, da prejmete opomnik.</string>
+    <string name="live_tv_no_guide">Vaši seznami nimajo sporeda za naslednje ure.</string>
+    <string name="live_tv_channel_number">Program %1$s</string>
+    <string name="live_tv_yours_add">Dodaj med svoje programe</string>
+    <string name="live_tv_yours_remove">Odstrani iz svojih programov</string>
+    <string name="live_tv_beside">Glej drug ob drugem</string>
+</resources>

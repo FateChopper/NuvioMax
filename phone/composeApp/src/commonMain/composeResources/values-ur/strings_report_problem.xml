@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="report_problem_title">مسئلے کی اطلاع دیں</string>
+    <string name="report_problem_description">GitHub پر ایک فارم کھولتا ہے جسے آپ پُر کرتے ہیں۔</string>
+    <string name="report_problem_notice">رپورٹ ہر کوئی پڑھ سکتا ہے، اور آپ کو GitHub اکاؤنٹ درکار ہے۔ بھیجنے سے پہلے آپ سب کچھ بدل سکتے ہیں۔</string>
+    <string name="report_problem_add_crash">کریش رپورٹ شامل کریں</string>
+    <string name="report_problem_open">فارم کھولیں</string>
+</resources>

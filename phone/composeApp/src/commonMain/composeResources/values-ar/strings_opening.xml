@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="opening_still">ما زال قيد الفتح</string>
+    <string name="opening_offline">أنت غير متصل بالإنترنت</string>
+    <string name="opening_downloads_play">لا يزال بإمكانك تشغيل تنزيلاتك</string>
+    <string name="opening_open_downloads">فتح التنزيلات</string>
+</resources>

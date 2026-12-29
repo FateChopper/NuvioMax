@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="personal_popular_on">Priljubljeno na %1$s</string>
+    <string name="personal_popular_movies">Priljubljeni filmi</string>
+    <string name="personal_popular_series">Priljubljene serije</string>
+    <string name="settings_addon_catalogs">Katalogi iz dodatkov</string>
+    <string name="settings_addon_catalogs_description">Njihove lastne vrstice in zbirke na začetni strani. Iskanje jih uporablja v vsakem primeru</string>
+    <string name="personal_because">Ker poznate %1$s</string>
+    <string name="personal_watchlist">Z vašega seznama</string>
+    <string name="personal_genre">%1$s za vas</string>
+    <string name="personal_trending">Priljubljeno zdaj ta teden</string>
+    <string name="personal_country">Priljubljeno %1$s</string>
+    <string name="personal_top_rated">Najbolje ocenjeno</string>
+    <string name="personal_home_empty">Ta stran se napolni sama, ko imate dodatek s katalogi ali svoj brezplačni ključ TMDB.</string>
+    <string name="licenses_justwatch_body">TMDB podatke o tem, kje se filmi in serije pretakajo, dobi od JustWatcha.</string>
+</resources>

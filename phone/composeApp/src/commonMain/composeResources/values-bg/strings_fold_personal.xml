@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="personal_popular_on">Популярно в %1$s</string>
+    <string name="personal_popular_movies">Популярни филми</string>
+    <string name="personal_popular_series">Популярни сериали</string>
+    <string name="settings_addon_catalogs">Каталози от добавки</string>
+    <string name="settings_addon_catalogs_description">Техните редове и колекции на началната страница. Търсенето ги използва и без това</string>
+    <string name="personal_because">Защото гледахте %1$s</string>
+    <string name="personal_watchlist">От списъка ви</string>
+    <string name="personal_genre">%1$s за вас</string>
+    <string name="personal_trending">Популярно тази седмица</string>
+    <string name="personal_country">Популярни %1$s</string>
+    <string name="personal_top_rated">Най-високо оценени</string>
+    <string name="personal_home_empty">Тази страница се пълни сама, щом имате добавка с каталози или собствен безплатен ключ за TMDB.</string>
+    <string name="licenses_justwatch_body">TMDB получава данните къде се излъчват филмите и сериалите от JustWatch.</string>
+</resources>

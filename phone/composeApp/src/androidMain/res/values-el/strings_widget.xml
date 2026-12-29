@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_resume_name">Συνέχεια παρακολούθησης</string>
+    <string name="widget_resume_description">Τα επόμενα επεισόδια και οι ταινίες σας με ένα άγγιγμα</string>
+    <string name="widget_resume_empty">Ό,τι αρχίζετε να βλέπετε εμφανίζεται εδώ</string>
+</resources>

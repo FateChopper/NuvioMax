@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="opening_still">Masih membuka</string>
+    <string name="opening_offline">Anda sedang offline</string>
+    <string name="opening_downloads_play">Unduhan Anda tetap bisa diputar</string>
+    <string name="opening_open_downloads">Buka unduhan</string>
+</resources>

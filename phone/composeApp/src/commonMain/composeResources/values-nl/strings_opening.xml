@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="opening_still">Nog aan het openen</string>
+    <string name="opening_offline">Je bent offline</string>
+    <string name="opening_downloads_play">Je downloads spelen nog steeds af</string>
+    <string name="opening_open_downloads">Downloads openen</string>
+</resources>

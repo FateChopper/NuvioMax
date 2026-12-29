@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_resume_name">Продовжити перегляд</string>
+    <string name="widget_resume_description">Ваші наступні епізоди та фільми в один дотик</string>
+    <string name="widget_resume_empty">Тут з’явиться те, що ви почнете дивитися</string>
+</resources>

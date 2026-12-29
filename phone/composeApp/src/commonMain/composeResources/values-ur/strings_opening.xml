@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="opening_still">ابھی کھل رہا ہے</string>
+    <string name="opening_offline">آپ آف لائن ہیں</string>
+    <string name="opening_downloads_play">آپ کے ڈاؤن لوڈ اب بھی چلتے ہیں</string>
+    <string name="opening_open_downloads">ڈاؤن لوڈ کھولیں</string>
+</resources>

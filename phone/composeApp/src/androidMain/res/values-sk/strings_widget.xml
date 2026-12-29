@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_resume_name">Pokračovať v sledovaní</string>
+    <string name="widget_resume_description">Vaše ďalšie epizódy a filmy na jedno ťuknutie</string>
+    <string name="widget_resume_empty">Tu sa zobrazí, čo začnete pozerať</string>
+</resources>
