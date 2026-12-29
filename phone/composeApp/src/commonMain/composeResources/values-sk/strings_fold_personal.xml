@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="personal_popular_on">Populárne na %1$s</string>
+    <string name="personal_popular_movies">Obľúbené filmy</string>
+    <string name="personal_popular_series">Obľúbené seriály</string>
+    <string name="settings_addon_catalogs">Katalógy z doplnkov</string>
+    <string name="settings_addon_catalogs_description">Ich vlastné rady a kolekcie na domovskej stránke. Vyhľadávanie ich používa tak či tak</string>
+    <string name="personal_because">Pretože poznáte %1$s</string>
+    <string name="personal_watchlist">Z vášho zoznamu</string>
+    <string name="personal_genre">%1$s pre vás</string>
+    <string name="personal_trending">Populárne tento týždeň</string>
+    <string name="personal_country">Obľúbené %1$s</string>
+    <string name="personal_top_rated">Najlepšie hodnotené</string>
+    <string name="personal_home_empty">Táto stránka sa zaplní sama, keď budete mať doplnok s katalógmi alebo vlastný bezplatný kľúč TMDB.</string>
+    <string name="licenses_justwatch_body">Údaje o tom, kde sa filmy a seriály streamujú, získava TMDB od JustWatch.</string>
+</resources>

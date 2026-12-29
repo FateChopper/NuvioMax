@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="report_problem_title">問題を報告</string>
+    <string name="report_problem_description">GitHub で記入するフォームを開きます。</string>
+    <string name="report_problem_notice">報告は誰でも読むことができ、GitHub アカウントが必要です。送信する前にすべて変更できます。</string>
+    <string name="report_problem_add_crash">クラッシュレポートを追加</string>
+    <string name="report_problem_open">フォームを開く</string>
+</resources>

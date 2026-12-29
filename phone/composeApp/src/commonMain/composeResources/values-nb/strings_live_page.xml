@@ -1,0 +1,19 @@
+<resources>
+    <string name="live_tv_all_channels">Alle kanaler</string>
+    <string name="live_tv_every_group">Alle grupper</string>
+    <string name="live_tv_guide">Programoversikt</string>
+    <string name="live_tv_reminders">Påminnelser</string>
+    <string name="live_tv_everywhere">Overalt</string>
+    <string name="live_tv_country">Land</string>
+    <string name="live_tv_name_or_number">Navn eller nummer</string>
+    <string name="live_tv_live_count">Direkte nå: %1$d</string>
+    <string name="live_tv_later">Senere</string>
+    <string name="live_tv_later_today">Senere i dag</string>
+    <string name="live_tv_find_group">Finn en gruppe</string>
+    <string name="live_tv_no_reminders">Hold inne en kanal og trykk på en bjelle for å få en påminnelse.</string>
+    <string name="live_tv_no_guide">Spillelistene dine har ingen programoversikt for de neste timene.</string>
+    <string name="live_tv_channel_number">Kanal %1$s</string>
+    <string name="live_tv_yours_add">Legg til i kanalene dine</string>
+    <string name="live_tv_yours_remove">Fjern fra kanalene dine</string>
+    <string name="live_tv_beside">Se side om side</string>
+</resources>

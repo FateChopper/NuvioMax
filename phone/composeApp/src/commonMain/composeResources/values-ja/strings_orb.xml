@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="profile_position">プロフィール %1$d／%2$d</string>
+    <string name="profile_locked_with_pin">PINでロック中</string>
+    <string name="settings_advanced_ask_who">視聴者を確認する</string>
+    <string name="settings_advanced_ask_who_description">プロフィールが1つだけでも、起動時にプロフィール画面を表示します。</string>
+</resources>

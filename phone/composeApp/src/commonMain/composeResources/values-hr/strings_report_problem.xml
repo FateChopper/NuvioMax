@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="report_problem_title">Prijavi problem</string>
+    <string name="report_problem_description">Otvara obrazac na GitHubu koji ispunjavaš.</string>
+    <string name="report_problem_notice">Prijavu mogu pročitati svi, a potreban ti je GitHub račun. Prije slanja možeš promijeniti sve.</string>
+    <string name="report_problem_add_crash">Dodaj izvješće o rušenju</string>
+    <string name="report_problem_open">Otvori obrazac</string>
+</resources>

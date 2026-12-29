@@ -1,0 +1,19 @@
+<resources>
+    <string name="live_tv_all_channels">تمام چینلز</string>
+    <string name="live_tv_every_group">تمام گروپ</string>
+    <string name="live_tv_guide">گائیڈ</string>
+    <string name="live_tv_reminders">یاد دہانیاں</string>
+    <string name="live_tv_everywhere">ہر جگہ</string>
+    <string name="live_tv_country">ملک</string>
+    <string name="live_tv_name_or_number">نام یا نمبر</string>
+    <string name="live_tv_live_count">ابھی براہ راست: %1$d</string>
+    <string name="live_tv_later">بعد میں</string>
+    <string name="live_tv_later_today">آج بعد میں</string>
+    <string name="live_tv_find_group">گروپ تلاش کریں</string>
+    <string name="live_tv_no_reminders">یاد دہانی کے لیے کسی چینل کو دبائے رکھیں اور گھنٹی پر ٹیپ کریں۔</string>
+    <string name="live_tv_no_guide">آپ کی فہرستوں میں اگلے گھنٹوں کا گائیڈ نہیں ہے۔</string>
+    <string name="live_tv_channel_number">چینل %1$s</string>
+    <string name="live_tv_yours_add">اپنے چینلز میں شامل کریں</string>
+    <string name="live_tv_yours_remove">اپنے چینلز سے ہٹائیں</string>
+    <string name="live_tv_beside">ساتھ ساتھ دیکھیں</string>
+</resources>

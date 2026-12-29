@@ -1,0 +1,19 @@
+<resources>
+    <string name="live_tv_all_channels">Усі канали</string>
+    <string name="live_tv_every_group">Усі групи</string>
+    <string name="live_tv_guide">Програма</string>
+    <string name="live_tv_reminders">Нагадування</string>
+    <string name="live_tv_everywhere">Усюди</string>
+    <string name="live_tv_country">Країна</string>
+    <string name="live_tv_name_or_number">Назва або номер</string>
+    <string name="live_tv_live_count">Зараз наживо: %1$d</string>
+    <string name="live_tv_later">Пізніше</string>
+    <string name="live_tv_later_today">Пізніше сьогодні</string>
+    <string name="live_tv_find_group">Знайти групу</string>
+    <string name="live_tv_no_reminders">Утримуйте канал і торкніться дзвіночка, щоб отримати нагадування.</string>
+    <string name="live_tv_no_guide">У ваших списках немає програми на найближчі години.</string>
+    <string name="live_tv_channel_number">Канал %1$s</string>
+    <string name="live_tv_yours_add">Додати до ваших каналів</string>
+    <string name="live_tv_yours_remove">Вилучити з ваших каналів</string>
+    <string name="live_tv_beside">Дивитися поруч</string>
+</resources>

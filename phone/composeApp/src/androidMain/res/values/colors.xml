@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="app_icon_background">#0B0B14</color>
+    <color name="nuvio_background">#0D0D0D</color>
+    <!-- The same as DarkPaper and LightPaper in OpeningPage.kt. -->
+    <color name="opening_paper">#05060A</color>
+    <color name="opening_paper_light">#F5F6FA</color>
+</resources>

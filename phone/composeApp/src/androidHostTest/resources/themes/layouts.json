@@ -1,0 +1,31 @@
+{
+ "about": "Which shared layout each theme uses. Merge into ui/themes.json as a 'wide' object per theme; the phone uses title, menu and player. Homes of the phone stay as they are. browse = library, search and collections, card = the shape of a title there; both on every system. icons = the set of icons, motion = the kind of movement; both on every system. Drawings: homes/, pages/, browse/, icons/ and motion/.",
+ "themes": {
+  "nuvio":        {"home": "stage",     "nav": "dock",          "title": "over",    "menu": "side",   "player": "line", "browse": "grid", "card": "poster", "icons": "line", "motion": "glide"},
+  "liquid-glass": {"home": "stage",     "nav": "bottomCapsule", "title": "over",    "menu": "side",   "player": "capsule", "browse": "grid", "card": "poster", "icons": "line", "motion": "glide"},
+  "tonal":        {"home": "billboard", "nav": "rail",          "title": "framed",  "menu": "card",   "player": "capsule", "browse": "grid", "card": "poster", "icons": "soft", "motion": "spring"},
+  "bubbles":      {"home": "objects",   "nav": "roundButtons",  "title": "cover",   "menu": "card",   "player": "capsule", "browse": "shelves", "card": "round", "icons": "soft", "motion": "spring"},
+  "plaza":        {"home": "mosaic",    "nav": "wideButtons",   "title": "cover",   "menu": "card",   "player": "capsule", "browse": "shelves", "card": "square", "icons": "soft", "motion": "spring"},
+  "handheld":     {"home": "row",       "nav": "roundButtons",  "title": "cover",   "menu": "card",   "player": "capsule", "browse": "shelves", "card": "square", "icons": "soft", "motion": "spring"},
+  "spotlight":    {"home": "spotlight", "nav": "tabs",          "title": "console", "menu": "column", "player": "bar", "browse": "grid", "card": "square", "icons": "filled", "motion": "dissolve"},
+  "mosaic":       {"home": "mosaic",    "nav": "tabs",          "title": "console", "menu": "column", "player": "bar", "browse": "grid", "card": "square", "icons": "sharp", "motion": "snap"},
+  "screening":    {"home": "stage",     "nav": "topCapsule",    "title": "over",    "menu": "side",   "player": "capsule", "browse": "grid", "card": "wide", "icons": "line", "motion": "dissolve"},
+  "binge-night":  {"home": "billboard", "nav": "tabs",          "title": "framed",  "menu": "side",   "player": "line", "browse": "shelves", "card": "poster", "icons": "sharp", "motion": "glide"},
+  "blue-hour":    {"home": "stage",     "nav": "tabs",          "title": "over",    "menu": "side",   "player": "line", "browse": "shelves", "card": "wide", "icons": "sharp", "motion": "snap"},
+  "storybook":    {"home": "billboard", "nav": "rail",          "title": "framed",  "menu": "side",   "player": "line", "browse": "grid", "card": "poster", "icons": "filled", "motion": "glide"},
+  "marquee":      {"home": "strips",    "nav": "centredTabs",   "title": "framed",  "menu": "side",   "player": "capsule", "browse": "shelves", "card": "wide", "icons": "line", "motion": "glide"},
+  "greenroom":    {"home": "billboard", "nav": "tabs",          "title": "framed",  "menu": "side",   "player": "line", "browse": "shelves", "card": "wide", "icons": "line", "motion": "glide"},
+  "channels":     {"home": "sideList",  "nav": "tabs",          "title": "framed",  "menu": "side",   "player": "line", "browse": "list", "card": "wide", "icons": "sharp", "motion": "snap"},
+  "uploads":      {"home": "sideList",  "nav": "rail",          "title": "framed",  "menu": "side",   "player": "line", "browse": "list", "card": "wide", "icons": "filled", "motion": "glide"},
+  "swipe":        {"home": "sideList",  "nav": "list",          "title": "over",    "menu": "side",   "player": "line", "browse": "grid", "card": "poster", "icons": "filled", "motion": "snap"},
+  "mixtape":      {"home": "shortcuts", "nav": "list",          "title": "cover",   "menu": "card",   "player": "line", "browse": "list", "card": "square", "icons": "filled", "motion": "glide"},
+  "rewind":       {"home": "objects",   "nav": "tabs",          "title": "cover",   "menu": "card",   "player": "line", "browse": "shelves", "card": "tape", "icons": "sharp", "motion": "snap"},
+  "coverflow":    {"title": "cover",   "menu": "card",   "player": "capsule", "browse": "shelves", "card": "poster", "icons": "filled", "motion": "glide"},
+  "crossbar":     {"title": "console", "menu": "column", "player": "bar", "browse": "list", "card": "square", "icons": "sharp", "motion": "snap"},
+  "livetiles":    {"title": "console", "menu": "column", "player": "bar", "browse": "list", "card": "square", "icons": "sharp", "motion": "snap"},
+  "dual":         {"title": "cover",   "menu": "card",   "player": "capsule", "browse": "list", "card": "poster", "icons": "soft", "motion": "spring"},
+  "picks":        {"title": "cover",   "menu": "card",   "player": "capsule", "browse": "list", "card": "square", "icons": "filled", "motion": "glide"},
+  "pinboard":     {"title": "cover",   "menu": "card",   "player": "capsule", "browse": "grid", "card": "free", "icons": "line", "motion": "spring"},
+  "spatial":      {"title": "over",    "menu": "side",   "player": "capsule", "browse": "grid", "card": "poster", "icons": "line", "motion": "dissolve"}
+ }
+}
