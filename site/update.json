@@ -3,13 +3,13 @@
   "builds": [
     {
       "app": "com.nuviomax.mobile",
-      "version": "1.0.0-beta.13.1",
-      "code": 315,
+      "version": "1.0.0-beta.14",
+      "code": 316,
       "abi": "arm64-v8a",
-      "file": "NuvioMax-1.0.0-beta.13.1-arm64-v8a.apk",
-      "size": 97312647,
-      "sha256": "6353479ac9acdc04ca40e266f828f5021c0bc63e707c8007e0c366a23342f563",
-      "notes": "Signing out right after a live TV playlist was downloaded or changed could leave that playlist for the next account on the phone. This version mends that. Nothing else has changed."
+      "file": "NuvioMax-1.0.0-beta.14-arm64-v8a.apk",
+      "size": 103982174,
+      "sha256": "26d05cf44fea9a4c6678921e8292bc042f518bf550d2de2899fe78263cb22b6b",
+      "notes": "New Live TV page with a search, a new page for who is watching and a new opening, title pages, menus and player controls of their own for every theme, and a way to report a problem. Rows from addons are off on Home now: turn them on in Settings, Home layout. Live TV playlists now belong to all profiles of your account, those with a PIN too: note your playlist's address before you update."
     }
   ]
 }
