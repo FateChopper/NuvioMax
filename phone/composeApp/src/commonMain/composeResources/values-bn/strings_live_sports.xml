@@ -1,0 +1,21 @@
+<resources>
+    <string name="live_sport_american_football">আমেরিকান ফুটবল</string>
+    <string name="live_sport_football">ফুটবল</string>
+    <string name="live_sport_basketball">বাস্কেটবল</string>
+    <string name="live_sport_tennis">টেনিস</string>
+    <string name="live_sport_motorsport">মোটরস্পোর্ট</string>
+    <string name="live_sport_baseball">বেসবল</string>
+    <string name="live_sport_ice_hockey">আইস হকি</string>
+    <string name="live_sport_cricket">ক্রিকেট</string>
+    <string name="live_sport_rugby">রাগবি</string>
+    <string name="live_sport_golf">গলফ</string>
+    <string name="live_sport_fighting">বক্সিং ও এমএমএ</string>
+    <string name="live_sport_cycling">সাইক্লিং</string>
+    <string name="live_sport_athletics">অ্যাথলেটিকস</string>
+    <string name="live_sport_handball">হ্যান্ডবল</string>
+    <string name="live_sport_volleyball">ভলিবল</string>
+    <string name="live_sport_winter">শীতকালীন খেলা</string>
+    <string name="live_sport_horse_racing">ঘোড়দৌড়</string>
+    <string name="live_sport_darts">ডার্টস ও স্নুকার</string>
+    <string name="live_sport_other">আরও খেলা</string>
+</resources>

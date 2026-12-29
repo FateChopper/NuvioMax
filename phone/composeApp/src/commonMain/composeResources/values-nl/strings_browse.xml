@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="browse_as_theme">Zoals het thema</string>
+    <string name="browse_grid">Raster</string>
+    <string name="browse_shelves">Planken</string>
+    <string name="browse_more">Meer</string>
+</resources>

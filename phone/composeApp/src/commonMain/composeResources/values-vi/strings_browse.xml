@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="browse_as_theme">Theo giao diện</string>
+    <string name="browse_grid">Lưới</string>
+    <string name="browse_shelves">Kệ</string>
+    <string name="browse_more">Thêm</string>
+</resources>

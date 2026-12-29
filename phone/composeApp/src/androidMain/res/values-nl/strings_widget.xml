@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_resume_name">Verder kijken</string>
+    <string name="widget_resume_description">Je volgende afleveringen en films, met één tik</string>
+    <string name="widget_resume_empty">Wat je begint te kijken, verschijnt hier</string>
+</resources>

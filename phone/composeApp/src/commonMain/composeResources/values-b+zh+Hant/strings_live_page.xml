@@ -1,0 +1,19 @@
+<resources>
+    <string name="live_tv_all_channels">所有頻道</string>
+    <string name="live_tv_every_group">所有群組</string>
+    <string name="live_tv_guide">節目表</string>
+    <string name="live_tv_reminders">提醒</string>
+    <string name="live_tv_everywhere">所有國家</string>
+    <string name="live_tv_country">國家</string>
+    <string name="live_tv_name_or_number">名稱或頻道號碼</string>
+    <string name="live_tv_live_count">正在直播：%1$d</string>
+    <string name="live_tv_later">稍後</string>
+    <string name="live_tv_later_today">今天稍後</string>
+    <string name="live_tv_find_group">尋找群組</string>
+    <string name="live_tv_no_reminders">長按頻道並點一下鈴鐺即可收到提醒。</string>
+    <string name="live_tv_no_guide">你的播放清單沒有接下來幾小時的節目表。</string>
+    <string name="live_tv_channel_number">頻道 %1$s</string>
+    <string name="live_tv_yours_add">加入你的頻道</string>
+    <string name="live_tv_yours_remove">從你的頻道移除</string>
+    <string name="live_tv_beside">並排觀看</string>
+</resources>

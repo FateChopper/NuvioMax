@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="profile_position">Profil %1$d dari %2$d</string>
+    <string name="profile_locked_with_pin">Dikunci dengan PIN</string>
+    <string name="settings_advanced_ask_who">Tanyakan siapa yang menonton</string>
+    <string name="settings_advanced_ask_who_description">Menampilkan halaman profil saat mulai, meskipun hanya ada satu profil.</string>
+</resources>

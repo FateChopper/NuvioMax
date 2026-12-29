@@ -1,0 +1,19 @@
+<resources>
+    <string name="live_tv_all_channels">すべてのチャンネル</string>
+    <string name="live_tv_every_group">すべてのグループ</string>
+    <string name="live_tv_guide">番組表</string>
+    <string name="live_tv_reminders">リマインダー</string>
+    <string name="live_tv_everywhere">すべての国</string>
+    <string name="live_tv_country">国</string>
+    <string name="live_tv_name_or_number">名前または番号</string>
+    <string name="live_tv_live_count">ライブ中: %1$d</string>
+    <string name="live_tv_later">このあと</string>
+    <string name="live_tv_later_today">今日このあと</string>
+    <string name="live_tv_find_group">グループを探す</string>
+    <string name="live_tv_no_reminders">チャンネルを長押ししてベルをタップすると、リマインダーが届きます。</string>
+    <string name="live_tv_no_guide">プレイリストには、この先数時間の番組表がありません。</string>
+    <string name="live_tv_channel_number">チャンネル %1$s</string>
+    <string name="live_tv_yours_add">マイチャンネルに追加</string>
+    <string name="live_tv_yours_remove">マイチャンネルから削除</string>
+    <string name="live_tv_beside">並べて見る</string>
+</resources>

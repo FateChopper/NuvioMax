@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="report_problem_title">Signaler un problème</string>
+    <string name="report_problem_description">Ouvre un formulaire à remplir sur GitHub.</string>
+    <string name="report_problem_notice">Tout le monde peut lire le signalement, et il faut un compte GitHub. Vous pouvez tout modifier avant l’envoi.</string>
+    <string name="report_problem_add_crash">Ajouter le rapport de plantage</string>
+    <string name="report_problem_open">Ouvrir le formulaire</string>
+</resources>

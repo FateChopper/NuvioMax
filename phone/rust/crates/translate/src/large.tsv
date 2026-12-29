@@ -1,0 +1,5 @@
+en	el	large	models/opus-mt-en-el-1/model-1.gz	77649427	bfc38172152cd9885d73ddc1fdbfa369628b678909cc2ad880c809dc1b90a441
+en	el	large	models/opus-mt-en-el-1/model-2.gz	77593872	41c3aa327629a4d8f4e5132b39cb6e8f063674cd61523c06ede9e85263af6bc8
+en	el	large	models/opus-mt-en-el-1/model-3.gz	66968616	a92d24f92b35dcbdca34b250370cf0d7dd3f028ecac5926d924e61c04cb6d96d
+en	el	source	models/opus-mt-en-el-1/source.gz	401872	3f28926d1df002adcd4d87f3723977c8862a38a9f8eb23b9145d72dbfd4654dc
+en	el	target	models/opus-mt-en-el-1/target.gz	435209	3cb95610470b0291d2326ac2ad083ca08159772f253ff3b09e4ddf2617b82c16

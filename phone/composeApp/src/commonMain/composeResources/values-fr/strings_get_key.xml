@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="get_key">Obtenir la clé</string>
+    <string name="get_key_trakt_secret">Secret client (anciennes applis seulement)</string>
+</resources>

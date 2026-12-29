@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="profile_position">Profilul %1$d din %2$d</string>
+    <string name="profile_locked_with_pin">Blocat cu PIN</string>
+    <string name="settings_advanced_ask_who">Întreabă cine se uită</string>
+    <string name="settings_advanced_ask_who_description">Afișează pagina profilurilor la pornire, chiar și cu un singur profil.</string>
+</resources>

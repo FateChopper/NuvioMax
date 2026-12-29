@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_resume_name">Nézés folytatása</string>
+    <string name="widget_resume_description">A következő epizódjaid és filmjeid egy koppintásra</string>
+    <string name="widget_resume_empty">Itt jelenik meg, amit elkezdesz nézni</string>
+</resources>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="browse_as_theme">Come il tema</string>
+    <string name="browse_grid">Griglia</string>
+    <string name="browse_shelves">Scaffali</string>
+    <string name="browse_more">Altro</string>
+</resources>
