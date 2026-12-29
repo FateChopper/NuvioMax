@@ -5,7 +5,11 @@ import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -113,18 +117,31 @@ class HingeSpanTest {
         assertNull(horizontal)
     }
 
+    @Test
+    fun `a page that is still growing as it opens counts from where it will rest`() {
+        var scale by mutableFloatStateOf(0.92f)
+        show(startOffset = 80.dp, page = Modifier.graphicsLayer { scaleX = scale; scaleY = scale })
+        publishHinge(State.FLAT, Orientation.VERTICAL)
+        assertEquals(340 until 340, vertical)
+
+        scale = 1f
+        compose.waitForIdle()
+        assertEquals(340 until 340, vertical)
+    }
+
     private fun show(
         startOffset: Dp = 0.dp,
         topOffset: Dp = 0.dp,
         halfOpenedOnly: Boolean = false,
         layoutDirection: LayoutDirection = LayoutDirection.Ltr,
+        page: Modifier = Modifier,
     ) {
         compose.setContent {
             CompositionLocalProvider(LocalLayoutDirection provides layoutDirection) {
                 ProvideFoldPosture {
                     val span = rememberHingeSpan(halfOpenedOnly)
                     Layout(
-                        modifier = Modifier.fillMaxSize().padding(start = startOffset, top = topOffset).then(span.modifier),
+                        modifier = page.fillMaxSize().padding(start = startOffset, top = topOffset).then(span.modifier),
                     ) { _, constraints ->
                         vertical = with(span) { verticalIn(constraints.maxWidth) }
                         horizontal = with(span) { horizontalIn(constraints.maxHeight) }

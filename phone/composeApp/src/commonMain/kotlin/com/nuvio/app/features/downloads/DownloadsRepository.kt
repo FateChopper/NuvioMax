@@ -298,11 +298,11 @@ object DownloadsRepository {
     }
 
     fun retryDownload(downloadId: String) {
-        val hadNoRoom = _uiState.value.items.firstOrNull { it.id == downloadId }?.hadNoRoom == true
+        val foundPhoneFull = _uiState.value.items.firstOrNull { it.id == downloadId }?.foundPhoneFull == true
         resumeDownload(downloadId)
         // Trying again after a full phone means that there is room now, for those that wait as well.
         val goesOn = _uiState.value.items.firstOrNull { it.id == downloadId }?.status == DownloadStatus.Downloading
-        if (hadNoRoom && goesOn) DownloadQueue.setPaused(false)
+        if (foundPhoneFull && goesOn) DownloadQueue.setPaused(false)
     }
 
     internal fun reattachBackgroundDownload(downloadId: String) {

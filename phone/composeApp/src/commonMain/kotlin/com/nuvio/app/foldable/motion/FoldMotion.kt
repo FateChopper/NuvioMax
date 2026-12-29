@@ -23,8 +23,8 @@ import com.nuvio.app.features.themestore.SkinRepository
  * change opacity use a short fade. With the system's animations off (duration scale 0) Compose jumps to the end of all
  * of them.
  *
- * A theme picks its [Movement], and what begins from then on moves that way. What follows a finger, video, the opening
- * page and "Who's watching?" are the same in all of them.
+ * A theme picks its [Movement], and what begins from then on moves that way. What follows a finger and
+ * video are the same in all of them.
  *
  * Whole screens animate as one layer over a still, opaque one: two fading full-screen layers cost twice the fill.
  */

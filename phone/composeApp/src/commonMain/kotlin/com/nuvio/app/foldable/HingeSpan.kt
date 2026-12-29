@@ -10,13 +10,19 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.findRootCoordinates
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.center
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.toOffset
 import com.nuvio.app.core.ui.FoldPosture
 import com.nuvio.app.core.ui.LocalFoldPosture
+import kotlin.math.abs
 import kotlin.math.roundToInt
 
 /** The clear space content keeps on each side of the hinge, so the crease never touches it. */
@@ -43,13 +49,25 @@ class HingeSpan internal constructor(
 
     /** Records the root position of the layout it is applied to. Apply once, to the layout that calls the queries below. */
     val modifier: Modifier = Modifier.onPlaced {
-        val position = it.positionInRoot()
+        val position = it.settledPosition()
         rootX = position.x
         rootY = position.y
     }
 
     /** Records the x only, so every row of a shared grid can carry it: rows differ in y but not in x. */
-    val sharedRowModifier: Modifier = Modifier.onPlaced { rootX = it.positionInRoot().x }
+    val sharedRowModifier: Modifier = Modifier.onPlaced { rootX = it.settledPosition().x }
+
+    /**
+     * Its place in the window once the page rests. A page that opens or leaves is drawn smaller around its middle, and a
+     * page that is there at once is placed only then, not again when the movement ends.
+     */
+    private fun LayoutCoordinates.settledPosition(): Offset {
+        val position = positionInRoot()
+        val scale = if (size.width > 0) (localToRoot(Offset(size.width.toFloat(), 0f)).x - position.x) / size.width else 1f
+        if (scale <= 0f || abs(scale - 1f) < 0.001f) return position
+        val middle = findRootCoordinates().size.center.toOffset()
+        return middle + (position - middle) / scale
+    }
 
     /**
      * Px range [left, right) of a vertical hinge inside this layout (physical left = 0), or null if none crosses
