@@ -172,10 +172,11 @@ object AiSearchRepository {
     ) = coroutineScope {
         val known = MutableStateFlow(emptyMap<Int, MetaPreview>())
         val new = MutableStateFlow(emptyList<MetaPreview>())
-        fun showSoFar() {
+        // Read inside the change: of two titles found at once, the later one to show must not take the other away.
+        fun showSoFar() = publish(request) {
             // The best known title stays first, in case one particular title was meant.
             val titles = inTurn(listOf(known.value.entries.sortedBy { it.key }.map { it.value }, new.value))
-            publish(request) { it.copy(titles = titles.distinctBy(MetaPreview::stableKey).wanted()) }
+            it.copy(titles = titles.distinctBy(MetaPreview::stableKey).wanted())
         }
         // Each title is looked up as soon as the AI has written it down.
         var place = 0

@@ -37,6 +37,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.nuvio.app.core.ui.Chip
 import com.nuvio.app.core.ui.IconButton
@@ -119,56 +120,61 @@ fun FolderDetailScreen(
     val contentModifier = if (hasStage) Modifier.nestedScroll(stage) else Modifier
 
     FoldPageArt { folder?.pictureUrl() ?: uiState.selectedTab?.items?.firstOrNull()?.poster }
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .foldScreenBackground(MaterialTheme.colorScheme.background),
-    ) {
-        if (folder != null && hasStage) {
-            FolderStage(
-                folder,
-                line = remember(titles) { titleLine(titles.map { it.name }) },
-                state = stage,
-                onBack = onBack.takeUnless { useNativeNavigation },
-                liveCover = if (folder.showsTrends) titles.firstOrNull { !it.banner.isNullOrBlank() }?.banner else null,
-                actions = surprise,
-            )
-        } else if (!useNativeNavigation) {
-            NuvioScreenHeader(
-                title = folder?.title ?: uiState.collectionTitle,
-                modifier = Modifier.padding(horizontal = 16.dp),
-                onBack = onBack,
-                actions = { surprise() },
-            )
-        }
-
-        if (folder == null && !uiState.isLoading) {
-            Box(
-                modifier = Modifier.fillMaxSize(),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(
-                    text = stringResource(Res.string.collections_folder_not_found),
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+    // The width is asked for out here: the titles below the cover get another height with every frame it folds away.
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        val width = maxWidth
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .foldScreenBackground(MaterialTheme.colorScheme.background),
+        ) {
+            if (folder != null && hasStage) {
+                FolderStage(
+                    folder,
+                    line = remember(titles) { titleLine(titles.map { it.name }) },
+                    state = stage,
+                    onBack = onBack.takeUnless { useNativeNavigation },
+                    liveCover = if (folder.showsTrends) titles.firstOrNull { !it.banner.isNullOrBlank() }?.banner else null,
+                    actions = surprise,
+                )
+            } else if (!useNativeNavigation) {
+                NuvioScreenHeader(
+                    title = folder?.title ?: uiState.collectionTitle,
+                    modifier = Modifier.padding(horizontal = 16.dp),
+                    onBack = onBack,
+                    actions = { surprise() },
                 )
             }
-            return@Column
-        }
 
-        if (folder != null && uiState.tabs.isEmpty()) {
-            CollectionNeedsSource(Modifier.padding(16.dp).endBeforeVerticalHinge())
-            return@Column
-        }
+            if (folder == null && !uiState.isLoading) {
+                Box(
+                    modifier = Modifier.fillMaxSize(),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        text = stringResource(Res.string.collections_folder_not_found),
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                return@Column
+            }
 
-        FolderTitles(
-            uiState = uiState,
-            watchedKeys = watchedUiState.watchedKeys,
-            modifier = Modifier.weight(1f).then(contentModifier),
-            onCatalogClick = onCatalogClick,
-            onPosterClick = onPosterClick,
-            onPosterLongClick = onPosterLongClick,
-        )
+            if (folder != null && uiState.tabs.isEmpty()) {
+                CollectionNeedsSource(Modifier.padding(16.dp).endBeforeVerticalHinge())
+                return@Column
+            }
+
+            FolderTitles(
+                uiState = uiState,
+                width = width,
+                watchedKeys = watchedUiState.watchedKeys,
+                modifier = Modifier.weight(1f).then(contentModifier),
+                onCatalogClick = onCatalogClick,
+                onPosterClick = onPosterClick,
+                onPosterLongClick = onPosterLongClick,
+            )
+        }
     }
 }
 
@@ -195,6 +201,7 @@ private fun FolderDetailUiState.browse(): SkinBrowse {
 @Composable
 private fun FolderTitles(
     uiState: FolderDetailUiState,
+    width: Dp,
     watchedKeys: Set<String>,
     modifier: Modifier,
     onCatalogClick: (HomeCatalogSection) -> Unit,
@@ -235,11 +242,11 @@ private fun FolderTitles(
         }
         when {
             browse == SkinBrowse.Shelves && shelves.isEmpty() -> if (uiState.isLoading) LoadingIndicator() else EmptyMessage()
-            browse == SkinBrowse.Shelves || titles.isNotEmpty() -> BoxWithConstraints(Modifier.fillMaxSize()) {
-                val shown = if (browse != SkinBrowse.List || maxWidth < BrowseHalvesFrom) null else {
+            browse == SkinBrowse.Shelves || titles.isNotEmpty() -> Box(Modifier.fillMaxSize()) {
+                val shown = if (browse != SkinBrowse.List || width < BrowseHalvesFrom) null else {
                     titles.firstOrNull { it.item.titleKey() == shownKey }?.item ?: titles.firstOrNull()?.item
                 }
-                val look = rememberBrowseLook(browse, LocalSkin.current.skin.pages.card, maxWidth, shown, isHalf = shown != null)
+                val look = rememberBrowseLook(browse, LocalSkin.current.skin.pages.card, width, shown, isHalf = shown != null)
                 val watchedSeries by WatchedRepository.fullyWatchedSeriesKeys.collectAsState()
                 val begun = rememberBegunTitles()
                 val tiles = remember(watchedKeys, watchedSeries, begun, onPosterClick, onPosterLongClick) {
