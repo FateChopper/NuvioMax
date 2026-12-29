@@ -194,8 +194,8 @@ private fun SportCard(kind: LiveSportKind, games: List<LiveEvent>, onClick: () -
             Text(
                 "${games.size}",
                 Modifier
-                    .align(Alignment.TopStart)
-                    .padding(10.dp)
+                    .align(Alignment.TopEnd) // a name of two lines reaches the other corner of a small card
+                    .padding(8.dp)
                     .background(if (games.any { it.isLive }) LiveTvRed else Color.Black.copy(alpha = 0.6f), RoundedCornerShape(6.dp))
                     .padding(horizontal = 8.dp, vertical = 2.dp),
                 color = Color.White,
