@@ -1,10 +1,6 @@
 # NUVIO MAX 1.0.0-beta.17
 
-**Eighteenth test version for Android TV, Windows and Linux.**
-
-Mac stays on 1.0.0-beta.16 for now, while its test is still running.
-
-Please read these known problems first:
+**Eighteenth test version for TV and computers.** Please read these known problems first:
 
 - **Windows will warn you** that it doesn't know the app, because the file isn't signed by Microsoft.
 - **It hasn't been tried on a real TV or Windows PC yet.** It has run on test machines and a TV emulator only.
@@ -17,6 +13,7 @@ Please read these known problems first:
 - **The TV can turn black for a moment** when a film starts or ends, because it changes to the film's own rate. "Even pace" in Settings turns that off. It is now on for everybody on Android TV.
 - **After a film on Android TV,** the first page took about 5 seconds to answer on a TV emulator, and a live channel sometimes stood still for up to a minute there. Beta.12 did the same. Whether real TVs do it isn't known.
 - **Linux:** needs a recent system, such as Ubuntu 24.04 or newer (glibc 2.39).
+- **Mac:** needs macOS 11 or newer, on Apple silicon or Intel. The app isn't signed by Apple, so the first time macOS refuses to open it. Then go to System Settings, Privacy & Security, and choose Open Anyway. It has shown video on test Macs only in a small window, because those have no graphics chip, and it hasn't been tried on a real Mac. On Apple silicon this version was only started and played a few times on a test Mac. The update and the new Switch Home were tried on an Intel Mac only.
 - **The Cloud tab** has only been tried with pretend TorBox, Premiumize and Real-Debrid accounts, not with real ones.
 - **Moving wallpapers** have been seen on Linux and on a TV emulator, not yet on a Mac, a Windows PC or a real TV.
 - **Trakt and Simkl** have only been tried against test services, not with real accounts.
@@ -82,5 +79,6 @@ Everything from 1.0.0-beta.14 is in it too: even movement, above all on Android 
 | Windows, installer | NUVIO-MAX-windows-setup.exe |
 | Windows, without installing | NUVIO-MAX-windows-portable.zip |
 | Linux | NUVIO-MAX-x86_64.AppImage |
+| Mac | NUVIO-MAX-macos.dmg |
 
 This is free software under the GPL-3.0. The matching source code is NUVIO-MAX-tv-pc-1.0.0-beta.17-source.zip, from commit c99e238 of [NuvioFold](https://github.com/FateChopper/NuvioFold/commit/c99e238814be5b6aa0a0b9df30019f94ca842087). It builds on [Nuvio](https://github.com/NuvioMedia/NuvioMobile), and plays video with [mpv](https://github.com/mpv-player/mpv) on computers.
