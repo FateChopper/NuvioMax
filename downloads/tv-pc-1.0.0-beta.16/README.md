@@ -1,5 +1,7 @@
 # NUVIO MAX 1.0.0-beta.16
 
+Only the Mac file is still here. The other systems have moved on to 1.0.0-beta.17.
+
 **Seventeenth test version for TV and computers.** Please read these known problems first:
 
 - **Windows will warn you** that it doesn't know the app, because the file isn't signed by Microsoft.
@@ -66,10 +68,6 @@ Everything from 1.0.0-beta.14 is in it too: even movement, above all on Android 
 
 | Device | File |
 |---|---|
-| Android TV 8 and newer | NUVIO-MAX-android-tv.apk |
-| Windows, installer | NUVIO-MAX-windows-setup.exe |
-| Windows, without installing | NUVIO-MAX-windows-portable.zip |
-| Linux | NUVIO-MAX-x86_64.AppImage |
 | Mac | NUVIO-MAX-macos.dmg |
 
 This is free software under the GPL-3.0. The matching source code is NUVIO-MAX-tv-pc-1.0.0-beta.16-source.zip, from commit 18bdec9 of [NuvioFold](https://github.com/FateChopper/NuvioFold/commit/18bdec94713cfd3d44214d041e1d7bd761b063be). It builds on [Nuvio](https://github.com/NuvioMedia/NuvioMobile), and plays video with [mpv](https://github.com/mpv-player/mpv) on computers.

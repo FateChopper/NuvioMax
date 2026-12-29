@@ -3,13 +3,13 @@
   "builds": [
     {
       "app": "com.nuviomax.mobile",
-      "version": "1.0.0-beta.15",
-      "code": 317,
+      "version": "1.0.0-beta.16",
+      "code": 318,
       "abi": "arm64-v8a",
-      "file": "NuvioMax-1.0.0-beta.15-arm64-v8a.apk",
-      "size": 104023134,
-      "sha256": "17a88fbeb5b71a6424e3088296d974aeaa282beaff9e951eeb438e539873b85d",
-      "notes": "Mends crashes in Library, when changing the theme and while folding. Your downloads can be opened inside Library. New animations in the player, for themes and between tabs, and leaving a film with the Home button keeps your place."
+      "file": "NuvioMax-1.0.0-beta.16-arm64-v8a.apk",
+      "size": 104114141,
+      "sha256": "aaa7aa249d6a78fcc31034115622e1de2beff9d8e77fc6056a9f0d6434e64566",
+      "notes": "Live TV puts your own country first and shows live sports by game. Loading pages and lists turn smoothly into what comes next, and a download says so when the phone is full."
     }
   ]
 }

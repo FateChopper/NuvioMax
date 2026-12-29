@@ -1,28 +1,23 @@
 {
   "schema": 1,
   "version": "1.0.0",
-  "name": "1.0.0-beta.16",
-  "notes": "Live TV is one calm page now: channels, ways in and what is on now, with a search over all channels. Your own country first.",
+  "name": "1.0.0-beta.17",
+  "notes": "A Home of its own for the Switch theme, in white and in black: one row of large squares, row names above it and round buttons below.",
   "files": {
     "android-tv": {
-      "file": "downloads/tv-pc-1.0.0-beta.16/NUVIO-MAX-android-tv.apk",
-      "size": 102343762,
-      "sha256": "70abc26a7afe86f88437815ed8b78c34435008fe076846f96ab72aaaa7852fda"
+      "file": "downloads/tv-pc-1.0.0-beta.17/NUVIO-MAX-android-tv.apk",
+      "size": 102700114,
+      "sha256": "df2d641049a2b2ef0cf3d5f63dce773b6a49c164fde636c1fed36384cb32da17"
     },
     "windows": {
-      "file": "downloads/tv-pc-1.0.0-beta.16/NUVIO-MAX-windows-setup.exe",
-      "size": 70976189,
-      "sha256": "695456b6ee4a522a17a792ae3f07c0cdd9a842499c59bc6fcbd691d109a5b138"
+      "file": "downloads/tv-pc-1.0.0-beta.17/NUVIO-MAX-windows-setup.exe",
+      "size": 71096839,
+      "sha256": "e74eb4244685e6bf31d55e95d9a43fc554841247a235745c525a6c1ef979c673"
     },
     "linux": {
-      "file": "downloads/tv-pc-1.0.0-beta.16/NUVIO-MAX-x86_64.AppImage",
-      "size": 68708856,
-      "sha256": "796334f0e772d3b1e8e05a1c529a1409c1c2f07365f884d321643ae380fd7cd6"
-    },
-    "macos": {
-      "file": "downloads/tv-pc-1.0.0-beta.16/NUVIO-MAX-macos.dmg",
-      "size": 90104484,
-      "sha256": "0f0f81267ae3430d65728f917c780b73065bf26b44ceaa2303ab36c5b9745131"
+      "file": "downloads/tv-pc-1.0.0-beta.17/NUVIO-MAX-x86_64.AppImage",
+      "size": 68479480,
+      "sha256": "7efff314a6c3b0820db82cd2e342576e86476dae9b628c98427462d18319c608"
     }
   }
 }
