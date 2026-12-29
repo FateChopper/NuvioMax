@@ -79,7 +79,8 @@ class FoldBarButtonsTest(private val skin: String, private val device: FoldDevic
         advance(1_500)
     }
 
-    private fun assertOn(button: String) = compose.onAllNodesWithContentDescription(button)[0].assertIsSelected()
+    /** A page may have a button of the same name. */
+    private fun assertOn(button: String) = compose.onAllNodes(hasContentDescription(button) and isSelectable())[0].assertIsSelected()
 
     @Test
     fun chosenButtons() = onDevice {
