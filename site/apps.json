@@ -4,6 +4,11 @@
   "name": "1.0.0-beta.15",
   "notes": "Updates that load on slow connections too, 30 languages, a new page for your profiles, better search, and \"Report a problem\".",
   "files": {
+    "android-tv": {
+      "file": "downloads/tv-pc-1.0.0-beta.15/NUVIO-MAX-android-tv.apk",
+      "size": 102216479,
+      "sha256": "bb7ac15ee46ffc8d5c457963e30c2db2eddd2fa00d8159490b21f4e9d53230b6"
+    },
     "windows": {
       "file": "downloads/tv-pc-1.0.0-beta.15/NUVIO-MAX-windows-setup.exe",
       "size": 70928321,
