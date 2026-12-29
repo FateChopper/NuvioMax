@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="personal_popular_on">Populært på %1$s</string>
+    <string name="personal_popular_movies">Populære filmer</string>
+    <string name="personal_popular_series">Populære serier</string>
+    <string name="settings_addon_catalogs">Kataloger fra tillegg</string>
+    <string name="settings_addon_catalogs_description">Deres egne rader og samlinger på Hjem. Søket bruker dem uansett</string>
+    <string name="personal_because">Fordi du så %1$s</string>
+    <string name="personal_watchlist">Fra listen din</string>
+    <string name="personal_genre">%1$s for deg</string>
+    <string name="personal_trending">Populært nå denne uken</string>
+    <string name="personal_country">Populært i %1$s</string>
+    <string name="personal_top_rated">Høyest rangert</string>
+    <string name="personal_home_empty">Denne siden fyller seg selv så snart du har et tillegg med kataloger eller din egen gratis TMDB-nøkkel.</string>
+    <string name="licenses_justwatch_body">TMDB får data om hvor filmer og serier strømmes, fra JustWatch.</string>
+</resources>

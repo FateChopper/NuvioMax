@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="report_problem_title">Rapporter et problem</string>
+    <string name="report_problem_description">Åpner et skjema på GitHub som du fyller ut.</string>
+    <string name="report_problem_notice">Alle kan lese rapporten, og du trenger en GitHub-konto. Du kan endre alt før du sender den.</string>
+    <string name="report_problem_add_crash">Legg til krasjrapporten</string>
+    <string name="report_problem_open">Åpne skjemaet</string>
+</resources>

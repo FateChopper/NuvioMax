@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_resume_name">Tiếp tục xem</string>
+    <string name="widget_resume_description">Các tập và phim tiếp theo của bạn, chỉ một chạm</string>
+    <string name="widget_resume_empty">Những gì bạn bắt đầu xem sẽ hiện ở đây</string>
+</resources>

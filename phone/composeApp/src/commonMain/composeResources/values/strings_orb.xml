@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="profile_position">Profile %1$d of %2$d</string>
+    <string name="profile_locked_with_pin">Locked with a PIN</string>
+    <string name="settings_advanced_ask_who">Ask who’s watching</string>
+    <string name="settings_advanced_ask_who_description">Shows the profile page at startup, even with only one profile.</string>
+</resources>

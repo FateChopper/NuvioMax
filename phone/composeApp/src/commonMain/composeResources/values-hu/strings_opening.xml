@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="opening_still">Még nyílik</string>
+    <string name="opening_offline">Nincs internetkapcsolat</string>
+    <string name="opening_downloads_play">A letöltések továbbra is lejátszhatók</string>
+    <string name="opening_open_downloads">Letöltések megnyitása</string>
+</resources>

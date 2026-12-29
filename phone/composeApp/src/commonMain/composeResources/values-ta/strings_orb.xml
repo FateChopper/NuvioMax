@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="profile_position">சுயவிவரம் %1$d / %2$d</string>
+    <string name="profile_locked_with_pin">PIN மூலம் பூட்டப்பட்டது</string>
+    <string name="settings_advanced_ask_who">யார் பார்க்கிறார்கள் எனக் கேள்</string>
+    <string name="settings_advanced_ask_who_description">ஒரே ஒரு சுயவிவரம் இருந்தாலும், தொடங்கும்போது சுயவிவரப் பக்கத்தைக் காட்டும்.</string>
+</resources>

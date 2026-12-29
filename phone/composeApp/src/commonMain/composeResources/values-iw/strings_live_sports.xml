@@ -1,0 +1,21 @@
+<resources>
+    <string name="live_sport_american_football">פוטבול אמריקאי</string>
+    <string name="live_sport_football">כדורגל</string>
+    <string name="live_sport_basketball">כדורסל</string>
+    <string name="live_sport_tennis">טניס</string>
+    <string name="live_sport_motorsport">ספורט מוטורי</string>
+    <string name="live_sport_baseball">בייסבול</string>
+    <string name="live_sport_ice_hockey">הוקי קרח</string>
+    <string name="live_sport_cricket">קריקט</string>
+    <string name="live_sport_rugby">רוגבי</string>
+    <string name="live_sport_golf">גולף</string>
+    <string name="live_sport_fighting">אגרוף ו-MMA</string>
+    <string name="live_sport_cycling">אופניים</string>
+    <string name="live_sport_athletics">אתלטיקה</string>
+    <string name="live_sport_handball">כדוריד</string>
+    <string name="live_sport_volleyball">כדורעף</string>
+    <string name="live_sport_winter">ספורט חורף</string>
+    <string name="live_sport_horse_racing">מרוצי סוסים</string>
+    <string name="live_sport_darts">חיצים וסנוקר</string>
+    <string name="live_sport_other">עוד ענפי ספורט</string>
+</resources>
