@@ -1,6 +1,6 @@
-# NUVIO MAX 1.0.0-beta.17
+# NUVIO MAX 1.0.0-beta.18
 
-**Eighteenth test version for TV and computers.** Please read these known problems first:
+**Nineteenth test version for TV and computers.** Please read these known problems first:
 
 - **Windows will warn you** that it doesn't know the app, because the file isn't signed by Microsoft.
 - **It hasn't been tried on a real TV or Windows PC yet.** It has run on test machines and a TV emulator only.
@@ -8,12 +8,12 @@
 - **Friends** has only been tried against a test service, not with real friends or the phone app.
 - **Nuvio accounts:** the real server gives the apps a sign-in code, but nobody has finished signing in with these apps yet.
 - **Debrid services, ratings, Jellyfin and Plex** have only been tried against test servers. Emby hasn't been tried at all.
-- **Android TV:** the app is signed with a test key. It should install over versions 0.3.0 to 1.0.0-beta.16.
+- **Android TV:** the app is signed with a test key. It should install over versions 0.3.0 to 1.0.0-beta.17.
 - **How smooth it is on a real TV isn't known yet.** It was measured on a computer without a graphics chip, with the numbers below. The app asks for the quickest rate that a TV offers at its size, 120 pictures a second where there is such a mode, but nobody has seen that on a real TV. A device that can't keep up gets lighter effects and then 60.
 - **The TV can turn black for a moment** when a film starts or ends, because it changes to the film's own rate. "Even pace" in Settings turns that off. It is now on for everybody on Android TV.
 - **After a film on Android TV,** the first page took about 5 seconds to answer on a TV emulator, and a live channel sometimes stood still for up to a minute there. Beta.12 did the same. Whether real TVs do it isn't known.
 - **Linux:** needs a recent system, such as Ubuntu 24.04 or newer (glibc 2.39).
-- **Mac:** needs macOS 11 or newer, on Apple silicon or Intel. The app isn't signed by Apple, so the first time macOS refuses to open it. Then go to System Settings, Privacy & Security, and choose Open Anyway. It has shown video on test Macs only in a small window, because those have no graphics chip, and it hasn't been tried on a real Mac.
+- **Mac:** needs macOS 11 or newer, on Apple silicon or Intel. The app isn't signed by Apple, so the first time macOS refuses to open it. Then go to System Settings, Privacy & Security, and choose Open Anyway. It has shown video on test Macs only in a small window, because those have no graphics chip, and it hasn't been tried on a real Mac. This version was tested on an Intel Mac only, not on Apple silicon.
 - **The Cloud tab** has only been tried with pretend TorBox, Premiumize and Real-Debrid accounts, not with real ones.
 - **Moving wallpapers** have been seen on Linux and on a TV emulator, not yet on a Mac, a Windows PC or a real TV.
 - **Trakt and Simkl** have only been tried against test services, not with real accounts.
@@ -26,7 +26,6 @@
 - **Maximum upscaling and smooth motion** need a fast graphics chip. They have only been tried on test machines without one, where they were far too slow to judge. Start with a lower setting if a film stutters.
 - **Surround sound sent to a receiver** hasn't been tried with a real receiver.
 - **Your Live TV playlists now belong to all profiles of your Nuvio account,** also to those with a PIN. This has only been tried with made-up playlists and a test server, not with a real account. Please note the address or login of your playlists before you update.
-- **"All channels" on computers:** a mouse click on a letter at the right edge goes back to the first Live TV page instead of jumping in the list. Choosing a letter with the arrow keys and Enter works. Beta.18 should mend that.
 - **Plugins** have only been tried on Linux with pretend ones. Only add plugins from people you trust.
 - **Usenet** has only been tried on Linux with a pretend provider. You need your own news server and indexer. On a Mac it needs macOS 12 or newer.
 - **AI search:** a small AI helps with every search. The full AI is for computers only and needs a download of 3.3 GB. It takes up to a minute to answer without a graphics chip, and its answers can be wrong.
@@ -40,7 +39,15 @@
 
 NUVIO MAX comes without films, series, channels or add-ons. You add your own.
 
-New in 1.0.0-beta.17:
+New in 1.0.0-beta.18:
+
+- **The PlayStation theme has a Home of its own** on TVs and computers: the title you choose fills the screen, with small squares above it, its buttons below and the start of the next row at the foot.
+- **Sports that are live come first** in Live TV, with the games that are on inside, and channels of your own country come before others.
+- **Films start sooner.** The app already asks for streams while you read about a film, a slow add-on no longer holds the others back, and on computers a film no longer waits for subtitles. They are added when they come.
+- **Home and large Live TV playlists** load beside the page, so it can be used while they come.
+- **Letters beside the channels:** a click on one now goes to that letter. In beta.16 and beta.17 it went back a page.
+
+New in 1.0.0-beta.17, which this version includes:
 
 - **The Switch theme has a Home of its own** on TVs and computers, in white and in black: one row of large squares, the names of the rows above it and round buttons below. Left and right go along the titles, up leads to the rows, down to the buttons.
 - **On a computer** the wheel or a swipe turns to the next row, and resting the mouse on a title chooses it.
@@ -49,7 +56,7 @@ New in 1.0.0-beta.17:
 
 The other themes get a Home of their own one after another in the next versions.
 
-New in 1.0.0-beta.16, which this version includes:
+New in 1.0.0-beta.16:
 
 - **Live TV is one calm page.** Your channels stand at the top, then a few ways in, then what is on now. The guide and everything that is rarely needed is behind the three dots.
 - **Find a channel** while you type, by its name, its number or its group, in all your playlists. Capitals and accents don't matter.
@@ -81,4 +88,4 @@ Everything from 1.0.0-beta.14 is in it too: even movement, above all on Android 
 | Linux | NUVIO-MAX-x86_64.AppImage |
 | Mac | NUVIO-MAX-macos.dmg |
 
-This is free software under the GPL-3.0. The matching source code is NUVIO-MAX-tv-pc-1.0.0-beta.17-source.zip, from commit c99e238 of [NuvioFold](https://github.com/FateChopper/NuvioFold/commit/c99e238814be5b6aa0a0b9df30019f94ca842087). It builds on [Nuvio](https://github.com/NuvioMedia/NuvioMobile), and plays video with [mpv](https://github.com/mpv-player/mpv) on computers.
+This is free software under the GPL-3.0. The matching source code is NUVIO-MAX-tv-pc-1.0.0-beta.18-source.zip, from commit 66044f7 of [NuvioFold](https://github.com/FateChopper/NuvioFold/commit/66044f769df9f95a46bd7d8fb1adec8b388f223f). It builds on [Nuvio](https://github.com/NuvioMedia/NuvioMobile), and plays video with [mpv](https://github.com/mpv-player/mpv) on computers.
