@@ -36,7 +36,8 @@ internal object FoldInstallProfile {
                 zip.closeEntry()
             }
             packed
-        } catch (error: Exception) {
+        } catch (error: Throwable) {
+            // Not even a class that is missing from the library may hold the update back.
             Log.w(TAG, "No profile for this update", error)
             packed.delete()
             null

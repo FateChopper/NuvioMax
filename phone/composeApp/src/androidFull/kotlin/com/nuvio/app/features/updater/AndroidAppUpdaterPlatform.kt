@@ -94,11 +94,11 @@ object AndroidAppUpdaterPlatform {
         preferences().edit().putString(needsUserTagKey, tag).commit()
     }
 
-    /** This phone did not take an update together with its [FoldInstallProfile]. */
-    fun isProfileRefused(): Boolean = preferences().getBoolean(profileRefusedKey, false)
+    /** This phone, as its system is now, did not take an update together with its [FoldInstallProfile]. */
+    fun isProfileRefused(): Boolean = preferences().getString(profileRefusedKey, null) == Build.FINGERPRINT
 
     fun refuseProfile() {
-        preferences().edit().putBoolean(profileRefusedKey, true).commit()
+        preferences().edit().putString(profileRefusedKey, Build.FINGERPRINT).commit()
     }
 
     fun updatesDirectory(): File = File(requireContext().cacheDir, "updates")
