@@ -1,0 +1,214 @@
+{
+  "format": 1,
+  "number": 4,
+  "models": [
+    {
+      "id": "ArtCnn",
+      "label": "ArtCNN",
+      "file": "ArtCNN_C4F16.glsl",
+      "memory": 144,
+      "work": 12240
+    },
+    {
+      "id": "FsrcnnxHigh",
+      "label": "FSRCNNX 16",
+      "file": "FSRCNNX_x2_16-0-4-1.glsl",
+      "memory": 144,
+      "work": 9872
+    },
+    {
+      "id": "Fsrcnnx",
+      "label": "FSRCNNX 8",
+      "file": "FSRCNNX_x2_8-0-4-1.glsl",
+      "memory": 96,
+      "work": 2568
+    },
+    {
+      "id": "Anime4kMedium",
+      "label": "Anime4K M",
+      "file": "Anime4K_Upscale_CNN_x2_M.glsl",
+      "memory": 120,
+      "work": 2096
+    },
+    {
+      "id": "Anime4kSmall",
+      "label": "Anime4K S",
+      "file": "Anime4K_Upscale_CNN_x2_S.glsl",
+      "memory": 72,
+      "work": 1008
+    },
+    {
+      "id": "ArtCnnSharp",
+      "label": "ArtCNN Sharp",
+      "file": "ArtCNN_C4F16_DS.glsl",
+      "memory": 144,
+      "work": 12240,
+      "sharpens": true
+    },
+    {
+      "id": "ArtCnn32Sharp",
+      "label": "ArtCNN 32 Sharp",
+      "file": "ArtCNN_C4F32_DS.glsl",
+      "memory": 240,
+      "work": 47520,
+      "sharpens": true
+    },
+    {
+      "id": "ArtCnn32",
+      "label": "ArtCNN 32",
+      "file": "ArtCNN_C4F32.glsl",
+      "memory": 240,
+      "work": 47520
+    },
+    {
+      "id": "ArtCnn32Clean",
+      "label": "ArtCNN 32 Clean",
+      "file": "ArtCNN_C4F32_DN.glsl",
+      "memory": 240,
+      "work": 47520
+    },
+    {
+      "id": "Anime4kUltra",
+      "label": "Anime4K UL",
+      "file": "Anime4K_Upscale_CNN_x2_UL.glsl",
+      "memory": 200,
+      "work": 17424
+    },
+    {
+      "id": "Anime4kGan",
+      "label": "Anime4K GAN",
+      "file": "Anime4K_Upscale_GAN_x2_M.glsl",
+      "memory": 144,
+      "work": 8512,
+      "sharpens": true
+    }
+  ],
+  "film": [
+    "FsrcnnxHigh",
+    "Fsrcnnx",
+    "Anime4kSmall"
+  ],
+  "anime": [
+    "ArtCnn",
+    "Anime4kMedium",
+    "Anime4kSmall"
+  ],
+  "motion": "motion.glsl",
+  "files": {
+    "ArtCNN_C4F16.glsl": {
+      "size": 212267,
+      "sha256": "79cef85cc4f76e29ec5d67a4c6de7d22e6b9ca85dd1b6133ca1f849114527c20"
+    },
+    "FSRCNNX_x2_16-0-4-1.glsl": {
+      "size": 246866,
+      "sha256": "2e9a208c790c91c933c042a663fcc447aeb5f1ffca8ccd31a95a980e96d1dddf"
+    },
+    "FSRCNNX_x2_8-0-4-1.glsl": {
+      "size": 71294,
+      "sha256": "133e966a9a405d6c47dc2694bea9b6eede7c92db74d2be53d9aafc6ccc2e208f"
+    },
+    "Anime4K_Upscale_CNN_x2_M.glsl": {
+      "size": 37685,
+      "sha256": "716e02098a68f0d648761f2b96b4dd139e1cb09b174bb369fca3aa34328fff7e"
+    },
+    "Anime4K_Upscale_CNN_x2_S.glsl": {
+      "size": 18638,
+      "sha256": "4c53ec2e287908f7ee7bcb266b0170421626d663576468b7d7dafc62962649a4"
+    },
+    "motion.glsl": {
+      "size": 8270,
+      "sha256": "5af81e54f8a16f777b297dd9741d7934f6fe04d31296e1b173887506d95dd3fa"
+    },
+    "ArtCNN_C4F16_DS.glsl": {
+      "size": 212481,
+      "sha256": "e7102ffcc116ba62ee3a5485d788986afc4b6fc92fe2eaf532a3f71dbc1f9875"
+    },
+    "ArtCNN_C4F32_DS.glsl": {
+      "size": 808226,
+      "sha256": "1b502ff7712cf5175aa6770b15de6ef3bee31655604dfa4e957ba84d487b038b"
+    },
+    "ArtCNN_C4F32.glsl": {
+      "size": 807583,
+      "sha256": "839a9b9c413f785ef905f6cb9593f3d0c1ff5af8dfede81daf3699169f9d57cb"
+    },
+    "ArtCNN_C4F32_DN.glsl": {
+      "size": 809692,
+      "sha256": "e2332761bc86669c9acf9b3c167ad5372e24676dd08830625be176b845222bcf"
+    },
+    "Anime4K_Upscale_CNN_x2_UL.glsl": {
+      "size": 290257,
+      "sha256": "fa7cf0ecc1cca84d8291bbff5a42b60f5816d57b4e97d42bc377235ac8db02e8"
+    },
+    "Anime4K_Upscale_GAN_x2_M.glsl": {
+      "size": 146140,
+      "sha256": "8a1d33fddc8939c1e0eb4d6ad6a7baf653dd420d6b713e385b7c73be90d9affe"
+    }
+  },
+  "maximum": {
+    "film": [
+      [
+        "FsrcnnxHigh",
+        "Fsrcnnx"
+      ],
+      [
+        "FsrcnnxHigh",
+        "Anime4kSmall"
+      ],
+      [
+        "ArtCnn32Sharp"
+      ],
+      [
+        "ArtCnnSharp"
+      ],
+      [
+        "FsrcnnxHigh"
+      ],
+      [
+        "Fsrcnnx",
+        "Anime4kSmall"
+      ],
+      [
+        "Fsrcnnx"
+      ],
+      [
+        "Anime4kSmall"
+      ]
+    ],
+    "anime": [
+      [
+        "ArtCnnSharp",
+        "Anime4kMedium"
+      ],
+      [
+        "ArtCnnSharp",
+        "Anime4kSmall"
+      ],
+      [
+        "ArtCnnSharp"
+      ],
+      [
+        "Anime4kMedium",
+        "Anime4kSmall"
+      ],
+      [
+        "Anime4kMedium"
+      ],
+      [
+        "Anime4kSmall"
+      ]
+    ]
+  },
+  "choices": [
+    "ArtCnn32Sharp",
+    "ArtCnn32",
+    "ArtCnn32Clean",
+    "Anime4kUltra",
+    "Anime4kGan",
+    "ArtCnnSharp",
+    "ArtCnn",
+    "FsrcnnxHigh",
+    "Fsrcnnx",
+    "Anime4kMedium",
+    "Anime4kSmall"
+  ]
+}
