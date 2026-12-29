@@ -1,0 +1,19 @@
+<resources>
+    <string name="live_tv_all_channels">All channels</string>
+    <string name="live_tv_every_group">Every group</string>
+    <string name="live_tv_guide">Guide</string>
+    <string name="live_tv_reminders">Reminders</string>
+    <string name="live_tv_everywhere">Everywhere</string>
+    <string name="live_tv_country">Country</string>
+    <string name="live_tv_name_or_number">Name or number</string>
+    <string name="live_tv_live_count">Live now: %1$d</string>
+    <string name="live_tv_later">Later</string>
+    <string name="live_tv_later_today">Later today</string>
+    <string name="live_tv_find_group">Find a group</string>
+    <string name="live_tv_no_reminders">Hold a channel and tap a bell to be reminded.</string>
+    <string name="live_tv_no_guide">Your playlists have no guide for the next hours.</string>
+    <string name="live_tv_channel_number">Channel %1$s</string>
+    <string name="live_tv_yours_add">Add to your channels</string>
+    <string name="live_tv_yours_remove">Remove from your channels</string>
+    <string name="live_tv_beside">Add to side by side</string>
+</resources>

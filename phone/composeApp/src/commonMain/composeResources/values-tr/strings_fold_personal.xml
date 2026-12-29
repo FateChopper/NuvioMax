@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="personal_popular_on">Popüler: %1$s</string>
+    <string name="personal_popular_movies">Popüler filmler</string>
+    <string name="personal_popular_series">Popüler diziler</string>
+    <string name="settings_addon_catalogs">Eklenti katalogları</string>
+    <string name="settings_addon_catalogs_description">Ana sayfadaki kendi satırları ve koleksiyonları. Arama onları her durumda kullanır</string>
+    <string name="personal_because">İzlediğiniz için: %1$s</string>
+    <string name="personal_watchlist">Sizin listenizden</string>
+    <string name="personal_genre">%1$s size özel</string>
+    <string name="personal_trending">Bu hafta gündemde</string>
+    <string name="personal_country">Popüler: %1$s</string>
+    <string name="personal_top_rated">En yüksek puanlılar</string>
+    <string name="personal_home_empty">Katalogları olan bir eklentiniz ya da kendi ücretsiz TMDB anahtarınız olunca bu sayfa kendiliğinden dolar.</string>
+    <string name="licenses_justwatch_body">TMDB, film ve dizilerin nerede yayınlandığı bilgisini JustWatch’tan alır.</string>
+</resources>

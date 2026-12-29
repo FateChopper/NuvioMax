@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="opening_still">Nadal się otwiera</string>
+    <string name="opening_offline">Jesteś offline</string>
+    <string name="opening_downloads_play">Pobrane pliki nadal można odtwarzać</string>
+    <string name="opening_open_downloads">Otwórz pobrane</string>
+</resources>

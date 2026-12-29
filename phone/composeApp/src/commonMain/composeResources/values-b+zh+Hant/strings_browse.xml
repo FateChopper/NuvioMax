@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="browse_as_theme">依照主題</string>
+    <string name="browse_grid">網格</string>
+    <string name="browse_shelves">分類列</string>
+    <string name="browse_more">更多</string>
+</resources>

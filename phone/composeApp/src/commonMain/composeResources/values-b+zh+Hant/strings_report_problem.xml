@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="report_problem_title">回報問題</string>
+    <string name="report_problem_description">在 GitHub 上開啟一份供你填寫的表單。</string>
+    <string name="report_problem_notice">所有人都能看到這份回報，而且你需要 GitHub 帳號。傳送前你可以修改所有內容。</string>
+    <string name="report_problem_add_crash">加入當機報告</string>
+    <string name="report_problem_open">開啟表單</string>
+</resources>

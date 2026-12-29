@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="opening_still">இன்னும் திறக்கிறது</string>
+    <string name="opening_offline">நீங்கள் ஆஃப்லைனில் உள்ளீர்கள்</string>
+    <string name="opening_downloads_play">உங்கள் பதிவிறக்கங்கள் தொடர்ந்து இயங்கும்</string>
+    <string name="opening_open_downloads">பதிவிறக்கங்களைத் திற</string>
+</resources>

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="personal_popular_on">Népszerű itt: %1$s</string>
+    <string name="personal_popular_movies">Népszerű filmek</string>
+    <string name="personal_popular_series">Népszerű sorozatok</string>
+    <string name="settings_addon_catalogs">Katalógusok bővítményekből</string>
+    <string name="settings_addon_catalogs_description">Saját soraik és gyűjteményeik a kezdőlapon. A keresés mindenképp használja őket</string>
+    <string name="personal_because">Mert megnézte: %1$s</string>
+    <string name="personal_watchlist">Az Ön listájáról</string>
+    <string name="personal_genre">%1$s Önnek</string>
+    <string name="personal_trending">Felkapott ezen a héten</string>
+    <string name="personal_country">Népszerű: %1$s</string>
+    <string name="personal_top_rated">Legjobbra értékelt</string>
+    <string name="personal_home_empty">Ez az oldal magától megtelik, amint van egy katalógusokat adó bővítménye vagy saját ingyenes TMDB-kulcsa.</string>
+    <string name="licenses_justwatch_body">A TMDB a JustWatchtól kapja az adatokat arról, hol érhetők el a filmek és sorozatok.</string>
+</resources>

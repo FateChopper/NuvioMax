@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_resume_name">Nadaljuj z ogledom</string>
+    <string name="widget_resume_description">Vaše naslednje epizode in filmi, le en dotik stran</string>
+    <string name="widget_resume_empty">Tukaj se pokaže, kar začnete gledati</string>
+</resources>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="browse_as_theme">Как в теме</string>
+    <string name="browse_grid">Сетка</string>
+    <string name="browse_shelves">Полки</string>
+    <string name="browse_more">Ещё</string>
+</resources>

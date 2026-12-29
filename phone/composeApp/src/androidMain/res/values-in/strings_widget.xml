@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_resume_name">Lanjutkan Menonton</string>
+    <string name="widget_resume_description">Episode dan film Anda berikutnya, cukup satu ketukan</string>
+    <string name="widget_resume_empty">Yang mulai Anda tonton muncul di sini</string>
+</resources>

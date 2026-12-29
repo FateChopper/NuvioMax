@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="get_key">விசையைப் பெறு</string>
+    <string name="get_key_trakt_secret">Client Secret (பழைய செயலிகளுக்கு மட்டும்)</string>
+</resources>

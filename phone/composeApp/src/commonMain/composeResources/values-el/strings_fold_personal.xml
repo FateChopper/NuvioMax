@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="personal_popular_on">Δημοφιλή στο %1$s</string>
+    <string name="personal_popular_movies">Δημοφιλείς ταινίες</string>
+    <string name="personal_popular_series">Δημοφιλείς σειρές</string>
+    <string name="settings_addon_catalogs">Κατάλογοι από πρόσθετα</string>
+    <string name="settings_addon_catalogs_description">Οι δικές τους σειρές και συλλογές στην Αρχική. Η αναζήτηση τους χρησιμοποιεί ούτως ή άλλως</string>
+    <string name="personal_because">Επειδή είδατε %1$s</string>
+    <string name="personal_watchlist">Από τη λίστα σας</string>
+    <string name="personal_genre">%1$s για εσάς</string>
+    <string name="personal_trending">Δημοφιλή τώρα αυτή την εβδομάδα</string>
+    <string name="personal_country">Δημοφιλή: %1$s</string>
+    <string name="personal_top_rated">Υψηλότερη βαθμολογία</string>
+    <string name="personal_home_empty">Αυτή η σελίδα γεμίζει μόνη της μόλις έχετε ένα πρόσθετο με καταλόγους ή το δικό σας δωρεάν κλειδί TMDB.</string>
+    <string name="licenses_justwatch_body">Το TMDB παίρνει από το JustWatch τα στοιχεία για το πού προβάλλονται οι ταινίες και οι σειρές.</string>
+</resources>

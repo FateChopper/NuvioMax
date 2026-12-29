@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="profile_position">Profil %1$d z %2$d</string>
+    <string name="profile_locked_with_pin">Zablokowany kodem PIN</string>
+    <string name="settings_advanced_ask_who">Pytaj, kto ogląda</string>
+    <string name="settings_advanced_ask_who_description">Pokazuje stronę profili przy uruchamianiu, nawet gdy jest tylko jeden profil.</string>
+</resources>

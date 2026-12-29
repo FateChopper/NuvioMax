@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="report_problem_title">الإبلاغ عن مشكلة</string>
+    <string name="report_problem_description">يفتح نموذجًا على GitHub لتملأه.</string>
+    <string name="report_problem_notice">يمكن للجميع قراءة البلاغ، وتحتاج إلى حساب على GitHub. يمكنك تغيير كل شيء قبل إرساله.</string>
+    <string name="report_problem_add_crash">إضافة تقرير الأعطال</string>
+    <string name="report_problem_open">فتح النموذج</string>
+</resources>
