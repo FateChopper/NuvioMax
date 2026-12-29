@@ -1,28 +1,28 @@
 {
   "schema": 1,
   "version": "1.0.0",
-  "name": "1.0.0-beta.15",
-  "notes": "Updates that load on slow connections too, 30 languages, a new page for your profiles, better search, and \"Report a problem\".",
+  "name": "1.0.0-beta.16",
+  "notes": "Live TV is one calm page now: channels, ways in and what is on now, with a search over all channels. Your own country first.",
   "files": {
     "android-tv": {
-      "file": "downloads/tv-pc-1.0.0-beta.15/NUVIO-MAX-android-tv.apk",
-      "size": 102216479,
-      "sha256": "bb7ac15ee46ffc8d5c457963e30c2db2eddd2fa00d8159490b21f4e9d53230b6"
+      "file": "downloads/tv-pc-1.0.0-beta.16/NUVIO-MAX-android-tv.apk",
+      "size": 102343762,
+      "sha256": "70abc26a7afe86f88437815ed8b78c34435008fe076846f96ab72aaaa7852fda"
     },
     "windows": {
-      "file": "downloads/tv-pc-1.0.0-beta.15/NUVIO-MAX-windows-setup.exe",
-      "size": 70928321,
-      "sha256": "a64da608985644e95056fe2f9023134441b939ed3bd51e766cb9ef08b230945c"
+      "file": "downloads/tv-pc-1.0.0-beta.16/NUVIO-MAX-windows-setup.exe",
+      "size": 70976189,
+      "sha256": "695456b6ee4a522a17a792ae3f07c0cdd9a842499c59bc6fcbd691d109a5b138"
     },
     "linux": {
-      "file": "downloads/tv-pc-1.0.0-beta.15/NUVIO-MAX-x86_64.AppImage",
-      "size": 68659704,
-      "sha256": "2861232edabd1ebd40b79285ccfe7bac0e89c8dbe4c3641772908a652c6bb2bc"
+      "file": "downloads/tv-pc-1.0.0-beta.16/NUVIO-MAX-x86_64.AppImage",
+      "size": 68708856,
+      "sha256": "796334f0e772d3b1e8e05a1c529a1409c1c2f07365f884d321643ae380fd7cd6"
     },
     "macos": {
-      "file": "downloads/tv-pc-1.0.0-beta.15/NUVIO-MAX-macos.dmg",
-      "size": 90627802,
-      "sha256": "56b1bc1ca6d28f7c882695d7288758db3914e3c681723837ee5ee6819c941d24"
+      "file": "downloads/tv-pc-1.0.0-beta.16/NUVIO-MAX-macos.dmg",
+      "size": 90104484,
+      "sha256": "0f0f81267ae3430d65728f917c780b73065bf26b44ceaa2303ab36c5b9745131"
     }
   }
 }

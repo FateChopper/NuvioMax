@@ -386,6 +386,14 @@
   "news": [
     {
       "date": "2026-12-29",
+      "text": "TVs and computers: Live TV is one calm page now, with your channels first, what is on now, and a search over all channels. Channels of your own country come first."
+    },
+    {
+      "date": "2026-12-29",
+      "text": "Phones: several causes of crashes are mended, your downloads open inside Library, and the player, themes and tabs have new animations."
+    },
+    {
+      "date": "2026-12-29",
       "text": "TVs and computers: updates that load on slow connections too, 30 languages, a new page for your profiles, better search and a way to report a problem. Rows from add-ons are off on Home at first. You can turn them on in Settings, Home."
     },
     {
@@ -413,67 +421,66 @@
   "builds": [
     {
       "id": "phone",
-      "name": "NUVIO MAX 1.0.0-beta.14 for mobile",
+      "name": "NUVIO MAX 1.0.0-beta.15 for mobile",
       "date": "2026-12-29",
       "files": [
         {
           "device": "mobile",
           "label": "Download",
-          "file": "downloads/phone-1.0.0-beta.14/NuvioMax-1.0.0-beta.14-arm64-v8a.apk",
-          "size": 103982174,
-          "note": "Live TV playlists now belong to all profiles of your account, those with a PIN too. Keep a note of your playlist’s address or login before you update."
+          "file": "downloads/phone-1.0.0-beta.15/NuvioMax-1.0.0-beta.15-arm64-v8a.apk",
+          "size": 104023134,
+          "note": "Coming from beta 13 or older? Live TV playlists now belong to all profiles of your account, those with a PIN too. Keep a note of your playlist’s address or login before you update."
         }
       ],
       "problems": [
         "If you have an earlier beta, the app offers this version by itself, or install it by hand over the old one. Your settings and downloads stay.",
         "This is a test build. It was checked on simulated screens, including both OnePlus Open sizes, but it has not been on a real phone. Smoothness at 120 Hz has not been measured on a device.",
-        "Live TV playlists now belong to all profiles of your account, also those of a profile with a PIN. This was tried with made-up playlists only, not yet with a real account. Keep a note of your playlist's address or login before you update.",
+        "If you open a downloaded film without a network and your sign-in has expired, the film can stop when the network comes back. The next versions will mend that.",
+        "If you come from beta.13 or earlier: Live TV playlists now belong to all profiles of your account, also those of a profile with a PIN. This was tried with made-up playlists only, not yet with a real account. Keep a note of your playlist's address or login before you update.",
         "The new texts are in 30 languages. They were translated by AI, so some words may sound odd.",
         "\"Report a problem\" opens a public page on GitHub. Everybody can read what you send there, and you need a GitHub account.",
-        "The Library crash reported with beta.12 could not be made to happen, so it is not proven solved. If it happens to you, please report it.",
-        "If you open downloads without a network and it comes back, the app asks who is watching. That can happen in the middle of a film.",
-        "What was not tried on real devices in beta.13 still isn't: upscaling and smooth motion on a phone's graphics chip, HDR screens, casting to a TV, tent mode, and real cloud and live TV accounts."
+        "What was not tried on real devices in beta.14 still isn't: upscaling and smooth motion on a phone's graphics chip, HDR screens, casting to a TV, tent mode, and real cloud and live TV accounts."
       ],
-      "source": "downloads/phone-1.0.0-beta.14/NuvioMax-1.0.0-beta.14-source.zip"
+      "source": "downloads/phone-1.0.0-beta.15/NuvioMax-1.0.0-beta.15-source.zip"
     },
     {
       "id": "tv-pc",
-      "name": "NUVIO MAX 1.0.0-beta.15 for TV and PC",
+      "name": "NUVIO MAX 1.0.0-beta.16 for TV and PC",
       "date": "2026-12-29",
       "files": [
         {
           "device": "windows",
           "label": "Download installer",
-          "file": "downloads/tv-pc-1.0.0-beta.15/NUVIO-MAX-windows-setup.exe",
-          "size": 70928321,
-          "note": "If the update stops halfway in the app, download it here and install it over the old one. Your settings stay. Live TV playlists now belong to all profiles of your account, those with a PIN too. Keep a note of your playlist’s address or login before you update."
+          "file": "downloads/tv-pc-1.0.0-beta.16/NUVIO-MAX-windows-setup.exe",
+          "size": 70976189,
+          "note": "Coming from beta 14 or older? If the update stops halfway in the app, download it here and install it over the old one. Your settings stay. Live TV playlists now belong to all profiles of your account, those with a PIN too. Keep a note of your playlist’s address or login before you update."
         },
         {
           "device": "tv",
           "label": "Download",
-          "file": "downloads/tv-pc-1.0.0-beta.15/NUVIO-MAX-android-tv.apk",
-          "size": 102216479,
-          "note": "If the update stops halfway in the app, download it here and install it over the old one. Your settings stay. Live TV playlists now belong to all profiles of your account, those with a PIN too. Keep a note of your playlist’s address or login before you update."
+          "file": "downloads/tv-pc-1.0.0-beta.16/NUVIO-MAX-android-tv.apk",
+          "size": 102343762,
+          "note": "Coming from beta 14 or older? If the update stops halfway in the app, download it here and install it over the old one. Your settings stay. Live TV playlists now belong to all profiles of your account, those with a PIN too. Keep a note of your playlist’s address or login before you update."
         },
         {
           "device": "mac",
           "label": "Download",
-          "file": "downloads/tv-pc-1.0.0-beta.15/NUVIO-MAX-macos.dmg",
-          "size": 90627802,
-          "note": "Live TV playlists now belong to all profiles of your account, those with a PIN too. Keep a note of your playlist’s address or login before you update."
+          "file": "downloads/tv-pc-1.0.0-beta.16/NUVIO-MAX-macos.dmg",
+          "size": 90104484,
+          "note": "Coming from beta 14 or older? Live TV playlists now belong to all profiles of your account, those with a PIN too. Keep a note of your playlist’s address or login before you update."
         },
         {
           "device": "windows",
           "label": "Portable folder",
-          "file": "downloads/tv-pc-1.0.0-beta.15/NUVIO-MAX-windows-portable.zip",
-          "size": 92817452
+          "file": "downloads/tv-pc-1.0.0-beta.16/NUVIO-MAX-windows-portable.zip",
+          "size": 92895069
         },
         {
           "device": "linux",
           "label": "Download",
-          "file": "downloads/tv-pc-1.0.0-beta.15/NUVIO-MAX-x86_64.AppImage",
-          "size": 68659704,
-          "note": "If the update stops halfway in the app, download it here and use it in place of the old file. Your settings stay. Live TV playlists now belong to all profiles of your account, those with a PIN too. Keep a note of your playlist’s address or login before you update."
+          "file": "downloads/tv-pc-1.0.0-beta.16/NUVIO-MAX-x86_64.AppImage",
+          "size": 68708856,
+          "note": "Coming from beta 14 or older? If the update stops halfway in the app, download it here and use it in place of the old file. Your settings stay. Live TV playlists now belong to all profiles of your account, those with a PIN too. Keep a note of your playlist’s address or login before you update."
         }
       ],
       "problems": [
@@ -483,7 +490,7 @@
         "Friends has only been tried against a test service, not with real friends or the phone app.",
         "Nuvio accounts: the real server gives the apps a sign-in code, but nobody has finished signing in with these apps yet.",
         "Debrid services, ratings, Jellyfin and Plex have only been tried against test servers. Emby hasn't been tried at all.",
-        "Android TV: the app is signed with a test key. It should install over versions 0.3.0 to 1.0.0-beta.14.",
+        "Android TV: the app is signed with a test key. It should install over versions 0.3.0 to 1.0.0-beta.15.",
         "How smooth it is on a real TV isn't known yet. It was measured on a computer without a graphics chip, with the numbers below. The app asks for the quickest rate that a TV offers at its size, 120 pictures a second where there is such a mode, but nobody has seen that on a real TV. A device that can't keep up gets lighter effects and then 60.",
         "The TV can turn black for a moment when a film starts or ends, because it changes to the film's own rate. \"Even pace\" in Settings turns that off. It is now on for everybody on Android TV.",
         "After a film on Android TV, the first page took about 5 seconds to answer on a TV emulator, and a live channel sometimes stood still for up to a minute there. Beta.12 did the same. Whether real TVs do it isn't known.",
@@ -501,6 +508,7 @@
         "Maximum upscaling and smooth motion need a fast graphics chip. They have only been tried on test machines without one, where they were far too slow to judge. Start with a lower setting if a film stutters.",
         "Surround sound sent to a receiver hasn't been tried with a real receiver.",
         "Your Live TV playlists now belong to all profiles of your Nuvio account, also to those with a PIN. This has only been tried with made-up playlists and a test server, not with a real account. Please note the address or login of your playlists before you update.",
+        "\"All channels\" on computers: a mouse click on a letter at the right edge goes back to the first Live TV page instead of jumping in the list. Choosing a letter with the arrow keys and Enter works. Beta.18 should mend that.",
         "Plugins have only been tried on Linux with pretend ones. Only add plugins from people you trust.",
         "Usenet has only been tried on Linux with a pretend provider. You need your own news server and indexer. On a Mac it needs macOS 12 or newer.",
         "AI search: a small AI helps with every search. The full AI is for computers only and needs a download of 3.3 GB. It takes up to a minute to answer without a graphics chip, and its answers can be wrong.",
@@ -512,7 +520,7 @@
         "The other languages were translated by a computer and not checked by native speakers.",
         "The second player on Android TV, for formats the TV can't play, has only been tried on an emulator."
       ],
-      "source": "downloads/tv-pc-1.0.0-beta.15/NUVIO-MAX-tv-pc-1.0.0-beta.15-source.zip"
+      "source": "downloads/tv-pc-1.0.0-beta.16/NUVIO-MAX-tv-pc-1.0.0-beta.16-source.zip"
     }
   ]
 }
