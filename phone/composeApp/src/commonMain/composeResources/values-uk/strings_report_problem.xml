@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="report_problem_title">Повідомити про проблему</string>
+    <string name="report_problem_description">Відкриває на GitHub форму, яку ви заповнюєте.</string>
+    <string name="report_problem_notice">Повідомлення можуть прочитати всі, і потрібен обліковий запис GitHub. Перед надсиланням можна змінити все.</string>
+    <string name="report_problem_add_crash">Додати звіт про збій</string>
+    <string name="report_problem_open">Відкрити форму</string>
+</resources>

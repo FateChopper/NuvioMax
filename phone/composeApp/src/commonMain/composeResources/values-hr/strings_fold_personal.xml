@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="personal_popular_on">Popularno na %1$s</string>
+    <string name="personal_popular_movies">Popularni filmovi</string>
+    <string name="personal_popular_series">Popularne serije</string>
+    <string name="settings_addon_catalogs">Katalozi iz dodataka</string>
+    <string name="settings_addon_catalogs_description">Njihovi vlastiti redovi i zbirke na početnoj. Pretraga ih ionako koristi</string>
+    <string name="personal_because">Jer znate %1$s</string>
+    <string name="personal_watchlist">S vašeg popisa</string>
+    <string name="personal_genre">%1$s za vas</string>
+    <string name="personal_trending">Popularno ovaj tjedan</string>
+    <string name="personal_country">Popularno %1$s</string>
+    <string name="personal_top_rated">Najbolje ocijenjeno</string>
+    <string name="personal_home_empty">Ova se stranica puni sama čim imate dodatak s katalozima ili vlastiti besplatni TMDB ključ.</string>
+    <string name="licenses_justwatch_body">TMDB podatke o tome gdje se filmovi i serije prikazuju dobiva od JustWatcha.</string>
+</resources>

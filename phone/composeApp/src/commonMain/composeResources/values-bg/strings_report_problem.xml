@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="report_problem_title">Съобщаване за проблем</string>
+    <string name="report_problem_description">Отваря формуляр в GitHub, който попълвате.</string>
+    <string name="report_problem_notice">Всеки може да прочете съобщението и ви трябва акаунт в GitHub. Можете да промените всичко, преди да го изпратите.</string>
+    <string name="report_problem_add_crash">Добавяне на отчета за срив</string>
+    <string name="report_problem_open">Отваряне на формуляра</string>
+</resources>

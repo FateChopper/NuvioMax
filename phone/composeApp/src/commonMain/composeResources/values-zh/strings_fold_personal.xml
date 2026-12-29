@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="personal_popular_on">%1$s 热门</string>
+    <string name="personal_popular_movies">热门电影</string>
+    <string name="personal_popular_series">热门剧集</string>
+    <string name="settings_addon_catalogs">插件的目录</string>
+    <string name="settings_addon_catalogs_description">插件自己在首页上的行与合集。无论如何搜索都会使用它们</string>
+    <string name="personal_because">因为你看过 %1$s</string>
+    <string name="personal_watchlist">来自你的清单</string>
+    <string name="personal_genre">为你推荐：%1$s</string>
+    <string name="personal_trending">本周热门</string>
+    <string name="personal_country">%1$s热门</string>
+    <string name="personal_top_rated">评分最高</string>
+    <string name="personal_home_empty">只要有一个带目录的插件，或你自己的免费 TMDB 密钥，此页面就会自动填满。</string>
+    <string name="licenses_justwatch_body">TMDB 关于影片和剧集在何处播放的数据来自 JustWatch。</string>
+</resources>

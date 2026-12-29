@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="opening_still">עדיין נפתח</string>
+    <string name="opening_offline">אין חיבור לאינטרנט</string>
+    <string name="opening_downloads_play">ההורדות שלך עדיין מתנגנות</string>
+    <string name="opening_open_downloads">פתיחת ההורדות</string>
+</resources>

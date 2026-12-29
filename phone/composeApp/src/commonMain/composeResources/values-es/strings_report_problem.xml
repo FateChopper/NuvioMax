@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="report_problem_title">Informar de un problema</string>
+    <string name="report_problem_description">Abre en GitHub un formulario para rellenar.</string>
+    <string name="report_problem_notice">Todo el mundo puede leer el informe y necesitas una cuenta de GitHub. Puedes cambiarlo todo antes de enviarlo.</string>
+    <string name="report_problem_add_crash">Añadir el informe de fallos</string>
+    <string name="report_problem_open">Abrir el formulario</string>
+</resources>
