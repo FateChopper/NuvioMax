@@ -119,12 +119,27 @@ html:not(.live) .themes{background:var(--bg)}
 .slide.held b{scale:1.16}
 .has-slide{scrollbar-width:none}
 .has-slide::-webkit-scrollbar{display:none}
+/* The one for the whole page stands at the right edge. On a touch screen it shows while the page moves. */
+.slide.page{--drop:84px;position:fixed;z-index:6;inset:10px 0 10px auto;width:24px;height:auto;margin:0;touch-action:none}
+.page .tube{inset:0 9px;box-shadow:inset 1px 0 1px #ffffff8c,inset -1px 0 1px #ffffff40,0 0 0 .5px #02020e40,0 0 14px #02020e40;background:#ffffff24}
+.page .tube i{inset:1px 1px auto;width:auto;height:calc(var(--at,0px) + var(--drop)/2);background:linear-gradient(#5de4ff,#7b8cff 22%,#d77bff 42%,#ff8fb8 58%,#ffc48a 74%,#5de4ff) 0 0/100% 440px}
+.page b{left:5px;top:0;width:14px;height:var(--drop);transform:translateY(var(--at,0px)) scale(var(--thin,1),var(--long,1));background:radial-gradient(46% 40% at 24% 26%,#ffffffd9,#fff0),radial-gradient(50% 50% at 96% 72%,#ffffff80,#fff0),linear-gradient(90deg,#ffffff57,#ffffff1f);box-shadow:inset 0 0 0 1px #ffffff80,inset 2px 0 3px #ffffffbf,inset -2px 0 4px #ffffff59,inset 0 7px 10px -6px #7fe9ff8c,inset 0 -7px 10px -6px #ff9be08c,0 2px 12px #02020e80,0 0 2px #02020e80}
+.slide.page.lens b{backdrop-filter:url(#page-lens) saturate(1.5) brightness(1.1)}
+.slide.page:hover b{scale:1.18 1.03}
+.slide.page.held b{scale:1.3 1.05}
+@media (hover:none){
+  .slide.page{pointer-events:none;opacity:0;transition:opacity .5s}
+  .slide.page.moves{opacity:1}
+}
+@media print{.slide{display:none}}
 .posters+.slide{margin-top:-6px}
 @media (prefers-reduced-motion:no-preference){
   .flows .tube i{animation:flow 7s linear infinite}
+  .page.flows .tube i{animation-name:rise}
   .dock::before{animation:sheen 9s ease-in-out infinite}
 }
 @keyframes flow{to{background-position:440px 0}}
+@keyframes rise{to{background-position:0 440px}}
 @keyframes sheen{0%,55%{background-position:130% 0}100%{background-position:-60% 0}}
 
 /* Trailer */

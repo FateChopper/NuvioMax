@@ -1,5 +1,5 @@
 // Real films and series: posters to browse and their official trailers, played by YouTube once someone asks.
-import { glassBar } from './glass.js?1'
+import { glassBar } from './glass.js?2'
 
 const $ = selector => document.querySelector(selector)
 const section = $('#tonight'), wall = $('#wall'), row = $('#posters'), player = $('#player'), play = $('#tonight-play'), close = $('#tonight-close')
