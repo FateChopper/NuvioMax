@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="personal_popular_on">Phổ biến trên %1$s</string>
+    <string name="personal_popular_movies">Phim phổ biến</string>
+    <string name="personal_popular_series">Phim bộ phổ biến</string>
+    <string name="settings_addon_catalogs">Danh mục từ tiện ích</string>
+    <string name="settings_addon_catalogs_description">Các hàng và bộ sưu tập riêng của chúng trên Trang chủ. Tìm kiếm vẫn luôn dùng chúng</string>
+    <string name="personal_because">Vì bạn đã xem %1$s</string>
+    <string name="personal_watchlist">Từ danh sách của bạn</string>
+    <string name="personal_genre">%1$s dành cho bạn</string>
+    <string name="personal_trending">Thịnh hành tuần này</string>
+    <string name="personal_country">Phổ biến tại %1$s</string>
+    <string name="personal_top_rated">Điểm cao nhất</string>
+    <string name="personal_home_empty">Trang này sẽ tự đầy lên khi bạn có một tiện ích có danh mục hoặc khóa TMDB miễn phí của riêng bạn.</string>
+    <string name="licenses_justwatch_body">TMDB lấy dữ liệu về nơi phát trực tuyến phim và loạt phim từ JustWatch.</string>
+</resources>

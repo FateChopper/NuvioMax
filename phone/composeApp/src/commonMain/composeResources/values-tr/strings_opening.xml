@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="opening_still">Hâlâ açılıyor</string>
+    <string name="opening_offline">Çevrimdışısınız</string>
+    <string name="opening_downloads_play">İndirdikleriniz yine de oynatılır</string>
+    <string name="opening_open_downloads">İndirilenleri aç</string>
+</resources>

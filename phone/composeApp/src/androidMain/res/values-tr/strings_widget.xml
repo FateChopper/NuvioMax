@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_resume_name">İzlemeye devam</string>
+    <string name="widget_resume_description">Sıradaki bölümlerin ve filmlerin bir dokunuş uzağında</string>
+    <string name="widget_resume_empty">İzlemeye başladıkların burada görünür</string>
+</resources>

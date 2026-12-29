@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="profile_position">第 %1$d 个个人资料，共 %2$d 个</string>
+    <string name="profile_locked_with_pin">已用 PIN 码锁定</string>
+    <string name="settings_advanced_ask_who">询问谁在观看</string>
+    <string name="settings_advanced_ask_who_description">即使只有一个个人资料，启动时也会显示个人资料页面。</string>
+</resources>

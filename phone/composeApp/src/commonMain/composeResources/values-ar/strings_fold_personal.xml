@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="personal_popular_on">الرائج على %1$s</string>
+    <string name="personal_popular_movies">أفلام رائجة</string>
+    <string name="personal_popular_series">مسلسلات رائجة</string>
+    <string name="settings_addon_catalogs">كتالوجات الإضافات</string>
+    <string name="settings_addon_catalogs_description">صفوفها ومجموعاتها على الصفحة الرئيسية. البحث يستخدمها في كل الأحوال</string>
+    <string name="personal_because">لأنك شاهدت %1$s</string>
+    <string name="personal_watchlist">من قائمتك</string>
+    <string name="personal_genre">%1$s من أجلك</string>
+    <string name="personal_trending">الرائج هذا الأسبوع</string>
+    <string name="personal_country">رائج في %1$s</string>
+    <string name="personal_top_rated">الأعلى تقييمًا</string>
+    <string name="personal_home_empty">تمتلئ هذه الصفحة تلقائيًا بمجرد أن تكون لديك إضافة تحتوي على كتالوجات أو مفتاح TMDB المجاني الخاص بك.</string>
+    <string name="licenses_justwatch_body">يحصل TMDB على بيانات أماكن بث الأفلام والمسلسلات من JustWatch.</string>
+</resources>

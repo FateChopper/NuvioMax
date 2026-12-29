@@ -1,0 +1,21 @@
+<resources>
+    <string name="live_sport_american_football">Sepak bola Amerika</string>
+    <string name="live_sport_football">Sepak bola</string>
+    <string name="live_sport_basketball">Bola basket</string>
+    <string name="live_sport_tennis">Tenis</string>
+    <string name="live_sport_motorsport">Balap motor dan mobil</string>
+    <string name="live_sport_baseball">Bisbol</string>
+    <string name="live_sport_ice_hockey">Hoki es</string>
+    <string name="live_sport_cricket">Kriket</string>
+    <string name="live_sport_rugby">Rugbi</string>
+    <string name="live_sport_golf">Golf</string>
+    <string name="live_sport_fighting">Tinju dan MMA</string>
+    <string name="live_sport_cycling">Balap sepeda</string>
+    <string name="live_sport_athletics">Atletik</string>
+    <string name="live_sport_handball">Bola tangan</string>
+    <string name="live_sport_volleyball">Bola voli</string>
+    <string name="live_sport_winter">Olahraga musim dingin</string>
+    <string name="live_sport_horse_racing">Pacuan kuda</string>
+    <string name="live_sport_darts">Dart dan snooker</string>
+    <string name="live_sport_other">Olahraga lainnya</string>
+</resources>

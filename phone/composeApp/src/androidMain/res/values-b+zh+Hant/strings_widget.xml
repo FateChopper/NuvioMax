@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_resume_name">繼續觀看</string>
+    <string name="widget_resume_description">你接下來要看的劇集和電影，一觸即達</string>
+    <string name="widget_resume_empty">你開始觀看的內容會顯示在這裡</string>
+</resources>

@@ -1,0 +1,21 @@
+<resources>
+    <string name="live_sport_american_football">Američki nogomet</string>
+    <string name="live_sport_football">Nogomet</string>
+    <string name="live_sport_basketball">Košarka</string>
+    <string name="live_sport_tennis">Tenis</string>
+    <string name="live_sport_motorsport">Automoto sport</string>
+    <string name="live_sport_baseball">Bejzbol</string>
+    <string name="live_sport_ice_hockey">Hokej na ledu</string>
+    <string name="live_sport_cricket">Kriket</string>
+    <string name="live_sport_rugby">Ragbi</string>
+    <string name="live_sport_golf">Golf</string>
+    <string name="live_sport_fighting">Boks i MMA</string>
+    <string name="live_sport_cycling">Biciklizam</string>
+    <string name="live_sport_athletics">Atletika</string>
+    <string name="live_sport_handball">Rukomet</string>
+    <string name="live_sport_volleyball">Odbojka</string>
+    <string name="live_sport_winter">Zimski sportovi</string>
+    <string name="live_sport_horse_racing">Konjske utrke</string>
+    <string name="live_sport_darts">Pikado i snooker</string>
+    <string name="live_sport_other">Više sportova</string>
+</resources>

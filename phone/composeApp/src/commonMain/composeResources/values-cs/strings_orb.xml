@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="profile_position">Profil %1$d z %2$d</string>
+    <string name="profile_locked_with_pin">Zamčeno PINem</string>
+    <string name="settings_advanced_ask_who">Ptát se, kdo se dívá</string>
+    <string name="settings_advanced_ask_who_description">Zobrazí při spuštění stránku profilů, i když je jen jeden.</string>
+</resources>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="browse_as_theme">Temaya göre</string>
+    <string name="browse_grid">Izgara</string>
+    <string name="browse_shelves">Raflar</string>
+    <string name="browse_more">Daha fazla</string>
+</resources>
