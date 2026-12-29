@@ -1,0 +1,19 @@
+<resources>
+    <string name="live_tv_all_channels">Svi kanali</string>
+    <string name="live_tv_every_group">Sve grupe</string>
+    <string name="live_tv_guide">Raspored</string>
+    <string name="live_tv_reminders">Podsjetnici</string>
+    <string name="live_tv_everywhere">Svugdje</string>
+    <string name="live_tv_country">Država</string>
+    <string name="live_tv_name_or_number">Naziv ili broj</string>
+    <string name="live_tv_live_count">Sada uživo: %1$d</string>
+    <string name="live_tv_later">Kasnije</string>
+    <string name="live_tv_later_today">Kasnije danas</string>
+    <string name="live_tv_find_group">Pronađi grupu</string>
+    <string name="live_tv_no_reminders">Držite kanal i dodirnite zvono da dobijete podsjetnik.</string>
+    <string name="live_tv_no_guide">Vaši popisi nemaju raspored za sljedeće sate.</string>
+    <string name="live_tv_channel_number">Kanal %1$s</string>
+    <string name="live_tv_yours_add">Dodaj među svoje kanale</string>
+    <string name="live_tv_yours_remove">Ukloni iz svojih kanala</string>
+    <string name="live_tv_beside">Gledaj jedan pokraj drugog</string>
+</resources>

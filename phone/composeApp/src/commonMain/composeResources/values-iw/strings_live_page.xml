@@ -1,0 +1,19 @@
+<resources>
+    <string name="live_tv_all_channels">כל הערוצים</string>
+    <string name="live_tv_every_group">כל הקבוצות</string>
+    <string name="live_tv_guide">לוח שידורים</string>
+    <string name="live_tv_reminders">תזכורות</string>
+    <string name="live_tv_everywhere">בכל מקום</string>
+    <string name="live_tv_country">מדינה</string>
+    <string name="live_tv_name_or_number">שם או מספר</string>
+    <string name="live_tv_live_count">בשידור חי: %1$d</string>
+    <string name="live_tv_later">מאוחר יותר</string>
+    <string name="live_tv_later_today">מאוחר יותר היום</string>
+    <string name="live_tv_find_group">חיפוש קבוצה</string>
+    <string name="live_tv_no_reminders">לחצו לחיצה ארוכה על ערוץ והקישו על פעמון כדי לקבל תזכורת.</string>
+    <string name="live_tv_no_guide">אין ברשימות שלך לוח שידורים לשעות הקרובות.</string>
+    <string name="live_tv_channel_number">ערוץ %1$s</string>
+    <string name="live_tv_yours_add">הוספה לערוצים שלך</string>
+    <string name="live_tv_yours_remove">הסרה מהערוצים שלך</string>
+    <string name="live_tv_beside">צפייה זה לצד זה</string>
+</resources>

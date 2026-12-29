@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_resume_name">Continuă vizionarea</string>
+    <string name="widget_resume_description">Următoarele tale episoade și filme, la o atingere distanță</string>
+    <string name="widget_resume_empty">Aici apare ce începi să urmărești</string>
+</resources>

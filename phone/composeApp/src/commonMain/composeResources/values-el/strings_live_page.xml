@@ -1,0 +1,19 @@
+<resources>
+    <string name="live_tv_all_channels">Όλα τα κανάλια</string>
+    <string name="live_tv_every_group">Όλες οι ομάδες</string>
+    <string name="live_tv_guide">Πρόγραμμα</string>
+    <string name="live_tv_reminders">Υπενθυμίσεις</string>
+    <string name="live_tv_everywhere">Παντού</string>
+    <string name="live_tv_country">Χώρα</string>
+    <string name="live_tv_name_or_number">Όνομα ή αριθμός</string>
+    <string name="live_tv_live_count">Ζωντανά τώρα: %1$d</string>
+    <string name="live_tv_later">Αργότερα</string>
+    <string name="live_tv_later_today">Αργότερα σήμερα</string>
+    <string name="live_tv_find_group">Εύρεση ομάδας</string>
+    <string name="live_tv_no_reminders">Κράτα πατημένο ένα κανάλι και πάτησε ένα καμπανάκι για υπενθύμιση.</string>
+    <string name="live_tv_no_guide">Οι λίστες σου δεν έχουν πρόγραμμα για τις επόμενες ώρες.</string>
+    <string name="live_tv_channel_number">Κανάλι %1$s</string>
+    <string name="live_tv_yours_add">Προσθήκη στα κανάλια σου</string>
+    <string name="live_tv_yours_remove">Αφαίρεση από τα κανάλια σου</string>
+    <string name="live_tv_beside">Προβολή δίπλα δίπλα</string>
+</resources>

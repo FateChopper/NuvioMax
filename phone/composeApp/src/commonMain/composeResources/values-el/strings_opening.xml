@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="opening_still">Ανοίγει ακόμη</string>
+    <string name="opening_offline">Είστε εκτός σύνδεσης</string>
+    <string name="opening_downloads_play">Οι λήψεις σας παίζουν κανονικά</string>
+    <string name="opening_open_downloads">Άνοιγμα λήψεων</string>
+</resources>

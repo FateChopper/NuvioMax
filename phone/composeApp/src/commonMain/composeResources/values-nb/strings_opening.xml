@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="opening_still">Åpner fortsatt</string>
+    <string name="opening_offline">Du er frakoblet</string>
+    <string name="opening_downloads_play">Nedlastingene dine kan fortsatt spilles av</string>
+    <string name="opening_open_downloads">Åpne nedlastinger</string>
+</resources>

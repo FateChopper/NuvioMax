@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="personal_popular_on">%1$s-এ জনপ্রিয়</string>
+    <string name="personal_popular_movies">জনপ্রিয় সিনেমা</string>
+    <string name="personal_popular_series">জনপ্রিয় সিরিজ</string>
+    <string name="settings_addon_catalogs">অ্যাড-অনের ক্যাটালগ</string>
+    <string name="settings_addon_catalogs_description">হোমে তাদের নিজস্ব সারি ও সংগ্রহ। অনুসন্ধান এগুলো এমনিতেই ব্যবহার করে</string>
+    <string name="personal_because">কারণ আপনি %1$s দেখেছেন</string>
+    <string name="personal_watchlist">আপনার তালিকা থেকে</string>
+    <string name="personal_genre">%1$s আপনার জন্য</string>
+    <string name="personal_trending">জনপ্রিয় এই সপ্তাহে</string>
+    <string name="personal_country">জনপ্রিয় %1$s-এ</string>
+    <string name="personal_top_rated">সর্বোচ্চ রেটিং</string>
+    <string name="personal_home_empty">ক্যাটালগসহ একটি অ্যাড-অন বা আপনার নিজের বিনামূল্যের TMDB কী থাকলে এই পাতা নিজে থেকেই ভরে যায়।</string>
+    <string name="licenses_justwatch_body">চলচ্চিত্র ও সিরিজ কোথায় স্ট্রিম হয়, সেই তথ্য TMDB পায় JustWatch থেকে।</string>
+</resources>

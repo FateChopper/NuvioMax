@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_resume_name">தொடர்ந்து பார்ப்பவை</string>
+    <string name="widget_resume_description">உங்கள் அடுத்த எபிசோடுகளும் திரைப்படங்களும் ஒரே தட்டலில்</string>
+    <string name="widget_resume_empty">நீங்கள் பார்க்கத் தொடங்குவது இங்கே தோன்றும்</string>
+</resources>

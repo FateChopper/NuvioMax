@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="opening_still">Всё ещё открывается</string>
+    <string name="opening_offline">Нет подключения к интернету</string>
+    <string name="opening_downloads_play">Загрузки по-прежнему можно смотреть</string>
+    <string name="opening_open_downloads">Открыть загрузки</string>
+</resources>

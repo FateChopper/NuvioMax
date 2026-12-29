@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="opening_still">Še se odpira</string>
+    <string name="opening_offline">Niste povezani</string>
+    <string name="opening_downloads_play">Vaši prenosi se še vedno predvajajo</string>
+    <string name="opening_open_downloads">Odpri prenose</string>
+</resources>
