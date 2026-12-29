@@ -7,6 +7,8 @@
 - If you come from beta.13 or earlier: **Live TV playlists now belong to all profiles of your account**, also those of a profile with a PIN. This was tried with made-up playlists only, not yet with a real account. Keep a note of your playlist's address or login before you update.
 - The new texts are in 30 languages. They were translated by AI, so some words may sound odd.
 - "Report a problem" opens a public page on GitHub. Everybody can read what you send there, and you need a GitHub account.
+- Seen once, on a virtual foldable with beta.18: after a film in the small window was dragged away and the app was ended, it opened as a very small page. It did not happen again in twelve tries. If you see it, please report it.
+- The larger model for Greek subtitles by AI, new in beta.18, was not seen to load in our tests of that version on virtual phones. Until it is there, the smaller model translates as before.
 - What was not tried on real devices in beta.14 still isn't: upscaling and smooth motion on a phone's graphics chip, HDR screens, casting to a TV, tent mode, and real cloud and live TV accounts.
 
 **What is new since beta.18**
