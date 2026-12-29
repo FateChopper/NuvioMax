@@ -1,0 +1,62 @@
+# NUVIO MAX 1.0.0-beta.15
+
+**Sixteenth test version, for Windows, Mac and Linux.** Android TV stays on 1.0.0-beta.14 for now, while its test is still running.
+
+Please read these known problems first:
+
+- **If the update stops halfway in the app,** download the new version from the website and install it over the old one. Your settings stay. Your old app still loads this update, and it gives the download only 25 seconds, which is too short for slower connections. This version mends that for the updates after it.
+- **Windows will warn you** that it doesn't know the app, because the file isn't signed by Microsoft.
+- **It hasn't been tried on a real TV or Windows PC yet.** It has run on test machines and a TV emulator only.
+- **Watching together** has been tried between two computers and with a test friend, but not yet through Nuvio's real servers or with the phone app.
+- **Friends** has only been tried against a test service, not with real friends or the phone app.
+- **Nuvio accounts:** the real server gives the apps a sign-in code, but nobody has finished signing in with these apps yet.
+- **Debrid services, ratings, Jellyfin and Plex** have only been tried against test servers. Emby hasn't been tried at all.
+- **Linux:** needs a recent system, such as Ubuntu 24.04 or newer (glibc 2.39).
+- **Mac:** needs macOS 11 or newer, on Apple silicon or Intel. The app isn't signed by Apple, so the first time macOS refuses to open it. Then go to System Settings, Privacy & Security, and choose Open Anyway. It has shown video on test Macs only in a small window, because those have no graphics chip, and it hasn't been tried on a real Mac.
+- **The Cloud tab** has only been tried with pretend TorBox, Premiumize and Real-Debrid accounts, not with real ones.
+- **Moving wallpapers** have been seen on Linux and on a TV emulator, not yet on a Mac, a Windows PC or a real TV.
+- **Trakt and Simkl** have only been tried against test services, not with real accounts.
+- **Voice search** hasn't been tried, because the TV emulator can't listen.
+- **Touchscreens** have only been tried with a mouse standing in for the finger.
+- **Silent trailers** behind Home come from YouTube and haven't been tried with a real trailer.
+- **Translated subtitles** and moved subtitle files have been tried on Linux and on a TV emulator, not yet on Windows or a Mac.
+- **Lyrics** come from the free service LRCLIB and have been tried on Linux with a pretend service, not yet on Android TV.
+- **Maximum upscaling and smooth motion** need a fast graphics chip. They have only been tried on test machines without one, where they were far too slow to judge. Start with a lower setting if a film stutters.
+- **Surround sound sent to a receiver** hasn't been tried with a real receiver.
+- **Your Live TV playlists now belong to all profiles of your Nuvio account,** also to those with a PIN. This has only been tried with made-up playlists and a test server, not with a real account. Please note the address or login of your playlists before you update.
+- **Plugins** have only been tried on Linux with pretend ones. Only add plugins from people you trust.
+- **Usenet** has only been tried on Linux with a pretend provider. You need your own news server and indexer. On a Mac it needs macOS 12 or newer.
+- **AI search:** a small AI helps with every search. The full AI is for computers only and needs a download of 3.3 GB. It takes up to a minute to answer without a graphics chip, and its answers can be wrong.
+- **Who is on screen** misses people who are turned away or in the dark. Then you see the cast instead. It downloads a 10 MB file once and compares faces on your device only.
+- **AI upscaling for HDR films** hasn't been tried on a real TV, Windows PC or Mac.
+- **Smoother motion with AI** needs a download and a fast graphics chip.
+- **Google Cast** has only been tried with a pretend TV, not with a real one. It is for computers only.
+- **YouTube, Twitch and Kick** open as the real sites inside the app, with their own sign-in and adverts.
+- **The other languages** were translated by a computer and not checked by native speakers.
+
+NUVIO MAX comes without films, series, channels or add-ons. You add your own.
+
+New in 1.0.0-beta.15:
+
+- **Updates on slow connections:** an update loads for as long as it keeps moving. Before, the app gave up after 25 seconds. The step to this version is still made by your old app. If it stops halfway, download this version here and install it over the old one. Everything you saved stays.
+- **Report a problem:** in Settings. It opens a page on GitHub with the form filled in, and everybody can read what you send there. The app sends nothing by itself.
+- **30 languages** besides English, for every page and menu.
+- **Who's watching?** A new page for your profiles, in the style of each theme.
+- **A new opening page:** the app opens out of its logo.
+- **Search:** one telling word, an actor or the first letters are enough to find something.
+- **Music and audiobooks:** one search asks all free sources at the same time, and shows a song that several have only once.
+- **Series can keep themselves ready:** the next episodes download by themselves if you turn that on for a series.
+- **Fewer dead links:** a stream that just didn't open goes behind the others for a few hours. The next episode starts in the language you last chose.
+- **Home is yours first:** rows from add-ons are off at first. "Catalogs from add-ons" in Settings, Home, brings them back.
+- **Long lists of posters** move as easily as short ones, and their pictures stay when you change the size of the window.
+
+Everything from 1.0.0-beta.14 is in it too: even movement, above all on Android TV, no stop when the background changes, and the background that comes back after a film.
+
+| Device | File |
+|---|---|
+| Windows, installer | NUVIO-MAX-windows-setup.exe |
+| Windows, without installing | NUVIO-MAX-windows-portable.zip |
+| Linux | NUVIO-MAX-x86_64.AppImage |
+| Mac | NUVIO-MAX-macos.dmg |
+
+This is free software under the GPL-3.0. The matching source code is NUVIO-MAX-tv-pc-1.0.0-beta.15-source.zip, from commit cac3608 of [NuvioFold](https://github.com/FateChopper/NuvioFold/commit/cac36089fcc98571b1f7e689e8511c8fa5822c64). It builds on [Nuvio](https://github.com/NuvioMedia/NuvioMobile), and plays video with [mpv](https://github.com/mpv-player/mpv) on computers.

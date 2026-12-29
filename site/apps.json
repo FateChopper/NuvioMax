@@ -1,28 +1,23 @@
 {
   "schema": 1,
   "version": "1.0.0",
-  "name": "1.0.0-beta.14",
-  "notes": "A smoother app, on Android TV above all: even movement, and no stop when the background changes. The new pages follow in the next betas.",
+  "name": "1.0.0-beta.15",
+  "notes": "Updates that load on slow connections too, 30 languages, a new page for your profiles, better search, and \"Report a problem\".",
   "files": {
-    "android-tv": {
-      "file": "downloads/tv-pc-1.0.0-beta.14/NUVIO-MAX-android-tv.apk",
-      "size": 103779701,
-      "sha256": "8525807b0e9f531e62906025dbfea53f9ba9d48df6df586aeeb208fc568d0051"
-    },
     "windows": {
-      "file": "downloads/tv-pc-1.0.0-beta.14/NUVIO-MAX-windows-setup.exe",
-      "size": 70328644,
-      "sha256": "981f7e4fbfaf9b39233bfe7db56917c0f135eea1e47a66e9b679f3c94e1ad397"
+      "file": "downloads/tv-pc-1.0.0-beta.15/NUVIO-MAX-windows-setup.exe",
+      "size": 70928321,
+      "sha256": "a64da608985644e95056fe2f9023134441b939ed3bd51e766cb9ef08b230945c"
     },
     "linux": {
-      "file": "downloads/tv-pc-1.0.0-beta.14/NUVIO-MAX-x86_64.AppImage",
-      "size": 67959288,
-      "sha256": "b042fc9cfb0a11e01e57c554e7b90802f7b03790159fcfde88fde638ffc21cca"
+      "file": "downloads/tv-pc-1.0.0-beta.15/NUVIO-MAX-x86_64.AppImage",
+      "size": 68659704,
+      "sha256": "2861232edabd1ebd40b79285ccfe7bac0e89c8dbe4c3641772908a652c6bb2bc"
     },
     "macos": {
-      "file": "downloads/tv-pc-1.0.0-beta.14/NUVIO-MAX-macos.dmg",
-      "size": 89807580,
-      "sha256": "0f07871bf3c4af74d11def3d5e1b133b14c368d3dd7612ec358d78359385fe43"
+      "file": "downloads/tv-pc-1.0.0-beta.15/NUVIO-MAX-macos.dmg",
+      "size": 90627802,
+      "sha256": "56b1bc1ca6d28f7c882695d7288758db3914e3c681723837ee5ee6819c941d24"
     }
   }
 }
