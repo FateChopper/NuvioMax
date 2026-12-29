@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="personal_popular_on">Populair op %1$s</string>
+    <string name="personal_popular_movies">Populaire films</string>
+    <string name="personal_popular_series">Populaire series</string>
+    <string name="settings_addon_catalogs">Catalogi van add-ons</string>
+    <string name="settings_addon_catalogs_description">Hun eigen rijen en collecties op Home. Zoeken gebruikt ze hoe dan ook</string>
+    <string name="personal_because">Omdat je %1$s hebt gekeken</string>
+    <string name="personal_watchlist">Van je kijklijst</string>
+    <string name="personal_genre">%1$s voor jou</string>
+    <string name="personal_trending">Populair deze week</string>
+    <string name="personal_country">Populair in %1$s</string>
+    <string name="personal_top_rated">Hoogst gewaardeerd</string>
+    <string name="personal_home_empty">Deze pagina vult zichzelf zodra je een add-on met catalogi of je eigen gratis TMDB-sleutel hebt.</string>
+    <string name="licenses_justwatch_body">TMDB krijgt de gegevens over waar films en series te streamen zijn van JustWatch.</string>
+</resources>

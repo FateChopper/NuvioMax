@@ -1,0 +1,21 @@
+<resources>
+    <string name="live_sport_american_football">Αμερικανικό ποδόσφαιρο</string>
+    <string name="live_sport_football">Ποδόσφαιρο</string>
+    <string name="live_sport_basketball">Μπάσκετ</string>
+    <string name="live_sport_tennis">Τένις</string>
+    <string name="live_sport_motorsport">Μηχανοκίνητος αθλητισμός</string>
+    <string name="live_sport_baseball">Μπέιζμπολ</string>
+    <string name="live_sport_ice_hockey">Χόκεϊ επί πάγου</string>
+    <string name="live_sport_cricket">Κρίκετ</string>
+    <string name="live_sport_rugby">Ράγκμπι</string>
+    <string name="live_sport_golf">Γκολφ</string>
+    <string name="live_sport_fighting">Πυγμαχία και MMA</string>
+    <string name="live_sport_cycling">Ποδηλασία</string>
+    <string name="live_sport_athletics">Στίβος</string>
+    <string name="live_sport_handball">Χάντμπολ</string>
+    <string name="live_sport_volleyball">Βόλεϊ</string>
+    <string name="live_sport_winter">Χειμερινά αθλήματα</string>
+    <string name="live_sport_horse_racing">Ιπποδρομίες</string>
+    <string name="live_sport_darts">Βελάκια και σνούκερ</string>
+    <string name="live_sport_other">Άλλα αθλήματα</string>
+</resources>

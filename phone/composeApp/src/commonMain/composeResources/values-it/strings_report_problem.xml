@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="report_problem_title">Segnala un problema</string>
+    <string name="report_problem_description">Apre un modulo da compilare su GitHub.</string>
+    <string name="report_problem_notice">Tutti possono leggere la segnalazione e serve un account GitHub. Puoi modificare tutto prima di inviarla.</string>
+    <string name="report_problem_add_crash">Aggiungi il rapporto sull’arresto</string>
+    <string name="report_problem_open">Apri il modulo</string>
+</resources>

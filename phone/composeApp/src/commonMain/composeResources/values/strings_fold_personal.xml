@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="personal_source">Made for you</string>
+    <string name="personal_because">Because you watched %1$s</string>
+    <string name="personal_watchlist">From your watchlist</string>
+    <string name="personal_genre">%1$s for you</string>
+    <string name="personal_trending">Trending this week</string>
+    <string name="personal_country">Popular in %1$s</string>
+    <string name="personal_top_rated">Highest rated</string>
+    <string name="settings_custom_poster_bttr">Use BTTTR posters</string>
+    <string name="settings_custom_poster_bttr_active">BTTTR posters are on. They come from btttr.cc, which is asked for each title it shows. Titles it doesn't have keep their own poster.</string>
+    <string name="settings_custom_poster_turn_off">Turn off</string>
+    <string name="personal_popular_on">Popular on %1$s</string>
+    <string name="personal_popular_movies">Popular movies</string>
+    <string name="personal_popular_series">Popular series</string>
+    <string name="settings_addon_catalogs">Catalogs from addons</string>
+    <string name="settings_addon_catalogs_description">Their own rows and collections on Home. Search uses them either way</string>
+    <string name="personal_home_empty">This page fills itself once you have an addon with catalogs or your own free TMDB key.</string>
+    <string name="licenses_justwatch_title">JustWatch</string>
+    <string name="licenses_justwatch_body">TMDB gets its data about where movies and series stream from JustWatch.</string>
+</resources>

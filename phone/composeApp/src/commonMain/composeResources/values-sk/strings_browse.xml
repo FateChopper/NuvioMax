@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="browse_as_theme">Podľa motívu</string>
+    <string name="browse_grid">Mriežka</string>
+    <string name="browse_shelves">Police</string>
+    <string name="browse_more">Viac</string>
+</resources>

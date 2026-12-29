@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="personal_popular_on">פופולרי ב-%1$s</string>
+    <string name="personal_popular_movies">סרטים פופולריים</string>
+    <string name="personal_popular_series">סדרות פופולריות</string>
+    <string name="settings_addon_catalogs">קטלוגים מתוספים</string>
+    <string name="settings_addon_catalogs_description">השורות והאוספים שלהם בדף הבית. החיפוש משתמש בהם בכל מקרה</string>
+    <string name="personal_because">כי צפית ב-%1$s</string>
+    <string name="personal_watchlist">מתוך הרשימה שלך</string>
+    <string name="personal_genre">%1$s בשבילך</string>
+    <string name="personal_trending">חם עכשיו השבוע</string>
+    <string name="personal_country">פופולרי ב-%1$s</string>
+    <string name="personal_top_rated">בעלי הציון הגבוה</string>
+    <string name="personal_home_empty">הדף הזה מתמלא מעצמו ברגע שיש לך תוסף עם קטלוגים או מפתח TMDB חינמי משלך.</string>
+    <string name="licenses_justwatch_body">TMDB מקבל מ-JustWatch את הנתונים על היכן אפשר לצפות בסרטים ובסדרות.</string>
+</resources>

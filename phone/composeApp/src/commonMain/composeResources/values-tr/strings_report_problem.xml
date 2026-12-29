@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="report_problem_title">Sorun bildir</string>
+    <string name="report_problem_description">GitHub’da doldurmanız için bir form açar.</string>
+    <string name="report_problem_notice">Bildirimi herkes okuyabilir ve bir GitHub hesabı gerekir. Göndermeden önce her şeyi değiştirebilirsiniz.</string>
+    <string name="report_problem_add_crash">Çökme raporunu ekle</string>
+    <string name="report_problem_open">Formu aç</string>
+</resources>

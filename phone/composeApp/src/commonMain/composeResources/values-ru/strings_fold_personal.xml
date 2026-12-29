@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="personal_popular_on">Популярно на %1$s</string>
+    <string name="personal_popular_movies">Популярные фильмы</string>
+    <string name="personal_popular_series">Популярные сериалы</string>
+    <string name="settings_addon_catalogs">Каталоги дополнений</string>
+    <string name="settings_addon_catalogs_description">Их собственные ряды и подборки на главной. Поиск использует их в любом случае</string>
+    <string name="personal_because">Потому что вы смотрели %1$s</string>
+    <string name="personal_watchlist">Из вашего списка</string>
+    <string name="personal_genre">%1$s для вас</string>
+    <string name="personal_trending">В тренде на этой неделе</string>
+    <string name="personal_country">Популярное %1$s</string>
+    <string name="personal_top_rated">С высшими оценками</string>
+    <string name="personal_home_empty">Эта страница заполнится сама, как только у вас появится дополнение с каталогами или собственный бесплатный ключ TMDB.</string>
+    <string name="licenses_justwatch_body">Данные о том, где идут фильмы и сериалы, TMDB получает от JustWatch.</string>
+</resources>

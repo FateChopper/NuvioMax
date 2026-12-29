@@ -1,0 +1,19 @@
+<resources>
+    <string name="live_tv_all_channels">Všechny kanály</string>
+    <string name="live_tv_every_group">Všechny skupiny</string>
+    <string name="live_tv_guide">Program</string>
+    <string name="live_tv_reminders">Připomenutí</string>
+    <string name="live_tv_everywhere">Všude</string>
+    <string name="live_tv_country">Země</string>
+    <string name="live_tv_name_or_number">Název nebo číslo</string>
+    <string name="live_tv_live_count">Právě živě: %1$d</string>
+    <string name="live_tv_later">Později</string>
+    <string name="live_tv_later_today">Později dnes</string>
+    <string name="live_tv_find_group">Najít skupinu</string>
+    <string name="live_tv_no_reminders">Podržte kanál a klepněte na zvonek, abyste dostali připomenutí.</string>
+    <string name="live_tv_no_guide">Vaše seznamy nemají program na příští hodiny.</string>
+    <string name="live_tv_channel_number">Kanál %1$s</string>
+    <string name="live_tv_yours_add">Přidat mezi vaše kanály</string>
+    <string name="live_tv_yours_remove">Odebrat z vašich kanálů</string>
+    <string name="live_tv_beside">Sledovat vedle sebe</string>
+</resources>

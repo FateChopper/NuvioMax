@@ -1,0 +1,19 @@
+<resources>
+    <string name="live_tv_all_channels">Tất cả kênh</string>
+    <string name="live_tv_every_group">Tất cả nhóm</string>
+    <string name="live_tv_guide">Lịch phát sóng</string>
+    <string name="live_tv_reminders">Lời nhắc</string>
+    <string name="live_tv_everywhere">Mọi nơi</string>
+    <string name="live_tv_country">Quốc gia</string>
+    <string name="live_tv_name_or_number">Tên hoặc số</string>
+    <string name="live_tv_live_count">Đang trực tiếp: %1$d</string>
+    <string name="live_tv_later">Lát nữa</string>
+    <string name="live_tv_later_today">Lát nữa hôm nay</string>
+    <string name="live_tv_find_group">Tìm nhóm</string>
+    <string name="live_tv_no_reminders">Giữ một kênh rồi chạm vào chuông để được nhắc.</string>
+    <string name="live_tv_no_guide">Danh sách của bạn không có lịch phát sóng cho vài giờ tới.</string>
+    <string name="live_tv_channel_number">Kênh %1$s</string>
+    <string name="live_tv_yours_add">Thêm vào kênh của bạn</string>
+    <string name="live_tv_yours_remove">Xóa khỏi kênh của bạn</string>
+    <string name="live_tv_beside">Xem cạnh nhau</string>
+</resources>
