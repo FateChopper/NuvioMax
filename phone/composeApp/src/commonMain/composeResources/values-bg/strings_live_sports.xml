@@ -1,0 +1,21 @@
+<resources>
+    <string name="live_sport_american_football">Американски футбол</string>
+    <string name="live_sport_football">Футбол</string>
+    <string name="live_sport_basketball">Баскетбол</string>
+    <string name="live_sport_tennis">Тенис</string>
+    <string name="live_sport_motorsport">Моторни спортове</string>
+    <string name="live_sport_baseball">Бейзбол</string>
+    <string name="live_sport_ice_hockey">Хокей на лед</string>
+    <string name="live_sport_cricket">Крикет</string>
+    <string name="live_sport_rugby">Ръгби</string>
+    <string name="live_sport_golf">Голф</string>
+    <string name="live_sport_fighting">Бокс и ММА</string>
+    <string name="live_sport_cycling">Колоездене</string>
+    <string name="live_sport_athletics">Лека атлетика</string>
+    <string name="live_sport_handball">Хандбал</string>
+    <string name="live_sport_volleyball">Волейбол</string>
+    <string name="live_sport_winter">Зимни спортове</string>
+    <string name="live_sport_horse_racing">Конни надбягвания</string>
+    <string name="live_sport_darts">Дартс и снукър</string>
+    <string name="live_sport_other">Още спортове</string>
+</resources>

@@ -1,0 +1,19 @@
+<resources>
+    <string name="live_tv_all_channels">Tüm kanallar</string>
+    <string name="live_tv_every_group">Tüm gruplar</string>
+    <string name="live_tv_guide">Yayın akışı</string>
+    <string name="live_tv_reminders">Hatırlatıcılar</string>
+    <string name="live_tv_everywhere">Her yer</string>
+    <string name="live_tv_country">Ülke</string>
+    <string name="live_tv_name_or_number">Ad veya numara</string>
+    <string name="live_tv_live_count">Şu an canlı: %1$d</string>
+    <string name="live_tv_later">Sonra</string>
+    <string name="live_tv_later_today">Bugün daha sonra</string>
+    <string name="live_tv_find_group">Grup bul</string>
+    <string name="live_tv_no_reminders">Hatırlatma almak için bir kanalı basılı tutup zile dokunun.</string>
+    <string name="live_tv_no_guide">Listelerinizde önümüzdeki saatler için yayın akışı yok.</string>
+    <string name="live_tv_channel_number">Kanal %1$s</string>
+    <string name="live_tv_yours_add">Kanallarınıza ekle</string>
+    <string name="live_tv_yours_remove">Kanallarınızdan kaldır</string>
+    <string name="live_tv_beside">Yan yana izle</string>
+</resources>

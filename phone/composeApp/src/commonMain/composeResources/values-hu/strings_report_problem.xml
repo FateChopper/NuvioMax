@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="report_problem_title">Probléma bejelentése</string>
+    <string name="report_problem_description">Megnyit egy kitöltendő űrlapot a GitHubon.</string>
+    <string name="report_problem_notice">A bejelentést bárki elolvashatja, és GitHub-fiók kell hozzá. Küldés előtt mindent módosíthatsz.</string>
+    <string name="report_problem_add_crash">Összeomlási jelentés hozzáadása</string>
+    <string name="report_problem_open">Űrlap megnyitása</string>
+</resources>

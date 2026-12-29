@@ -1,0 +1,21 @@
+<resources>
+    <string name="live_sport_american_football">アメリカンフットボール</string>
+    <string name="live_sport_football">サッカー</string>
+    <string name="live_sport_basketball">バスケットボール</string>
+    <string name="live_sport_tennis">テニス</string>
+    <string name="live_sport_motorsport">モータースポーツ</string>
+    <string name="live_sport_baseball">野球</string>
+    <string name="live_sport_ice_hockey">アイスホッケー</string>
+    <string name="live_sport_cricket">クリケット</string>
+    <string name="live_sport_rugby">ラグビー</string>
+    <string name="live_sport_golf">ゴルフ</string>
+    <string name="live_sport_fighting">ボクシング・総合格闘技</string>
+    <string name="live_sport_cycling">自転車競技</string>
+    <string name="live_sport_athletics">陸上競技</string>
+    <string name="live_sport_handball">ハンドボール</string>
+    <string name="live_sport_volleyball">バレーボール</string>
+    <string name="live_sport_winter">ウィンタースポーツ</string>
+    <string name="live_sport_horse_racing">競馬</string>
+    <string name="live_sport_darts">ダーツ・スヌーカー</string>
+    <string name="live_sport_other">その他のスポーツ</string>
+</resources>

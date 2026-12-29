@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="report_problem_title">דיווח על בעיה</string>
+    <string name="report_problem_description">פותח טופס ב-GitHub למילוי.</string>
+    <string name="report_problem_notice">כולם יכולים לקרוא את הדיווח, ונדרש חשבון GitHub. אפשר לשנות הכול לפני השליחה.</string>
+    <string name="report_problem_add_crash">הוספת דוח הקריסה</string>
+    <string name="report_problem_open">פתיחת הטופס</string>
+</resources>

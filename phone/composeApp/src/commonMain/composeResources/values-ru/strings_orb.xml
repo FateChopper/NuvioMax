@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="profile_position">Профиль %1$d из %2$d</string>
+    <string name="profile_locked_with_pin">Защищён PIN-кодом</string>
+    <string name="settings_advanced_ask_who">Спрашивать, кто смотрит</string>
+    <string name="settings_advanced_ask_who_description">Показывает страницу профилей при запуске, даже если профиль только один.</string>
+</resources>
