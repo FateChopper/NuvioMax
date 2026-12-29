@@ -1,0 +1,15 @@
+[package]
+name = "nuvio-faces"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+description = "Tells which of a title's actors are in a picture of it, on the device."
+
+[dependencies]
+anyhow = "1"
+rten = { version = "0.28", default-features = false, features = ["contrib"] }
+rten-tensor = "0.28"
+
+[dev-dependencies]
+image = { version = "0.25", default-features = false, features = ["jpeg", "png", "webp"] }

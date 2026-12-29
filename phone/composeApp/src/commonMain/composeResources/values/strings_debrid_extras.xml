@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cloud_save_to">Save to %1$s</string>
+    <string name="cloud_save_saved">Saved to %1$s. You can follow it in your cloud library.</string>
+    <string name="cloud_save_failed">%1$s didn't take it.</string>
+    <string name="cloud_save_no_account">None of your connected accounts can save this.</string>
+    <string name="cloud_add">Add a link</string>
+    <string name="cloud_add_message">Paste a magnet, a web link or an NZB link. Your service downloads it, and it shows up here when it's ready.</string>
+    <string name="cloud_add_placeholder">Link or magnet</string>
+    <string name="cloud_add_not_a_link">That isn't a link or a magnet.</string>
+    <string name="debrid_account_plan_until">%1$s, until %2$s</string>
+    <string name="debrid_account_until">Until %1$s</string>
+    <string name="debrid_account_free">Free plan</string>
+    <string name="debrid_account_used">%1$s, %2$s of fair use used</string>
+    <string name="debrid_real_debrid_key_hint">Enter your Real-Debrid API key. You find it at real-debrid.com/apitoken.</string>
+    <string name="debrid_not_ready">Not ready in your cloud yet.</string>
+</resources>
