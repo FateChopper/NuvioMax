@@ -448,15 +448,74 @@
     },
     {
       "id": "tv-pc",
-      "name": "NUVIO MAX 1.0.0-beta.13 for TV and PC",
-      "date": "2026-12-28",
+      "name": "NUVIO MAX 1.0.0-beta.14 for Windows, Mac and Linux",
+      "date": "2026-12-29",
       "files": [
         {
           "device": "windows",
           "label": "Download installer",
-          "file": "downloads/tv-pc-1.0.0-beta.13/NUVIO-MAX-windows-setup.exe",
-          "size": 70320641
+          "file": "downloads/tv-pc-1.0.0-beta.14/NUVIO-MAX-windows-setup.exe",
+          "size": 70328644,
+          "note": "If the update stops halfway in the app, download it here and install it over the old one. Your settings stay."
         },
+        {
+          "device": "mac",
+          "label": "Download",
+          "file": "downloads/tv-pc-1.0.0-beta.14/NUVIO-MAX-macos.dmg",
+          "size": 89807580
+        },
+        {
+          "device": "windows",
+          "label": "Portable folder",
+          "file": "downloads/tv-pc-1.0.0-beta.14/NUVIO-MAX-windows-portable.zip",
+          "size": 91943001
+        },
+        {
+          "device": "linux",
+          "label": "Download",
+          "file": "downloads/tv-pc-1.0.0-beta.14/NUVIO-MAX-x86_64.AppImage",
+          "size": 67959288,
+          "note": "If the update stops halfway in the app, download it here and use it in place of the old file. Your settings stay."
+        }
+      ],
+      "problems": [
+        "If the update stops halfway in the app, download the new version from the website and install it over the old one. Your settings stay. The app gives the download only 25 seconds, which is too short for slower connections. The next beta mends that.",
+        "Windows will warn you that it doesn't know the app, because the file isn't signed by Microsoft.",
+        "It hasn't been tried on a real TV or Windows PC yet. It has run on test machines and a TV emulator only.",
+        "Watching together has been tried between two computers and with a test friend, but not yet through Nuvio's real servers or with the phone app.",
+        "Friends has only been tried against a test service, not with real friends or the phone app.",
+        "Nuvio accounts: the real server gives the apps a sign-in code, but nobody has finished signing in with these apps yet.",
+        "Debrid services, ratings, Jellyfin and Plex have only been tried against test servers. Emby hasn't been tried at all.",
+        "Linux: needs a recent system, such as Ubuntu 24.04 or newer (glibc 2.39).",
+        "Mac: needs macOS 11 or newer, on Apple silicon or Intel. The app isn't signed by Apple, so the first time macOS refuses to open it. Then go to System Settings, Privacy & Security, and choose Open Anyway. It has shown video on test Macs only in a small window, because those have no graphics chip, and it hasn't been tried on a real Mac.",
+        "The Cloud tab has only been tried with pretend TorBox, Premiumize and Real-Debrid accounts, not with real ones.",
+        "Moving wallpapers have been seen on Linux and on a TV emulator, not yet on a Mac, a Windows PC or a real TV.",
+        "Trakt and Simkl have only been tried against test services, not with real accounts.",
+        "Voice search hasn't been tried, because the TV emulator can't listen.",
+        "Touchscreens have only been tried with a mouse standing in for the finger.",
+        "Silent trailers behind Home come from YouTube and haven't been tried with a real trailer.",
+        "Translated subtitles and moved subtitle files have been tried on Linux and on a TV emulator, not yet on Windows or a Mac.",
+        "Lyrics come from the free service LRCLIB and have been tried on Linux with a pretend service, not yet on Android TV.",
+        "Maximum upscaling and smooth motion need a fast graphics chip. They have only been tried on test machines without one, where they were far too slow to judge. Start with a lower setting if a film stutters.",
+        "Surround sound sent to a receiver hasn't been tried with a real receiver.",
+        "Live TV logins in your Nuvio account have only been tried against a test server, not with a real account.",
+        "Plugins have only been tried on Linux with pretend ones. Only add plugins from people you trust.",
+        "Usenet has only been tried on Linux with a pretend provider. You need your own news server and indexer. On a Mac it needs macOS 12 or newer.",
+        "AI search: a small AI helps with every search. The full AI is for computers only and needs a download of 3.3 GB. It takes up to a minute to answer without a graphics chip, and its answers can be wrong.",
+        "Who is on screen misses people who are turned away or in the dark. Then you see the cast instead. It downloads a 10 MB file once and compares faces on your device only.",
+        "AI upscaling for HDR films hasn't been tried on a real TV, Windows PC or Mac.",
+        "Smoother motion with AI needs a download and a fast graphics chip.",
+        "Google Cast has only been tried with a pretend TV, not with a real one. It is for computers only.",
+        "YouTube, Twitch and Kick open as the real sites inside the app, with their own sign-in and adverts.",
+        "The other languages were translated by a computer and not checked by native speakers."
+      ],
+      "source": "downloads/tv-pc-1.0.0-beta.14/NUVIO-MAX-tv-pc-1.0.0-beta.14-source.zip"
+    },
+    {
+      "id": "tv-pc",
+      "name": "NUVIO MAX 1.0.0-beta.13 for Android TV",
+      "date": "2026-12-28",
+      "files": [
         {
           "device": "tv",
           "label": "Download",
@@ -464,28 +523,9 @@
           "size": 103767089,
           "note": "If your beta.13 closes at launch, download it again and install it over the old one.",
           "source": "downloads/tv-pc-1.0.0-beta.13/NUVIO-MAX-tv-pc-1.0.0-beta.13-build16-source.zip"
-        },
-        {
-          "device": "mac",
-          "label": "Download",
-          "file": "downloads/tv-pc-1.0.0-beta.13/NUVIO-MAX-macos.dmg",
-          "size": 87213429
-        },
-        {
-          "device": "windows",
-          "label": "Portable folder",
-          "file": "downloads/tv-pc-1.0.0-beta.13/NUVIO-MAX-windows-portable.zip",
-          "size": 91936622
-        },
-        {
-          "device": "linux",
-          "label": "Download",
-          "file": "downloads/tv-pc-1.0.0-beta.13/NUVIO-MAX-x86_64.AppImage",
-          "size": 67967480
         }
       ],
       "problems": [
-        "Windows will warn you that it doesn't know the app, because the file isn't signed by Microsoft.",
         "It hasn't been tried on a real TV or Windows PC yet. It has run on test machines and a TV emulator only.",
         "Watching together has been tried between two computers and with a test friend, but not yet through Nuvio's real servers or with the phone app.",
         "Friends has only been tried against a test service, not with real friends or the phone app.",
@@ -494,8 +534,6 @@
         "Android TV: the app is signed with a test key. It should install over versions 0.3.0 to 1.0.0-beta.13.",
         "If your beta.13 closes at launch on Android TV, download it again and install it over the old one. The repaired file, build 16, came on 29 December and has its own name. The first one stays available. The 64-bit part of the first one closed at launch on emulators that translate ARM code. On a machine with a real 64-bit ARM processor the first file started too, and we don't know of any TV where it closes. The app doesn't offer this file by itself if you already have beta.13.",
         "After a film on Android TV, the first page took about 5 seconds to answer on a TV emulator, and a live channel sometimes stood still for up to a minute there. Beta.12 did the same. Whether real TVs do it isn't known.",
-        "Linux: needs a recent system, such as Ubuntu 24.04 or newer (glibc 2.39).",
-        "Mac: needs macOS 11 or newer, on Apple silicon or Intel. The app isn't signed by Apple, so the first time macOS refuses to open it. Then go to System Settings, Privacy & Security, and choose Open Anyway. It has shown video on test Macs only in a small window, because those have no graphics chip, and it hasn't been tried on a real Mac.",
         "The Cloud tab has only been tried with pretend TorBox, Premiumize and Real-Debrid accounts, not with real ones.",
         "Moving wallpapers have been seen on Linux and on a TV emulator, not yet on a Mac, a Windows PC or a real TV.",
         "Trakt and Simkl have only been tried against test services, not with real accounts.",
