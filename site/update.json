@@ -3,13 +3,13 @@
   "builds": [
     {
       "app": "com.nuviomax.mobile",
-      "version": "1.0.0-beta.18",
-      "code": 320,
+      "version": "1.0.0-beta.19",
+      "code": 321,
       "abi": "arm64-v8a",
-      "file": "NuvioMax-1.0.0-beta.18-arm64-v8a.apk",
-      "size": 104216541,
-      "sha256": "4eb849ebee64151b17d2ab4f6c3c6f4913068f45d72c5e10842092137eae29a8",
-      "notes": "Sources are ready sooner when you press Play, and a slow add-on no longer holds Home back."
+      "file": "NuvioMax-1.0.0-beta.19-arm64-v8a.apk",
+      "size": 104250039,
+      "sha256": "f355dd042899a540cc019a07bff5ba677ef3b7b702db985d8b7aba5b182e5206",
+      "notes": "The library, search and collections now differ from theme to theme, and search shows the title you typed first, large."
     }
   ]
 }

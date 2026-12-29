@@ -385,6 +385,10 @@
   },
   "news": [
     {
+      "date": "2026-12-30",
+      "text": "Phones: the library, search and collections now differ from theme to theme, and search shows the title you typed first, large."
+    },
+    {
       "date": "2026-12-29",
       "text": "Phones: a film’s sources are looked up while you read its page, so they are usually ready when you press Play. A slow add-on no longer holds back the other rows on Home."
     },
@@ -445,14 +449,14 @@
   "builds": [
     {
       "id": "phone",
-      "name": "NUVIO MAX 1.0.0-beta.18 for mobile",
-      "date": "2026-12-29",
+      "name": "NUVIO MAX 1.0.0-beta.19 for mobile",
+      "date": "2026-12-30",
       "files": [
         {
           "device": "mobile",
           "label": "Download",
-          "file": "downloads/phone-1.0.0-beta.18/NuvioMax-1.0.0-beta.18-arm64-v8a.apk",
-          "size": 104216541,
+          "file": "downloads/phone-1.0.0-beta.19/NuvioMax-1.0.0-beta.19-arm64-v8a.apk",
+          "size": 104250039,
           "note": "Coming from beta 13 or older? Live TV playlists now belong to all profiles of your account, those with a PIN too. Keep a note of your playlist’s address or login before you update."
         }
       ],
@@ -462,10 +466,9 @@
         "If you come from beta.13 or earlier: Live TV playlists now belong to all profiles of your account, also those of a profile with a PIN. This was tried with made-up playlists only, not yet with a real account. Keep a note of your playlist's address or login before you update.",
         "The new texts are in 30 languages. They were translated by AI, so some words may sound odd.",
         "\"Report a problem\" opens a public page on GitHub. Everybody can read what you send there, and you need a GitHub account.",
-        "Seen once, on a virtual foldable: after a film in the small window was dragged away and the app was ended, it opened as a very small page. It did not happen again in twelve tries over beta.17 and this version. If you see it, please report it.",
         "What was not tried on real devices in beta.14 still isn't: upscaling and smooth motion on a phone's graphics chip, HDR screens, casting to a TV, tent mode, and real cloud and live TV accounts."
       ],
-      "source": "downloads/phone-1.0.0-beta.18/NuvioMax-1.0.0-beta.18-source.zip"
+      "source": "downloads/phone-1.0.0-beta.19/NuvioMax-1.0.0-beta.19-source.zip"
     },
     {
       "id": "tv-pc",
