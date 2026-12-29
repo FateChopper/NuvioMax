@@ -1,28 +1,28 @@
 {
   "schema": 1,
   "version": "1.0.0",
-  "name": "1.0.0-beta.18",
-  "notes": "The PlayStation theme has a Home of its own, live sports come first in Live TV, and films start sooner.",
+  "name": "1.0.0-beta.19",
+  "notes": "The Xbox and Max themes have Homes of their own, Greek subtitles by AI are more accurate, and pages and lists fade into one another.",
   "files": {
     "android-tv": {
-      "file": "downloads/tv-pc-1.0.0-beta.18/NUVIO-MAX-android-tv.apk",
-      "size": 103380050,
-      "sha256": "7346117d8653dc56c2123d84038b2b71034bde7fe46eef6c9f0c0e7a146b1a6b"
+      "file": "downloads/tv-pc-1.0.0-beta.19/NUVIO-MAX-android-tv.apk",
+      "size": 104674448,
+      "sha256": "36ead6d6ec6d174ea7bd479f5bd2c4e6cc9a5056e318b9f60c3e433a1897f382"
     },
     "windows": {
-      "file": "downloads/tv-pc-1.0.0-beta.18/NUVIO-MAX-windows-setup.exe",
-      "size": 71371212,
-      "sha256": "a0163a29bc5c4536054ce804eae47fd3822fbc10729a196bb76d2e8e3e12ad03"
+      "file": "downloads/tv-pc-1.0.0-beta.19/NUVIO-MAX-windows-setup.exe",
+      "size": 71842422,
+      "sha256": "2fd5ff63f139e229e6cc65302f1ca94cbbd7b2149e5bd12047e6e65e96e64a35"
     },
     "linux": {
-      "file": "downloads/tv-pc-1.0.0-beta.18/NUVIO-MAX-x86_64.AppImage",
-      "size": 68864504,
-      "sha256": "844c42ecc3c807c3f234e55206da4bb1f56487ef5fa8024da4e3d4329fdf4c2d"
+      "file": "downloads/tv-pc-1.0.0-beta.19/NUVIO-MAX-x86_64.AppImage",
+      "size": 69396984,
+      "sha256": "38abf815b4fe16319455a7b95bde6bba60bfb79eb3de4972df5d162bd41e825f"
     },
     "macos": {
-      "file": "downloads/tv-pc-1.0.0-beta.18/NUVIO-MAX-macos.dmg",
-      "size": 89122772,
-      "sha256": "a7d60bee3a037c6c2526ce32bce4c9b50dcc45b9e380c33b7a1233cb6210d5a7"
+      "file": "downloads/tv-pc-1.0.0-beta.19/NUVIO-MAX-macos.dmg",
+      "size": 91194280,
+      "sha256": "4818890e1722b663783b7735e19a3dc53f3f10e6dc355636f5a31f3c4cf2f393"
     }
   }
 }

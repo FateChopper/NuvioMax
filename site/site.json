@@ -386,6 +386,10 @@
   "news": [
     {
       "date": "2026-12-29",
+      "text": "TVs and computers: the Xbox and Max themes have Homes of their own, Greek subtitles by AI are more accurate, and pages and lists fade into one another."
+    },
+    {
+      "date": "2026-12-29",
       "text": "TVs and computers: the PlayStation theme has a Home of its own, where the title you choose fills the screen. Live sports come first in Live TV, and films start sooner."
     },
     {
@@ -460,41 +464,41 @@
     },
     {
       "id": "tv-pc",
-      "name": "NUVIO MAX 1.0.0-beta.18 for TV and PC",
+      "name": "NUVIO MAX 1.0.0-beta.19 for TV and PC",
       "date": "2026-12-29",
       "files": [
         {
           "device": "windows",
           "label": "Download installer",
-          "file": "downloads/tv-pc-1.0.0-beta.18/NUVIO-MAX-windows-setup.exe",
-          "size": 71371212,
+          "file": "downloads/tv-pc-1.0.0-beta.19/NUVIO-MAX-windows-setup.exe",
+          "size": 71842422,
           "note": "Coming from beta 14 or older? If the update stops halfway in the app, download it here and install it over the old one. Your settings stay. Live TV playlists now belong to all profiles of your account, those with a PIN too. Keep a note of your playlist’s address or login before you update."
         },
         {
           "device": "tv",
           "label": "Download",
-          "file": "downloads/tv-pc-1.0.0-beta.18/NUVIO-MAX-android-tv.apk",
-          "size": 103380050,
+          "file": "downloads/tv-pc-1.0.0-beta.19/NUVIO-MAX-android-tv.apk",
+          "size": 104674448,
           "note": "Coming from beta 14 or older? If the update stops halfway in the app, download it here and install it over the old one. Your settings stay. Live TV playlists now belong to all profiles of your account, those with a PIN too. Keep a note of your playlist’s address or login before you update."
         },
         {
           "device": "mac",
           "label": "Download",
-          "file": "downloads/tv-pc-1.0.0-beta.18/NUVIO-MAX-macos.dmg",
-          "size": 89122772,
+          "file": "downloads/tv-pc-1.0.0-beta.19/NUVIO-MAX-macos.dmg",
+          "size": 91194280,
           "note": "Coming from beta 14 or older? Live TV playlists now belong to all profiles of your account, those with a PIN too. Keep a note of your playlist’s address or login before you update."
         },
         {
           "device": "windows",
           "label": "Portable folder",
-          "file": "downloads/tv-pc-1.0.0-beta.18/NUVIO-MAX-windows-portable.zip",
-          "size": 93551992
+          "file": "downloads/tv-pc-1.0.0-beta.19/NUVIO-MAX-windows-portable.zip",
+          "size": 94234452
         },
         {
           "device": "linux",
           "label": "Download",
-          "file": "downloads/tv-pc-1.0.0-beta.18/NUVIO-MAX-x86_64.AppImage",
-          "size": 68864504,
+          "file": "downloads/tv-pc-1.0.0-beta.19/NUVIO-MAX-x86_64.AppImage",
+          "size": 69396984,
           "note": "Coming from beta 14 or older? If the update stops halfway in the app, download it here and use it in place of the old file. Your settings stay. Live TV playlists now belong to all profiles of your account, those with a PIN too. Keep a note of your playlist’s address or login before you update."
         }
       ],
@@ -505,12 +509,12 @@
         "Friends has only been tried against a test service, not with real friends or the phone app.",
         "Nuvio accounts: the real server gives the apps a sign-in code, but nobody has finished signing in with these apps yet.",
         "Debrid services, ratings, Jellyfin and Plex have only been tried against test servers. Emby hasn't been tried at all.",
-        "Android TV: the app is signed with a test key. It should install over versions 0.3.0 to 1.0.0-beta.17.",
+        "Android TV: the app is signed with a test key. It should install over versions 0.3.0 to 1.0.0-beta.18.",
         "How smooth it is on a real TV isn't known yet. It was measured on a computer without a graphics chip, with the numbers below. The app asks for the quickest rate that a TV offers at its size, 120 pictures a second where there is such a mode, but nobody has seen that on a real TV. A device that can't keep up gets lighter effects and then 60.",
         "The TV can turn black for a moment when a film starts or ends, because it changes to the film's own rate. \"Even pace\" in Settings turns that off. It is now on for everybody on Android TV.",
         "After a film on Android TV, the first page took about 5 seconds to answer on a TV emulator, and a live channel sometimes stood still for up to a minute there. Beta.12 did the same. Whether real TVs do it isn't known.",
         "Linux: needs a recent system, such as Ubuntu 24.04 or newer (glibc 2.39).",
-        "Mac: needs macOS 11 or newer, on Apple silicon or Intel. The app isn't signed by Apple, so the first time macOS refuses to open it. Then go to System Settings, Privacy & Security, and choose Open Anyway. It has shown video on test Macs only in a small window, because those have no graphics chip, and it hasn't been tried on a real Mac. This version was tested on an Intel Mac only, not on Apple silicon.",
+        "Mac: needs macOS 11 or newer, on Apple silicon or Intel. The app isn't signed by Apple, so the first time macOS refuses to open it. Then go to System Settings, Privacy & Security, and choose Open Anyway. It has shown video on test Macs only in a small window, because those have no graphics chip, and it hasn't been tried on a real Mac.",
         "The Cloud tab has only been tried with pretend TorBox, Premiumize and Real-Debrid accounts, not with real ones.",
         "Moving wallpapers have been seen on Linux and on a TV emulator, not yet on a Mac, a Windows PC or a real TV.",
         "Trakt and Simkl have only been tried against test services, not with real accounts.",
@@ -534,7 +538,7 @@
         "The other languages were translated by a computer and not checked by native speakers.",
         "The second player on Android TV, for formats the TV can't play, has only been tried on an emulator."
       ],
-      "source": "downloads/tv-pc-1.0.0-beta.18/NUVIO-MAX-tv-pc-1.0.0-beta.18-source.zip"
+      "source": "downloads/tv-pc-1.0.0-beta.19/NUVIO-MAX-tv-pc-1.0.0-beta.19-source.zip"
     }
   ]
 }
