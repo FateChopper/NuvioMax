@@ -2,8 +2,13 @@
   "schema": 1,
   "version": "1.0.0",
   "name": "1.0.0-beta.14",
-  "notes": "A smoother app: even movement, and no stop when the background changes. The new pages follow in the next betas.",
+  "notes": "A smoother app, on Android TV above all: even movement, and no stop when the background changes. The new pages follow in the next betas.",
   "files": {
+    "android-tv": {
+      "file": "downloads/tv-pc-1.0.0-beta.14/NUVIO-MAX-android-tv.apk",
+      "size": 103779701,
+      "sha256": "8525807b0e9f531e62906025dbfea53f9ba9d48df6df586aeeb208fc568d0051"
+    },
     "windows": {
       "file": "downloads/tv-pc-1.0.0-beta.14/NUVIO-MAX-windows-setup.exe",
       "size": 70328644,
