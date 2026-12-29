@@ -3,13 +3,13 @@
   "builds": [
     {
       "app": "com.nuviomax.mobile",
-      "version": "1.0.0-beta.16",
-      "code": 318,
+      "version": "1.0.0-beta.17",
+      "code": 319,
       "abi": "arm64-v8a",
-      "file": "NuvioMax-1.0.0-beta.16-arm64-v8a.apk",
-      "size": 104114141,
-      "sha256": "aaa7aa249d6a78fcc31034115622e1de2beff9d8e77fc6056a9f0d6434e64566",
-      "notes": "Live TV puts your own country first and shows live sports by game. Loading pages and lists turn smoothly into what comes next, and a download says so when the phone is full."
+      "file": "NuvioMax-1.0.0-beta.17-arm64-v8a.apk",
+      "size": 104126429,
+      "sha256": "30cd6815ef0d34e4b8622e11abcad6c9cf31b8b4c05a3a78b1f8c3b93cab73f7",
+      "notes": "The player's panels and the settings move as one. Films from your downloads should now play on when the network comes back, and every sport in Live TV has a film's picture."
     }
   ]
 }

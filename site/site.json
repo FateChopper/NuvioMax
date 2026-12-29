@@ -386,6 +386,10 @@
   "news": [
     {
       "date": "2026-12-29",
+      "text": "Phones: the player’s panels and the settings move as one. Films from your downloads should now play on when the network comes back, and a missing download can be fetched again from its page."
+    },
+    {
+      "date": "2026-12-29",
       "text": "TVs and computers: the Switch theme has a Home of its own, in white and in black, with one row of large squares and round buttons below."
     },
     {
@@ -429,28 +433,26 @@
   "builds": [
     {
       "id": "phone",
-      "name": "NUVIO MAX 1.0.0-beta.16 for mobile",
+      "name": "NUVIO MAX 1.0.0-beta.17 for mobile",
       "date": "2026-12-29",
       "files": [
         {
           "device": "mobile",
           "label": "Download",
-          "file": "downloads/phone-1.0.0-beta.16/NuvioMax-1.0.0-beta.16-arm64-v8a.apk",
-          "size": 104114141,
+          "file": "downloads/phone-1.0.0-beta.17/NuvioMax-1.0.0-beta.17-arm64-v8a.apk",
+          "size": 104126429,
           "note": "Coming from beta 13 or older? Live TV playlists now belong to all profiles of your account, those with a PIN too. Keep a note of your playlist’s address or login before you update."
         }
       ],
       "problems": [
         "If you have an earlier beta, the app offers this version by itself, or install it by hand over the old one. Your settings and downloads stay.",
         "This is a test build. It was checked on simulated screens, including both OnePlus Open sizes, but it has not been on a real phone. Smoothness at 120 Hz has not been measured on a device.",
-        "If you open a downloaded film without a network and your sign-in has expired, the film can stop when the network comes back. The next versions will mend that.",
-        "When a downloaded file has gone missing, delete it in Downloads first, then download it again from its page. The next version offers it right away.",
         "If you come from beta.13 or earlier: Live TV playlists now belong to all profiles of your account, also those of a profile with a PIN. This was tried with made-up playlists only, not yet with a real account. Keep a note of your playlist's address or login before you update.",
         "The new texts are in 30 languages. They were translated by AI, so some words may sound odd.",
         "\"Report a problem\" opens a public page on GitHub. Everybody can read what you send there, and you need a GitHub account.",
         "What was not tried on real devices in beta.14 still isn't: upscaling and smooth motion on a phone's graphics chip, HDR screens, casting to a TV, tent mode, and real cloud and live TV accounts."
       ],
-      "source": "downloads/phone-1.0.0-beta.16/NuvioMax-1.0.0-beta.16-source.zip"
+      "source": "downloads/phone-1.0.0-beta.17/NuvioMax-1.0.0-beta.17-source.zip"
     },
     {
       "id": "tv-pc",
