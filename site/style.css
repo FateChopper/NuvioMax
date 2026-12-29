@@ -185,6 +185,7 @@ html:not(.live) .themes{background:var(--bg)}
 .gets .yours h3{font-size:clamp(2.2rem,5vw,4.5rem)}
 .gets li p{margin-top:.3em;color:var(--soft)}
 .gets .version{color:#fff;font-weight:560}
+.gets .fix{max-width:34rem;font-size:1rem}
 .state{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .progress{color:var(--soft);max-width:21rem}
 .get{font-size:1rem}

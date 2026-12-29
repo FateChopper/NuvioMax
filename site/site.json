@@ -455,8 +455,10 @@
         {
           "device": "tv",
           "label": "Download",
-          "file": "downloads/tv-pc-1.0.0-beta.13/NUVIO-MAX-android-tv.apk",
-          "size": 103767221
+          "file": "downloads/tv-pc-1.0.0-beta.13/NUVIO-MAX-android-tv-build16.apk",
+          "size": 103767089,
+          "note": "If your beta.13 closes at launch, download it again and install it over the old one.",
+          "source": "downloads/tv-pc-1.0.0-beta.13/NUVIO-MAX-tv-pc-1.0.0-beta.13-build16-source.zip"
         },
         {
           "device": "mac",
@@ -484,7 +486,8 @@
         "Friends has only been tried against a test service, not with real friends or the phone app.",
         "Nuvio accounts: the real server gives the apps a sign-in code, but nobody has finished signing in with these apps yet.",
         "Debrid services, ratings, Jellyfin and Plex have only been tried against test servers. Emby hasn't been tried at all.",
-        "Android TV: the app is signed with a test key. It should install over versions 0.3.0 to 1.0.0-beta.12.",
+        "Android TV: the app is signed with a test key. It should install over versions 0.3.0 to 1.0.0-beta.13.",
+        "If your beta.13 closes at launch on Android TV, download it again and install it over the old one. The repaired file, build 16, came on 29 December and has its own name. The first one stays available. The 64-bit part of the first one closed at launch on emulators that translate ARM code. On a machine with a real 64-bit ARM processor the first file started too, and we don't know of any TV where it closes. The app doesn't offer this file by itself if you already have beta.13.",
         "After a film on Android TV, the first page took about 5 seconds to answer on a TV emulator, and a live channel sometimes stood still for up to a minute there. Beta.12 did the same. Whether real TVs do it isn't known.",
         "Linux: needs a recent system, such as Ubuntu 24.04 or newer (glibc 2.39).",
         "Mac: needs macOS 11 or newer, on Apple silicon or Intel. The app isn't signed by Apple, so the first time macOS refuses to open it. Then go to System Settings, Privacy & Security, and choose Open Anyway. It has shown video on test Macs only in a small window, because those have no graphics chip, and it hasn't been tried on a real Mac.",

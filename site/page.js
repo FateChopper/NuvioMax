@@ -173,6 +173,9 @@ const showDownloads = progress => {
     about.querySelector('.version')?.remove()
     const build = builds.find(each => each.files.some(file => file.device === device))
     if (build) about.append(element('p', { className: 'version', textContent: `Version ${build.name.split(' ')[2]}, ${day(build.date)}` }))
+    about.querySelector('.fix')?.remove()
+    const note = files.find(file => file.note)?.note
+    if (note) about.append(element('p', { className: 'fix', textContent: note }))
     cell.querySelectorAll('.get').forEach(old => old.remove())
     cell.querySelector('.progress').hidden = files.length > 0
     cell.querySelector('.progress').textContent = state
@@ -193,10 +196,13 @@ const showDownloads = progress => {
 
   const area = $('#builds')
   area.hidden = !builds.length
-  area.replaceChildren(...builds.map(({ name, problems, source }) => element('section', {},
+  area.replaceChildren(...builds.map(({ name, problems, source, files }) => element('section', {},
     element('h3', { textContent: `Good to know about ${name}` }),
     element('ul', {}, ...problems.map(text => element('li', { textContent: text }))),
-    element('p', {}, element('a', { href: source, download: '', textContent: 'Source code of this version' })))))
+    element('p', {}, element('a', { href: source, download: '', textContent: 'Source code of this version' })),
+    // A file that was mended later has its own source code.
+    ...files.filter(file => file.source).map(file => element('p', {},
+      element('a', { href: file.source, download: '', textContent: `Source code of the ${NAMES[file.device]} app` }))))))
 }
 
 const showNews = () => {

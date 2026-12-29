@@ -85,7 +85,7 @@ def main():
     devices = {each["device"] for each in files}
     older = [each for each in site["builds"] if each["id"] == kind and not each["source"].startswith(place + "/")]
     older = [left for each in older if (left := what_is_left(each, devices))]
-    keep = {name for each in older for name in [each["source"], *(one["file"] for one in each["files"])]}
+    keep = {name for each in older for name in [each["source"], *(one[key] for one in each["files"] for key in ("file", "source") if key in one)]}
     # The apps update from the files in apps.json, so those stay until it names newer ones.
     feed = next(each for each in (folder / "apps.json", ROOT / "site/apps.json") if each.exists())
     keep |= {each["file"] for each in json.loads(feed.read_text())["files"].values()}

@@ -5,9 +5,9 @@
   "notes": "A new Home, one search for everything, live TV that reconnects, live TV collections, the actors on screen at pause, and AI upscaling for HDR films.",
   "files": {
     "android-tv": {
-      "file": "downloads/tv-pc-1.0.0-beta.13/NUVIO-MAX-android-tv.apk",
-      "size": 103767221,
-      "sha256": "c9b4237948495d9469859c2f84990c72b1a4401f965e5177ddb78db6b9587031"
+      "file": "downloads/tv-pc-1.0.0-beta.13/NUVIO-MAX-android-tv-build16.apk",
+      "size": 103767089,
+      "sha256": "09195aac1755d16f8efa5990e46d04a9e12ef0177229fec5749b4da5d3f1340d"
     },
     "windows": {
       "file": "downloads/tv-pc-1.0.0-beta.13/NUVIO-MAX-windows-setup.exe",
