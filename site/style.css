@@ -145,6 +145,19 @@ html:not(.live) .themes{background:var(--bg)}
 .posters button:hover{scale:1.03}
 .posters [aria-pressed=true]{scale:1.09;box-shadow:0 0 0 3px #fff}
 
+/* Clips that play by themselves while they are in sight */
+.clips{padding:clamp(60px,9vw,140px) var(--pad);display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(22px,2.6vw,40px)}
+.clips h3{margin-top:clamp(70px,10vw,160px)}
+.clips-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px 40px}
+.clips-top p{max-width:34rem;color:var(--soft)}
+.hush{border:0;border-radius:99px;padding:.7em 1.25em;font-size:1rem;font-weight:560}
+.reel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(30px,3.6vw,60px) clamp(16px,2vw,32px);outline:0}
+.reel .first{grid-column:1/-1}
+.reel video{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;background:#0b0b2a;border-radius:clamp(14px,1.5vw,26px);box-shadow:0 0 0 1px #ffffff2e,0 30px 70px #02020e99}
+.reel figcaption{display:grid;gap:.15em;margin-top:.9em;color:var(--soft)}
+.reel b{display:flex;flex-wrap:wrap;gap:0 .6em;color:#fff;font-weight:620;font-size:clamp(1.15rem,1.5vw,1.4rem);letter-spacing:-.02em}
+.reel i{font-style:normal;font-weight:450;color:#a8edff}
+
 /* What it does */
 .does{overflow-x:clip;padding:clamp(60px,8vw,120px) var(--pad);display:grid;gap:clamp(90px,14vw,210px)}
 .does h2{max-width:11ch}
@@ -239,6 +252,9 @@ footer p{max-width:46rem}
   .themes label{flex:none}
   .gets li{align-items:start;flex-direction:column}
   .posters{--w:min(27vw,15svh)}
+  .reel{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin:0 calc(var(--pad)*-1);padding:6px var(--pad) 10px;scroll-padding:var(--pad)}
+  .reel::-webkit-scrollbar{display:none}
+  .reel li{flex:none;width:86vw;scroll-snap-align:start}
   .wall::after{background:linear-gradient(#07071980,#0000 30%,#0000 45%,#070719e6 80%)}
 }
 @media (max-height:520px){

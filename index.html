@@ -15,10 +15,11 @@
 <link rel="apple-touch-icon" href="site/touch-icon.png">
 <link rel="preload" href="site/fonts/geologica.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="modulepreload" href="site/scene.js">
-<link rel="stylesheet" href="site/style.css?9">
+<link rel="stylesheet" href="site/style.css?10">
 <script src="site/motion.js?7" type="module"></script>
 <script src="site/page.js?12" type="module"></script>
 <script src="site/films.js?3" type="module"></script>
+<script src="site/clips.js?1" type="module"></script>
 <link rel="preconnect" href="https://image.tmdb.org">
 </head>
 <body>
@@ -75,6 +76,69 @@
   <p class="note">These are concept scenes, so some features and designs may change before release. The theme designs are our own, and the companies didn’t make or approve them. NUVIO MAX is not affiliated with YouTube. The moving scenes are from Sintel and Tears of Steel by the <a href="https://studio.blender.org/films/">Blender Foundation</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY</a>. Album and book covers belong to their labels, artists and publishers, who are not involved with NUVIO MAX. The music you hear is our own.</p>
 </section>
 
+<section class="clips" id="clips" data-scene="ember" aria-labelledby="clips-title">
+  <h2 id="clips-title">Have a look around</h2>
+  <div class="clips-top"><p>This is the app itself, in a test version of beta 14. That’s the next one, and it isn’t out yet.</p><button class="hush glass" id="hush" type="button">Pause the clips</button></div>
+  <ul class="reel" tabindex="0" aria-label="Clips of the app">
+    <li class="first"><figure>
+      <video muted loop playsinline preload="none" width="1920" height="1080" poster="site/clips/home.webp?1" data-src="site/clips/home.mp4?1" aria-label="Home. Every row moves with your remote, keys or mouse."></video>
+      <figcaption><b>Home</b><span>Every row moves with your remote, keys or mouse.</span></figcaption>
+    </figure></li>
+    <li><figure>
+      <video muted loop playsinline preload="none" width="1920" height="1080" poster="site/clips/who.webp?1" data-src="site/clips/who.mp4?1" aria-label="Who’s watching?. Each person gets a profile, with a PIN if they want one."></video>
+      <figcaption><b>Who’s watching?</b><span>Each person gets a profile, with a PIN if they want one.</span></figcaption>
+    </figure></li>
+    <li><figure>
+      <video muted loop playsinline preload="none" width="1920" height="1080" poster="site/clips/themes.webp?1" data-src="site/clips/themes.mp4?1" data-names='["Nuvio", "Liquid Glass", "Wii U", "Switch", "Netflix", "PlayStation", "Xbox", "PS Vita", "Material You", "Blockbuster", "Spotify", "Max"]' aria-label="Themes. One key press, a whole new look."></video>
+      <figcaption><b>Themes<i></i></b><span>One key press, a whole new look.</span></figcaption>
+    </figure></li>
+    <li><figure>
+      <video muted loop playsinline preload="none" width="1920" height="1080" poster="site/clips/live.webp?1" data-src="site/clips/live.mp4?1" aria-label="Live TV. Channels, what’s on now and a guide, from your own playlist."></video>
+      <figcaption><b>Live TV</b><span>Channels, what’s on now and a guide, from your own playlist.</span></figcaption>
+    </figure></li>
+    <li><figure>
+      <video muted loop playsinline preload="none" width="1920" height="1080" poster="site/clips/languages.webp?1" data-src="site/clips/languages.mp4?1" data-names='["English", "Deutsch", "Español", "Français", "Ελληνικά", "Українська", "日本語"]' aria-label="30 languages. The whole app, in yours."></video>
+      <figcaption><b>30 languages<i></i></b><span>The whole app, in yours.</span></figcaption>
+    </figure></li>
+    <li><figure>
+      <video muted loop playsinline preload="none" width="1920" height="1080" poster="site/clips/player.webp?1" data-src="site/clips/player.mp4?1" aria-label="The player. Playing Sintel, a free film by the Blender Foundation. This one is beta 13."></video>
+      <figcaption><b>The player</b><span>Playing Sintel, a free film by the Blender Foundation. This one is beta 13.</span></figcaption>
+    </figure></li>
+    <li><figure>
+      <video muted loop playsinline preload="none" width="1920" height="1080" poster="site/clips/phonewho.webp?1" data-src="site/clips/phonewho.mp4?1" aria-label="On your phone. The same welcome, on a small screen."></video>
+      <figcaption><b>On your phone</b><span>The same welcome, on a small screen.</span></figcaption>
+    </figure></li>
+  </ul>
+  <h3>Next on the drawing board</h3>
+  <div class="clips-top"><p>These are designs for beta 14. They aren’t built yet, so parts of them may still change.</p></div>
+  <ul class="reel" tabindex="0" aria-label="Designs for beta 14">
+    <li><figure>
+      <video muted loop playsinline preload="none" width="1920" height="1080" poster="site/clips/consoles.webp?1" data-src="site/clips/consoles.mp4?1" data-names='["Switch", "PlayStation", "Xbox", "Wii U", "PS Vita", "Nuvio", "Liquid Glass", "Blockbuster"]' aria-label="Homes like a console. Each theme gets a Home of its own on TV."></video>
+      <figcaption><b>Homes like a console<i></i></b><span>Each theme gets a Home of its own on TV.</span></figcaption>
+    </figure></li>
+    <li><figure>
+      <video muted loop playsinline preload="none" width="1920" height="1080" poster="site/clips/streaming.webp?1" data-src="site/clips/streaming.mp4?1" data-names='["Max", "Netflix", "Disney+", "Apple TV", "Prime Video", "Hulu", "Material You", "YouTube", "Twitch", "TikTok", "Spotify"]' aria-label="Homes like a streaming app. The layout changes with the theme, not only the colour."></video>
+      <figcaption><b>Homes like a streaming app<i></i></b><span>The layout changes with the theme, not only the colour.</span></figcaption>
+    </figure></li>
+    <li><figure>
+      <video muted loop playsinline preload="none" width="1920" height="1080" poster="site/clips/titles.webp?1" data-src="site/clips/titles.mp4?1" data-names='["Nuvio", "PlayStation", "Xbox", "Switch", "Netflix", "Apple TV", "Material You", "Blockbuster"]' aria-label="Pages for a film. Four layouts, shared by the themes."></video>
+      <figcaption><b>Pages for a film<i></i></b><span>Four layouts, shared by the themes.</span></figcaption>
+    </figure></li>
+    <li><figure>
+      <video muted loop playsinline preload="none" width="1920" height="1080" poster="site/clips/livetv.webp?1" data-src="site/clips/livetv.mp4?1" aria-label="A calmer Live TV. Your channels first, and a search that takes a name or a number."></video>
+      <figcaption><b>A calmer Live TV</b><span>Your channels first, and a search that takes a name or a number.</span></figcaption>
+    </figure></li>
+    <li><figure>
+      <video muted loop playsinline preload="none" width="1920" height="1080" poster="site/clips/livephone.webp?1" data-src="site/clips/livephone.mp4?1" aria-label="Live TV on a phone. And on an unfolded one."></video>
+      <figcaption><b>Live TV on a phone</b><span>And on an unfolded one.</span></figcaption>
+    </figure></li>
+    <li><figure>
+      <video muted loop playsinline preload="none" width="1920" height="1080" poster="site/clips/opening.webp?1" data-src="site/clips/opening.mp4?1" aria-label="Opening the app. From the logo to your Home."></video>
+      <figcaption><b>Opening the app</b><span>From the logo to your Home.</span></figcaption>
+    </figure></li>
+  </ul>
+</section>
+
 <section class="tonight" id="tonight" data-scene="deep" aria-labelledby="tonight-title" hidden>
   <div class="wall" id="wall" aria-hidden="true"></div>
   <h2 id="tonight-title">What’s on tonight?</h2>
@@ -98,8 +162,8 @@
   <div class="follow">
     <div class="follow-phone" aria-hidden="true">
       <div class="device phone">
-        <img src="site/collections-home.webp?3" srcset="site/collections-home.webp?3 640w, site/collections-home-full.webp?3 1440w" sizes="360px" width="640" height="1422" alt="">
-        <img src="site/collections-arrange.webp?3" srcset="site/collections-arrange.webp?3 640w, site/collections-arrange-full.webp?3 1440w" sizes="360px" width="640" height="1422" loading="lazy" alt="">
+        <img src="site/collections-home.webp?4" srcset="site/collections-home.webp?4 640w, site/collections-home-full.webp?4 1440w" sizes="360px" width="640" height="1422" alt="">
+        <img src="site/collections-arrange.webp?4" srcset="site/collections-arrange.webp?4 640w, site/collections-arrange-full.webp?4 1440w" sizes="360px" width="640" height="1422" loading="lazy" alt="">
         <img src="site/livetv.webp?2" srcset="site/livetv.webp?2 640w, site/livetv-full.webp?2 1440w" sizes="360px" width="640" height="1422" loading="lazy" alt="">
       </div>
     </div>
