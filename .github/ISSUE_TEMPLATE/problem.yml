@@ -1,0 +1,33 @@
+name: Report a problem
+description: Something in NUVIO MAX doesn't work as it should.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Everybody can read this report.** Please leave out names, email addresses, passwords, keys, playlist links and the titles you watched. You can change or delete anything the app filled in.
+  - type: textarea
+    id: what
+    attributes:
+      label: What went wrong?
+      description: What did you do, what happened, and what did you expect instead?
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version of NUVIO MAX
+      placeholder: 1.0.0-beta.14
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: Device and system
+      placeholder: Android TV 12, Windows 11, or a phone's model
+  - type: textarea
+    id: crash
+    attributes:
+      label: Crash record
+      description: Only if the app closed by itself and you want to add what it noted.
+      render: text
