@@ -1,0 +1,19 @@
+<resources>
+    <string name="live_tv_all_channels">Toate canalele</string>
+    <string name="live_tv_every_group">Toate grupurile</string>
+    <string name="live_tv_guide">Ghid</string>
+    <string name="live_tv_reminders">Mementouri</string>
+    <string name="live_tv_everywhere">Peste tot</string>
+    <string name="live_tv_country">Țară</string>
+    <string name="live_tv_name_or_number">Nume sau număr</string>
+    <string name="live_tv_live_count">Acum în direct: %1$d</string>
+    <string name="live_tv_later">Mai târziu</string>
+    <string name="live_tv_later_today">Mai târziu azi</string>
+    <string name="live_tv_find_group">Găsește un grup</string>
+    <string name="live_tv_no_reminders">Ține apăsat pe un canal și atinge un clopoțel ca să primești un memento.</string>
+    <string name="live_tv_no_guide">Listele tale nu au ghid pentru următoarele ore.</string>
+    <string name="live_tv_channel_number">Canalul %1$s</string>
+    <string name="live_tv_yours_add">Adaugă la canalele tale</string>
+    <string name="live_tv_yours_remove">Elimină din canalele tale</string>
+    <string name="live_tv_beside">Vezi alăturat</string>
+</resources>

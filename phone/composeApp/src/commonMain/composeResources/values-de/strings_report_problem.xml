@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="report_problem_title">Problem melden</string>
+    <string name="report_problem_description">Öffnet ein Formular auf GitHub, das du ausfüllst.</string>
+    <string name="report_problem_notice">Alle können die Meldung lesen, und du brauchst ein GitHub-Konto. Du kannst alles ändern, bevor du sie abschickst.</string>
+    <string name="report_problem_add_crash">Absturzbericht hinzufügen</string>
+    <string name="report_problem_open">Formular öffnen</string>
+</resources>

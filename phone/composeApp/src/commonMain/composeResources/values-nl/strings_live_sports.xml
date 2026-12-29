@@ -1,0 +1,21 @@
+<resources>
+    <string name="live_sport_american_football">American football</string>
+    <string name="live_sport_football">Voetbal</string>
+    <string name="live_sport_basketball">Basketbal</string>
+    <string name="live_sport_tennis">Tennis</string>
+    <string name="live_sport_motorsport">Motorsport</string>
+    <string name="live_sport_baseball">Honkbal</string>
+    <string name="live_sport_ice_hockey">IJshockey</string>
+    <string name="live_sport_cricket">Cricket</string>
+    <string name="live_sport_rugby">Rugby</string>
+    <string name="live_sport_golf">Golf</string>
+    <string name="live_sport_fighting">Boksen en MMA</string>
+    <string name="live_sport_cycling">Wielrennen</string>
+    <string name="live_sport_athletics">Atletiek</string>
+    <string name="live_sport_handball">Handbal</string>
+    <string name="live_sport_volleyball">Volleybal</string>
+    <string name="live_sport_winter">Wintersport</string>
+    <string name="live_sport_horse_racing">Paardenrennen</string>
+    <string name="live_sport_darts">Darts en snooker</string>
+    <string name="live_sport_other">Meer sporten</string>
+</resources>

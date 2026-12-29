@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="browse_as_theme">Som temaet</string>
+    <string name="browse_grid">Rutenett</string>
+    <string name="browse_shelves">Hyller</string>
+    <string name="browse_more">Mer</string>
+</resources>

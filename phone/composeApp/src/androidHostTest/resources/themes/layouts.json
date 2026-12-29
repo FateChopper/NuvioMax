@@ -1,0 +1,31 @@
+{
+ "about": "Which shared layout each theme uses. Merge into ui/themes.json as a 'wide' object per theme; the phone uses title, menu and player. Homes of the phone stay as they are. browse = library, search and collections, card = the shape of a title there; both on every system. Drawings: homes/, pages/ and browse/.",
+ "themes": {
+  "nuvio":        {"home": "stage",     "nav": "dock",          "title": "over",    "menu": "side",   "player": "line", "browse": "grid", "card": "poster"},
+  "liquid-glass": {"home": "stage",     "nav": "bottomCapsule", "title": "over",    "menu": "side",   "player": "capsule", "browse": "grid", "card": "poster"},
+  "tonal":        {"home": "billboard", "nav": "rail",          "title": "framed",  "menu": "card",   "player": "capsule", "browse": "grid", "card": "poster"},
+  "bubbles":      {"home": "objects",   "nav": "roundButtons",  "title": "cover",   "menu": "card",   "player": "capsule", "browse": "shelves", "card": "round"},
+  "plaza":        {"home": "mosaic",    "nav": "wideButtons",   "title": "cover",   "menu": "card",   "player": "capsule", "browse": "shelves", "card": "square"},
+  "handheld":     {"home": "row",       "nav": "roundButtons",  "title": "cover",   "menu": "card",   "player": "capsule", "browse": "shelves", "card": "square"},
+  "spotlight":    {"home": "spotlight", "nav": "tabs",          "title": "console", "menu": "column", "player": "bar", "browse": "grid", "card": "square"},
+  "mosaic":       {"home": "mosaic",    "nav": "tabs",          "title": "console", "menu": "column", "player": "bar", "browse": "grid", "card": "square"},
+  "screening":    {"home": "stage",     "nav": "topCapsule",    "title": "over",    "menu": "side",   "player": "capsule", "browse": "grid", "card": "wide"},
+  "binge-night":  {"home": "billboard", "nav": "tabs",          "title": "framed",  "menu": "side",   "player": "line", "browse": "shelves", "card": "poster"},
+  "blue-hour":    {"home": "stage",     "nav": "tabs",          "title": "over",    "menu": "side",   "player": "line", "browse": "shelves", "card": "wide"},
+  "storybook":    {"home": "billboard", "nav": "rail",          "title": "framed",  "menu": "side",   "player": "line", "browse": "grid", "card": "poster"},
+  "marquee":      {"home": "strips",    "nav": "centredTabs",   "title": "framed",  "menu": "side",   "player": "capsule", "browse": "shelves", "card": "wide"},
+  "greenroom":    {"home": "billboard", "nav": "tabs",          "title": "framed",  "menu": "side",   "player": "line", "browse": "shelves", "card": "wide"},
+  "channels":     {"home": "sideList",  "nav": "tabs",          "title": "framed",  "menu": "side",   "player": "line", "browse": "list", "card": "wide"},
+  "uploads":      {"home": "sideList",  "nav": "rail",          "title": "framed",  "menu": "side",   "player": "line", "browse": "list", "card": "wide"},
+  "swipe":        {"home": "sideList",  "nav": "list",          "title": "over",    "menu": "side",   "player": "line", "browse": "grid", "card": "poster"},
+  "mixtape":      {"home": "shortcuts", "nav": "list",          "title": "cover",   "menu": "card",   "player": "line", "browse": "list", "card": "square"},
+  "rewind":       {"home": "objects",   "nav": "tabs",          "title": "cover",   "menu": "card",   "player": "line", "browse": "shelves", "card": "tape"},
+  "coverflow":    {"title": "cover",   "menu": "card",   "player": "capsule", "browse": "shelves", "card": "poster"},
+  "crossbar":     {"title": "console", "menu": "column", "player": "bar", "browse": "list", "card": "square"},
+  "livetiles":    {"title": "console", "menu": "column", "player": "bar", "browse": "list", "card": "square"},
+  "dual":         {"title": "cover",   "menu": "card",   "player": "capsule", "browse": "list", "card": "poster"},
+  "picks":        {"title": "cover",   "menu": "card",   "player": "capsule", "browse": "list", "card": "square"},
+  "pinboard":     {"title": "cover",   "menu": "card",   "player": "capsule", "browse": "grid", "card": "free"},
+  "spatial":      {"title": "over",    "menu": "side",   "player": "capsule", "browse": "grid", "card": "poster"}
+ }
+}

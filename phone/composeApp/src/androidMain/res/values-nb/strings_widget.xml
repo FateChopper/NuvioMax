@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_resume_name">Fortsett å se</string>
+    <string name="widget_resume_description">De neste episodene og filmene dine, ett trykk unna</string>
+    <string name="widget_resume_empty">Det du begynner å se, vises her</string>
+</resources>

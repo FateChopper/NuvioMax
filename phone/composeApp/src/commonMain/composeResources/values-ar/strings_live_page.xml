@@ -1,0 +1,19 @@
+<resources>
+    <string name="live_tv_all_channels">كل القنوات</string>
+    <string name="live_tv_every_group">كل المجموعات</string>
+    <string name="live_tv_guide">دليل البرامج</string>
+    <string name="live_tv_reminders">التذكيرات</string>
+    <string name="live_tv_everywhere">كل مكان</string>
+    <string name="live_tv_country">البلد</string>
+    <string name="live_tv_name_or_number">الاسم أو الرقم</string>
+    <string name="live_tv_live_count">مباشر الآن: %1$d</string>
+    <string name="live_tv_later">لاحقًا</string>
+    <string name="live_tv_later_today">لاحقًا اليوم</string>
+    <string name="live_tv_find_group">ابحث عن مجموعة</string>
+    <string name="live_tv_no_reminders">اضغط مطولًا على قناة ثم المس الجرس للحصول على تذكير.</string>
+    <string name="live_tv_no_guide">لا تحتوي قوائمك على دليل للساعات القادمة.</string>
+    <string name="live_tv_channel_number">القناة %1$s</string>
+    <string name="live_tv_yours_add">إضافة إلى قنواتك</string>
+    <string name="live_tv_yours_remove">إزالة من قنواتك</string>
+    <string name="live_tv_beside">المشاهدة جنبًا إلى جنب</string>
+</resources>

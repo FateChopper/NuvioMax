@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="opening_still">まだ開いています</string>
+    <string name="opening_offline">オフラインです</string>
+    <string name="opening_downloads_play">ダウンロードした作品は再生できます</string>
+    <string name="opening_open_downloads">ダウンロードを開く</string>
+</resources>

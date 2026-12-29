@@ -1,0 +1,21 @@
+<resources>
+    <string name="live_sport_american_football">امریکی فٹ بال</string>
+    <string name="live_sport_football">فٹ بال</string>
+    <string name="live_sport_basketball">باسکٹ بال</string>
+    <string name="live_sport_tennis">ٹینس</string>
+    <string name="live_sport_motorsport">موٹر اسپورٹس</string>
+    <string name="live_sport_baseball">بیس بال</string>
+    <string name="live_sport_ice_hockey">آئس ہاکی</string>
+    <string name="live_sport_cricket">کرکٹ</string>
+    <string name="live_sport_rugby">رگبی</string>
+    <string name="live_sport_golf">گالف</string>
+    <string name="live_sport_fighting">باکسنگ اور ایم ایم اے</string>
+    <string name="live_sport_cycling">سائیکلنگ</string>
+    <string name="live_sport_athletics">ایتھلیٹکس</string>
+    <string name="live_sport_handball">ہینڈ بال</string>
+    <string name="live_sport_volleyball">والی بال</string>
+    <string name="live_sport_winter">سرمائی کھیل</string>
+    <string name="live_sport_horse_racing">گھڑ دوڑ</string>
+    <string name="live_sport_darts">ڈارٹس اور اسنوکر</string>
+    <string name="live_sport_other">مزید کھیل</string>
+</resources>
