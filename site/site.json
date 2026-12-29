@@ -400,6 +400,48 @@
   ],
   "builds": [
     {
+      "id": "phone",
+      "name": "NUVIO MAX 1.0.0-beta.13 for mobile",
+      "date": "2026-12-28",
+      "files": [
+        {
+          "device": "mobile",
+          "label": "Download",
+          "file": "downloads/phone-1.0.0-beta.13/NuvioMax-1.0.0-beta.13-arm64-v8a.apk",
+          "size": 97312647
+        }
+      ],
+      "problems": [
+        "If you have an earlier beta, the app offers this version by itself, or install it by hand over the old one. Your settings and downloads stay.",
+        "This is a test build. It was checked on simulated screens, including both OnePlus Open sizes, and on a virtual Android phone, but it has not been on a real phone. Smoothness at 120 Hz has not been measured on a device.",
+        "The Library crash is not proven solved. The app was reported to close when opening the Library. That could not be made to happen on the virtual phone, neither with beta.12 nor with this version, with 60 saved titles, with and without internet, folded and unfolded. If it happens to you, please share the crash report (Settings, About).",
+        "On the virtual phone these worked with this build: installing over beta.12 with the profile and saved titles kept, Home, the Library, changing themes many times in a row, and folding and unfolding, also in airplane mode.",
+        "With an earlier build of this version these worked there too: the first start, making a profile, a series page, the list of sources, and playing an episode in the ExoPlayer player with Max upscaling and smooth motion switched on. The last checks of this build are still running. That phone has no graphics chip, so nothing can be said about how smooth they are.",
+        "Once, the list of sources took almost two minutes to come on the virtual phone. It took 1 to 4 seconds in the next tries, and the cause wasn't found.",
+        "With upscaling or smooth motion on, the player starts a second time when it knows the video's size, so the first picture can come a little later.",
+        "The \"Max\" upscaling and smooth motion need a fast graphics chip. They have not been judged on a real phone. Both together are the heaviest thing the app can do. If the phone can't keep up, it lowers them one step at a time.",
+        "Smooth motion is off until you turn it on. It is made for the ExoPlayer player and for videos up to 1080p. Larger ones are made smaller first. Dolby Vision plays as HDR10 or HLG meanwhile, and some Dolby Vision movies are left as they are.",
+        "Surround sound sent to a TV or receiver over a cable has not been tried with a real receiver.",
+        "The clicks you feel in buttons depend on the phone's motor and have not been felt on a real phone.",
+        "Lyrics come from the free service LRCLIB. They were tried with a stand-in only.",
+        "Music's new free sources (Openverse, Open.audio, Wolne Lektury and Audius) answered a search in the tests, but their songs have not been heard, and no download of them has been tried.",
+        "A tap on the \"downloaded\" sign of a song deletes the download without asking.",
+        "Song charts, podcasts and BTTTR posters could not be loaded on the virtual phone, because it has no internet.",
+        "Cast to TV has not been tried on a real TV yet. Leaving the player stops the TV, and the file's own subtitles and sound tracks can't be chosen there.",
+        "HDR upscaling and smooth motion have not been seen on an HDR screen, and who is on screen has only been tried with test pictures.",
+        "Live TV's reconnecting was tried with a stand-in server and portal, not with a real provider.",
+        "In the mpv player only add-on subtitles can be translated.",
+        "Xtream and Stalker sign-ins, several live channels at once, the widget and programme reminders have not been tried with a real provider or phone.",
+        "Tent mode needs a phone that reports its hinge angle and keeps the cover screen on while half open. It and Fold to listen have not been tried on a real foldable.",
+        "YouTube, podcasts, radio stations and torrents have not been heard playing on a real phone.",
+        "TorBox, Real-Debrid and Premiumize were tried with stand-in accounts, not with real ones.",
+        "Playing a free audiobook or concert from the Internet Archive also adds it to your connected cloud account, once per title. The switch for that is in Media, under My cloud.",
+        "Trakt sign-in needs your own Trakt keys.",
+        "New texts are in English only."
+      ],
+      "source": "downloads/phone-1.0.0-beta.13/NuvioMax-1.0.0-beta.13-source.zip"
+    },
+    {
       "id": "tv-pc",
       "name": "NUVIO MAX 1.0.0-beta.13 for TV and PC",
       "date": "2026-12-28",
@@ -470,42 +512,6 @@
         "The second player on Android TV, for formats the TV can't play, has only been tried on an emulator."
       ],
       "source": "downloads/tv-pc-1.0.0-beta.13/NUVIO-MAX-tv-pc-1.0.0-beta.13-source.zip"
-    },
-    {
-      "id": "phone",
-      "name": "NUVIO MAX 1.0.0-beta.12 for mobile",
-      "date": "2026-12-26",
-      "files": [
-        {
-          "device": "mobile",
-          "label": "Download",
-          "file": "downloads/phone-1.0.0-beta.12/NuvioMax-1.0.0-beta.12-arm64-v8a.apk",
-          "size": 86469164
-        }
-      ],
-      "problems": [
-        "If you have an earlier beta, the app offers this version by itself, or install it by hand over the old one. Your settings and downloads stay.",
-        "This is a test build. It was checked on simulated screens, including both OnePlus Open sizes, and on a virtual Android phone, but it has not been on a real phone. Smoothness at 120 Hz has not been measured on a device.",
-        "On the virtual phone these worked with this version: the first start, making a profile, Home, a series page, the list of sources, and playing an episode in the ExoPlayer player with Maximum upscaling and smooth motion switched on. That phone has no graphics chip, so nothing can be said about how smooth they are.",
-        "Once, the list of sources took almost two minutes to come on the virtual phone. It took 1 to 4 seconds in the next tries, and the cause wasn't found.",
-        "With upscaling or smooth motion on, the player starts a second time when it knows the video's size, so the first picture can come a little later.",
-        "The \"Maximum\" upscaling and smooth motion need a fast graphics chip. They have not been judged on a real phone. Both together are the heaviest thing the app can do. If the phone can't keep up, it lowers them one step at a time.",
-        "Smooth motion is off until you turn it on. It is made for the ExoPlayer player and for videos up to 1080p without HDR.",
-        "Surround sound sent to a TV or receiver over a cable has not been tried with a real receiver.",
-        "The clicks you feel in buttons depend on the phone's motor and have not been felt on a real phone.",
-        "Lyrics come from the free service LRCLIB, and songs of the charts can come as sound from Audius. Both were tried with stand-ins only.",
-        "Song charts, podcasts and BTTTR posters could not be loaded on the virtual phone, because it has no internet.",
-        "Cast to TV has not been tried on a real TV yet. Leaving the player stops the TV, and the file's own subtitles and sound tracks can't be chosen there.",
-        "In the mpv player only add-on subtitles can be translated.",
-        "Xtream and Stalker sign-ins, several live channels at once, the widget and programme reminders have not been tried with a real provider or phone.",
-        "Tent mode needs a phone that reports its hinge angle and keeps the cover screen on while half open. It and Fold to listen have not been tried on a real foldable.",
-        "YouTube, podcasts, radio stations and torrents have not been heard playing on a real phone.",
-        "TorBox, Real-Debrid and Premiumize were tried with stand-in accounts, not with real ones.",
-        "Playing a free audiobook or concert from the Internet Archive also adds it to your connected cloud account, once per title. The switch for that is in Media, under My cloud.",
-        "Trakt sign-in needs your own Trakt keys.",
-        "New texts are in English only."
-      ],
-      "source": "downloads/phone-1.0.0-beta.12/NuvioMax-1.0.0-beta.12-source.zip"
     }
   ]
 }
