@@ -504,7 +504,7 @@
         "The TV can turn black for a moment when a film starts or ends, because it changes to the film's own rate. \"Even pace\" in Settings turns that off. It is now on for everybody on Android TV.",
         "After a film on Android TV, the first page took about 5 seconds to answer on a TV emulator, and a live channel sometimes stood still for up to a minute there. Beta.12 did the same. Whether real TVs do it isn't known.",
         "Linux: needs a recent system, such as Ubuntu 24.04 or newer (glibc 2.39).",
-        "Mac: needs macOS 11 or newer, on Apple silicon or Intel. The app isn't signed by Apple, so the first time macOS refuses to open it. Then go to System Settings, Privacy & Security, and choose Open Anyway. It has shown video on test Macs only in a small window, because those have no graphics chip, and it hasn't been tried on a real Mac. On Apple silicon this version was only started and played a few times on a test Mac. The update and the new Switch Home were tried on an Intel Mac only.",
+        "Mac: needs macOS 11 or newer, on Apple silicon or Intel. The app isn't signed by Apple, so the first time macOS refuses to open it. Then go to System Settings, Privacy & Security, and choose Open Anyway. It has shown video on test Macs only in a small window, because those have no graphics chip, and it hasn't been tried on a real Mac.",
         "The Cloud tab has only been tried with pretend TorBox, Premiumize and Real-Debrid accounts, not with real ones.",
         "Moving wallpapers have been seen on Linux and on a TV emulator, not yet on a Mac, a Windows PC or a real TV.",
         "Trakt and Simkl have only been tried against test services, not with real accounts.",
