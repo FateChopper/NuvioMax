@@ -1,6 +1,4 @@
 // Real films and series: posters to browse and their official trailers, played by YouTube once someone asks.
-import { glassBar } from './glass.js?2'
-
 const $ = selector => document.querySelector(selector)
 const section = $('#tonight'), wall = $('#wall'), row = $('#posters'), player = $('#player'), play = $('#tonight-play'), close = $('#tonight-close')
 const IMAGES = 'https://image.tmdb.org/t/p/'
@@ -68,7 +66,22 @@ const show = index => {
   row.scrollTo({ left: poster.offsetLeft - (row.clientWidth - poster.offsetWidth) / 2, behavior: 'smooth' })
 }
 
+// A mouse can drag the row. Touch already can.
+let grip = null
+let dragged = false
+row.addEventListener('pointerdown', event => {
+  dragged = false
+  if (event.pointerType === 'mouse' && event.button === 0) grip = { x: event.clientX, left: row.scrollLeft }
+})
+addEventListener('pointermove', event => {
+  if (!grip) return
+  if (Math.abs(event.clientX - grip.x) > 5) dragged = true
+  if (dragged) row.scrollTo({ left: grip.left - (event.clientX - grip.x), behavior: 'instant' })
+})
+for (const kind of ['pointerup', 'pointercancel']) addEventListener(kind, () => { grip = null })
+
 row.addEventListener('click', event => {
+  if (dragged && event.detail) return
   const poster = event.target.closest('li')
   if (!poster) return
   const playing = section.classList.contains('playing')
@@ -100,4 +113,3 @@ new IntersectionObserver(([entry], watch) => {
   watch.disconnect()
   show(0)
 }, { rootMargin: '900px' }).observe(section)
-glassBar(row)
