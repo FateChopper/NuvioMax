@@ -1,28 +1,28 @@
 {
   "schema": 1,
   "version": "1.0.0",
-  "name": "1.0.0-beta.12",
-  "notes": "Four channels at once, 30 languages, plugins, AI search, casting from computers, offline music, YouTube and Twitch, and word lookup.",
+  "name": "1.0.0-beta.13",
+  "notes": "A new Home, one search for everything, live TV that reconnects, live TV collections, the actors on screen at pause, and AI upscaling for HDR films.",
   "files": {
     "android-tv": {
-      "file": "downloads/tv-pc-1.0.0-beta.12/NUVIO-MAX-android-tv.apk",
-      "size": 93040119,
-      "sha256": "8065b2b3fb51be17e824e2386df0ae7f56ee3ebe375194b300e8b961ce9e4221"
+      "file": "downloads/tv-pc-1.0.0-beta.13/NUVIO-MAX-android-tv.apk",
+      "size": 103767221,
+      "sha256": "c9b4237948495d9469859c2f84990c72b1a4401f965e5177ddb78db6b9587031"
     },
     "windows": {
-      "file": "downloads/tv-pc-1.0.0-beta.12/NUVIO-MAX-windows-setup.exe",
-      "size": 58801931,
-      "sha256": "5f9d5da99bbbeb76f3e1f475765a694794b3633165ced1d3c3c48e43cc73afc3"
+      "file": "downloads/tv-pc-1.0.0-beta.13/NUVIO-MAX-windows-setup.exe",
+      "size": 70320641,
+      "sha256": "5e74eac972205a23a69c959b94026b1745fbe4e250260c412a8e057c64631e5e"
     },
     "linux": {
-      "file": "downloads/tv-pc-1.0.0-beta.12/NUVIO-MAX-x86_64.AppImage",
-      "size": 56199672,
-      "sha256": "ba13255fce2d37b01d87fcfe938a68ae207d2f0e0b369bdb762d50c6410b122f"
+      "file": "downloads/tv-pc-1.0.0-beta.13/NUVIO-MAX-x86_64.AppImage",
+      "size": 67967480,
+      "sha256": "d7181521ad38d0c2e1fdc00266d2fd1a1b23bf048889e2c7b45258ea0f2e2461"
     },
     "macos": {
-      "file": "downloads/tv-pc-1.0.0-beta.12/NUVIO-MAX-macos.dmg",
-      "size": 100318722,
-      "sha256": "701c22d6a16a3ebf644911c53d8810499f1eb54e46ebe154efcd149c1349b8cb"
+      "file": "downloads/tv-pc-1.0.0-beta.13/NUVIO-MAX-macos.dmg",
+      "size": 87213429,
+      "sha256": "5d5d14846e3b59fa92b5bf73b49a80a1210400466c56695b8c8a7e6e07265e71"
     }
   }
 }
