@@ -386,6 +386,10 @@
   "news": [
     {
       "date": "2026-12-30",
+      "text": "Phones: downloads leave 300 MB of the phone free, and a film that wouldn’t fit says so at once. When a film is gone from its address, the app says that too."
+    },
+    {
+      "date": "2026-12-30",
       "text": "Phones: the library, search and collections now differ from theme to theme, and search shows the title you typed first, large."
     },
     {
@@ -449,14 +453,14 @@
   "builds": [
     {
       "id": "phone",
-      "name": "NUVIO MAX 1.0.0-beta.19 for mobile",
+      "name": "NUVIO MAX 1.0.0-beta.20 for mobile",
       "date": "2026-12-30",
       "files": [
         {
           "device": "mobile",
           "label": "Download",
-          "file": "downloads/phone-1.0.0-beta.19/NuvioMax-1.0.0-beta.19-arm64-v8a.apk",
-          "size": 104250039,
+          "file": "downloads/phone-1.0.0-beta.20/NuvioMax-1.0.0-beta.20-arm64-v8a.apk",
+          "size": 104237751,
           "note": "Coming from beta 13 or older? Live TV playlists now belong to all profiles of your account, those with a PIN too. Keep a note of your playlist’s address or login before you update."
         }
       ],
@@ -466,11 +470,11 @@
         "If you come from beta.13 or earlier: Live TV playlists now belong to all profiles of your account, also those of a profile with a PIN. This was tried with made-up playlists only, not yet with a real account. Keep a note of your playlist's address or login before you update.",
         "The new texts are in 30 languages. They were translated by AI, so some words may sound odd.",
         "\"Report a problem\" opens a public page on GitHub. Everybody can read what you send there, and you need a GitHub account.",
-        "Seen once, on a virtual foldable with beta.18: after a film in the small window was dragged away and the app was ended, it opened as a very small page. It did not happen again in twelve tries. If you see it, please report it.",
+        "Seen twice, on a virtual foldable with Android 12: after a film in the small window was dragged away and the app was ended, it opened as a very small page. Started once more, it was full size again. If you see it, please report it.",
         "The larger model for Greek subtitles by AI, new in beta.18, was not seen to load in our tests of that version on virtual phones. Until it is there, the smaller model translates as before.",
         "What was not tried on real devices in beta.14 still isn't: upscaling and smooth motion on a phone's graphics chip, HDR screens, casting to a TV, tent mode, and real cloud and live TV accounts."
       ],
-      "source": "downloads/phone-1.0.0-beta.19/NuvioMax-1.0.0-beta.19-source.zip"
+      "source": "downloads/phone-1.0.0-beta.20/NuvioMax-1.0.0-beta.20-source.zip"
     },
     {
       "id": "tv-pc",
