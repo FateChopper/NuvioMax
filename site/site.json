@@ -385,6 +385,10 @@
   },
   "news": [
     {
+      "date": "2026-12-29",
+      "text": "Phones: signing out while a live TV playlist is still arriving no longer leaves that playlist, with its login, for the next account on the phone. The app offers the update by itself."
+    },
+    {
       "date": "2026-12-28",
       "text": "Pause a film to see which actors are on screen. One search finds films, series, channels and collections together, live TV reconnects by itself, and AI upscaling works on HDR films too. TVs and computers also get a new Home."
     },
@@ -401,22 +405,23 @@
   "builds": [
     {
       "id": "phone",
-      "name": "NUVIO MAX 1.0.0-beta.13 for mobile",
-      "date": "2026-12-28",
+      "name": "NUVIO MAX 1.0.0-beta.13.1 for mobile",
+      "date": "2026-12-29",
       "files": [
         {
           "device": "mobile",
           "label": "Download",
-          "file": "downloads/phone-1.0.0-beta.13/NuvioMax-1.0.0-beta.13-arm64-v8a.apk",
+          "file": "downloads/phone-1.0.0-beta.13.1/NuvioMax-1.0.0-beta.13.1-arm64-v8a.apk",
           "size": 97312647
         }
       ],
       "problems": [
         "If you have an earlier beta, the app offers this version by itself, or install it by hand over the old one. Your settings and downloads stay.",
-        "This is a test build. It was checked on simulated screens, including both OnePlus Open sizes, and on a virtual Android phone, but it has not been on a real phone. Smoothness at 120 Hz has not been measured on a device.",
-        "The Library crash is not proven solved. The app was reported to close when opening the Library. That could not be made to happen on the virtual phone, neither with beta.12 nor with this version, with 60 saved titles, with and without internet, folded and unfolded. If it happens to you, please share the crash report (Settings, About).",
-        "On the virtual phone these worked with this build: installing over beta.12 with the profile and saved titles kept, Home, the Library, changing themes many times in a row, and folding and unfolding, also in airplane mode.",
-        "With an earlier build of this version these worked there too: the first start, making a profile, a series page, the list of sources, and playing an episode in the ExoPlayer player with Max upscaling and smooth motion switched on. The last checks of this build are still running. That phone has no graphics chip, so nothing can be said about how smooth they are.",
+        "This version is beta.13 with one repair. On a virtual phone it was installed over beta.13, where the profile and the playlists stayed, and signing out while a playlist was still arriving left nothing of it on the phone. That hasn't been tried on a real phone or with a real account. The points below are from beta.13 and still apply.",
+        "This is a test build. Beta.13 was checked on simulated screens, including both OnePlus Open sizes, and on a virtual Android phone, but it has not been on a real phone. Smoothness at 120 Hz has not been measured on a device.",
+        "The Library crash is not proven solved. The app was reported to close when opening the Library. That could not be made to happen on the virtual phone, neither with beta.12 nor with beta.13, with 60 saved titles, with and without internet, folded and unfolded. If it happens to you, please share the crash report (Settings, About).",
+        "On the virtual phone these worked with beta.13: installing over beta.12 with the profile and saved titles kept, Home, the Library, changing themes many times in a row, and folding and unfolding, also in airplane mode.",
+        "With an earlier build of beta.13 these worked there too: the first start, making a profile, a series page, the list of sources, and playing an episode in the ExoPlayer player with Max upscaling and smooth motion switched on. That phone has no graphics chip, so nothing can be said about how smooth they are.",
         "Once, the list of sources took almost two minutes to come on the virtual phone. It took 1 to 4 seconds in the next tries, and the cause wasn't found.",
         "With upscaling or smooth motion on, the player starts a second time when it knows the video's size, so the first picture can come a little later.",
         "The \"Max\" upscaling and smooth motion need a fast graphics chip. They have not been judged on a real phone. Both together are the heaviest thing the app can do. If the phone can't keep up, it lowers them one step at a time.",
@@ -439,7 +444,7 @@
         "Trakt sign-in needs your own Trakt keys.",
         "New texts are in English only."
       ],
-      "source": "downloads/phone-1.0.0-beta.13/NuvioMax-1.0.0-beta.13-source.zip"
+      "source": "downloads/phone-1.0.0-beta.13.1/NuvioMax-1.0.0-beta.13.1-source.zip"
     },
     {
       "id": "tv-pc",

@@ -3,13 +3,13 @@
   "builds": [
     {
       "app": "com.nuviomax.mobile",
-      "version": "1.0.0-beta.13",
-      "code": 314,
+      "version": "1.0.0-beta.13.1",
+      "code": 315,
       "abi": "arm64-v8a",
-      "file": "NuvioMax-1.0.0-beta.13-arm64-v8a.apk",
+      "file": "NuvioMax-1.0.0-beta.13.1-arm64-v8a.apk",
       "size": 97312647,
-      "sha256": "3c511995adfd7432e147413279c4a912eceebe609d9f2b8fdc19a749ecda0d0c",
-      "notes": "See who is on screen when you pause, one search over everything with an AI that understands what you mean, sharper and smoother HDR movies, live TV that holds on through a bad line, and live TV collections on Home."
+      "sha256": "6353479ac9acdc04ca40e266f828f5021c0bc63e707c8007e0c366a23342f563",
+      "notes": "Signing out right after a live TV playlist was downloaded or changed could leave that playlist for the next account on the phone. This version mends that. Nothing else has changed."
     }
   ]
 }
