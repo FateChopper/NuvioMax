@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="opening_still">Još se otvara</string>
+    <string name="opening_offline">Niste na mreži</string>
+    <string name="opening_downloads_play">Vaša se preuzimanja i dalje reproduciraju</string>
+    <string name="opening_open_downloads">Otvori preuzimanja</string>
+</resources>

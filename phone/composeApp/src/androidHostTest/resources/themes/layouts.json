@@ -1,0 +1,31 @@
+{
+ "about": "Which shared layout each theme uses. Merge into ui/themes.json as a 'wide' object per theme; the phone uses title, menu and player. Homes of the phone stay as they are. Drawings: homes/ and pages/.",
+ "themes": {
+  "nuvio":        {"home": "stage",     "nav": "dock",          "title": "over",    "menu": "side",   "player": "line"},
+  "liquid-glass": {"home": "stage",     "nav": "bottomCapsule", "title": "over",    "menu": "side",   "player": "capsule"},
+  "tonal":        {"home": "billboard", "nav": "rail",          "title": "framed",  "menu": "card",   "player": "capsule"},
+  "bubbles":      {"home": "objects",   "nav": "roundButtons",  "title": "cover",   "menu": "card",   "player": "capsule"},
+  "plaza":        {"home": "mosaic",    "nav": "wideButtons",   "title": "cover",   "menu": "card",   "player": "capsule"},
+  "handheld":     {"home": "row",       "nav": "roundButtons",  "title": "cover",   "menu": "card",   "player": "capsule"},
+  "spotlight":    {"home": "spotlight", "nav": "tabs",          "title": "console", "menu": "column", "player": "bar"},
+  "mosaic":       {"home": "mosaic",    "nav": "tabs",          "title": "console", "menu": "column", "player": "bar"},
+  "screening":    {"home": "stage",     "nav": "topCapsule",    "title": "over",    "menu": "side",   "player": "capsule"},
+  "binge-night":  {"home": "billboard", "nav": "tabs",          "title": "framed",  "menu": "side",   "player": "line"},
+  "blue-hour":    {"home": "stage",     "nav": "tabs",          "title": "over",    "menu": "side",   "player": "line"},
+  "storybook":    {"home": "billboard", "nav": "rail",          "title": "framed",  "menu": "side",   "player": "line"},
+  "marquee":      {"home": "strips",    "nav": "centredTabs",   "title": "framed",  "menu": "side",   "player": "capsule"},
+  "greenroom":    {"home": "billboard", "nav": "tabs",          "title": "framed",  "menu": "side",   "player": "line"},
+  "channels":     {"home": "sideList",  "nav": "tabs",          "title": "framed",  "menu": "side",   "player": "line"},
+  "uploads":      {"home": "sideList",  "nav": "rail",          "title": "framed",  "menu": "side",   "player": "line"},
+  "swipe":        {"home": "sideList",  "nav": "list",          "title": "over",    "menu": "side",   "player": "line"},
+  "mixtape":      {"home": "shortcuts", "nav": "list",          "title": "cover",   "menu": "card",   "player": "line"},
+  "rewind":       {"home": "objects",   "nav": "tabs",          "title": "cover",   "menu": "card",   "player": "line"},
+  "coverflow":    {"title": "cover",   "menu": "card",   "player": "capsule"},
+  "crossbar":     {"title": "console", "menu": "column", "player": "bar"},
+  "livetiles":    {"title": "console", "menu": "column", "player": "bar"},
+  "dual":         {"title": "cover",   "menu": "card",   "player": "capsule"},
+  "picks":        {"title": "cover",   "menu": "card",   "player": "capsule"},
+  "pinboard":     {"title": "cover",   "menu": "card",   "player": "capsule"},
+  "spatial":      {"title": "over",    "menu": "side",   "player": "capsule"}
+ }
+}

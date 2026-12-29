@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="report_problem_title">Nahlásit problém</string>
+    <string name="report_problem_description">Otevře na GitHubu formulář, který vyplníte.</string>
+    <string name="report_problem_notice">Hlášení si může přečíst kdokoli a potřebujete účet na GitHubu. Před odesláním můžete vše změnit.</string>
+    <string name="report_problem_add_crash">Přidat zprávu o pádu</string>
+    <string name="report_problem_open">Otevřít formulář</string>
+</resources>

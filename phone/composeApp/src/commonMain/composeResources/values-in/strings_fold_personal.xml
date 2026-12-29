@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="personal_popular_on">Populer di %1$s</string>
+    <string name="personal_popular_movies">Film populer</string>
+    <string name="personal_popular_series">Serial populer</string>
+    <string name="settings_addon_catalogs">Katalog dari add-on</string>
+    <string name="settings_addon_catalogs_description">Baris dan koleksi mereka sendiri di Beranda. Pencarian tetap memakainya</string>
+    <string name="personal_because">Karena Anda menonton %1$s</string>
+    <string name="personal_watchlist">Dari daftar Anda</string>
+    <string name="personal_genre">%1$s untuk Anda</string>
+    <string name="personal_trending">Sedang tren minggu ini</string>
+    <string name="personal_country">Populer di %1$s</string>
+    <string name="personal_top_rated">Nilai tertinggi</string>
+    <string name="personal_home_empty">Halaman ini terisi sendiri setelah Anda punya add-on dengan katalog atau kunci TMDB gratis milik Anda sendiri.</string>
+    <string name="licenses_justwatch_body">TMDB mendapatkan data tempat streaming film dan serial dari JustWatch.</string>
+</resources>

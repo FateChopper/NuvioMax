@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="opening_still">仍在開啟</string>
+    <string name="opening_offline">您已離線</string>
+    <string name="opening_downloads_play">您的下載內容仍可播放</string>
+    <string name="opening_open_downloads">開啟下載內容</string>
+</resources>

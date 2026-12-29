@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_resume_name">دیکھنا جاری رکھیں</string>
+    <string name="widget_resume_description">آپ کی اگلی اقساط اور فلمیں، بس ایک ٹیپ پر</string>
+    <string name="widget_resume_empty">جو آپ دیکھنا شروع کریں گے وہ یہاں نظر آئے گا</string>
+</resources>

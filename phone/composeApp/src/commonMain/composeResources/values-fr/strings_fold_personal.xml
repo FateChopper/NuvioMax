@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="personal_popular_on">Populaire sur %1$s</string>
+    <string name="personal_popular_movies">Films populaires</string>
+    <string name="personal_popular_series">Séries populaires</string>
+    <string name="settings_addon_catalogs">Catalogues des extensions</string>
+    <string name="settings_addon_catalogs_description">Leurs propres rangées et collections sur l'accueil. La recherche les utilise dans tous les cas</string>
+    <string name="personal_because">Parce que vous avez vu %1$s</string>
+    <string name="personal_watchlist">De votre liste</string>
+    <string name="personal_genre">%1$s pour vous</string>
+    <string name="personal_trending">Tendances cette semaine</string>
+    <string name="personal_country">Populaire en %1$s</string>
+    <string name="personal_top_rated">Les mieux notés</string>
+    <string name="personal_home_empty">Cette page se remplit toute seule dès que vous avez une extension avec des catalogues ou votre propre clé TMDB gratuite.</string>
+    <string name="licenses_justwatch_body">TMDB obtient de JustWatch les données sur les services qui diffusent les films et séries.</string>
+</resources>

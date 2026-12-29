@@ -1,0 +1,19 @@
+<resources>
+    <string name="live_tv_all_channels">Tutti i canali</string>
+    <string name="live_tv_every_group">Tutti i gruppi</string>
+    <string name="live_tv_guide">Guida</string>
+    <string name="live_tv_reminders">Promemoria</string>
+    <string name="live_tv_everywhere">Ovunque</string>
+    <string name="live_tv_country">Paese</string>
+    <string name="live_tv_name_or_number">Nome o numero</string>
+    <string name="live_tv_live_count">In diretta: %1$d</string>
+    <string name="live_tv_later">Più tardi</string>
+    <string name="live_tv_later_today">Più tardi oggi</string>
+    <string name="live_tv_find_group">Trova un gruppo</string>
+    <string name="live_tv_no_reminders">Tieni premuto un canale e tocca una campana per ricevere un promemoria.</string>
+    <string name="live_tv_no_guide">Le tue playlist non hanno una guida per le prossime ore.</string>
+    <string name="live_tv_channel_number">Canale %1$s</string>
+    <string name="live_tv_yours_add">Aggiungi ai tuoi canali</string>
+    <string name="live_tv_yours_remove">Rimuovi dai tuoi canali</string>
+    <string name="live_tv_beside">Guarda affiancato</string>
+</resources>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="profile_position">Profil %1$d od %2$d</string>
+    <string name="profile_locked_with_pin">Zaključano PIN-om</string>
+    <string name="settings_advanced_ask_who">Pitaj tko gleda</string>
+    <string name="settings_advanced_ask_who_description">Prikazuje stranicu profila pri pokretanju, čak i s jednim profilom.</string>
+</resources>
