@@ -73,6 +73,23 @@ class MusicSourcesTest {
     }
 
     @Test
+    fun automaticSelectionPreservesFeaturedArtistsAndEditionYears() {
+        val alternate = studio.copy(url = "https://fixture.test/copy", lossless = true)
+        val credits = Recording(studio)
+        assertFalse(credits.matches(alternate.copy(artist = "Artist Test")))
+        assertFalse(credits.matches(alternate.copy(artist = "Test Artist feat. Aster")))
+        assertFalse(credits.matches(alternate.copy(title = "January Lights (feat. Aster)")))
+        val remaster = studio.copy(title = "January Lights (2019 Remaster)")
+        val otherYear = alternate.copy(title = "January Lights (2022 Remaster)")
+        val sameYear = alternate.copy(title = "JANUARY LIGHTS - 2019 Remaster")
+        assertFalse(Recording(remaster).matches(otherYear))
+        assertTrue(Recording(remaster).matches(sameYear))
+        assertEquals(listOf(remaster), rankedSources(remaster, listOf(
+            MusicSource(otherYear, "Other"), MusicSource(remaster, "Original"),
+        ), preferQuality = true).map { it.track })
+    }
+
+    @Test
     fun doNotSubstituteVersionsOrUnrelatedArtists() {
         val recording = Recording(studio)
         val other = studio.copy(url = "https://fixture.test/file")

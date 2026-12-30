@@ -39,25 +39,25 @@ internal fun AudioTrack.qualityLabel(): String = listOfNotNull(
 /** Automatic switches are stricter than browsing. Keep the artist, recording and duration. */
 internal class Recording(private val original: AudioTrack) {
     private val code = recordingCode(original.isrc)
-    private val artist = words(original.artist).sorted()
-    private val title = words(original.title)
-    private val versions = versions(original.title)
+    private val artist = label(original.artist)
+    private val title = label(original.title)
 
     fun matches(candidate: AudioTrack): Boolean {
         if (code != null) recordingCode(candidate.isrc)?.let { if (it != code) return false }
         if (candidate.url.isNotEmpty() && candidate.url == original.url &&
             candidate.title == original.title && candidate.artist == original.artist &&
             candidate.durationMs == original.durationMs) return true
-        if (artist.isEmpty() || title.isEmpty() || words(candidate.artist).sorted() != artist) return false
-        if (title != words(candidate.title) || versions(candidate.title) != versions) return false
+        if (artist.isEmpty() || title.isEmpty()) return false
+        if (artist != label(candidate.artist) || title != label(candidate.title)) return false
         return candidate.durationMs <= 0 || original.durationMs <= 0 ||
             kotlin.math.abs(original.durationMs - candidate.durationMs) <= 3_000
     }
 
-    private fun versions(name: String) = Version.findAll(name.lowercase()).map { it.value }.toSet()
-
     private companion object {
-        val Version = Regex("""\b(live|acoustic|karaoke|cover|remix|mix|instrumental|remaster(?:ed)?|radio edit|demo|sped up|slowed|clean|explicit)\b""")
+        // Search strips notes and guest credits for discovery. Playback must preserve them,
+        // along with word order and edition years. Only ignore punctuation, spacing and case.
+        val separators = Regex("""[^\p{L}\p{N}]+""")
+        fun label(value: String) = value.lowercase().replace(separators, " ").trim()
     }
 }
 

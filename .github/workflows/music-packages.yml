@@ -1,0 +1,348 @@
+name: NuvioMax preview packages
+on:
+  push:
+    branches: [review/music-sources]
+    paths:
+      - .github/workflows/music-packages.yml
+      - phone/iosApp/Configuration/Version.xcconfig
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  ANDROID_MODE: preview
+jobs:
+  android-packages:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 100
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { kind: phone, folder: phone, java: '21', id: com.nuviomax.mobile }
+          - { kind: tv, folder: rust, java: '17', id: com.nuviomax.tv }
+    env:
+      KIND: ${{ matrix.kind }}
+      BASE_ID: ${{ matrix.id }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          sparse-checkout: ${{ matrix.folder }}
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: ${{ matrix.java }}
+      - name: Configure the selected channel in this temporary checkout
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import os
+          from pathlib import Path
+          mode = os.environ["ANDROID_MODE"]
+          if mode not in {"preview", "release"}:
+              raise SystemExit("Set ANDROID_MODE to preview or release")
+          package = os.environ["BASE_ID"]
+          phone = os.environ["KIND"] == "phone"
+          root = Path("phone/androidApp" if phone else "rust/crates/max/android/app")
+          def replace(file, before, after):
+              text = file.read_text()
+              if text.count(before) != 1:
+                  raise SystemExit(f"Unexpected packaging layout: {file}")
+              file.write_text(text.replace(before, after))
+          if not phone:
+              # Never use the runner's default debug signature as a release signature.
+              replace(root/"build.gradle.kts", 'signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")', 'signingConfig = null')
+          if mode == "preview":
+              replace(root/"build.gradle.kts", f'applicationId = "{package}"', f'applicationId = "{package}.preview"')
+              if phone:
+                  replace(root/"src/main/res/values/fold_app_name.xml", ">NUVIO MAX<", ">NUVIO MAX Preview<")
+                  updates = Path("phone/composeApp/src/androidFull/kotlin/com/nuvio/app/features/updater")
+                  replace(updates/"AppUpdaterPlatform.android.kt", "actual val isSupported: Boolean = true", "actual val isSupported: Boolean = false")
+                  replace(updates/"AndroidAppUpdaterPlatform.kt", "if (!isDebugBuild()) FoldAutoUpdate.start(context.applicationContext)", "// Standalone previews are updated manually.")
+              else:
+                  replace(root/"src/main/AndroidManifest.xml", 'android:label="NUVIO MAX"', 'android:label="NUVIO MAX Preview"')
+                  replace(Path("rust/crates/max/src/updates.rs"), '        "android-tv"\n', '        "android-tv-preview"\n')
+          with open(os.environ["GITHUB_ENV"], "a") as out:
+              print("APP_ID=" + package + (".preview" if mode == "preview" else ""), file=out)
+          PY
+      - name: Android SDK
+        run: |
+          packages=("build-tools;36.0.0")
+          if [ "$KIND" = phone ]; then packages+=("platforms;android-37.1"); else packages+=("platforms;android-36"); fi
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "${packages[@]}"
+      - if: matrix.kind == 'phone'
+        uses: gradle/actions/setup-gradle@v5
+      - name: Build ARM64 phone package
+        if: matrix.kind == 'phone'
+        working-directory: phone
+        run: |
+          set -euo pipefail
+          curl --retry 4 -fsSL "https://raw.githubusercontent.com/FateChopper/NuvioFold/1c7cce79134ea74b9b8672f3b33f3d0a5453f21c/android/nuvio-public.properties" -o local.properties
+          echo '43e2e15224bd22ecf8286e27c9115f03c443504f2f9354ec4b0c6548c71ff820  local.properties' | sha256sum -c -
+          printf '\nsdk.dir=%s\n' "$ANDROID_HOME" >> local.properties
+          bash gradlew --no-daemon --no-configuration-cache --max-workers=2 \
+            -Dorg.gradle.jvmargs="-Xmx9g -XX:MaxMetaspaceSize=1536m -Dfile.encoding=UTF-8" \
+            -Pkotlin.compiler.execution.strategy=in-process -Pnuvio.android.distribution=full :androidApp:assembleFullRelease
+      - if: matrix.kind == 'tv'
+        run: rustup toolchain install stable --profile minimal --target aarch64-linux-android,armv7-linux-androideabi && rustup default stable
+      - if: matrix.kind == 'tv'
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: rust
+          key: android-tv
+      - if: matrix.kind == 'tv'
+        uses: gradle/actions/setup-gradle@v5
+        with:
+          gradle-version: '8.14.3'
+      - name: Build ARM64 and ARMv7 TV package
+        if: matrix.kind == 'tv'
+        working-directory: rust/crates/max
+        run: ANDROID_NDK_HOME="$ANDROID_NDK_LATEST_HOME" pack/android.sh arm64-v8a armeabi-v7a
+      - name: Align and verify unsigned package identity and architectures
+        shell: bash
+        run: |
+          set -euo pipefail
+          sdk="$ANDROID_HOME/build-tools/36.0.0"
+          shopt -s nullglob
+          if [[ "$KIND" == phone ]]; then
+            files=(phone/androidApp/build/outputs/apk/full/release/*arm64-v8a*unsigned.apk)
+          else
+            files=(rust/crates/max/android/app/build/outputs/apk/release/*unsigned.apk)
+          fi
+          [[ "${#files[@]}" == 1 ]]
+          apk="$KIND-unsigned.apk"
+          "$sdk/zipalign" -P 16 -f 4 "${files[0]}" "$apk"
+          "$sdk/zipalign" -c -P 16 4 "$apk"
+          if "$sdk/apksigner" verify "$apk" >/dev/null 2>&1; then echo "Unexpected signer"; exit 1; fi
+          "$sdk/aapt" dump badging "$apk" > "$RUNNER_TEMP/package-info"
+          grep -F "package: name='$APP_ID'" "$RUNNER_TEMP/package-info"
+          grep "^native-code:.*'arm64-v8a'" "$RUNNER_TEMP/package-info"
+          if [[ "$KIND" == tv ]]; then grep "^native-code:.*'armeabi-v7a'" "$RUNNER_TEMP/package-info"; fi
+          if [[ "$ANDROID_MODE" == preview ]]; then
+            grep -F "application-label:'NUVIO MAX Preview'" "$RUNNER_TEMP/package-info"
+            "$sdk/aapt" dump xmltree "$apk" AndroidManifest.xml > "$RUNNER_TEMP/manifest"
+            if grep -F "android:authorities" "$RUNNER_TEMP/manifest" | grep -F "$BASE_ID." | grep -vF "$APP_ID."; then
+              echo "Provider conflict with installed app"; exit 1
+            fi
+          fi
+          test -z "$(grep '^application-debuggable' "$RUNNER_TEMP/package-info")"
+          wc -c "$apk"
+          sha256sum "$apk"
+      - uses: actions/upload-artifact@v6
+        with:
+          name: unsigned-${{ matrix.kind }}
+          path: ${{ matrix.kind }}-unsigned.apk
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 5
+
+  package-linux:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 100
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: rust/crates/max
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          sparse-checkout: rust
+      - uses: actions/setup-go@v6
+        with:
+          go-version: '1.27'
+          cache: false
+      - run: rustup toolchain install stable --profile minimal && rustup default stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: rust
+          shared-key: nuvio-linux-release
+      - name: Install build and playback dependencies
+        run: |
+          set -euo pipefail
+          opts=(-o Acquire::Retries=5 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30)
+          sudo apt-get "${opts[@]}" update
+          read -ra deps <<< "$(sed -n '/^# Needs/,/^set/s/^#//p' pack/engine.sh | sed 's/.*24.04://' | tr '\n' ' ')"
+          sudo apt-get "${opts[@]}" install -y --no-install-recommends libmpv2 libfontconfig-dev libasound2-dev libxkbcommon-x11-0 libx11-xcb1 libxcursor1 libxi6 libwayland-client0 "${deps[@]}"
+      - run: cargo test --locked --release --lib
+      - uses: actions/cache@v5
+        id: engine
+        with:
+          path: rust/crates/max/engine
+          key: linux-24.04-mpv-${{ hashFiles('rust/crates/max/pack/engine.sh') }}
+      - if: steps.engine.outputs.cache-hit != 'true'
+        run: pack/engine.sh engine
+      - name: Package and inspect the x86-64 AppImage
+        run: |
+          set -euo pipefail
+          ENGINE="$PWD/engine/libmpv.so.2" pack/linux.sh dist
+          app="$PWD/dist/NUVIO-MAX-x86_64.AppImage"
+          test -s "$app"
+          sha256sum "$app"
+          cd "$RUNNER_TEMP"
+          "$app" --appimage-extract >/dev/null
+          test -x squashfs-root/AppRun
+          test -x squashfs-root/usr/bin/nuvio-max
+          test -x squashfs-root/usr/bin/nuvio-usenet
+          test -s squashfs-root/usr/lib/libmpv.so.2
+      - uses: actions/upload-artifact@v6
+        with:
+          name: desktop-linux
+          path: rust/crates/max/dist/NUVIO-MAX-x86_64.AppImage
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 5
+
+  package-windows:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: rust/crates/max
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            rust
+            downloads/tv-pc-1.0.0-beta.26
+      - uses: actions/setup-go@v6
+        with:
+          go-version: '1.27'
+          cache: false
+      # Keep the MinGW toolchain that passes the project's executable layout check.
+      - run: rustup toolchain install 1.97.0 --profile minimal --target x86_64-pc-windows-gnu && rustup default 1.97.0
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: rust
+          shared-key: nuvio-windows-gnu-release
+      - name: Install cross-compiler and installer tools
+        run: |
+          sudo apt-get -o Acquire::Retries=5 update
+          sudo apt-get -o Acquire::Retries=5 install -y --no-install-recommends mingw-w64 nsis p7zip-full zip unzip libclang-dev
+      - name: Build and verify Windows x64 setup and portable packages
+        run: |
+          set -euo pipefail
+          # Reuse only the external DLL if present. pack/windows.sh verifies its pinned hash.
+          previous="$GITHUB_WORKSPACE/downloads/tv-pc-1.0.0-beta.26/NUVIO-MAX-windows-portable.zip"
+          if [[ -s "$previous" ]] && grep -q '^mpv_sum=cd99c0f06abd0090a4d216f24755aefa2d7cc594b623959dce961dc52333cd46$' pack/windows.sh; then
+            export MPV_DLL="$RUNNER_TEMP/libmpv-2.dll"
+            unzip -p "$previous" 'NUVIO MAX/libmpv-2.dll' > "$MPV_DLL"
+          fi
+          pack/windows.sh dist
+          archive=dist/NUVIO-MAX-windows-portable.zip
+          unzip -tq "$archive"
+          unzip -Z1 "$archive" > "$RUNNER_TEMP/windows-entries.txt"
+          for member in 'NUVIO MAX.exe' nuvio-usenet.exe WebView2Loader.dll libmpv-2.dll; do
+            grep -Fx "NUVIO MAX/$member" "$RUNNER_TEMP/windows-entries.txt"
+          done
+          test -s dist/NUVIO-MAX-windows-setup.exe
+          sha256sum dist/NUVIO-MAX-windows-*
+      - uses: actions/upload-artifact@v6
+        with:
+          name: desktop-windows
+          path: rust/crates/max/dist/NUVIO-MAX-windows-*
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 5
+
+  macos-program:
+    strategy:
+      fail-fast: false
+      matrix:
+        kind: [aarch64, x86_64]
+    runs-on: macos-15-intel
+    timeout-minutes: 180
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: rust/crates/max
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          sparse-checkout: rust
+      - run: rustup toolchain install stable --profile minimal && rustup default stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: rust
+          shared-key: nuvio-mac-release-${{ matrix.kind }}
+      - run: pack/macos-program.sh "${{ matrix.kind }}" "program/${{ matrix.kind }}"
+      - uses: actions/upload-artifact@v6
+        with:
+          name: mac-bin-${{ matrix.kind }}
+          path: rust/crates/max/program
+          retention-days: 5
+          if-no-files-found: error
+
+  package-macos:
+    needs: macos-program
+    runs-on: macos-15-intel
+    timeout-minutes: 110
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: rust/crates/max
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            rust
+            downloads/tv-pc-1.0.0-beta.26
+      - uses: actions/setup-go@v6
+        with:
+          go-version: '1.27'
+          cache: false
+      - uses: actions/download-artifact@v7
+        with:
+          pattern: mac-bin-*
+          merge-multiple: true
+          path: rust/crates/max/programs
+      - name: Prepare the universal video engine
+        run: |
+          set -euo pipefail
+          previous="$GITHUB_WORKSPACE/downloads/tv-pc-1.0.0-beta.26/NUVIO-MAX-macos.dmg"
+          # The published engine uses the identical build recipe. Never reuse an application binary.
+          if [[ -s "$previous" ]] && echo '9340de7b9796406e2e69aaa288581e56cfce4841c205d8a3958b037ead29fb25  pack/engine-mac.sh' | shasum -a 256 -c -; then
+            echo "45b44e99720966314fd527369da374961533ce83de009070a8ba28ba84859ac0  $previous" | shasum -a 256 -c -
+            mount="$RUNNER_TEMP/nuvio-previous"
+            mkdir -p engine "$mount"
+            hdiutil attach -quiet -readonly -nobrowse -mountpoint "$mount" "$previous"
+            trap 'hdiutil detach -quiet "$mount" || true' EXIT
+            cp "$mount/NUVIO MAX.app/Contents/Frameworks/libmpv.dylib" engine/libmpv.dylib
+          else
+            brew install -q ninja nasm pkgconf
+            pack/engine-mac.sh engine
+          fi
+          lipo engine/libmpv.dylib -verify_arch arm64 x86_64
+      - name: Build and verify the universal macOS disk image
+        run: |
+          set -euo pipefail
+          ENGINE="$PWD/engine/libmpv.dylib" PROGRAMS="$PWD/programs" pack/macos.sh dist
+          image=dist/NUVIO-MAX-macos.dmg
+          hdiutil verify "$image"
+          mount="$RUNNER_TEMP/nuvio-release"
+          mkdir -p "$mount"
+          hdiutil attach -quiet -readonly -nobrowse -mountpoint "$mount" "$image"
+          trap 'hdiutil detach -quiet "$mount" || true' EXIT
+          app="$mount/NUVIO MAX.app"
+          codesign --verify --deep --strict "$app"
+          lipo "$app/Contents/MacOS/nuvio-max" -verify_arch arm64 x86_64
+          lipo "$app/Contents/MacOS/nuvio-usenet" -verify_arch arm64 x86_64
+          shasum -a 256 "$image"
+      - uses: actions/upload-artifact@v6
+        with:
+          name: desktop-macos
+          path: rust/crates/max/dist/NUVIO-MAX-macos.dmg
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 5

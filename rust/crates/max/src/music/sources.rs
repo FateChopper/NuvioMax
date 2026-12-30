@@ -12,7 +12,7 @@ use futures_util::stream::FuturesUnordered;
 use tokio::time::{Instant, timeout, timeout_at};
 
 use super::addons::{compatible_duration, same_label};
-use super::find::{Finder, in_time, words};
+use super::find::{Finder, in_time};
 use super::play::safe;
 use super::song::{Kind, Song, Sound};
 
@@ -24,7 +24,7 @@ pub(super) fn recording(song: &Song, other: &Song) -> bool {
     if !same_label(&song.title, &other.title) || !compatible_duration(song.seconds, other.seconds) {
         return false;
     }
-    if song.artist.trim().is_empty() || words(&song.artist) != words(&other.artist) {
+    if !same_label(&song.artist, &other.artist) {
         return false;
     }
     song.isrc.is_empty() || other.isrc.is_empty() || song.isrc == other.isrc
@@ -260,6 +260,18 @@ mod tests {
         assert_eq!(played, vec![primary, best.clone()]);
         assert_eq!(finder.playback_copies(&wanted, None, true, Some(choices)).await, vec![best]);
         assert!(!finder.held.initialized());
+    }
+
+    #[test]
+    fn featured_artists_and_remaster_years_are_part_of_the_recording() {
+        let original = song("a", "Violet (2019 Remaster)");
+        let mut copy = song("b", "VIOLET - 2019 REMASTER");
+        assert!(recording(&original, &copy));
+        copy.artist = "Violet Bay feat. Aster".into();
+        assert!(!recording(&original, &copy));
+        copy.artist.clone_from(&original.artist);
+        copy.title = "Violet (2022 Remaster)".into();
+        assert!(!recording(&original, &copy));
     }
 
     #[test]
