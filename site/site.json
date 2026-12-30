@@ -386,6 +386,10 @@
   "news": [
     {
       "date": "2026-12-30",
+      "text": "Phones: on an open foldable with Android’s three buttons, “Play” and the buttons beside it stand clear of them."
+    },
+    {
+      "date": "2026-12-30",
       "text": "Phones: long menu names are no longer cut, nothing in the menu lies on the crease of an open foldable, and library, search and collections are tidied up."
     },
     {
@@ -473,14 +477,14 @@
   "builds": [
     {
       "id": "phone",
-      "name": "NUVIO MAX 1.0.0-beta.26 for mobile",
+      "name": "NUVIO MAX 1.0.0-beta.27 for mobile",
       "date": "2026-12-30",
       "files": [
         {
           "device": "mobile",
           "label": "Download",
-          "file": "downloads/phone-1.0.0-beta.26/NuvioMax-1.0.0-beta.26-arm64-v8a.apk",
-          "size": 102327040,
+          "file": "downloads/phone-1.0.0-beta.27/NuvioMax-1.0.0-beta.27-arm64-v8a.apk",
+          "size": 102331136,
           "note": "Coming from beta 13 or older? Live TV playlists now belong to all profiles of your account, those with a PIN too. Keep a note of your playlist’s address or login before you update."
         }
       ],
@@ -492,10 +496,9 @@
         "\"Report a problem\" opens a public page on GitHub. Everybody can read what you send there, and you need a GitHub account.",
         "What was not tried on real devices in beta.14 still isn't: upscaling and smooth motion on a phone's graphics chip, HDR screens, casting to a TV, tent mode, and real cloud and live TV accounts.",
         "Seen twice, on a virtual foldable with Android 12: after a film in the small window was dragged away and the app was ended, it opened as a very small page. Started once more, it was full size again. If you see it, please report it.",
-        "On an open foldable with Android's three buttons at the bottom, the lower edge of some buttons can reach under them, on a title page and in Home's banner. This is older than this version, and the mend comes with the next one.",
         "The larger model for Greek subtitles by AI, new in beta.18, was not seen to load in our tests of that version on virtual phones. Until it is there, the smaller model translates as before."
       ],
-      "source": "downloads/phone-1.0.0-beta.26/NuvioMax-1.0.0-beta.26-source.zip"
+      "source": "downloads/phone-1.0.0-beta.27/NuvioMax-1.0.0-beta.27-source.zip"
     },
     {
       "id": "tv-pc",
