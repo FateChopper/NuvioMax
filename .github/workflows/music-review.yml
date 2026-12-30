@@ -1,0 +1,65 @@
+name: Music and navigation checks
+on:
+  push:
+    branches: [review/music-sources]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: music-review-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  phone:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    defaults:
+      run:
+        working-directory: phone
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+          sparse-checkout: |
+            phone
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: android-actions/setup-android@v3
+      - run: sdkmanager 'platforms;android-37.1' 'build-tools;36.0.0'
+      - uses: gradle/actions/setup-gradle@v5
+      - name: Music, Library, navigation and themes
+        run: |
+          bash gradlew --no-daemon --no-configuration-cache --max-workers=3 \
+          -Dorg.gradle.jvmargs="-Xmx8g -XX:MaxMetaspaceSize=1536m -Dfile.encoding=UTF-8" \
+          -Pkotlin.compiler.execution.strategy=in-process -Pnuvio.android.distribution=full \
+          :composeApp:testAndroidHostTest --tests 'com.nuvio.app.features.media.*' \
+          --tests '*LibraryDisplaySettingsTest' --tests '*LibraryServerContentTest' \
+          --tests '*SkinPreviewTest' --tests '*FoldBarButtonsTest' --tests '*FoldMediaMatrixTest'
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: android-test-results
+          path: phone/composeApp/build/test-results/
+          if-no-files-found: ignore
+  desktop-and-tv:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            rust
+      - uses: actions/setup-go@v6
+        with:
+          go-version: '1.27'
+          cache: false
+      - run: rustup toolchain install stable --profile minimal && rustup default stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: rust
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libmpv2 libfontconfig-dev libasound2-dev libxkbcommon-x11-0 libx11-xcb1 libxcursor1 libxi6 libwayland-client0
+      - run: cargo test --locked --release --lib -p nuvio-max
+        working-directory: rust
