@@ -94,6 +94,8 @@ internal fun NextEpisodeCard(
     glass: FoldPlayerGlass = foldGlassOverVideo(),
     /** Whether "Are you still watching?" does without the picture, to stay as low as a [compact] card. */
     lowQuestion: Boolean = false,
+    /** Closer together, where the answers would leave the question too little room. */
+    tight: Boolean = false,
 ) {
     val backSwipe = rememberBackSwipe(enabled = visible, onBack = onDismiss)
     // Once answered, its episode, its question and its seconds are gone; the card keeps them until it has left.
@@ -124,7 +126,7 @@ internal fun NextEpisodeCard(
         // The question needs more room than the episode, and the card grows into it.
         val width by animateDpAsState(if (small) 250.dp else if (says.stillWatching != null) 460.dp else 380.dp, FoldMotion.settle(), label = "cardWidth")
         val edge by animateDpAsState(if (low) 4.dp else 10.dp, FoldMotion.settle(), label = "cardEdge")
-        val start by animateDpAsState(if (low) 16.dp else 10.dp, FoldMotion.settle(), label = "cardStart")
+        val start by animateDpAsState(if (low && !tight) 16.dp else 10.dp, FoldMotion.settle(), label = "cardStart")
         Row(
             modifier = Modifier
                 .graphicsLayer {
@@ -241,12 +243,14 @@ internal fun NextEpisodeCard(
             CardAction(
                 text = stringResource(if (isPlayable) Res.string.detail_btn_play else Res.string.player_next_episode_unaired),
                 filled = isPlayable,
+                tight = tight,
                 modifier = Modifier.promptPart(arrival, 2),
             )
             ComesAndGoes(Unit.takeIf { says.stillWatching != null }) {
                 CardAction(
                     text = stringResource(Res.string.player_still_watching_exit),
                     filled = false,
+                    tight = tight,
                     // On its way out it no longer answers, as the card's question is over.
                     modifier = Modifier.promptPart(arrival, 3).clip(CircleShape)
                         .clickable(visible && says.stillWatching != null, role = Role.Button, onClick = onDismiss),
@@ -270,13 +274,13 @@ private enum class StatusLine { StillWatching, Searching, Countdown, NotAired }
 
 /** White for what the card does when tapped anywhere, bare for the rest. */
 @Composable
-private fun CardAction(text: String, filled: Boolean, modifier: Modifier = Modifier) = Box(
+private fun CardAction(text: String, filled: Boolean, tight: Boolean, modifier: Modifier = Modifier) = Box(
     modifier
-        .padding(start = 8.dp)
+        .padding(start = if (tight) 4.dp else 8.dp)
         .then(if (filled) Modifier.clip(CircleShape).background(FoldActionFill) else Modifier)
         .heightIn(min = 48.dp)
         .widthIn(min = 48.dp)
-        .padding(horizontal = if (filled) 18.dp else 10.dp),
+        .padding(horizontal = if (filled) (if (tight) 11.dp else 18.dp) else if (tight) 6.dp else 10.dp),
     contentAlignment = Alignment.Center,
 ) {
     Text(text, color = if (filled) FoldActionInk else Color.White, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)

@@ -198,7 +198,7 @@ internal fun FoldTabletopControls(
             Row(Modifier.fillMaxWidth().graphicsLayer { alpha = rowThere.value }, Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
                 FoldPlayerButton(
                     rememberVectorPainter(Icons.AutoMirrored.Rounded.KeyboardArrowLeft), stringResource(Res.string.compose_player_close),
-                    glass, button, onBack,
+                    glass, button, { if (promptRoom != PromptRoom.Row) onBack() },
                 )
                 Crossfade(previewScrub && clock.durationMs > 0L, Modifier.weight(1f), FoldMotion.fade(), label = "scrubPreview") { scrubs ->
                     if (scrubs) {
@@ -209,7 +209,7 @@ internal fun FoldTabletopControls(
                 }
                 FoldPlayerButton(
                     rememberVectorPainter(Icons.Rounded.Lock), stringResource(Res.string.compose_player_lock_controls),
-                    glass, button, onLockToggle, feel = Feel.On,
+                    glass, button, { if (promptRoom != PromptRoom.Row) onLockToggle() }, feel = Feel.On,
                 )
             }
 

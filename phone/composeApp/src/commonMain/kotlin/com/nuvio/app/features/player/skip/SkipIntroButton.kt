@@ -41,6 +41,7 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import com.nuvio.app.foldable.motion.pressScale
 import com.nuvio.app.foldable.motion.swipeAway
 import com.nuvio.app.foldable.player.PromptElapsed
@@ -76,6 +77,8 @@ internal fun SkipIntroButton(
     modifier: Modifier = Modifier,
     skipsToPostCredits: Boolean = false,
     glass: FoldPlayerGlass = foldGlassOverVideo(),
+    /** Whether a long label goes on in a second line, where the place is narrow. */
+    wraps: Boolean = false,
     onShown: (Boolean) -> Unit = {},
 ) {
     var lastType by remember { mutableStateOf(interval?.type) }
@@ -167,7 +170,7 @@ internal fun SkipIntroButton(
                     onSkip()
                 }
                 .height(52.dp)
-                .padding(start = 18.dp, end = 24.dp),
+                .padding(start = if (wraps) 14.dp else 18.dp, end = if (wraps) 16.dp else 24.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Icon(Icons.Rounded.SkipNext, null, Modifier.graphicsLayer { translationX = nudge.value.dp.toPx() }.size(24.dp), Color.White)
@@ -177,7 +180,9 @@ internal fun SkipIntroButton(
                     color = Color.White,
                     fontSize = 16.sp,
                     fontWeight = FontWeight.SemiBold,
-                    maxLines = 1,
+                    lineHeight = 19.sp,
+                    maxLines = if (wraps) 2 else 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
             }
         }

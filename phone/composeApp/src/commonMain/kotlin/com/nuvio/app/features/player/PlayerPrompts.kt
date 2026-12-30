@@ -86,7 +86,9 @@ internal fun PlayerPrompts(
     // The question has two answers beside it, which a narrow title's place does not hold.
     val wholeRow = nextEpisodeVisible && stillWatchingCountdown != null && besideTitle < QuestionWidth
     val rowWidth = if (wholeRow) maxWidth - TabletopRow.Edge * 2 else besideTitle
-    val skipAway = tabletop && nextEpisodeVisible && rowWidth < BothWidth
+    // The question stands alone: with Skip beside it, it would reach over back and the lock.
+    val skipAway = tabletop && nextEpisodeVisible && (stillWatchingCountdown != null || rowWidth < BothWidth)
+    val skipWidth = if (nextEpisodeVisible) rowWidth - CardWidth - PromptGap else rowWidth
     var cardSize by remember { mutableStateOf(IntSize.Zero) }
     var skipSize by remember { mutableStateOf(IntSize.Zero) }
     var skipShown by remember { mutableStateOf(false) }
@@ -120,9 +122,10 @@ internal fun PlayerPrompts(
         onSkip = { activeSkipInterval?.let(onSkipInterval) },
         onDismiss = onDismissSkipInterval,
         glass = glass,
+        wraps = tabletop,
         onShown = { skipShown = it },
         modifier = if (tabletop) {
-            Modifier.inTabletopRow(this, row, rowWidth) { -(cardSize.width + PromptGap.toPx()) / 2 * cardThere.value }
+            Modifier.inTabletopRow(this, row, skipWidth.coerceAtLeast(0.dp)) { -(cardSize.width + PromptGap.toPx()) / 2 * cardThere.value }
         } else {
             Modifier
                 .align(if (hand == FoldDockSide.Right) Alignment.BottomEnd else Alignment.BottomStart)
@@ -142,6 +145,7 @@ internal fun PlayerPrompts(
             blurred = blurUnwatchedEpisodes && nextEpisodeInfo?.isWatched == false,
             compact = short || tabletop,
             lowQuestion = tabletop,
+            tight = tabletop && wholeRow,
             glass = glass,
             onPlayNext = if (stillWatchingCountdown != null) onContinueStillWatching else onPlayNextEpisode,
             onDismiss = if (stillWatchingCountdown != null) onExitStillWatching else onDismissNextEpisode,
@@ -159,3 +163,6 @@ internal fun PlayerPrompts(
 private val PromptGap = 12.dp
 private val QuestionWidth = 400.dp
 private val BothWidth = 480.dp
+
+/** As wide as the next episode's card gets when it is compact. */
+private val CardWidth = 250.dp

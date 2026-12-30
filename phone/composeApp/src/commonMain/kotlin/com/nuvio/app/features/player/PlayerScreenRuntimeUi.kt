@@ -367,7 +367,8 @@ internal fun PlayerScreenRuntime.RenderPlayerRuntimeUi(
             }),
         )
         Box(modifier = tabletopSplit.videoModifier) {
-            if (promptsBelow != null && !isSeries) {
+            // Above a tabletop hinge it stays in this one place, whatever opens below, and so remembers that it was closed.
+            if (fold != null && !isSeries) {
                 FilmSuggestionCard(controlsVisible, Modifier.align(Alignment.BottomEnd).padding(horizontal = sliderEdgePadding, vertical = 16.dp))
             }
             RenderPlaybackOverlays(
@@ -727,7 +728,7 @@ private fun PlayerScreenRuntime.RenderPrompts(hand: FoldDockSide, folded: Boolea
         stillWatchingCountdown = stillWatchingCountdown,
         onContinueStillWatching = { if (!partyBlocksControl()) onStillWatchingContinue() },
         onExitStillWatching = { exitFromStillWatching() },
-        filmSuggestions = { place -> if (!tabletop) FilmSuggestionCard(controlsVisible, place) },
+        filmSuggestions = { place -> if (!folded) FilmSuggestionCard(controlsVisible, place) },
     )
 
 private fun PlayerScreenRuntime.closeChannelsPanel() {
