@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="get_key">کلید حاصل کریں</string>
+    <string name="get_key_trakt_secret">Client Secret (صرف پرانی ایپس کے لیے)</string>
+</resources>

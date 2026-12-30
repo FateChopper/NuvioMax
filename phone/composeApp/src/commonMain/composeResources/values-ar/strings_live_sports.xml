@@ -1,0 +1,21 @@
+<resources>
+    <string name="live_sport_american_football">كرة القدم الأمريكية</string>
+    <string name="live_sport_football">كرة القدم</string>
+    <string name="live_sport_basketball">كرة السلة</string>
+    <string name="live_sport_tennis">التنس</string>
+    <string name="live_sport_motorsport">رياضة المحركات</string>
+    <string name="live_sport_baseball">البيسبول</string>
+    <string name="live_sport_ice_hockey">هوكي الجليد</string>
+    <string name="live_sport_cricket">الكريكيت</string>
+    <string name="live_sport_rugby">الرغبي</string>
+    <string name="live_sport_golf">الغولف</string>
+    <string name="live_sport_fighting">الملاكمة والفنون القتالية</string>
+    <string name="live_sport_cycling">ركوب الدراجات</string>
+    <string name="live_sport_athletics">ألعاب القوى</string>
+    <string name="live_sport_handball">كرة اليد</string>
+    <string name="live_sport_volleyball">الكرة الطائرة</string>
+    <string name="live_sport_winter">الرياضات الشتوية</string>
+    <string name="live_sport_horse_racing">سباق الخيل</string>
+    <string name="live_sport_darts">السهام والسنوكر</string>
+    <string name="live_sport_other">رياضات أخرى</string>
+</resources>

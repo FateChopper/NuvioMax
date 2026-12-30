@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="report_problem_title">Report a problem</string>
+    <string name="report_problem_description">Opens a form on GitHub that you fill in.</string>
+    <string name="report_problem_notice">Everybody can read the report, and you need a GitHub account. You can change everything before you send it.</string>
+    <string name="report_problem_add_crash">Add the crash report</string>
+    <string name="report_problem_open">Open the form</string>
+</resources>

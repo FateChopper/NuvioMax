@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="browse_as_theme">Wie das Design</string>
+    <string name="browse_grid">Raster</string>
+    <string name="browse_shelves">Regale</string>
+    <string name="browse_more">Mehr</string>
+</resources>

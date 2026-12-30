@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_resume_name">متابعة المشاهدة</string>
+    <string name="widget_resume_description">حلقاتك وأفلامك التالية بلمسة واحدة</string>
+    <string name="widget_resume_empty">ما تبدأ بمشاهدته يظهر هنا</string>
+</resources>
