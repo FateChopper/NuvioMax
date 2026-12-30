@@ -1,0 +1,140 @@
+name: Android TV preview
+on:
+  push:
+    branches: [review/music-sources]
+    paths:
+      - .github/workflows/music-tv.yml
+      - rust/crates/max/Cargo.toml
+      - rust/crates/max/android/**
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  tv-native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 65
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { abi: arm64-v8a, target: aarch64-linux-android }
+          - { abi: armeabi-v7a, target: armv7-linux-androideabi }
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          sparse-checkout: rust
+      - run: rustup toolchain install stable --profile minimal --target ${{ matrix.target }} && rustup default stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: rust
+          key: android-tv-${{ matrix.abi }}
+      - name: Compile the TV engine and prepare shared assets
+        working-directory: rust/crates/max
+        run: |
+          set -euo pipefail
+          grep -Fx '        "android-tv"' src/updates.rs
+          sed -i 's/^        "android-tv"$/        "android-tv-preview"/' src/updates.rs
+          ANDROID_NDK_HOME="$ANDROID_NDK_LATEST_HOME" RUST_ONLY=1 pack/android.sh "${{ matrix.abi }}"
+          cd android/app/src/main
+          assets=()
+          if [[ "${{ matrix.abi }}" == arm64-v8a ]]; then assets+=(assets); fi
+          tar -cf "$GITHUB_WORKSPACE/${{ matrix.abi }}.tar" "jniLibs/${{ matrix.abi }}" "${assets[@]}"
+      - uses: actions/upload-artifact@v6
+        with:
+          name: tv-native-${{ matrix.abi }}
+          path: ${{ matrix.abi }}.tar
+          if-no-files-found: error
+          retention-days: 3
+  tv-package:
+    needs: tv-native
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      KIND: tv
+      BASE_ID: com.nuviomax.tv
+      APP_ID: com.nuviomax.tv.preview
+      ANDROID_MODE: preview
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          sparse-checkout: rust
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v5
+        with:
+          gradle-version: '8.14.3'
+      - uses: actions/download-artifact@v7
+        with:
+          pattern: tv-native-*
+          merge-multiple: true
+          path: native
+      - name: Configure a side-by-side TV preview
+        working-directory: rust/crates/max
+        run: |
+          set -euo pipefail
+          for abi in arm64-v8a armeabi-v7a; do
+            tar -C android/app/src/main -xf "$GITHUB_WORKSPACE/native/$abi.tar"
+            test -s "android/app/src/main/jniLibs/$abi/libnuvio_max.so"
+          done
+          test -s android/app/src/main/assets/words.bin
+          # Google hosts a Central mirror. Keep the canonical endpoint for dependencies it hasn't synced.
+          python3 - <<'PYTHON'
+          from pathlib import Path
+          def replace(path, before, after, count=1):
+              p = Path(path)
+              t = p.read_text()
+              assert t.count(before) == count, path
+              p.write_text(t.replace(before, after))
+          replace('android/settings.gradle.kts', 'mavenCentral()', 'maven { url = uri("https://maven-central.storage-download.googleapis.com/maven2/") }; mavenCentral()', 2)
+          replace('android/app/build.gradle.kts', 'signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")', 'signingConfig = null')
+          replace('android/app/build.gradle.kts', 'applicationId = "com.nuviomax.tv"', 'applicationId = "com.nuviomax.tv.preview"')
+          replace('android/app/src/main/AndroidManifest.xml', 'android:label="NUVIO MAX"', 'android:label="NUVIO MAX Preview"')
+          PYTHON
+      - name: Assemble and shrink the Android TV package
+        working-directory: rust/crates/max/android
+        run: |
+          set -euo pipefail
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "build-tools;36.0.0" "platforms;android-36"
+          export ANDROID_NDK_HOME="$ANDROID_NDK_LATEST_HOME"
+          for wait in 0 30 90; do
+            sleep "$wait"
+            if gradle --no-daemon --max-workers=3 assembleRelease; then exit 0; fi
+          done
+          exit 1
+      - name: Align and verify unsigned package identity and architectures
+        shell: bash
+        run: |
+          set -euo pipefail
+          sdk="$ANDROID_HOME/build-tools/36.0.0"
+          shopt -s nullglob
+          files=(rust/crates/max/android/app/build/outputs/apk/release/*unsigned.apk)
+          [[ "${#files[@]}" == 1 ]]
+          apk="$KIND-unsigned.apk"
+          "$sdk/zipalign" -P 16 -f 4 "${files[0]}" "$apk"
+          "$sdk/zipalign" -c -P 16 4 "$apk"
+          if "$sdk/apksigner" verify "$apk" >/dev/null 2>&1; then echo "Unexpected signer"; exit 1; fi
+          "$sdk/aapt" dump badging "$apk" > "$RUNNER_TEMP/package-info"
+          grep -F "package: name='$APP_ID'" "$RUNNER_TEMP/package-info"
+          grep "^native-code:.*'arm64-v8a'" "$RUNNER_TEMP/package-info"
+          if [[ "$KIND" == tv ]]; then grep "^native-code:.*'armeabi-v7a'" "$RUNNER_TEMP/package-info"; fi
+          if [[ "$ANDROID_MODE" == preview ]]; then
+            grep -F "application-label:'NUVIO MAX Preview'" "$RUNNER_TEMP/package-info"
+            "$sdk/aapt" dump xmltree "$apk" AndroidManifest.xml > "$RUNNER_TEMP/manifest"
+            if grep -F "android:authorities" "$RUNNER_TEMP/manifest" | grep -F "$BASE_ID." | grep -vF "$APP_ID."; then
+              echo "Provider conflict with installed app"; exit 1
+            fi
+          fi
+          test -z "$(grep '^application-debuggable' "$RUNNER_TEMP/package-info")"
+          wc -c "$apk"
+          sha256sum "$apk"
+      - uses: actions/upload-artifact@v6
+        with:
+          name: unsigned-tv
+          path: tv-unsigned.apk
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 5

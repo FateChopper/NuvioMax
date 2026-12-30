@@ -1,9 +1,9 @@
-name: NuvioMax preview packages
+name: Phone and desktop previews
 on:
   push:
     branches: [review/music-sources]
     paths:
-      - .github/workflows/music-packages.yml
+      - rust/crates/max/Cargo.toml
       - phone/iosApp/Configuration/Version.xcconfig
   workflow_dispatch:
 permissions:
@@ -11,72 +11,43 @@ permissions:
 env:
   ANDROID_MODE: preview
 jobs:
-  android-packages:
+  phone-package:
     runs-on: ubuntu-24.04
     timeout-minutes: 100
-    permissions:
-      contents: read
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - { kind: phone, folder: phone, java: '21', id: com.nuviomax.mobile }
-          - { kind: tv, folder: rust, java: '17', id: com.nuviomax.tv }
     env:
-      KIND: ${{ matrix.kind }}
-      BASE_ID: ${{ matrix.id }}
+      KIND: phone
+      BASE_ID: com.nuviomax.mobile
+      APP_ID: com.nuviomax.mobile.preview
     steps:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
-          sparse-checkout: ${{ matrix.folder }}
+          sparse-checkout: phone
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
-          java-version: ${{ matrix.java }}
-      - name: Configure the selected channel in this temporary checkout
-        shell: bash
+          java-version: '21'
+      - name: Configure a side-by-side phone preview
         run: |
           set -euo pipefail
-          python3 - <<'PY'
-          import os
+          python3 - <<'PYTHON'
           from pathlib import Path
-          mode = os.environ["ANDROID_MODE"]
-          if mode not in {"preview", "release"}:
-              raise SystemExit("Set ANDROID_MODE to preview or release")
-          package = os.environ["BASE_ID"]
-          phone = os.environ["KIND"] == "phone"
-          root = Path("phone/androidApp" if phone else "rust/crates/max/android/app")
+          root = Path("phone/androidApp")
           def replace(file, before, after):
               text = file.read_text()
               if text.count(before) != 1:
                   raise SystemExit(f"Unexpected packaging layout: {file}")
               file.write_text(text.replace(before, after))
-          if not phone:
-              # Never use the runner's default debug signature as a release signature.
-              replace(root/"build.gradle.kts", 'signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")', 'signingConfig = null')
-          if mode == "preview":
-              replace(root/"build.gradle.kts", f'applicationId = "{package}"', f'applicationId = "{package}.preview"')
-              if phone:
-                  replace(root/"src/main/res/values/fold_app_name.xml", ">NUVIO MAX<", ">NUVIO MAX Preview<")
-                  updates = Path("phone/composeApp/src/androidFull/kotlin/com/nuvio/app/features/updater")
-                  replace(updates/"AppUpdaterPlatform.android.kt", "actual val isSupported: Boolean = true", "actual val isSupported: Boolean = false")
-                  replace(updates/"AndroidAppUpdaterPlatform.kt", "if (!isDebugBuild()) FoldAutoUpdate.start(context.applicationContext)", "// Standalone previews are updated manually.")
-              else:
-                  replace(root/"src/main/AndroidManifest.xml", 'android:label="NUVIO MAX"', 'android:label="NUVIO MAX Preview"')
-                  replace(Path("rust/crates/max/src/updates.rs"), '        "android-tv"\n', '        "android-tv-preview"\n')
-          with open(os.environ["GITHUB_ENV"], "a") as out:
-              print("APP_ID=" + package + (".preview" if mode == "preview" else ""), file=out)
-          PY
+          replace(root/"build.gradle.kts", 'applicationId = "com.nuviomax.mobile"', 'applicationId = "com.nuviomax.mobile.preview"')
+          replace(root/"src/main/res/values/fold_app_name.xml", ">NUVIO MAX<", ">NUVIO MAX Preview<")
+          updates = Path("phone/composeApp/src/androidFull/kotlin/com/nuvio/app/features/updater")
+          replace(updates/"AppUpdaterPlatform.android.kt", "actual val isSupported: Boolean = true", "actual val isSupported: Boolean = false")
+          replace(updates/"AndroidAppUpdaterPlatform.kt", "if (!isDebugBuild()) FoldAutoUpdate.start(context.applicationContext)", "// Standalone previews are updated manually.")
+          PYTHON
       - name: Android SDK
-        run: |
-          packages=("build-tools;36.0.0")
-          if [ "$KIND" = phone ]; then packages+=("platforms;android-37.1"); else packages+=("platforms;android-36"); fi
-          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "${packages[@]}"
-      - if: matrix.kind == 'phone'
-        uses: gradle/actions/setup-gradle@v5
+        run: '"$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.1" "build-tools;36.0.0"'
+      - uses: gradle/actions/setup-gradle@v5
       - name: Build ARM64 phone package
-        if: matrix.kind == 'phone'
         working-directory: phone
         run: |
           set -euo pipefail
@@ -86,32 +57,13 @@ jobs:
           bash gradlew --no-daemon --no-configuration-cache --max-workers=2 \
             -Dorg.gradle.jvmargs="-Xmx9g -XX:MaxMetaspaceSize=1536m -Dfile.encoding=UTF-8" \
             -Pkotlin.compiler.execution.strategy=in-process -Pnuvio.android.distribution=full :androidApp:assembleFullRelease
-      - if: matrix.kind == 'tv'
-        run: rustup toolchain install stable --profile minimal --target aarch64-linux-android,armv7-linux-androideabi && rustup default stable
-      - if: matrix.kind == 'tv'
-        uses: Swatinem/rust-cache@v2
-        with:
-          workspaces: rust
-          key: android-tv
-      - if: matrix.kind == 'tv'
-        uses: gradle/actions/setup-gradle@v5
-        with:
-          gradle-version: '8.14.3'
-      - name: Build ARM64 and ARMv7 TV package
-        if: matrix.kind == 'tv'
-        working-directory: rust/crates/max
-        run: ANDROID_NDK_HOME="$ANDROID_NDK_LATEST_HOME" pack/android.sh arm64-v8a armeabi-v7a
       - name: Align and verify unsigned package identity and architectures
         shell: bash
         run: |
           set -euo pipefail
           sdk="$ANDROID_HOME/build-tools/36.0.0"
           shopt -s nullglob
-          if [[ "$KIND" == phone ]]; then
-            files=(phone/androidApp/build/outputs/apk/full/release/*arm64-v8a*unsigned.apk)
-          else
-            files=(rust/crates/max/android/app/build/outputs/apk/release/*unsigned.apk)
-          fi
+          files=(phone/androidApp/build/outputs/apk/full/release/*arm64-v8a*unsigned.apk)
           [[ "${#files[@]}" == 1 ]]
           apk="$KIND-unsigned.apk"
           "$sdk/zipalign" -P 16 -f 4 "${files[0]}" "$apk"
@@ -120,7 +72,6 @@ jobs:
           "$sdk/aapt" dump badging "$apk" > "$RUNNER_TEMP/package-info"
           grep -F "package: name='$APP_ID'" "$RUNNER_TEMP/package-info"
           grep "^native-code:.*'arm64-v8a'" "$RUNNER_TEMP/package-info"
-          if [[ "$KIND" == tv ]]; then grep "^native-code:.*'armeabi-v7a'" "$RUNNER_TEMP/package-info"; fi
           if [[ "$ANDROID_MODE" == preview ]]; then
             grep -F "application-label:'NUVIO MAX Preview'" "$RUNNER_TEMP/package-info"
             "$sdk/aapt" dump xmltree "$apk" AndroidManifest.xml > "$RUNNER_TEMP/manifest"
@@ -133,8 +84,8 @@ jobs:
           sha256sum "$apk"
       - uses: actions/upload-artifact@v6
         with:
-          name: unsigned-${{ matrix.kind }}
-          path: ${{ matrix.kind }}-unsigned.apk
+          name: unsigned-phone
+          path: phone-unsigned.apk
           if-no-files-found: error
           compression-level: 0
           retention-days: 5

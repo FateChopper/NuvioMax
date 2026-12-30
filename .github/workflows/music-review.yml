@@ -2,6 +2,11 @@ name: Music and navigation checks
 on:
   push:
     branches: [review/music-sources]
+    paths:
+      - phone/**
+      - rust/**
+      - server/**
+      - LICENSE
   workflow_dispatch:
 permissions:
   contents: read
