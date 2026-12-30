@@ -483,7 +483,10 @@ private fun PlayerScreenRuntime.RenderPlayerControls(
                     if (!partyBlocksControl()) playNextEpisode()
                 }
             } else null,
-            onInteraction = { controlsActivityTick += 1 },
+            onInteraction = {
+                if (folded) controlsVisible = true // so the controls outlast the prompt that lit them
+                controlsActivityTick += 1
+            },
             showPlaybackControls = controlsVisible || folded && promptRoom != PromptRoom.None,
             onLockToggle = {
                 if (playerControlsLocked) unlockPlayerControls() else lockPlayerControls()
@@ -578,7 +581,11 @@ private fun PlayerScreenRuntime.RenderPlayerControls(
             parentalWarnings = parentalWarnings,
             showParentalGuide = showParentalGuide,
             onParentalGuideAnimationComplete = { showParentalGuide = false },
-            onScrubChange = ::scrubTo,
+            onScrubChange = {
+                // Controls that left with their prompt would never tell of the end of this drag.
+                if (folded) controlsVisible = true
+                scrubTo(it)
+            },
             onScrubFinished = ::finishScrubAt,
             horizontalSafePadding = horizontalSafePadding,
             modifier = controlLayer.arrivesWithFold(),

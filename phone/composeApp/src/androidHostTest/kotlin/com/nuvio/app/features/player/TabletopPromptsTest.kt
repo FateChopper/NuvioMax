@@ -17,6 +17,7 @@ import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.dp
@@ -79,6 +80,14 @@ class TabletopPromptsTest {
         assertEquals(before, widest())
     }
 
+    /** With subtitles over them the narrow controls have no room for Skip above the card. */
+    @Test @Config(qualifiers = "w360dp-h878dp-xhdpi")
+    fun `the next episode wins over skip in a low narrow half`() {
+        show(360, skip = true, next = true, height = 334)
+        assertEquals(1, compose.onAllNodesWithText("Next episode").fetchSemanticsNodes().size)
+        assertEquals(0, compose.onAllNodesWithText("Skip intro").fetchSemanticsNodes().size)
+    }
+
     private fun skipIsWhole(width: Int, name: String) {
         show(width, skip = true, postCredits = true)
         picture("skip-$name")
@@ -97,11 +106,11 @@ class TabletopPromptsTest {
     private var room = PromptRoom.None
     private var countdown by mutableStateOf<Int?>(null)
 
-    private fun show(width: Int, skip: Boolean = false, postCredits: Boolean = false, question: Boolean = false) {
+    private fun show(width: Int, skip: Boolean = false, postCredits: Boolean = false, question: Boolean = false, next: Boolean = false, height: Int = 440) {
         countdown = if (question) 60 else null
         compose.setContent {
             NuvioTheme {
-                Box(Modifier.size(width.dp, 440.dp).background(Color(0xFF284A66))) {
+                Box(Modifier.size(width.dp, height.dp).background(Color(0xFF284A66))) {
                     var taken by remember { mutableStateOf(PromptRoom.None) }
                     room = taken
                     PlayerPrompts(
@@ -125,7 +134,7 @@ class TabletopPromptsTest {
                             videoId = "series:1:2", season = 1, episode = 2, title = "The long way home over the hinge", thumbnail = null, overview = null,
                             released = null, hasAired = true, isWatched = false, unairedMessage = null,
                         ),
-                        showNextEpisodeCard = false,
+                        showNextEpisodeCard = next,
                         nextEpisodeAutoPlaySearching = false,
                         nextEpisodeAutoPlayCountdown = null,
                         blurUnwatchedEpisodes = false,

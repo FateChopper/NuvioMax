@@ -98,7 +98,7 @@ internal fun PlayerPrompts(
         val questionRoom = if (inRow) besideTitle else maxWidth - sliderEdgePadding * 2
         val rowWidth = if (heldRow) maxWidth - TabletopRow.Edge * 2 else besideTitle
         // The question stands alone: with Skip beside it, it would reach over back and the lock.
-        val skipAway = nextEpisodeVisible && (stillWatchingCountdown != null || inRow && rowWidth < BothWidth)
+        val skipAway = nextEpisodeVisible && (stillWatchingCountdown != null || inRow && rowWidth < BothWidth || aboveBar && maxHeight < BothHeight)
         val skipWidth = if (nextEpisodeVisible) rowWidth - CardWidth - PromptGap else besideTitle
         var cardSize by remember { mutableStateOf(IntSize.Zero) }
         var skipSize by remember { mutableStateOf(IntSize.Zero) }
@@ -176,6 +176,9 @@ internal fun PlayerPrompts(
 private val PromptGap = 12.dp
 private val QuestionWidth = 400.dp
 private val BothWidth = 480.dp
+
+/** Below this, Skip above the card would reach the title at the top of a narrow lower half. */
+private val BothHeight = 420.dp
 
 /** Below this the question has no room for the episode's picture beside its two answers. */
 private val PictureQuestionWidth = 440.dp
