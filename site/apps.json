@@ -1,28 +1,28 @@
 {
   "schema": 1,
   "version": "1.0.0",
-  "name": "1.0.0-beta.21",
-  "notes": "Homes of their own for Netflix and Disney+, with a large picture, numbered lists and a row of worlds.",
+  "name": "1.0.0-beta.24",
+  "notes": "A Home of its own for the Twitch theme: your titles in a list at the side, a large preview with two smaller ones, and rows of wide pictures.",
   "files": {
     "android-tv": {
-      "file": "downloads/tv-pc-1.0.0-beta.21/NUVIO-MAX-android-tv.apk",
-      "size": 104219744,
-      "sha256": "14ab3ce6d8ebcb601624b0037b6dc758cb814babee059ecff509590f145eabbc"
+      "file": "downloads/tv-pc-1.0.0-beta.24/NUVIO-MAX-android-tv.apk",
+      "size": 103273511,
+      "sha256": "a26a5c7f8c8114d21117e67fa2e12caf8ddaaddcba898b8960808f1f55595f86"
     },
     "windows": {
-      "file": "downloads/tv-pc-1.0.0-beta.21/NUVIO-MAX-windows-setup.exe",
-      "size": 72304053,
-      "sha256": "38722c800ba0d519f62b75de38c35754bab5e908d07c416822a301bd1d7fc70b"
+      "file": "downloads/tv-pc-1.0.0-beta.24/NUVIO-MAX-windows-setup.exe",
+      "size": 72780130,
+      "sha256": "a2465ccbbca76f87f0dd3ec28567854f88a97144b17d763d7bac7aa3d48b9c25"
     },
     "linux": {
-      "file": "downloads/tv-pc-1.0.0-beta.21/NUVIO-MAX-x86_64.AppImage",
-      "size": 69888504,
-      "sha256": "503e0cc3342c3b4d87f473ee296fbdddd0d8a95cb490ac184db2126f03539310"
+      "file": "downloads/tv-pc-1.0.0-beta.24/NUVIO-MAX-x86_64.AppImage",
+      "size": 70507000,
+      "sha256": "98c8b8b2b7993dff9fc1bbaa1e5a99a9be9d6ba1af341ccdd699434a6a67ff71"
     },
     "macos": {
-      "file": "downloads/tv-pc-1.0.0-beta.21/NUVIO-MAX-macos.dmg",
-      "size": 92116328,
-      "sha256": "b84a667f779232714b4bd6bbe6a4bd6ee5cd1fbef817679654b0a69ae22012c4"
+      "file": "downloads/tv-pc-1.0.0-beta.24/NUVIO-MAX-macos.dmg",
+      "size": 93079247,
+      "sha256": "faa3e3309917ce1e3942b71012fea971d6d7a4fe493846e5f71e7f93f7d6e2df"
     }
   }
 }
