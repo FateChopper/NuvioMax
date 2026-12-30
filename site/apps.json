@@ -1,28 +1,28 @@
 {
   "schema": 1,
   "version": "1.0.0",
-  "name": "1.0.0-beta.19",
-  "notes": "The Xbox and Max themes have Homes of their own, Greek subtitles by AI are more accurate, and pages and lists fade into one another.",
+  "name": "1.0.0-beta.21",
+  "notes": "Homes of their own for Netflix and Disney+, with a large picture, numbered lists and a row of worlds.",
   "files": {
     "android-tv": {
-      "file": "downloads/tv-pc-1.0.0-beta.19/NUVIO-MAX-android-tv.apk",
-      "size": 104674448,
-      "sha256": "36ead6d6ec6d174ea7bd479f5bd2c4e6cc9a5056e318b9f60c3e433a1897f382"
+      "file": "downloads/tv-pc-1.0.0-beta.21/NUVIO-MAX-android-tv.apk",
+      "size": 104219744,
+      "sha256": "14ab3ce6d8ebcb601624b0037b6dc758cb814babee059ecff509590f145eabbc"
     },
     "windows": {
-      "file": "downloads/tv-pc-1.0.0-beta.19/NUVIO-MAX-windows-setup.exe",
-      "size": 71842422,
-      "sha256": "2fd5ff63f139e229e6cc65302f1ca94cbbd7b2149e5bd12047e6e65e96e64a35"
+      "file": "downloads/tv-pc-1.0.0-beta.21/NUVIO-MAX-windows-setup.exe",
+      "size": 72304053,
+      "sha256": "38722c800ba0d519f62b75de38c35754bab5e908d07c416822a301bd1d7fc70b"
     },
     "linux": {
-      "file": "downloads/tv-pc-1.0.0-beta.19/NUVIO-MAX-x86_64.AppImage",
-      "size": 69396984,
-      "sha256": "38abf815b4fe16319455a7b95bde6bba60bfb79eb3de4972df5d162bd41e825f"
+      "file": "downloads/tv-pc-1.0.0-beta.21/NUVIO-MAX-x86_64.AppImage",
+      "size": 69888504,
+      "sha256": "503e0cc3342c3b4d87f473ee296fbdddd0d8a95cb490ac184db2126f03539310"
     },
     "macos": {
-      "file": "downloads/tv-pc-1.0.0-beta.19/NUVIO-MAX-macos.dmg",
-      "size": 91194280,
-      "sha256": "4818890e1722b663783b7735e19a3dc53f3f10e6dc355636f5a31f3c4cf2f393"
+      "file": "downloads/tv-pc-1.0.0-beta.21/NUVIO-MAX-macos.dmg",
+      "size": 92116328,
+      "sha256": "b84a667f779232714b4bd6bbe6a4bd6ee5cd1fbef817679654b0a69ae22012c4"
     }
   }
 }

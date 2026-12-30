@@ -3,13 +3,13 @@
   "builds": [
     {
       "app": "com.nuviomax.mobile",
-      "version": "1.0.0-beta.20",
-      "code": 322,
+      "version": "1.0.0-beta.21",
+      "code": 323,
       "abi": "arm64-v8a",
-      "file": "NuvioMax-1.0.0-beta.20-arm64-v8a.apk",
-      "size": 104237751,
-      "sha256": "f6ec532ab4480fc133c3634b0349f6d16aaefb7b475e824e3c2815067713bdf8",
-      "notes": "Downloads leave room for the phone, and a film that is gone says so."
+      "file": "NuvioMax-1.0.0-beta.21-arm64-v8a.apk",
+      "size": 104250039,
+      "sha256": "4a9d839669b31f85ec4313695386474e702d233497259d522f629bfe46a71f13",
+      "notes": "Every theme moves in its own way, grids fill an open foldable, and downloads share the free room."
     }
   ]
 }
