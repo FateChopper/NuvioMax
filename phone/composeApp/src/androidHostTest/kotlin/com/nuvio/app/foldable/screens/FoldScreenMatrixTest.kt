@@ -547,6 +547,44 @@ class FoldScreenMatrixTest(private val device: FoldDevice) {
         }
     }
 
+    /** A Flip at its usual display size is narrower than 412 dp, and gets the narrow window's controls. */
+    @Test
+    fun `a narrow tabletop's prompts lie on nothing`() {
+        assumeTrue("Shot once, on the Flip", device == FoldDevice.FlipTabletop)
+        val shots = mapOf(
+            "skip" to PromptShot(skip = true), "next" to PromptShot(nextEpisode = true), "still-watching" to PromptShot(stillWatching = true, skip = true),
+            "both" to PromptShot(skip = true, nextEpisode = true, controls = false),
+        )
+        for (width in listOf(360, 411)) for ((name, shot) in shots) {
+            onDevice(device.playerWindow.copy(widthDp = width, heightDp = 878)) {
+                show { AppEnvironment { SkinDarkPage { SeriesPlayer(fixtures.episodes(SERIES_ID), prompts = shot) } } }
+                advance(1_700)
+                capture("player-narrow-$name-$width")
+                fun place(text: String) = compose.onNodeWithText(text).fetchSemanticsNode().boundsInRoot
+                val back = compose.onNodeWithContentDescription("Close player").fetchSemanticsNode().boundsInRoot
+                val bar = compose.onNodeWithContentDescription("Pause").fetchSemanticsNode().boundsInRoot.top - 128f // the times and the bar over it
+                val prompts = listOfNotNull(
+                    SKIP_INTRO.takeIf { shot.skip && !shot.stillWatching }, NEXT_EPISODE.takeIf { shot.nextEpisode }, STILL_WATCHING.takeIf { shot.stillWatching },
+                ).map(::place)
+                for (prompt in prompts) assertTrue(prompt.top > back.bottom && prompt.bottom < bar, "$name at $width: $prompt, back $back, bar $bar")
+                if (prompts.size == 2) assertTrue(!prompts[0].overlaps(prompts[1]))
+            }
+        }
+    }
+
+    /** Beside a book's hinge the question has room for a few words only without the picture. */
+    @Test
+    fun `the question is readable beside a book's hinge`() {
+        assumeTrue("$device is not in book posture", device.posture == Posture.Book)
+        onDevice(device.playerWindow) {
+            show { AppEnvironment { SkinDarkPage { SeriesPlayer(fixtures.episodes(SERIES_ID), prompts = PromptShot(skip = true, stillWatching = true)) } } }
+            advance(1_700)
+            capture("player-question-beside-hinge")
+            val question = compose.onNodeWithText(STILL_WATCHING, useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
+            assertTrue(question.height <= 2 * 16 * 2 + 2f, "The question takes ${question.height}")
+        }
+    }
+
     /** Every control over a white frame, the brightest there is. */
     @Test
     fun playerWhiteFrame() = playerShot("player-white", whiteFrame = true, prompts = PromptShot(skip = true, nextEpisode = true))
@@ -1624,7 +1662,7 @@ private fun ShownPrompts(shot: PromptShot, art: String?, hand: FoldDockSide, tab
     onSkipInterval = {},
     onDismissSkipInterval = {},
     sliderEdgePadding = 20.dp,
-    overlayBottomPadding = if (tabletop) 0.dp else foldPlayerBarHeight(width) + 10.dp,
+    overlayBottomPadding = foldPlayerBarHeight(width) + 8.dp,
     isSeries = true,
     nextEpisodeInfo = NextEpisodeInfo(
         videoId = "fx-s1:1:9", season = 1, episode = 9, title = "Chapter 9", thumbnail = art, overview = null,

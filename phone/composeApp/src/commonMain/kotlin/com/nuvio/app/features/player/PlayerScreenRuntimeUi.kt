@@ -710,7 +710,7 @@ private fun PlayerScreenRuntime.RenderPrompts(hand: FoldDockSide, folded: Boolea
         onDismissSkipInterval = { skipIntervalDismissed = true },
         sliderEdgePadding = sliderEdgePadding,
         // Above a tabletop hinge there is no bar to keep clear of.
-        overlayBottomPadding = if (folded) 0.dp else overlayBottomPadding,
+        overlayBottomPadding = if (folded && !tabletop) 0.dp else overlayBottomPadding,
         isSeries = isSeries,
         nextEpisodeInfo = nextEpisodeInfo,
         showNextEpisodeCard = showNextEpisodeCard,

@@ -83,7 +83,8 @@ class TabletopPromptsTest {
         show(width, skip = true, postCredits = true)
         picture("skip-$name")
         val (left, right) = widest()
-        assertTrue(left >= 80f && right <= width - 80f, "It reaches from $left to $right")
+        val beside = if (width < 412) 20f else 80f // a narrow window has no buttons at its sides
+        assertTrue(left >= beside && right <= width - beside, "It reaches from $left to $right")
         assertNoneCut()
     }
 
