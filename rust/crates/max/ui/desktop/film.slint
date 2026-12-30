@@ -21,7 +21,7 @@ export global Film {
     in property <bool> frosted: true;
 
     // A TV is far away: everything is larger, and white marks where the remote is.
-    out property <length> u: Ui.tv ? 1.2 * Ui.u : Ui.u;
+    out property <length> u: Ui.tv ? 1.2 * Ui.u : Look.cinematic ? min(Ui.u, Ui.win-w / 760) : Ui.u;
     out property <bool> keys: Ui.by-keys || Ui.tv;
 
     out property <bool> large: Ui.player-controls && !Ui.mini;
@@ -121,10 +121,10 @@ export global Film {
     out property <length> tip-y: root.line-y - root.tip-h - 13 * root.u + (1 - root.tip-shown) * 6 * root.u;
 
     out property <[Pane]> panes: [
-        { x: root.edge, y: root.top-y, width: 48 * root.u, height: 48 * root.u, radius: 24 * root.u, shown: Ui.tv ? 0 : root.first },
-        { x: root.sound-x, y: root.sound-y, width: root.sound-w, height: root.tall, radius: root.tall / 2, shown: Ui.tv ? 0 : root.third },
-        { x: root.play-x, y: root.play-y, width: root.play-w, height: root.tall, radius: root.tall / 2, shown: root.second },
-        { x: root.tools-x, y: root.tools-y, width: root.tools-w, height: root.tall, radius: root.tall / 2, shown: root.third },
+        { x: root.edge, y: root.top-y, width: 48 * root.u, height: 48 * root.u, radius: 24 * root.u, shown: Ui.tv || Look.cinematic ? 0 : root.first },
+        { x: root.sound-x, y: root.sound-y, width: root.sound-w, height: root.tall, radius: root.tall / 2, shown: Ui.tv || Look.cinematic ? 0 : root.third },
+        { x: root.play-x, y: root.play-y, width: root.play-w, height: root.tall, radius: root.tall / 2, shown: Look.cinematic ? 0 : root.second },
+        { x: root.tools-x, y: root.tools-y, width: root.tools-w, height: root.tall, radius: root.tall / 2, shown: Look.cinematic ? 0 : root.third },
         {
             x: root.skip-x + root.skip-w * (1 - root.skip-size) / 2,
             y: root.skip-y + 26 * root.u * (1 - root.skip-size),
@@ -515,7 +515,7 @@ component Line inherits Rectangle {
         changed here => { if (self.here) { root.chapter = mark.title; } }
         x: mark.start * root.width + self.gap;
         width: max(1px, (mark.end - mark.start) * root.width - self.gap);
-        height: (self.here ? 9 : root.lively ? 6 : 4) * root.unit;
+        height: ((self.here ? 9 : root.lively ? 6 : 4) + (Look.cinematic ? 1 : 0)) * root.unit;
         border-radius: self.height / 2;
         background: #ffffff4d;
         animate height { duration: Ui.reduce-motion ? 0ms : 180ms; easing: cubic-bezier(0.2, 0.9, 0.25, 1); }
@@ -528,7 +528,7 @@ component Line inherits Rectangle {
         width: (area.pressed ? 20 : root.lively ? 16 : 11) * root.unit;
         height: self.width;
         border-radius: self.width / 2;
-        background: #ffffff;
+        background: Look.cinematic && !root.lively ? Look.accent : #ffffff;
         drop-shadow-blur: 8 * root.unit;
         drop-shadow-color: #00000080;
         animate width { duration: Ui.reduce-motion ? 0ms : 200ms; easing: cubic-bezier(0.2, 1.4, 0.4, 1); }
@@ -692,8 +692,20 @@ export component FilmPlayer inherits Rectangle {
     PauseScene { }
     if Ui.buffering && Ui.loading-plain: Dots { }
     // Just enough shade for white words on a white picture.
-    Rectangle { y: 0; height: 190 * Film.u; opacity: Film.first; background: @linear-gradient(180deg, #00000099 0%, #0000004d 45%, #00000000 100%); }
-    Rectangle { y: parent.height - self.height; height: 230 * Film.u; opacity: Film.first; background: @linear-gradient(0deg, #000000a6 0%, #0000006b 48%, #00000000 100%); }
+    Rectangle {
+        y: 0;
+        height: 190 * Film.u;
+        opacity: Film.first;
+        background: Look.cinematic ? @linear-gradient(180deg, #000000cb 0%, #00000060 45%, #00000000 100%)
+                                   : @linear-gradient(180deg, #00000099 0%, #0000004d 45%, #00000000 100%);
+    }
+    Rectangle {
+        y: parent.height - self.height;
+        height: 230 * Film.u;
+        opacity: Film.first;
+        background: Look.cinematic ? @linear-gradient(0deg, #000000f0 0%, #00000099 48%, #00000000 100%)
+                                   : @linear-gradient(0deg, #000000a6 0%, #0000006b 48%, #00000000 100%);
+    }
     if !Film.frosted || Ui.player-cast != "": Rectangle {
         for pane in Film.panes: Rectangle {
             x: pane.x;
@@ -729,15 +741,23 @@ export component FilmPlayer inherits Rectangle {
         }
         leave := TouchArea { mouse-cursor: pointer; changed mouse-x => { Ui.pointer-moved(); } clicked => { Ui.leave-film(); } }
     }
-    VerticalLayout {
+    if Look.cinematic && Ui.player-title != "": Rectangle {
         x: Film.edge + (Ui.tv ? 0 : 64) * Film.u;
+        y: Film.top-y + (48 * Film.u - self.height) / 2;
+        width: 4 * Film.u;
+        height: (Ui.player-subtitle != "" ? 42 : 26) * Film.u;
+        opacity: Film.first;
+        background: Look.accent;
+    }
+    VerticalLayout {
+        x: Film.edge + ((Ui.tv ? 0 : 64) + (Look.cinematic ? 16 : 0)) * Film.u;
         y: Film.top-y - 4 * Film.u;
         height: 56 * Film.u;
         width: max(0px, Ui.win-w - self.x - 230 * Film.u);
         alignment: center;
         spacing: 1 * Film.u;
         opacity: Film.first;
-        Label { text: Ui.player-title; font-size: 21 * Film.u; font-weight: 700; color: #ffffff; }
+        Label { text: Ui.player-title; font-size: (Look.cinematic ? 25 : 21) * Film.u; font-weight: 700; color: #ffffff; }
         if Ui.player-subtitle != "": Label { text: Ui.say(Ui.player-subtitle); font-size: 14.5 * Film.u; color: #ffffffd6; }
     }
     // Below the window's own buttons, where it has them.

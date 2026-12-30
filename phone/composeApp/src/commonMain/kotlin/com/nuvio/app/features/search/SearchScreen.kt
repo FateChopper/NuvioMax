@@ -21,6 +21,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.SearchOff
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -102,6 +103,7 @@ import com.nuvio.app.features.home.buildAddonCatalogRefreshSignature
 import com.nuvio.app.features.home.components.foldPosterGridColumns
 import com.nuvio.app.features.player.LoadingAnimation
 import com.nuvio.app.features.themestore.LocalSkin
+import com.nuvio.app.features.themestore.cinematic
 import com.nuvio.app.features.themestore.SkinBrowse
 import com.nuvio.app.features.watched.WatchedRepository
 import com.nuvio.app.features.watching.application.WatchingActions
@@ -618,6 +620,7 @@ private fun SearchHeader(
     focusRequester: FocusRequester,
     onFocusChanged: (Boolean) -> Unit,
 ) {
+    val cinema = LocalSkin.current.skin.cinematic
     Box(modifier = Modifier.fillMaxWidth()) {
         Box(
             modifier = Modifier
@@ -639,7 +642,8 @@ private fun SearchHeader(
                     onValueChange = onQueryChange,
                     placeholder = stringResource(Res.string.search_anything_placeholder),
                     textStyle = MaterialTheme.typography.bodyLarge.copy(textDirection = TextDirection.Content),
-                    shape = RoundedCornerShape(NuvioTokens.Radius.xl),
+                    shape = RoundedCornerShape(if (cinema) 6.dp else NuvioTokens.Radius.xl),
+                    leadingContent = if (cinema) ({ Icon(Icons.Rounded.Search, null, tint = MaterialTheme.colorScheme.onSurface) }) else null,
                     modifier = Modifier
                         .focusRequester(focusRequester)
                         .onFocusChanged { onFocusChanged(it.isFocused) },

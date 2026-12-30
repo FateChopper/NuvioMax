@@ -17,6 +17,7 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.material3.MotionScheme
 import androidx.compose.ui.unit.Dp
 import com.nuvio.app.features.themestore.SkinRepository
+import com.nuvio.app.features.themestore.compactSources
 
 /**
  * The app's motion vocabulary. Things that move use a spring, so they can be caught and turned round; things that only
@@ -94,13 +95,19 @@ internal object FoldMotion {
         override fun <T> slowEffectsSpec(): FiniteAnimationSpec<T> = fade()
     }
 
+    // Only ordinary route changes use the shorter fade. Shared artwork, video, and
+    // predictive back keep their own synchronized transitions.
+    private val quickPages get() = SkinRepository.choice.value.skin.compactSources
+
     /** A screen opens over the current one. */
     fun AnimatedContentTransitionScope<*>.push(): ContentTransform =
-        fadeIn(fade()) + scaleIn(travel(), openScale) togetherWith ExitTransition.KeepUntilTransitionsFinished
+        if (quickPages) fadeIn(tween(145)) togetherWith ExitTransition.KeepUntilTransitionsFinished
+        else fadeIn(fade()) + scaleIn(travel(), openScale) togetherWith ExitTransition.KeepUntilTransitionsFinished
 
     /** The top screen leaves the one below it. */
     fun pop(): ContentTransform =
-        EnterTransition.None togetherWith fadeOut(fade()) + scaleOut(back(), openScale)
+        if (quickPages) EnterTransition.None togetherWith fadeOut(tween(110))
+        else EnterTransition.None togetherWith fadeOut(fade()) + scaleOut(back(), openScale)
 
     /**
      * [pop] under the finger: the page shrinks as one, and only gives way to the one below when most of the swipe is done,

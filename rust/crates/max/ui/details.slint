@@ -4,11 +4,23 @@ import { Ink, Label, Pill, Glass, Tap, CardRow, Heading2, Waits, Waiting } from 
 import { Icons } from "icons.slint";
 import { HeroText } from "home.slint";
 
+// The title blends into a solid canvas for episodes, cast and recommendations.
+export component TitleShade inherits Rectangle {
+    x: 0;
+    y: 0;
+    width: 100%;
+    Rectangle { width: 86%; x: 0; background: @linear-gradient(90deg, #000000a8, #00000060 55%, #00000000); }
+    if !Ui.tv: Rectangle { y: 0; height: 110 * Ui.u; background: @linear-gradient(180deg, #0000008a, #00000000); }
+    Rectangle { y: parent.height * 0.52; height: parent.height - self.y; background: @linear-gradient(180deg, #00000000, Look.background); }
+    Rectangle { y: parent.height; height: max(0px, Ui.win-h - self.y); background: Look.background; }
+}
+
 export component Details inherits Arriving {
     private property <bool> series: Ui.seasons.length > 0 || Ui.episodes.length > 0;
     private property <length> shift: Ui.win-h - 810 * Ui.u;
     private property <bool> active: !Ui.sheet-open;
     private property <length> left: 72 * Ui.u;
+    if Look.cinematic: TitleShade { height: (Ui.hero-bottom + 116) * Ui.u + root.shift; }
     Rectangle {
         background: Look.background;
         opacity: min(0.78, page.value / 260);
@@ -20,7 +32,14 @@ export component Details inherits Arriving {
         y: root.shift - page.value * Ui.u;
         width: 100%;
         height: 1px;
-        HeroText { x: root.left; y: -root.shift; bottom: Ui.hero-bottom * Ui.u + root.shift; overview-lines: 4; }
+        HeroText {
+            x: root.left;
+            y: -root.shift;
+            width: (Look.cinematic ? 690 : 640) * Ui.u;
+            bottom: Ui.hero-bottom * Ui.u + root.shift;
+            title-size: Look.cinematic ? min(72, self.bottom / Ui.u * 0.21) : 66;
+            overview-lines: Look.cinematic && root.series ? 3 : 4;
+        }
         HorizontalLayout {
             // What doesn't fit comes in once the remote is past the middle.
             property <length> over: max(0px, self.preferred-width + root.left + 48 * Ui.u - Ui.win-w);
@@ -55,6 +74,11 @@ export component Details inherits Arriving {
                 background: self.focused ? Ink.focus : Ink.veil(Ui.season == i ? 0.22 : 0);
                 animate background { duration: Feel.glow; }
                 transform-scale: tap.squash;
+                if Look.cinematic && Ui.season == i: Rectangle {
+                    y: parent.height + 4 * Ui.u;
+                    height: 3 * Ui.u;
+                    background: Look.accent;
+                }
                 Label { text: Ui.say(name); font-weight: 600; color: parent.focused ? Ink.ink : Ink.text; animate color { duration: Feel.glow; } }
                 tap := Tap { here: parent.focused; zone: 1; at-col: i; }
             }
@@ -159,7 +183,27 @@ export component Recap inherits Rectangle {
     }
 }
 
+// The quality column stays in the same place as the focus moves between streams.
+export component StreamQuality inherits Rectangle {
+    in property <string> quality;
+    in property <bool> focused;
+    x: (Ui.compact-streams ? 10 : 14) * Ui.u;
+    width: (Ui.tv ? 74 : 64) * Ui.u;
+    height: (Ui.tv ? 36 : 30) * Ui.u;
+    border-radius: Look.panes ? self.height / 2 : min(9, Look.button-corner) * Ui.u;
+    background: !Ui.compact-streams ? transparent : root.focused ? Ink.accent : Ink.veil(0.10);
+    Label {
+        width: 100%;
+        text: root.quality;
+        horizontal-alignment: Ui.compact-streams ? center : left;
+        color: Ui.compact-streams && root.focused && !Look.cinematic ? Look.background : Ink.text;
+        font-size: (Ui.tv ? 20 : 17) * Ui.u;
+        font-weight: 700;
+    }
+}
+
 export component StreamSheet inherits Rectangle {
+    private property <float> panel-width: Ui.compact-streams ? 680 : 600;
     Rectangle {
         background: #00000057;
         opacity: Ui.sheet-open ? 1 : 0;
@@ -167,13 +211,13 @@ export component StreamSheet inherits Rectangle {
         if Ui.sheet-open: TouchArea { clicked => { Ui.back(); } }
     }
     sheet := Glass {
-        width: 600 * Ui.u;
+        width: root.panel-width * Ui.u;
         height: Ui.win-h - 48 * Ui.u;
         y: 24 * Ui.u;
         x: Ui.win-w - (slide.value * Ui.u);
-        slide := Spring { target: Ui.sheet-open ? 624 : -20; }
+        slide := Spring { target: Ui.sheet-open ? root.panel-width + 24 : -20; speed: Ui.compact-streams ? 21 : 15; }
         radius: max(20, Look.card-corner) * Ui.u;
-        depth: 0.62;
+        depth: Look.panes ? 0.80 : 0.62;
         TouchArea { scroll-event(e) => { Ui.wheel(e.delta-x / 1px, e.delta-y / 1px); accept } }
         Label {
             x: 30 * Ui.u;
@@ -191,12 +235,12 @@ export component StreamSheet inherits Rectangle {
             clip: true;
             property <float> aim;
             property <float> most: max(0, (chips.preferred-width - self.width) / Ui.u);
-            property <bool> resting: Ui.zone != 10;
+            property <bool> resting: Ui.compact-streams ? !Ui.sheet-open : Ui.zone != 10;
             function show(x: length, wide: length) {
                 self.aim = max(0, min(self.most, (x + wide / 2 - self.width / 2) / Ui.u));
             }
             changed resting => { if (self.resting) { self.aim = 0; } }
-            along := Spring { target: strip.aim; speed: 20; }
+            along := Spring { target: Ui.compact-streams ? min(strip.aim, strip.most) : strip.aim; speed: 20; }
             chips := HorizontalLayout {
                 x: -along.value * Ui.u;
                 width: self.preferred-width;
@@ -231,36 +275,32 @@ export component StreamSheet inherits Rectangle {
             wrap: word-wrap;
             color: Ink.soft;
         }
-        Rectangle {
+        viewport := Rectangle {
             y: 134 * Ui.u;
-            height: parent.height - self.y - 2 * Ui.u;
+            height: Ui.compact-streams ? Ui.tv-stream-rows * Ui.tv-stream-step * Ui.u : parent.height - self.y - 2 * Ui.u;
             clip: true;
-            list := Spring { target: Ui.stream-scroll * 90; speed: 20; }
+            list := Spring { target: Ui.stream-scroll * Ui.tv-stream-step; speed: Ui.compact-streams ? 25 : 20; }
+            // While a long jump is in motion, draw the rows passing through the viewport.
+            property <int> first: Ui.compact-streams ? floor(list.value / Ui.tv-stream-step) : Ui.stream-scroll;
             for stream[i] in Ui.streams: Rectangle {
                 property <bool> focused: Ui.sheet-open && Ui.zone == 11 && Ui.row == i;
                 x: 16 * Ui.u;
-                y: (i * 90 - list.value) * Ui.u;
+                y: (i * Ui.tv-stream-step - list.value) * Ui.u;
                 width: parent.width - 32 * Ui.u;
-                height: 84 * Ui.u;
-                if i > Ui.stream-scroll - 2 && i < Ui.stream-scroll + 12: Rectangle {
-                    border-radius: 24 * Ui.u;
-                    background: Ink.veil(parent.focused ? 0.2 : 0);
+                height: (Ui.tv-stream-step - 6) * Ui.u;
+                if i > viewport.first - 2 && i < viewport.first + (Ui.compact-streams ? Ui.tv-stream-rows + 2 : 12): Rectangle {
+                    border-radius: (Ui.compact-streams ? min(24, Look.card-corner * 0.75) : 24) * Ui.u;
+                    background: Ink.veil(parent.focused ? 0.2 : Ui.compact-streams ? 0.055 : 0);
                     border-width: max(1px, 1.5 * Ui.u);
-                    border-color: Ink.ring.with-alpha(parent.focused ? 0.7 : 0);
-                    animate background, border-color { duration: Feel.glow; }
+                    border-color: Ink.ring.with-alpha(parent.focused ? (Ui.compact-streams ? 1 : 0.7) : 0);
+                    animate background, border-color { duration: Ui.compact-streams && Ui.reduce-motion ? 0ms : Feel.glow; }
                     transform-scale: tap2.squash;
-                    Label {
-                        x: 14 * Ui.u;
-                        width: 74 * Ui.u;
-                        text: stream.quality;
-                        font-size: 20 * Ui.u;
-                        font-weight: 700;
-                    }
+                    StreamQuality { quality: stream.quality; focused: tap2.here; }
                     VerticalLayout {
-                        x: 92 * Ui.u;
-                        width: parent.width - (stream.best ? 240 : 190) * Ui.u;
+                        x: (Ui.compact-streams ? 98 : 92) * Ui.u;
+                        width: parent.width - (Ui.compact-streams ? (stream.best ? 258 : 208) : (stream.best ? 240 : 190)) * Ui.u;
                         alignment: center;
-                        spacing: 3 * Ui.u;
+                        spacing: (Ui.compact-streams ? 2 : 3) * Ui.u;
                         Label { text: stream.name; font-weight: 600; font-size: 17 * Ui.u; }
                         Label { text: Ui.say(stream.detail); font-size: 15 * Ui.u; color: Ink.soft; }
                         if stream.tags != "": Label { text: Ui.say(stream.tags); font-size: 15 * Ui.u; font-weight: 600; }
@@ -271,7 +311,7 @@ export component StreamSheet inherits Rectangle {
                         alignment: center;
                         spacing: 4 * Ui.u;
                         Label { text: stream.size; font-size: 16 * Ui.u; horizontal-alignment: right; }
-                        if stream.best: Label { text: Ui.say("Best match"); font-size: 15 * Ui.u; font-weight: 600; color: Ink.accent; horizontal-alignment: right; }
+                        if stream.best: Label { text: Ui.say("Best match"); font-size: 15 * Ui.u; font-weight: 600; color: Look.cinematic ? Ink.text : Ink.accent; horizontal-alignment: right; }
                     }
                     tap2 := Tap { depth: 0.98; here: Ui.sheet-open && Ui.zone == 11 && Ui.row == i; zone: 11; at-row: i; }
                 }

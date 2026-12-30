@@ -55,6 +55,8 @@ pub struct AddOn {
     /// Whether it knows more of a song than the address its search gave.
     streams: bool,
     resolves_isrc: bool,
+    /// Existing installations required search and therefore default to false.
+    resolver_only: bool,
     pub books: bool,
     podcasts: bool,
     /// Older installations predate the catalog field. Read their manifest again on first use.
@@ -72,6 +74,60 @@ pub struct Found {
 fn text(value: &Value) -> Option<String> {
     let text = value.as_str().map(str::to_owned).or_else(|| value.is_number().then(|| value.to_string()))?;
     (!text.trim().is_empty()).then_some(text)
+}
+
+fn flagged(value: &Value) -> bool {
+    value == true
+        || value == 1
+        || value.as_str().is_some_and(|s| s.trim().eq_ignore_ascii_case("true") || s.trim() == "1")
+}
+
+fn isrc(value: &Value) -> String {
+    text(value).unwrap_or_default().trim().replace('-', "").to_ascii_uppercase()
+}
+
+/// Keep version words such as "live", "remix" and "cover" in the title.
+pub(super) fn same_label(left: &str, right: &str) -> bool {
+    let tokens = |s: &str| {
+        s.split(|c: char| !c.is_alphanumeric()).filter(|v| !v.is_empty()).map(str::to_lowercase).collect::<Vec<_>>()
+    };
+    let left = tokens(left);
+    !left.is_empty() && left == tokens(right)
+}
+
+pub(super) fn compatible_duration(left: f64, right: f64) -> bool {
+    left <= 0.0 || right <= 0.0 || (left - right).abs() <= 3.0
+}
+
+fn duration(row: &Value) -> f64 {
+    let seconds =
+        |value: &Value| value.as_f64().or_else(|| value.as_str()?.parse().ok()).filter(|n| n.is_finite() && *n > 0.0);
+    let length = seconds(&row["durationMs"]).map(|length| length / 1000.0);
+    length.or_else(|| seconds(&row["duration"])).unwrap_or(0.0)
+}
+
+fn audio_quality(row: &Value) -> (Quality, bool) {
+    let number = |name: &str| {
+        row[name]
+            .as_u64()
+            .and_then(|n| u32::try_from(n).ok())
+            .or_else(|| row[name].as_str()?.parse().ok())
+            .unwrap_or_default()
+    };
+    let bitrate = number("bitrate");
+    let quality = Quality {
+        hi_res: flagged(&row["hiRes"]),
+        bit_depth: number("bitDepth").min(64),
+        sample_rate: number("sampleRate").min(768000),
+        kbps: if bitrate > 2000 { bitrate / 1000 } else { bitrate },
+    };
+    let lossless = quality.hi_res
+        || flagged(&row["lossless"])
+        || row["quality"].as_str().is_some_and(|q| q.eq_ignore_ascii_case("lossless"))
+        || ["format", "fileType", "extension", "codec", "quality"]
+            .iter()
+            .any(|name| row[*name].as_str().is_some_and(super::free::is_whole));
+    (quality, lossless)
 }
 
 /// Only the web: an add-on must not name a file of this device.
@@ -136,7 +192,8 @@ fn parse(manifest: &Value, base: String, query: String) -> Option<AddOn> {
     let video = ["movie", "series", "tv", "channel"];
     let for_video = manifest.get("idPrefixes").is_some()
         || list("types").iter().any(|kind| kind.as_str().is_some_and(|kind| video.contains(&kind)));
-    if for_video || !has("search") {
+    let resolver_only = !has("search");
+    if for_video || (resolver_only && !(has("isrc") && has("stream"))) {
         return None;
     }
     Some(AddOn {
@@ -147,6 +204,7 @@ fn parse(manifest: &Value, base: String, query: String) -> Option<AddOn> {
         query,
         streams: has("stream"),
         resolves_isrc: has("isrc"),
+        resolver_only,
         books: manifest["contentType"] == "audiobook",
         podcasts: manifest["contentType"] == "podcast",
         catalogs: Some(catalogs(manifest)),
@@ -253,6 +311,9 @@ impl AddOn {
     }
 
     pub async fn search(&self, client: &Client, words: &str) -> Result<Found> {
+        if self.resolver_only {
+            return Ok(Found { songs: Vec::new(), albums: Vec::new() });
+        }
         let answer = ask(client, &self.address("search", &[("q", words.to_owned())])).await?;
         let albums = |name: &str, kind: &str, group| {
             let rows = answer[name].as_array().cloned().unwrap_or_default();
@@ -283,7 +344,7 @@ impl AddOn {
     }
 
     fn song(&self, row: &Value, album: Option<&Album>) -> Option<Song> {
-        if row["encrypted"] == true || row["encrypted"] == "true" {
+        if flagged(&row["encrypted"]) {
             return None;
         }
         let id = text(&row["id"])?;
@@ -292,16 +353,8 @@ impl AddOn {
         } else {
             Sound::Link(web(&row["streamURL"])?)
         };
-        let length = row["durationMs"].as_f64().map(|length| length / 1000.0);
-        let number = |name: &str| row[name].as_u64().and_then(|n| u32::try_from(n).ok()).unwrap_or_default();
-        let bitrate = number("bitrate");
-        let quality = Quality {
-            hi_res: row["hiRes"] == true,
-            bit_depth: number("bitDepth").min(64),
-            sample_rate: number("sampleRate").min(768000),
-            kbps: if bitrate > 2000 { bitrate / 1000 } else { bitrate },
-        };
-        let isrc = text(&row["isrc"]).unwrap_or_default().replace('-', "").to_ascii_uppercase();
+        let (quality, lossless) = audio_quality(row);
+        let isrc = isrc(&row["isrc"]);
         Some(Song {
             id: format!("addon:{}/{id}", self.id),
             kind: if self.books || self.podcasts { Kind::Spoken } else { Kind::Song },
@@ -309,7 +362,7 @@ impl AddOn {
             artist: text(&row["artist"]).or_else(|| album.map(|album| album.artist.clone())).unwrap_or_default(),
             album: album.map(|album| album.title.clone()).or_else(|| text(&row["album"])).unwrap_or_default(),
             art: art(row).or_else(|| album.and_then(|album| album.art.clone())),
-            seconds: length.or_else(|| row["duration"].as_f64()).unwrap_or(0.0),
+            seconds: duration(row),
             isrc: if isrc.len() == 12 && isrc.bytes().all(|c| c.is_ascii_alphanumeric()) {
                 isrc
             } else {
@@ -317,11 +370,7 @@ impl AddOn {
             },
             quality,
             sound,
-            lossless: quality.hi_res
-                || row["lossless"] == true
-                || ["format", "fileType", "extension", "codec"]
-                    .iter()
-                    .any(|name| row[*name].as_str().is_some_and(super::free::is_whole)),
+            lossless,
             shared: false,
         })
     }
@@ -333,17 +382,41 @@ impl AddOn {
     /// Some providers can match a recording even when a text search does not list it.
     /// An id alone makes no claim about the audio quality available from this provider.
     pub(super) async fn by_isrc(&self, client: &Client, wanted: &Song) -> Option<Song> {
-        if !self.music() || !self.streams || !self.resolves_isrc || wanted.isrc.len() != 12 {
+        if !self.music()
+            || !self.streams
+            || !self.resolves_isrc
+            || wanted.kind != Kind::Song
+            || wanted.isrc.len() != 12
+            || !wanted.isrc.bytes().all(|c| c.is_ascii_alphanumeric())
+        {
             return None;
         }
         let url = self.address("resolve-isrc", &[("isrc", wanted.isrc.clone())]);
         let answer = ask(client, &url).await.ok()?;
+        self.resolved(wanted, &answer)
+    }
+
+    fn resolved(&self, wanted: &Song, answer: &Value) -> Option<Song> {
+        if flagged(&answer["encrypted"]) || !compatible_duration(wanted.seconds, duration(answer)) {
+            return None;
+        }
         let song = text(&answer["trackId"]).or_else(|| text(&answer["id"]))?;
+        // A resolver may return just an id. Check every identity field that it does supply
+        // before filling in missing labels, and take quality only from this provider.
+        if !answer["isrc"].is_null() && isrc(&answer["isrc"]) != wanted.isrc {
+            return None;
+        }
+        for (field, label) in [("title", &wanted.title), ("artist", &wanted.artist)] {
+            if !answer[field].is_null() && !same_label(label, &text(&answer[field])?) {
+                return None;
+            }
+        }
+        let (quality, lossless) = audio_quality(answer);
         Some(Song {
             id: format!("addon:{}/{song}", self.id),
             sound: Sound::AddOn { addon: self.id.clone(), song },
-            quality: Quality::default(),
-            lossless: false,
+            quality,
+            lossless,
             shared: false,
             ..wanted.clone()
         })
@@ -372,7 +445,7 @@ impl AddOn {
     /// Where a song plays now.
     pub async fn link(&self, client: &Client, song: &str) -> Result<String> {
         let answer = ask(client, &self.address(&format!("stream/{}", part(song)), &[])).await?;
-        if text(&answer["encrypted"]).is_some_and(|locked| locked == "true") || answer["encrypted"] == true {
+        if flagged(&answer["encrypted"]) {
             bail!("This song is locked");
         }
         web(&answer["url"]).context("The add-on doesn't have this song")
@@ -438,6 +511,43 @@ mod tests {
         ] {
             assert!(!AddOn::valid_public_address(&format!("{base}/manifest.json")));
         }
+    }
+
+    #[test]
+    fn exact_resolution_checks_supplied_identity_and_uses_its_own_quality() {
+        let manifest = json!({"id":"a", "name":"Demo", "resources":["isrc","stream"]});
+        let addon = parse(&manifest, "https://example.test".into(), String::new()).unwrap();
+        assert!(addon.resolver_only);
+        let wanted = Song {
+            title: "Violet".into(),
+            artist: "Violet Bay".into(),
+            seconds: 185.0,
+            isrc: "XXABC0000001".into(),
+            lossless: true,
+            quality: Quality { hi_res: true, ..Quality::default() },
+            ..Song::default()
+        };
+        for answer in [
+            json!({"trackId":"q", "encrypted":true}),
+            json!({"trackId":"q", "encrypted":"true"}),
+            json!({"id":"q", "isrc":"XXABC0000002"}),
+            json!({"id":"q", "isrc":"broken"}),
+            json!({"id":"q", "artist":"Another artist"}),
+            json!({"id":"q", "title":"Violet (remix)"}),
+            json!({"id":"q", "title":"Violet (cover)"}),
+            json!({"id":"q", "isrc":"XXABC0000001", "durationMs":188001}),
+            json!({"id":"q", "duration":"181.9"}),
+        ] {
+            assert!(addon.resolved(&wanted, &answer).is_none(), "{answer}");
+        }
+        let bare = addon.resolved(&wanted, &json!({"id":"q"})).unwrap();
+        assert_eq!(bare.fidelity(), (false, Quality::default()));
+        let copy = addon.resolved(&wanted, &json!({
+            "trackId":"q", "isrc":"xx-abc-00-00001", "title":"VIOLET", "artist":"Violet Bay", "durationMs":188000,
+            "format":"flac", "bitDepth":"24", "sampleRate":96000, "bitrate":1400000
+        })).unwrap();
+        assert_eq!(copy.fidelity(), (true, Quality { hi_res: false, bit_depth: 24, sample_rate: 96000, kbps: 1400 }));
+        assert_eq!(copy.sound, bare.sound);
     }
 
     #[tokio::test]

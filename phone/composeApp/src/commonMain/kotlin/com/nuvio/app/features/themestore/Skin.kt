@@ -176,3 +176,7 @@ internal data class SkinChoice(val skin: Skin, val palette: SkinPalette?, val fo
 }
 
 internal val LocalSkin = staticCompositionLocalOf { SkinChoice(Skins.Nuvio, null) }
+
+/** The three artwork-led layouts keep the source list dense and page changes short. */
+internal val Skin.compactSources: Boolean
+    get() = this === Skins.BingeNight || this === Skins.LiquidGlass || this === Skins.Screening

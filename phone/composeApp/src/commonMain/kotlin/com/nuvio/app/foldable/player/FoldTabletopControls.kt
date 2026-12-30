@@ -77,6 +77,7 @@ import com.nuvio.app.features.player.formatPlaybackTime
 import com.nuvio.app.features.streams.StreamBadge
 import com.nuvio.app.features.themestore.LocalSkin
 import com.nuvio.app.features.themestore.SkinPlayer
+import com.nuvio.app.features.themestore.cinematic
 import com.nuvio.app.foldable.motion.FoldMotion
 import nuvio.composeapp.generated.resources.*
 import org.jetbrains.compose.resources.stringResource
@@ -228,7 +229,7 @@ internal fun FoldTabletopControls(
                     FoldPlayerTransport(
                         snapshot.isPlaying, snapshot.isLoading, transport, glass, play,
                         gap = ((width - levels - play * (1f + 2 * FoldSkipShare)) / 2).coerceIn(4.dp, 40.dp),
-                        white = LocalSkin.current.skin.pages.player == SkinPlayer.Capsule,
+                        white = LocalSkin.current.skin.cinematic || LocalSkin.current.skin.pages.player == SkinPlayer.Capsule,
                     )
                 }
                 if (gestureController != null) {

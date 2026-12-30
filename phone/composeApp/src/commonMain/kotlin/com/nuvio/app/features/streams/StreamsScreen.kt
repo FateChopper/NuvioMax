@@ -1,5 +1,7 @@
 package com.nuvio.app.features.streams
 
+import com.nuvio.app.features.themestore.LocalSkin
+import com.nuvio.app.features.themestore.compactSources
 import com.nuvio.app.core.ui.icons.Icon
 import com.nuvio.app.foldable.motion.movingItem
 import com.nuvio.app.features.player.PageLoading
@@ -757,6 +759,13 @@ internal fun StreamList(
     val smart = rememberSmartStreams(uiState, debridEnabled)
     val shownGroups = smart.result?.groups ?: filteredGroups
     val sortedStreams = smart.result?.sortedStreams
+    val compact = LocalSkin.current.skin.compactSources
+    // Reuse grouping during scrolling and recomposition. New provider results invalidate it.
+    val sections = remember(shownGroups, sortedStreams) {
+        val groups = sortedStreams?.let { listOf(AddonStreamGroup(addonName = "", addonId = "sorted", streams = it)) }
+            ?: shownGroups
+        groups.map { group -> group to group.sourceRows(keepOrder = sortedStreams != null) }
+    }
 
     val listState = rememberLazyListState()
     // As on TV, picking another addon filter starts at the top of its results. Only a change of
@@ -795,7 +804,7 @@ internal fun StreamList(
                         onClick = { onStreamSelected(shared.stream, resumePositionMs, resumeProgressFraction) },
                         outlined = true,
                     )
-                    Spacer(modifier = Modifier.height(10.dp))
+                    Spacer(modifier = Modifier.height(if (compact) 5.dp else 10.dp))
                 }
             }
         }
@@ -828,14 +837,13 @@ internal fun StreamList(
             }
 
             else -> {
-                val sections = sortedStreams?.let { listOf(AddonStreamGroup(addonName = "", addonId = "sorted", streams = it)) }
-                    ?: shownGroups
-                sections.forEachIndexed { groupIndex, group ->
+                sections.forEachIndexed { groupIndex, (group, sources) ->
                     streamSection(
                         sectionKey = streamSectionRenderKey(groupIndex = groupIndex, group = group),
                         group = group,
                         showHeader = sortedStreams == null && uiState.selectedFilter == null,
-                        keepOrder = sortedStreams != null,
+                        sources = sources,
+                        compact = compact,
                         debridEnabled = debridEnabled,
                         appendInstantServiceToDefaultName = appendInstantServiceToDefaultName,
                         showFileSizeBadges = streamBadgeSettings.showFileSizeBadges,
@@ -862,11 +870,18 @@ internal fun StreamList(
     }
 }
 
+internal fun AddonStreamGroup.sourceRows(keepOrder: Boolean): List<Pair<String, List<StreamItem>>> {
+    if (keepOrder) return listOf("" to streams)
+    val bySource = streams.groupBy { it.sourceName?.takeIf(String::isNotBlank) ?: it.addonName }
+    return bySource.entries.sortedBy { it.key.lowercase() }.map { it.toPair() }
+}
+
 private fun LazyListScope.streamSection(
     sectionKey: String,
     group: AddonStreamGroup,
     showHeader: Boolean,
-    keepOrder: Boolean,
+    sources: List<Pair<String, List<StreamItem>>>,
+    compact: Boolean,
     debridEnabled: Boolean,
     appendInstantServiceToDefaultName: Boolean,
     showFileSizeBadges: Boolean,
@@ -889,16 +904,8 @@ private fun LazyListScope.streamSection(
         }
     }
 
-    val streamsBySource = if (keepOrder) {
-        mapOf("" to group.streams)
-    } else {
-        group.streams.groupBy { stream -> stream.sourceName?.takeIf { it.isNotBlank() } ?: stream.addonName }
-    }
-    val sortedSources = streamsBySource.keys.sortedBy { it.lowercase() }
-    val showSourceHeaders = sortedSources.size > 1
-
-    sortedSources.forEachIndexed { sourceIndex, sourceName ->
-        val sourceStreams = streamsBySource[sourceName].orEmpty()
+    val showSourceHeaders = sources.size > 1
+    sources.forEachIndexed { sourceIndex, (sourceName, sourceStreams) ->
         if (showSourceHeaders) {
             movingItem(key = "source_${sectionKey}_$sourceIndex") {
                 StreamSourceHeader(sourceName = sourceName)
@@ -950,7 +957,7 @@ private fun LazyListScope.streamSection(
                     }
                 },
             )
-            Spacer(modifier = Modifier.height(10.dp))
+            Spacer(modifier = Modifier.height(if (compact) 5.dp else 10.dp))
         }
     }
 }

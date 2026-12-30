@@ -1,12 +1,15 @@
 package com.nuvio.app.features.media
 
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.time.Duration.Companion.seconds
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class FreeCatalogsTest {
@@ -87,6 +90,17 @@ class FreeCatalogsTest {
         assertEquals(1, missed)
         assertEquals(listOf(listOf(1), emptyList()), askAll({ listOf(1) }, { emptyList() }) { missed++ })
         assertEquals(1, missed)
+    }
+
+    @Test
+    fun allSourcesTimingOutIsARecoverableFailureButTheCallerCanStillCancel() = runTest {
+        val failure = assertFailsWith<IllegalStateException> {
+            askAll<Int>({ awaitCancellation() }, { awaitCancellation() }, patience = 6.seconds)
+        }
+        assertFalse(failure is CancellationException)
+        assertNull(withTimeoutOrNull(1.seconds) {
+            askAll<Int>({ awaitCancellation() }, patience = 6.seconds)
+        })
     }
 
     @Test

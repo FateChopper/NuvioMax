@@ -248,6 +248,11 @@ impl Theme {
         self.wide.cards
     }
 
+    /// Other themes also use the billboard layout. Keep this presentation tied to its palette.
+    pub fn cinematic(&self) -> bool {
+        self.id.starts_with("binge-night/")
+    }
+
     /// The words of the title at the top stand in the middle, where Home is a stage.
     pub fn is_centred(&self) -> bool {
         self.wide.nav == Nav::Capsule
@@ -391,6 +396,7 @@ impl App {
         look.set_glass(theme.glass);
         look.set_panes(theme.id.starts_with("liquid-glass"));
         look.set_screening(theme.id.starts_with("screening/"));
+        look.set_cinematic(theme.cinematic());
         look.set_card_corner(theme.corners.card);
         look.set_button_corner(row.button_corner);
         let poster = row.corner;
@@ -491,6 +497,14 @@ impl App {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn cinematic_layout_is_specific_to_binge_night() {
+        let cinema = by_id("binge-night/Black").1;
+        assert!(cinema.cinematic());
+        assert_eq!(cinema.layout(), Layout::Billboard);
+        assert!(all().iter().filter(|theme| theme.id != cinema.id).all(|theme| !theme.cinematic()));
+    }
 
     #[test]
     fn every_theme_can_be_worn() {

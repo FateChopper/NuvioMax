@@ -31,7 +31,7 @@ internal expect object AudioEngine {
     /** The place in the current track. */
     val positionMs: Long
 
-    fun play(queue: AudioQueue, index: Int, positionMs: Long, speed: Float, listener: AudioEngineListener)
+    fun play(queue: AudioQueue, index: Int, positionMs: Long, speed: Float, playWhenReady: Boolean, listener: AudioEngineListener)
     fun setPlaying(playing: Boolean)
     fun seekTo(index: Int, positionMs: Long)
     fun setSpeed(speed: Float)

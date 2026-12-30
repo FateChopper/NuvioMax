@@ -11,6 +11,7 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
@@ -29,12 +30,17 @@ internal class EclipseAddons(
      * Until when a song plays from which address. Such an address can be short-lived, so it is only kept in memory. It is the
      * addon's with its settings, so another quality is asked for anew.
      */
-    private val links = kotlinx.coroutines.flow.MutableStateFlow(mapOf<Pair<MusicAddon, String>, Pair<Long, String>>())
+    private class Session {
+        val links = MutableStateFlow(mapOf<Pair<MusicAddon, String>, Pair<Long, String>>())
+    }
 
-    fun forget() { links.value = emptyMap() }
+    private val session = MutableStateFlow(Session())
+
+    // A previous profile can still have a request in flight for the very same add-on and song.
+    fun forget() { session.value = Session() }
 
     fun invalidate(url: String) {
-        links.update { values -> values.filterKeys { it.second != url } }
+        session.value.links.update { values -> values.filterKeys { it.second != url } }
     }
 
     /** What the user typed or pasted, asked for its manifest. */
@@ -74,13 +80,16 @@ internal class EclipseAddons(
             throw error
         }
         val id = answer.text("trackId") ?: answer.text("id") ?: return null
-        return AudioTrack(
+        if (answer.text("encrypted").equals("true", true)) return null
+        answer.text("isrc")?.let { if (recordingCode(it) != code) return null }
+        // Some providers also supply metadata. Never hide a conflicting version behind a matching ID.
+        val candidate = AudioTrack(
             id = "$IdPrefix${addon.id}/$id",
-            title = song.title,
-            artist = song.artist,
+            title = answer.text("title") ?: song.title,
+            artist = answer.text("artist") ?: song.artist,
             url = "$Scheme://${addon.id.encodeURLPathPart()}/${id.encodeURLPathPart()}",
             artworkUrl = song.artworkUrl,
-            durationMs = song.durationMs,
+            durationMs = answer.durationMs() ?: song.durationMs,
             isrc = code,
             lossless = answer.isLossless(),
             audioFormat = answer.format(),
@@ -88,45 +97,51 @@ internal class EclipseAddons(
             sampleRateHz = answer.positiveInt("sampleRate", 1_536_000),
             bitrateKbps = answer.bitrate(),
         )
+        return candidate.takeIf(Recording(song)::matches)
     }
 
     suspend fun search(addon: MusicAddon, words: String): AddonResults {
-        val answer = ask(addon.request("search", "q" to words))
+        val owner = session.value
+        val answer = ask(addon.request("search", "q" to words), owner)
         val collections = answer.collections(addon, Album) + answer.collections(addon, Artist) + answer.collections(addon, List)
-        return AddonResults(addon, addon.name, answer.objects("tracks").tracks(addon), collections.distinctBy { it.id })
+        return AddonResults(addon, addon.name, answer.objects("tracks").tracks(owner, addon), collections.distinctBy { it.id })
     }
 
     suspend fun shelf(addon: MusicAddon, shelf: AddonShelf): AddonResults {
-        val items = ask(addon.request("catalog/${shelf.id.encodeURLPathPart()}", "skip" to "0")).objects("items")
+        val owner = session.value
+        val items = ask(addon.request("catalog/${shelf.id.encodeURLPathPart()}", "skip" to "0"), owner).objects("items")
         val (songs, others) = items.partition { (it.text("type") ?: "track") !in setOf(Album, Artist, List) }
         return AddonResults(
             addon,
             shelf.name,
-            songs.tracks(addon),
+            songs.tracks(owner, addon),
             others.mapNotNull { it.collection(addon, it.text("type")!!) }.distinctBy { it.id },
         )
     }
 
     /** The songs of an album, an artist or a playlist. */
-    suspend fun tracks(collection: AudioCollection): List<AudioTrack> {
+    suspend fun tracks(collection: AudioCollection): List<AudioTrack> = tracks(collection, session.value)
+
+    private suspend fun tracks(collection: AudioCollection, owner: Session): List<AudioTrack> {
         val (addonId, type, id) = collection.id.removePrefix(IdPrefix).split('/').map { it.decodeURLPart() }.takeIf { it.size == 3 } ?: return emptyList()
         val addon = addon(addonId) ?: throw IllegalStateException("The addon is gone")
-        val answer = ask(addon.request("$type/${id.encodeURLPathPart()}"))
-        val songs = answer.objects(if (type == Artist) "topTracks" else "tracks").tracks(addon, collection)
+        val answer = ask(addon.request("$type/${id.encodeURLPathPart()}"), owner)
+        val songs = answer.objects(if (type == Artist) "topTracks" else "tracks").tracks(owner, addon, collection)
         if (songs.isNotEmpty() || type != Artist) return songs
         // An artist can come with albums alone.
         return coroutineScope {
-            answer.objects("albums").mapNotNull { it.collection(addon, Album) }.take(AlbumsOfArtist).map { async { tracks(it) } }.awaitAll()
+            answer.objects("albums").mapNotNull { it.collection(addon, Album) }.take(AlbumsOfArtist).map { async { tracks(it, owner) } }.awaitAll()
         }.flatten().distinctBy { it.id }
     }
 
     /** Where the song behind [url] can be played now. */
     suspend fun link(url: String): String {
+        val owner = session.value
         val (addonId, id) = url.removePrefix("$Scheme://").split('/').map { it.decodeURLPart() }.takeIf { it.size == 2 } ?: throw TrackUnavailable("Not a song")
         val addon = addon(addonId) ?: throw TrackUnavailable("The addon is gone")
-        links.value[addon to url]?.let { (until, link) -> if (now() < until) return link }
+        owner.links.value[addon to url]?.let { (until, link) -> if (now() < until) return link }
         val answer = try {
-            ask(addon.request("stream/${id.encodeURLPathPart()}"))
+            ask(addon.request("stream/${id.encodeURLPathPart()}"), owner)
         } catch (error: AddonAnswer) {
             // One that is down, or wants a sign-in, will not have the next song either: the queue stops instead of running through.
             val songOnly = error.status == null || error.status == 403 || cloudFileRefused(error.status)
@@ -136,11 +151,11 @@ internal class EclipseAddons(
         // Songs in pieces, or locked ones, are nothing this player can open.
         if (answer.text("encrypted") == "true" || answer.text("manifest") in setOf("hls", "dash")) throw TrackUnavailable("Not a plain audio file")
         val until = answer.text("expiresAt")?.toDoubleOrNull()?.toLong()?.let { if (it < 100_000_000_000) it * 1000 else it }
-        keep(addon, url, link, minOf(until?.minus(LinkMarginMs) ?: Long.MAX_VALUE, now() + LinkLifeMs))
+        owner.keep(addon, url, link, minOf(until?.minus(LinkMarginMs) ?: Long.MAX_VALUE, now() + LinkLifeMs))
         return link
     }
 
-    private fun keep(addon: MusicAddon, url: String, link: String, until: Long) {
+    private fun Session.keep(addon: MusicAddon, url: String, link: String, until: Long) {
         val at = now()
         links.update { values ->
             val kept = values.entries.asSequence().filter { at < it.value.first }.take(255).associate { it.toPair() }
@@ -148,15 +163,18 @@ internal class EclipseAddons(
         }
     }
 
-    private suspend fun ask(url: String): JsonObject {
-        repeat(Tries - 1) {
+    private suspend fun ask(url: String, owner: Session = session.value): JsonObject {
+        var attempt = 0
+        while (true) {
+            attempt++
+            check(owner === session.value) { "Music add-ons changed" }
             val answer = fetch(url)
+            check(owner === session.value) { "Music add-ons changed" }
             // It is still getting the song ready, and says so.
-            if (answer.status != 503) return answer.json()
+            if (answer.status != 503 || attempt == Tries) return answer.json()
             val seconds = answer.headers.entries.firstOrNull { it.key.equals("Retry-After", ignoreCase = true) }?.value?.trim()?.toLongOrNull()
             delay((seconds ?: 1).coerceIn(1, 5) * 1000)
         }
-        return fetch(url).json()
     }
 
     private fun RawHttpResponse.json(): JsonObject {
@@ -164,13 +182,14 @@ internal class EclipseAddons(
         return runCatching { Json.parseToJsonElement(body) as? JsonObject }.getOrNull() ?: throw AddonAnswer("The addon's answer is not readable")
     }
 
-    private fun List<JsonObject>.tracks(addon: MusicAddon, album: AudioCollection? = null): List<AudioTrack> = mapNotNull { song ->
+    private fun List<JsonObject>.tracks(owner: Session, addon: MusicAddon, album: AudioCollection? = null): List<AudioTrack> = mapNotNull { song ->
+        if (song.text("encrypted").equals("true", true)) return@mapNotNull null
         val id = song.text("id") ?: return@mapNotNull null
         val address = song.webAddress("streamURL")
         if (address == null && !addon.streams) return@mapNotNull null
         val url = if (addon.streams) "$Scheme://${addon.id.encodeURLPathPart()}/${id.encodeURLPathPart()}" else address!!
         // The addon has already said where it plays; asked again, some do not know their own search results.
-        if (addon.streams && address != null) keep(addon, url, address, now() + LinkLifeMs)
+        if (addon.streams && address != null) owner.keep(addon, url, address, now() + LinkLifeMs)
         AudioTrack(
             id = "$IdPrefix${addon.id}/$id",
             title = song.text("title") ?: return@mapNotNull null,
@@ -183,7 +202,7 @@ internal class EclipseAddons(
             sampleRateHz = song.positiveInt("sampleRate", 1_536_000),
             bitrateKbps = song.bitrate(),
             isrc = recordingCode(song.text("isrc")).orEmpty(),
-            durationMs = song.number("durationMs")?.toLong() ?: ((song.number("duration") ?: 0.0) * 1000).toLong(),
+            durationMs = song.durationMs() ?: 0,
         )
     }.distinctBy { it.id }
 
@@ -299,7 +318,11 @@ private fun JsonObject.format(): String =
         .map { it.trim().substringAfterLast('/').trimStart('.').uppercase().removePrefix("X-") }
         .firstOrNull { it in Formats }.orEmpty()
 
-private fun JsonObject.isLossless() = text("lossless") == "true" || text("quality").equals("lossless", true) || format() in LosslessFormats
+private fun JsonObject.durationMs(): Long? =
+    number("durationMs")?.toLong() ?: number("duration")?.let { (it * 1000).toLong() }
+
+private fun JsonObject.isLossless() = text("hiRes") == "true" || text("lossless") == "true" ||
+    text("quality").equals("lossless", true) || format() in LosslessFormats
 
 private fun JsonObject.positiveInt(key: String, limit: Int) = number(key)?.toInt()?.takeIf { it in 1..limit } ?: 0
 

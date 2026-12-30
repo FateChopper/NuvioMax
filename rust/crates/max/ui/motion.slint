@@ -6,7 +6,7 @@ import { Ui } from "state.slint";
 export component Spring inherits Rectangle {
     in property <float> target;
     // How quickly it follows. It arrives after about 5 / speed seconds.
-    in property <float> speed: 15;
+    in property <float> speed: Ui.quick-pages ? 21 : 15;
     out property <float> value;
     private property <float> velocity;
     private property <bool> moving;
@@ -52,10 +52,10 @@ export component Spring inherits Rectangle {
 // How everything that can be pressed moves: down at once, and back with a little too much, like a key.
 export global Feel {
     out property <duration> down: 90ms;
-    out property <duration> back: 300ms;
+    out property <duration> back: Ui.quick-pages ? 210ms : 300ms;
     out property <easing> spring: cubic-bezier(0.2, 1.6, 0.4, 1);
     // For a colour that follows the mouse or the focus.
-    out property <duration> glow: 140ms;
+    out property <duration> glow: Ui.reduce-motion ? 0ms : Ui.quick-pages ? 100ms : 140ms;
 }
 
 // A place to press. Whatever it belongs to takes `squash` into its scale. A tap that is over before a picture was

@@ -213,36 +213,41 @@ export component Pill inherits Rectangle {
     animate lift { duration: Ui.reduce-motion ? 0ms : Feel.back; easing: Feel.spring; }
     height: 54 * Ui.u;
     width: root.text == "" ? self.height : content.preferred-width;
-    border-radius: min(self.height / 2, Look.button-corner * Ui.u);
-    background: root.face.transparentize(1 - root.fade);
-    border-width: max(1px, 1.2 * Ui.u);
-    border-color: root.edge.transparentize(1 - root.fade);
-    transform-scale: root.lift * tap.squash;
     accessible-role: button;
     accessible-label: Ui.say(root.text);
     accessible-action-default => { Ui.click(root.zone, root.at-row, root.at-col); }
-    Spot { on: root.focused; width: 100%; height: 100%; }
-    content := HorizontalLayout {
-        padding-left: root.text == "" ? 0 : 24 * Ui.u;
-        padding-right: root.text == "" ? 0 : 26 * Ui.u;
-        spacing: 10 * Ui.u;
-        alignment: center;
-        if root.icon.width > 0: VerticalLayout {
+    // Scale the artwork inside a stable hit target. Slint ignores transforms on a component root.
+    Rectangle {
+        width: 100%;
+        height: 100%;
+        border-radius: min(self.height / 2, Look.button-corner * Ui.u);
+        background: root.face.transparentize(1 - root.fade);
+        border-width: max(1px, 1.2 * Ui.u);
+        border-color: root.edge.transparentize(1 - root.fade);
+        transform-scale: root.lift * tap.squash;
+        Spot { on: root.focused; width: 100%; height: 100%; }
+        content := HorizontalLayout {
+            padding-left: root.text == "" ? 0 : 24 * Ui.u;
+            padding-right: root.text == "" ? 0 : 26 * Ui.u;
+            spacing: 10 * Ui.u;
             alignment: center;
-            Sign { icon: root.icon; lit: root.filled; fade: root.fade; width: 24 * Ui.u; }
-        }
-        if root.text != "": Label {
-            text: Ui.say(root.text);
-            color: root.ink;
-            opacity: root.fade;
-            font-size: 17 * Ui.u;
-            font-weight: 600;
-            vertical-alignment: center;
+            if root.icon.width > 0: VerticalLayout {
+                alignment: center;
+                Sign { icon: root.icon; lit: root.filled; fade: root.fade; width: 24 * Ui.u; }
+            }
+            if root.text != "": Label {
+                text: Ui.say(root.text);
+                color: root.ink;
+                opacity: root.fade;
+                font-size: 17 * Ui.u;
+                font-weight: 600;
+                vertical-alignment: center;
+            }
         }
     }
     tap := Tap {
-        width: root.width / self.squash;
-        height: root.height / self.squash;
+        width: 100%;
+        height: 100%;
         here: root.focused;
         zone: root.zone;
         at-row: root.at-row;
@@ -499,7 +504,7 @@ export component KeyGrid inherits Rectangle {
         width: root.cell - 6 * Ui.u;
         height: self.width;
         border-radius: min(14, Look.button-corner) * Ui.u;
-        background: self.focused ? Ink.focus : Ink.veil(0.12);
+        background: self.focused ? Ink.focus : Look.cinematic && Ui.screen == Screen.search ? Look.surface : Ink.veil(0.12);
         animate background { duration: Feel.glow; }
         transform-scale: tap.squash;
         property <image> sign: key == "Space" ? @image-url("icons/space.svg") : key == "Del" ? @image-url("icons/erase.svg")

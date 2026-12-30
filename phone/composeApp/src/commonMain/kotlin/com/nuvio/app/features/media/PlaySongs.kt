@@ -17,7 +17,6 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.takeWhile
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withTimeoutOrNull
 import nuvio.composeapp.generated.resources.Res
 import nuvio.composeapp.generated.resources.media_songs_nowhere
 import org.jetbrains.compose.resources.getString
@@ -72,7 +71,7 @@ internal object SongStart {
             asking = scope.launch {
                 // A slow alternative must never hold a known playable file for the full provider timeout.
                 val options = try {
-                    withTimeoutOrNull(1_500L) { MusicSources.choices(song) }
+                    MusicSources.choices(song, timeoutMs = 1_500L)
                 } catch (cancelled: CancellationException) {
                     throw cancelled
                 } catch (_: Exception) {

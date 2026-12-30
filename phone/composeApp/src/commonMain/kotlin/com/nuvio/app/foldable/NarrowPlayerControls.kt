@@ -41,6 +41,7 @@ import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.painter.Painter
@@ -70,6 +71,7 @@ import com.nuvio.app.features.player.ScrubTracking
 import com.nuvio.app.features.player.formatPlaybackTime
 import com.nuvio.app.features.themestore.LocalSkin
 import com.nuvio.app.features.themestore.SkinPlayer
+import com.nuvio.app.features.themestore.cinematic
 import com.nuvio.app.foldable.glass.drawFoldGlassRim
 import com.nuvio.app.foldable.glass.foldGlassRim
 import com.nuvio.app.foldable.motion.sinks
@@ -93,6 +95,7 @@ import nuvio.composeapp.generated.resources.party_title
 import org.jetbrains.compose.resources.stringResource
 
 private val ControlSize = 48.dp
+private val CinemaShade = Brush.verticalGradient(listOf(Color(0x9E000000), Color(0xF5000000)))
 
 /** One line of time labels under the tall layout's timeline. */
 private val TimeLabelsHeight = 16.dp
@@ -173,6 +176,7 @@ internal fun NarrowPlayerControls(
     val glass = foldGlassOverVideo()
     // A console's bar goes across the whole edge of the window; the other kinds are glass here, with everything in it.
     val console = LocalSkin.current.skin.pages.player == SkinPlayer.Bar
+    val cinema = LocalSkin.current.skin.cinematic
     Box(modifier.fillMaxSize()) {
         if (tall) {
             Row(
@@ -181,7 +185,7 @@ internal fun NarrowPlayerControls(
                     .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Top))
                     .padding(horizontal = 8.dp)
                     // The glass starts below the window's edge; back takes touches up to it.
-                    .insetGlass(glass, top = 8.dp, corner = 24.dp)
+                    .insetGlass(glass, top = 8.dp, corner = if (cinema) 6.dp else 24.dp)
                     .padding(end = 20.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -211,9 +215,17 @@ internal fun NarrowPlayerControls(
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .fillMaxWidth()
-                .then(if (console) Modifier.background(MaterialTheme.colorScheme.background.copy(alpha = 0.94f)) else Modifier)
+                .then(when {
+                    cinema -> Modifier.background(CinemaShade)
+                    console -> Modifier.background(MaterialTheme.colorScheme.background.copy(alpha = 0.94f))
+                    else -> Modifier
+                })
                 .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom))
-                .then(if (console) Modifier else Modifier.padding(start = 8.dp, end = 8.dp, bottom = 8.dp).foldPlayerGlass(glass, corner = if (tall) 28.dp else 24.dp))
+                .then(when {
+                    cinema -> Modifier.padding(start = 8.dp, end = 8.dp, bottom = 8.dp)
+                    console -> Modifier
+                    else -> Modifier.padding(start = 8.dp, end = 8.dp, bottom = 8.dp).foldPlayerGlass(glass, corner = if (tall) 28.dp else 24.dp)
+                })
                 .padding(horizontal = 4.dp),
         ) {
             if (tall) {
@@ -316,7 +328,13 @@ private fun SkipButton(forward: Boolean, onClick: () -> Unit) {
 
 @Composable
 private fun PlayPauseButton(snapshot: PlayerPlaybackSnapshot, onClick: () -> Unit) {
-    TransportButton(onClick, feel = Feel.Main) { PlayPauseIcon(snapshot.isPlaying, loading = false, size = 32.dp, loadingSize = 32.dp) }
+    TransportButton(onClick, feel = Feel.Main) {
+        if (LocalSkin.current.skin.cinematic) {
+            Box(Modifier.size(44.dp).background(Color.White, CircleShape), Alignment.Center) {
+                PlayPauseIcon(snapshot.isPlaying, loading = false, size = 24.dp, loadingSize = 24.dp, color = Color.Black)
+            }
+        } else PlayPauseIcon(snapshot.isPlaying, loading = false, size = 32.dp, loadingSize = 32.dp)
+    }
 }
 
 @Composable

@@ -938,8 +938,9 @@ impl App {
     }
 
     pub fn grid_moved(&mut self) {
-        // One row of posters and most of the next fit under the heading.
-        self.grid_scroll = follow(self.grid_scroll, self.row, 2);
+        // Search with titles under its posters needs the focused row fully in view on a TV.
+        let captioned = self.tv && self.screen == Screen::Search && self.theme().cinematic();
+        self.grid_scroll = follow(self.grid_scroll, self.row, if captioned { 1 } else { 2 });
         let scroll = self.grid_scroll as i32;
         self.ui(|ui| ui.set_grid_scroll(scroll));
         let columns = self.columns();

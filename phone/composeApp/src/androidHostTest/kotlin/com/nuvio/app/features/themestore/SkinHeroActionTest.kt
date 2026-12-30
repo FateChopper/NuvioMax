@@ -10,12 +10,16 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.unit.dp
 import com.nuvio.app.core.ui.AppTheme
 import com.nuvio.app.core.ui.NuvioTheme
 import com.nuvio.app.features.home.MetaPreview
+import com.nuvio.app.features.player.CinemaTrack
 import com.nuvio.app.features.watchprogress.ContinueWatchingItem
+import com.nuvio.app.foldable.player.playedColor
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -54,6 +58,22 @@ class SkinHeroActionTest {
 
     @Test fun liquidGlass() = checkActions(Skins.LiquidGlass)
     @Test fun appleTv() = checkActions(Skins.Screening)
+    @Test fun bingeNight() = checkActions(Skins.BingeNight)
+
+    @Test
+    fun cinemaStaysWithTheSavedThemeAndKeepsTheRedSeekTrackVisible() {
+        assertEquals(listOf("binge-night"), Skins.all.filter { it.cinematic }.map { it.id })
+        assertTrue(Skins.decode("binge-night").skin.cinematic)
+        assertEquals(CinemaTrack, playedColor(CinemaTrack))
+    }
+
+    @Test
+    fun billboardLeavesSpaceForTheFirstShelfAndFitsShortLandscape() {
+        assertTrue(billboardHeight(360.dp, 780.dp) in 460.dp..585.dp)
+        assertTrue(billboardHeight(760.dp, 920.dp) in 520.dp..620.dp)
+        assertEquals(290.dp, billboardHeight(780.dp, 360.dp))
+        assertEquals(660.dp, billboardHeight(580.dp, 1500.dp))
+    }
 
     private fun checkActions(skin: Skin) {
         var resumed: String? = null

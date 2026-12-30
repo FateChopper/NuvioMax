@@ -135,6 +135,7 @@ class Controls(context: Context, attributes: AttributeSet) : View(context, attri
     var hasNext = false
     var hasEpisodes = false
     var still = false
+    var cinematic = false
     /** A TV channel can't be wound, and Up and Down change it. */
     var live = false
     /** When the programme that is on starts and ends, by the clock. */
@@ -580,7 +581,7 @@ class Controls(context: Context, attributes: AttributeSet) : View(context, attri
         moving = tells && scene.arriving(now) || moving
 
         val glassy = fade.at > 0 || button.at > 0 || slide.at > 0 || noteFade.at > 0 || pillFade.at > 0
-        if (glassy) light?.look(this, now)
+        if (glassy && !cinematic) light?.look(this, now)
 
         onScene(sceneFade.at)
         if (sceneFade.at > 0) scene.draw(canvas, sceneFade.at)
@@ -611,6 +612,13 @@ class Controls(context: Context, attributes: AttributeSet) : View(context, attri
 
     private fun glass(canvas: Canvas, left: Float, top: Float, right: Float, bottom: Float, corner: Float, alpha: Float) {
         box.set(left * u, top * u, right * u, bottom * u)
+        if (cinematic) {
+            paint.color = 0xED171717.toInt()
+            paint.alpha = (paint.alpha * alpha).toInt()
+            val radius = min(corner, 6f) * u
+            canvas.drawRoundRect(box, radius, radius, paint)
+            return
+        }
         val film = light?.shader
         paint.color = if (film == null) 0xD214121B.toInt() else Color.WHITE
         paint.shader = film
@@ -711,8 +719,14 @@ class Controls(context: Context, attributes: AttributeSet) : View(context, attri
         // It rises into place.
         canvas.save()
         canvas.translate(0f, -(1 - alpha) * 14 * u)
-        text(canvas, title, 48f, 64f, 27f, Color.WHITE, alpha, true, room = w - 330)
-        if (subtitle.isNotEmpty()) text(canvas, subtitle, 48f, 90f, 15.5f, 0xD0FFFFFF.toInt(), alpha, room = w - 330)
+        val titleX = if (cinematic) 64f else 48f
+        if (cinematic) {
+            paint.color = accent
+            paint.alpha = (255 * alpha).toInt()
+            canvas.drawRect(48f * u, 40f * u, 52f * u, (if (subtitle.isEmpty()) 69f else 91f) * u, paint)
+        }
+        text(canvas, title, titleX, 64f, if (cinematic) 30f else 27f, Color.WHITE, alpha, true, room = w - 282 - titleX)
+        if (subtitle.isNotEmpty()) text(canvas, subtitle, titleX, 90f, 15.5f, 0xD0FFFFFF.toInt(), alpha, room = w - 282 - titleX)
         val clock = DateFormat.getTimeFormat(context)
         // A tall panel reaches up to here.
         val free = alpha * (1 - slide.at)
@@ -737,7 +751,7 @@ class Controls(context: Context, attributes: AttributeSet) : View(context, attri
         text(canvas, after, w - 48, y + 6, 16f, Color.WHITE, alpha, true, Paint.Align.RIGHT)
         // Without a guide there is nothing to measure.
         val bare = live && on == null
-        val thick = 5 + 4 * bar.at
+        val thick = (if (cinematic) 6 else 5) + 4 * bar.at
         val alpha = if (bare) 0f else alpha
         fun line(start: Float, end: Float, color: Int) {
             box.set(start * u, (y - thick / 2) * u, end * u, (y + thick / 2) * u)
@@ -762,7 +776,7 @@ class Controls(context: Context, attributes: AttributeSet) : View(context, attri
             paint.alpha = (70 * bar.at * alpha).toInt()
             canvas.drawCircle(head * u, y * u, 20 * bar.at * u, paint)
         }
-        paint.color = Color.WHITE
+        paint.color = if (cinematic && bar.at < 0.02f) accent else Color.WHITE
         paint.alpha = (255 * alpha).toInt()
         canvas.drawCircle(head * u, y * u, (6 + 5 * bar.at) * u, paint)
         if (bar.at > 0.02f && !live) drawTip(canvas, head, y, time(at), stage.chapter(at), alpha * bar.at * (1 - slide.at))
@@ -774,8 +788,10 @@ class Controls(context: Context, attributes: AttributeSet) : View(context, attri
         // The islands come one after the other.
         val (playing, choosing) = listOf(0.12f, 0.24f).map { ((fade.at - it) / (1 - it)).coerceIn(0f, 1f) }
         fun low(index: Int) = middle + (1 - if (index <= 3) playing else choosing) * 34
-        glass(canvas, toolAt((0..3).first(::usable)) - 40, low(0) - 34, toolAt((0..3).last(::usable)) + 40, low(0) + 34, 34f, playing)
-        glass(canvas, toolAt(4) - 38, low(4) - 34, w - 48, low(4) + 34, 34f, choosing)
+        if (!cinematic) {
+            glass(canvas, toolAt((0..3).first(::usable)) - 40, low(0) - 34, toolAt((0..3).last(::usable)) + 40, low(0) + 34, 34f, playing)
+            glass(canvas, toolAt(4) - 38, low(4) - 34, w - 48, low(4) + 34, 34f, choosing)
+        }
         paint.color = Color.WHITE
         paint.alpha = (46 * playing).toInt()
         canvas.drawCircle(toolAt(1) * u, low(1) * u, 27 * u, paint)

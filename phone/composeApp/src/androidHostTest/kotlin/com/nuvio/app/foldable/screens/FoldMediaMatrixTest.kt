@@ -11,7 +11,6 @@ import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText as hasTextMatcher
 import androidx.compose.ui.test.isSelected
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
-import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performSemanticsAction
@@ -131,6 +130,9 @@ class FoldMediaMatrixTest(private val device: FoldDevice) {
     fun music() = onDevice {
         MediaRepository.played(AudioTrack("r", "Morning Ferry", "Kestrel", "https://audius.test/r"))
         showApp(tab = Media)
+        scrollTo("Add source")
+        assertTrue(hasText("Add source"))
+        scrollTo("Morning Ferry")
         assertTrue(hasText("Morning Ferry"))
         capture("media-music")
         scrollTo("Slow Tide")
@@ -158,9 +160,11 @@ class FoldMediaMatrixTest(private val device: FoldDevice) {
         showApp(tab = Media)
         tapChip("Lossless only")
         assertTrue(MediaRepository.library.value.losslessOnly)
+        scrollTo("Free lossless albums")
         assertTrue(hasText("Free lossless albums"))
         assertFalse(hasText("Slow Tide"))
         capture("media-lossless-only")
+        scrollTo("Search songs and artists")
         compose.onAllNodes(hasSetTextAction())[0].performTextInput("harbour")
         advance(1_500)
         assertTrue(hasText("Harbour Lights"))
@@ -421,14 +425,21 @@ class FoldMediaMatrixTest(private val device: FoldDevice) {
         advance(1_500)
     }
 
-    /** A song of the catalogue that nobody has says so, and nothing plays. There is no video to fall back on. */
+    /** A different recording has the same title and artist. Show the empty source list instead of playing it. */
     @Test
     fun catalogSong() = onDevice {
+        MediaCatalog.audius = AudiusCatalog("https://audius.test") {
+            """{"data":[${song(2, "Slow Tide", "Mira Vale", durationSeconds = 194)}]}"""
+        }
         showApp(route = AudioCollectionRoute(AudioCollection("apple:album:1", AudioKind.Music, "Night Harbour", "Mira Vale")))
+        scrollTo("Slow Tide")
         assertTrue(hasText("Slow Tide"))
         capture("media-album")
         tapText("Slow Tide")
-        advance(2_500)
+        advanceUntil { hasText("None of your sources has “Slow Tide”") }
+        advance(500)
+        assertTrue(hasText("Sources"))
+        assertTrue(hasText("Slow Tide · Mira Vale"))
         assertEquals(null, AudioPlayer.state.value)
         assertTrue("apple:song:101" in SongStart.missing.value)
         capture("media-catalog-song")
@@ -483,7 +494,8 @@ class FoldMediaMatrixTest(private val device: FoldDevice) {
         assertTrue(compose.onAllNodes(hasContentDescription("Save Paper Lanterns")).fetchSemanticsNodes().isNotEmpty())
         assertTrue(compose.onAllNodes(hasContentDescription("Download Paper Lanterns")).fetchSemanticsNodes().isNotEmpty())
         assertTrue(hasText("Lossless"))
-        // Next to the cover on a wide window, else in its place.
+        assertTrue(hasText("Sources"))
+        // The queue can share the wide player or replace the lyrics.
         if (!hasText("Copper Sky")) {
             tapText("Queue")
             advance(1_000)
@@ -527,7 +539,7 @@ class FoldMediaMatrixTest(private val device: FoldDevice) {
         assertEquals(0, MediaRepository.library.value.downloads.size)
     }
 
-    /** The words take the place of the cover, or of the queue on a wide window. The one that is sung stands out, and a tap goes there. */
+    /** Timed lyrics open automatically. The same control can hide them and bring them back. */
     @Test
     fun lyrics() = onDevice {
         showApp()
@@ -535,15 +547,19 @@ class FoldMediaMatrixTest(private val device: FoldDevice) {
         AudioPlayer.onPlayback(playing = true, loading = false, durationMs = 187_000)
         advance(1_500)
         tapText("Paper Lanterns")
-        advance(1_500)
-        tapText("Lyrics")
-        advance(1_500)
+        advanceUntil { hasText("Paper boats and paper moons") }
+        advance(500)
+        compose.onNode(hasTextMatcher("Lyrics") and isSelected()).assertExists()
+        assertTrue(hasText("Sources"))
         assertTrue(hasText("Lanterns on the water"))
         capture("media-lyrics")
         assertTrue(compose.onAllNodes(hasTextMatcher("Paper boats and paper moons") and isSelected()).fetchSemanticsNodes().isNotEmpty())
         tapText("Lyrics")
         advance(1_000)
         assertFalse(hasText("Lanterns on the water"))
+        tapText("Lyrics")
+        advanceUntil { hasText("Paper boats and paper moons") }
+        compose.onNode(hasTextMatcher("Lyrics") and isSelected()).assertExists()
     }
 
     /** A song of the catalogue that is on Audius is played as sound. Those that nobody has leave the queue. */
@@ -570,6 +586,7 @@ class FoldMediaMatrixTest(private val device: FoldDevice) {
         // The row may have come to rest under the bar, so it is not tapped by its place.
         compose.onAllNodes(hasContentDescription("More for Slow Tide"))[0].performSemanticsAction(SemanticsActions.OnClick)
         advance(1_500)
+        assertTrue(hasText("Sources"))
         assertTrue(hasText("More by The Quiet Pier"))
         capture("media-song-menu")
         tapText("Save")
@@ -636,7 +653,7 @@ class FoldMediaMatrixTest(private val device: FoldDevice) {
 
         @JvmStatic
         @Parameters(name = "{0}")
-        fun devices() = FoldDevice.matrix
+        fun devices() = FoldDevice.matrix + listOf(FoldDevice.OpenInner, FoldDevice.OpenCover)
 
         private val Show = AudioCollection("apple:podcast:1", AudioKind.Podcast, "Harbour Talk", "Pier Nine")
 
@@ -668,8 +685,8 @@ class FoldMediaMatrixTest(private val device: FoldDevice) {
             }
         }
 
-        private fun song(id: Int, title: String, artist: String) =
-            """{"id":"s$id","title":"$title","duration":${180 + id * 7},"user":{"name":"$artist"}}"""
+        private fun song(id: Int, title: String, artist: String, durationSeconds: Int = 180 + id * 7) =
+            """{"id":"s$id","title":"$title","duration":$durationSeconds,"user":{"name":"$artist"}}"""
 
         private val Songs = listOf(
             "Paper Lanterns" to "Mira Vale", "Slow Tide" to "The Quiet Pier", "Copper Sky" to "Juno Hart", "Night Tram" to "Lowlight",
@@ -683,7 +700,7 @@ class FoldMediaMatrixTest(private val device: FoldDevice) {
             {"id":"1","title":"Harbour Lights","creator":"Kestrel","url":"https://a.test/1.flac","category":"music","source":"jamendo","filetype":"flac","duration":187000},
             {"id":"2","title":"Harbour Wall","creator":"Pier Nine","url":"https://a.test/2.mp3","category":"music","source":"jamendo","filetype":"mp32","duration":201000}]}"""
 
-        private val FreeSongs = """{"data":[${song(1, "Slow Tide", "Mira Vale")},${song(2, "Night Tram", "Mira Vale")}]}"""
+        private val FreeSongs = """{"data":[${song(1, "Slow Tide", "Mira Vale")},${song(2, "Night Tram", "Mira Vale", durationSeconds = 187)}]}"""
 
         private val Words = listOf("Paper boats and paper moons", "", "We walked the harbour wall", "Lanterns on the water", "Nobody home at all", "Carry me over", "Carry me on", "Until the morning ferry", "Until the lights are gone")
             .withIndex().joinToString("\\n") { (index, line) -> "[00:0$index.00]$line" }

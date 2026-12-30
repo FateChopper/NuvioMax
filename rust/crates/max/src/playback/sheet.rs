@@ -251,12 +251,14 @@ impl App {
     fn streams_arrived(&mut self, turn: u64, place: usize, streams: Vec<Stream>) {
         let settings = self.store.data.settings.clone();
         let screen = self.wanted_hdr();
+        let visible = self.compact_stream_rows();
         let Some(sheet) = self.sheet.as_mut().filter(|_| self.sheet_turn == turn) else { return };
         // Keep the focus on the stream or button it is on while others arrive around it.
         let focused = (self.zone == 11 && self.row > 0)
             .then(|| sheet.shown.get(self.row).map(|index| sheet.found[*index].0.clone()))
             .flatten();
-        let button = (self.zone == 10).then(|| sheet.chips().get(self.col).cloned()).flatten();
+        let remember = self.zone == 10 || (visible.is_some() && self.zone == 11 && self.col > 0);
+        let button = remember.then(|| sheet.chips().get(self.col).cloned()).flatten();
         sheet.pending = sheet.pending.saturating_sub(1);
         sheet.found.extend(streams.into_iter().filter(playable).enumerate().map(|(at, stream)| {
             let facts = Facts { place: (place, at), ..Facts::read(&stream) };
@@ -313,8 +315,14 @@ impl App {
         names.sort();
         sheet.filters = names;
         self.filter_sheet();
-        if let (Some(focused), Some(sheet)) = (focused, &self.sheet) {
+        if let (Some(focused), Some(sheet)) = (focused, &mut self.sheet) {
             self.row = sheet.shown.iter().position(|index| sheet.found[*index].0 == focused).unwrap_or(0);
+            // A late answer may move the chosen stream beyond either edge of the TV list.
+            if self.tv
+                && let Some(shown) = visible
+            {
+                sheet.scroll = follow(sheet.scroll, self.row, shown).min(sheet.shown.len().saturating_sub(shown));
+            }
         }
         if let (Some(button), Some(sheet)) = (button, &self.sheet) {
             self.col = sheet.chips().iter().position(|chip| *chip == button).unwrap_or(0);
@@ -607,7 +615,12 @@ impl App {
         self.show_focus();
     }
 
+    fn compact_stream_rows(&self) -> Option<usize> {
+        self.ui(|ui| ui.get_compact_streams().then(|| ui.get_tv_stream_rows() as usize)).flatten()
+    }
+
     pub fn sheet_press(&mut self, press: Press) {
+        let compact = self.compact_stream_rows();
         let Some(sheet) = &mut self.sheet else { return };
         if sheet.pick.is_some() && press != Press::Back {
             // Pressing OK while it still looks shows the list, to choose oneself.
@@ -624,7 +637,13 @@ impl App {
                 return;
             }
             (_, Press::Back) => return self.close_sheet(),
-            (11, Press::Up) if self.row == 0 => (self.zone, self.col) = (10, 0),
+            (11, Press::Up) if self.row == 0 => {
+                self.zone = 10;
+                // Return to the filter we left when stepping down into the list.
+                if compact.is_none() || self.col >= sheet.chips().len() {
+                    self.col = 0;
+                }
+            }
             (11, Press::Up) => self.row -= 1,
             (11, Press::Down) if self.row + 1 < sheet.shown.len() => self.row += 1,
             (11, Press::Left) => return self.close_sheet(),
@@ -683,14 +702,20 @@ impl App {
             }
             _ => asked = sheet.asked_torrent,
         }
-        let shown = (((self.height() - 184.0) / 90.0) as usize).max(1);
+        let shown = compact.unwrap_or_else(|| (((self.height() - 184.0) / 90.0) as usize).max(1));
         if let Some(sheet) = &mut self.sheet {
             sheet.asked_torrent = asked;
             if self.zone == 11 {
                 sheet.scroll = follow(sheet.scroll, self.row, shown);
             }
         }
-        self.show_sheet();
+        // Arrows move the focus only. Keep the stream model and the filter strip in place.
+        if compact.is_some() && press != Press::Ok {
+            let scroll = self.sheet.as_ref().map_or(0, |sheet| sheet.scroll as i32);
+            self.ui(|ui| ui.set_stream_scroll(scroll));
+        } else {
+            self.show_sheet();
+        }
         self.show_focus();
     }
 
@@ -721,8 +746,9 @@ impl App {
     }
 
     pub fn sheet_wheel(&mut self, by: isize) {
+        let shown = self.compact_stream_rows().unwrap_or(4);
         if let Some(sheet) = &mut self.sheet {
-            sheet.scroll = sheet.scroll.saturating_add_signed(by).min(sheet.shown.len().saturating_sub(4));
+            sheet.scroll = sheet.scroll.saturating_add_signed(by).min(sheet.shown.len().saturating_sub(shown));
             let scroll = sheet.scroll as i32;
             self.ui(|ui| ui.set_stream_scroll(scroll));
         }

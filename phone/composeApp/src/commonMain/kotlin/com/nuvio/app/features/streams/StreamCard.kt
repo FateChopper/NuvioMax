@@ -1,5 +1,7 @@
 package com.nuvio.app.features.streams
 
+import com.nuvio.app.features.themestore.LocalSkin
+import com.nuvio.app.features.themestore.compactSources
 import com.nuvio.app.core.ui.NuvioTokens
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.MutableTransitionState
@@ -41,6 +43,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
@@ -80,19 +83,21 @@ internal fun StreamCard(
     outlined: Boolean = false,
 ) {
     val partyLabel = if (isCurrent) null else LocalStreamHighlight.current(stream)
-    val cardShape = RoundedCornerShape(NuvioTokens.Radius.xl)
-    val badgeImages = stream.badges.filter { it.imageURL.isNotBlank() }
-    val labelBadges = stream.badges.filter { it.isLabelBadge() }
+    val skin = LocalSkin.current.skin
+    val compact = skin.compactSources
+    val cardShape = RoundedCornerShape(if (compact) skin.cardCorner.coerceIn(8.dp, 16.dp) else NuvioTokens.Radius.xl)
+    val badgeImages = remember(stream.badges) { stream.badges.filter { it.imageURL.isNotBlank() } }
+    val labelBadges = remember(stream.badges) { stream.badges.filter { it.isLabelBadge() } }
     val hasBadges = badgeImages.isNotEmpty() || labelBadges.isNotEmpty() ||
         (showFileSizeBadges && stream.behaviorHints.videoSize != null)
     val press = remember { MutableInteractionSource() }
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .heightIn(min = 68.dp)
+            .heightIn(min = if (compact) 54.dp else 68.dp)
             .pressScale(press)
             .shadow(
-                elevation = 2.dp,
+                elevation = if (compact) 0.dp else 2.dp,
                 shape = cardShape,
                 ambientColor = Color.Black.copy(alpha = 0.04f),
                 spotColor = Color.Black.copy(alpha = 0.04f),
@@ -123,7 +128,7 @@ internal fun StreamCard(
                 onClick = onClick,
                 onLongClick = onLongClick,
             )
-            .padding(14.dp),
+            .padding(horizontal = if (compact) 12.dp else 14.dp, vertical = if (compact) 8.dp else 14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(modifier = Modifier.weight(1f)) {
@@ -134,7 +139,7 @@ internal fun StreamCard(
                     stream = stream,
                     showFileSizeBadges = showFileSizeBadges,
                 )
-                Spacer(modifier = Modifier.height(6.dp))
+                Spacer(modifier = Modifier.height(if (compact) 3.dp else 6.dp))
             }
 
             StreamNameWithInstantService(
@@ -163,6 +168,8 @@ internal fun StreamCard(
                 Spacer(modifier = Modifier.height(2.dp))
                 Text(
                     text = subtitle,
+                    maxLines = if (compact) 2 else Int.MAX_VALUE,
+                    overflow = TextOverflow.Ellipsis,
                     style = MaterialTheme.typography.bodySmall.copy(
                         fontSize = 12.sp,
                         lineHeight = 18.sp,
@@ -181,7 +188,7 @@ internal fun StreamCard(
             }
 
             if (hasBadges && badgePlacement == StreamBadgePlacement.BOTTOM) {
-                Spacer(modifier = Modifier.height(5.dp))
+                Spacer(modifier = Modifier.height(if (compact) 3.dp else 5.dp))
                 StreamCardBadgeRow(
                     badgeImages = badgeImages,
                     labelBadges = labelBadges,
@@ -192,8 +199,9 @@ internal fun StreamCard(
         }
 
         if (showAddonLogo) {
-            Spacer(modifier = Modifier.width(12.dp))
+            Spacer(modifier = Modifier.width(if (compact) 8.dp else 12.dp))
             Column(
+                modifier = if (compact) Modifier.widthIn(max = 80.dp) else Modifier,
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 if (!stream.addonLogo.isNullOrBlank()) {
@@ -201,7 +209,7 @@ internal fun StreamCard(
                         model = stream.addonLogo,
                         contentDescription = stream.addonName,
                         modifier = Modifier
-                            .size(28.dp)
+                            .size(if (compact) 23.dp else 28.dp)
                             .clip(RoundedCornerShape(6.dp)),
                         contentScale = ContentScale.Fit,
                     )
@@ -278,6 +286,7 @@ private fun StreamNameWithInstantService(
         null
     }
     val showInstantLabel = instantLabel != null
+    val enterMillis = if (LocalSkin.current.skin.compactSources) 140 else 260
     val visibleState = remember(stream.streamLabel) {
         MutableTransitionState(showInstantLabel)
     }
@@ -295,9 +304,9 @@ private fun StreamNameWithInstantService(
         )
         AnimatedVisibility(
             visibleState = visibleState,
-            enter = fadeIn(animationSpec = tween(durationMillis = 260)) +
+            enter = fadeIn(animationSpec = tween(durationMillis = enterMillis)) +
                 expandHorizontally(
-                    animationSpec = tween(durationMillis = 260),
+                    animationSpec = tween(durationMillis = enterMillis),
                     expandFrom = Alignment.Start,
                 ),
             exit = fadeOut(animationSpec = tween(durationMillis = 120)) +

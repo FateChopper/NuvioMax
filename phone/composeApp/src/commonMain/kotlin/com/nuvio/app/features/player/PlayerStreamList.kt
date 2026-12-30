@@ -1,5 +1,7 @@
 package com.nuvio.app.features.player
 
+import com.nuvio.app.features.themestore.LocalSkin
+import com.nuvio.app.features.themestore.compactSources
 import com.nuvio.app.foldable.motion.movingItem
 import com.nuvio.app.foldable.motion.FoldMotion
 import com.nuvio.app.foldable.motion.fadesInWith
@@ -62,6 +64,7 @@ internal fun PlayerStreamList(
         StreamBadgeSettingsRepository.ensureLoaded()
         StreamBadgeSettingsRepository.uiState
     }.collectAsStateWithLifecycle()
+    val compact = LocalSkin.current.skin.compactSources
     val streams = streamsUiState.allStreams
     val visibleGroups = streamsUiState.filteredGroups
     val listState = rememberLazyListState()
@@ -129,7 +132,7 @@ internal fun PlayerStreamList(
             LazyColumn(
                 state = listState,
                 modifier = modifier.then(arrives).fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(if (compact) 5.dp else 8.dp),
                 contentPadding = contentPadding,
             ) {
                 itemsIndexed(

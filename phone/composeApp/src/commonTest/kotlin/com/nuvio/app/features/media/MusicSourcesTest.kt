@@ -47,6 +47,17 @@ class MusicSourcesTest {
     }
 
     @Test
+    fun changingCloudAccountsAlsoDropsPendingAndRememberedMatches() {
+        val owner = MusicSources.session
+        val copy = listOf(MusicSource(studio, "Fixture"))
+        MusicSources.remember(studio, copy, owner)
+        assertEquals(copy, MusicSources.cached(studio))
+        CloudAudio.reset()
+        MusicSources.remember(studio, copy, owner)
+        assertTrue(MusicSources.cached(studio).isEmpty())
+    }
+
+    @Test
     fun doNotSubstituteVersionsOrUnrelatedArtists() {
         val recording = Recording(studio)
         val other = studio.copy(url = "https://fixture.test/file")
@@ -84,6 +95,21 @@ class MusicSourcesTest {
     }
 
     @Test
+    fun automaticDeadlineKeepsTheFastAnswer() = runTest {
+        val fast = MusicAddon("1", "Fast", "https://first.test")
+        val slow = MusicAddon("2", "Slow", "https://second.test")
+        val match = MusicSource(studio.copy(lossless = true), "Fast")
+        var missed = 0
+        val results = MusicSources.collect(listOf(slow, fast), 1_500L, { missed++ }) { addon ->
+            if (addon == slow) kotlinx.coroutines.awaitCancellation()
+            kotlinx.coroutines.delay(100)
+            listOf(match)
+        }
+        assertEquals(listOf(match), results)
+        assertEquals(1, missed)
+    }
+
+    @Test
     fun resolveByRecordingIdBeforeTryingText() = runTest {
         val song = studio.copy(isrc = "us-abc-24-00001")
         val addon = MusicAddon("catalog", "Catalog", "https://music.test", searchable = false, resolvesIsrc = true)
@@ -96,8 +122,23 @@ class MusicSourcesTest {
         assertEquals(320, exact.bitrateKbps)
         assertFalse(exact.lossless)
         assertTrue(Recording(song).matches(exact))
+        assertFalse(Recording(song).matches(exact.copy(title = "January Lights (Live)")))
         assertFalse(Recording(song).matches(exact.copy(isrc = "USABC2400002")))
         assertNull(client.resolveRecording(addon, song.copy(isrc = "malformed")))
+    }
+
+    @Test
+    fun aRecordingLookupMustRespectConflictingMetadata() = runTest {
+        val song = studio.copy(isrc = "USABC2400001")
+        val addon = MusicAddon("catalog", "Catalog", "https://music.test", resolvesIsrc = true)
+        suspend fun lookup(field: String) = EclipseAddons(addon = { addon }, now = { 0 }) { url ->
+            RawHttpResponse(200, "OK", url, """{"trackId":"1",$field}""", emptyMap())
+        }.resolveRecording(addon, song)
+        for (field in listOf(
+            """"isrc":"USABC2400002"""", """"artist":"Different Artist"""", """"title":"January Lights (Live)"""",
+            """"duration":210""", """"encrypted":true""",
+        )) assertNull(lookup(field))
+        assertTrue(checkNotNull(lookup(""""hiRes":true""")).lossless)
     }
 
     @Test

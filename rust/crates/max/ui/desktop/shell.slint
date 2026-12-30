@@ -21,7 +21,7 @@ component SearchField inherits Rectangle {
     border-radius: min(self.height / 2, Look.button-corner * Ui.u);
     background: root.above && root.used ? Look.background : Look.light ? #ffffffb0 : input.has-focus ? #000000a8 : Look.layout == Layout.spotlight ? #00000094 : #00000047;
     border-width: (input.has-focus || root.held ? 1.8 : 1) * Ui.u;
-    border-color: input.has-focus || root.held ? Ink.ring : Ink.veil(over.has-hover ? 0.4 : 0.22);
+    border-color: input.has-focus || root.held ? Ink.ring : Look.cinematic && Ui.screen == Screen.search ? Look.accent : Ink.veil(over.has-hover ? 0.4 : 0.22);
     animate border-color, background { duration: 140ms; }
     Image { x: min(14 * Ui.u, (root.width - self.width) / 2); width: 18 * Ui.u; height: 18 * Ui.u; source: @image-url("../icons/search.svg"); colorize: Ink.soft; }
     over := TouchArea { mouse-cursor: text; clicked => { input.focus(); } }
@@ -70,6 +70,9 @@ export component DeskShell inherits Rectangle {
     private property <int> marked: root.held ? Ui.dock-index : Ui.dock-screen;
     // Where the names in a bar at the top end. The field takes the room that they leave.
     private property <length> names-end;
+    // Leave room for search and the profile even on a small window at large text sizes.
+    private property <length> bar-room: root.width - Desk.left - Desk.mac - Desk.right - Desk.buttons - 114 * Ui.u;
+    private property <bool> icon-bar: Look.cinematic && root.bar-room < 830 * Ui.u;
     private property <length> field: min(320 * Ui.u, root.width - root.names-end - Desk.right - Desk.buttons - 74 * Ui.u);
     // The field glides when it opens, but follows a new size of the window at once.
     private property <length> known;
@@ -82,8 +85,9 @@ export component DeskShell inherits Rectangle {
         y: 0;
         width: root.width - self.x;
         height: 104 * Ui.u;
-        opacity: min(1, Desk.offset / 260);
-        background: @linear-gradient(180deg, Look.background.with-alpha(0.97) 0%, Look.background.with-alpha(0.88) 60%, Look.background.with-alpha(0) 100%);
+        opacity: min(1, Desk.offset / (Look.cinematic ? max(1, 24 * Ui.u / 1px) : 260));
+        background: Look.cinematic ? @linear-gradient(180deg, Look.background 0%, Look.background 64%, Look.background.with-alpha(0) 80%)
+                                   : @linear-gradient(180deg, Look.background.with-alpha(0.97) 0%, Look.background.with-alpha(0.88) 60%, Look.background.with-alpha(0) 100%);
     }
     if Desk.floating: Dock { x: 20 * Ui.u; y: (root.height - Desk.foot - self.height) / 2; }
     if Look.starry: IconRail { x: 0; width: Desk.bar + 4 * Ui.u; y: max(92 * Ui.u, (root.height - Desk.foot - self.height) / 2); }
@@ -146,7 +150,7 @@ export component DeskShell inherits Rectangle {
         height: 40 * Ui.u;
         spacing: 4 * Ui.u;
         alignment: start;
-        if Look.lettered: VerticalLayout { alignment: center; padding-right: 10 * Ui.u; Wordmark { size: 25; } }
+        if Look.lettered && !(root.icon-bar && root.bar-room < 438 * Ui.u): VerticalLayout { alignment: center; padding-right: 10 * Ui.u; Wordmark { size: 25; } }
         if !Look.orb-first && !Look.lettered && Look.layout != Layout.roster && Look.layout != Layout.tapes: VerticalLayout { alignment: center; padding-right: 14 * Ui.u; Image { width: 32 * Ui.u; height: 32 * Ui.u; source: @image-url("../icons/mark.svg"); } }
         // The orb has its place here, with the name beside it.
         if Look.orb-first: HorizontalLayout {
@@ -158,9 +162,9 @@ export component DeskShell inherits Rectangle {
             property <bool> on: root.marked == i;
             // The field in the bar is the way to search here.
             // As on a TV, the last ones are pictures beside a list.
-            property <bool> pictured: Look.layout == Layout.roster && i > 4;
+            property <bool> pictured: root.icon-bar || (Look.layout == Layout.roster && i > 4);
             property <bool> printed: self.on && Look.layout == Layout.tapes;
-            width: i == 1 ? 0px : self.pictured ? self.height : word.preferred-width + (Desk.slim ? 16 : 32) * Ui.u;
+            width: i == 1 ? 0px : root.icon-bar ? min(self.height, max(28 * Ui.u, (root.bar-room - 32 * Ui.u) / 7)) : self.pictured ? self.height : word.preferred-width + (Desk.slim ? 16 : 32) * Ui.u;
             visible: i != 1;
             border-radius: Look.layout == Layout.stage ? self.height / 2 : min(self.height / 2, Look.button-corner * Ui.u);
             background: self.printed ? transparent : self.on && (root.held || Look.deck) ? Ink.focus : self.on && Look.nav == Nav.tabs && Look.layout == Layout.stage ? Look.ink : Ink.veil(self.on && (Look.nav == Nav.capsule || Look.layout == Layout.mosaic) ? 0.16 : tap2.has-hover ? 0.10 : 0);

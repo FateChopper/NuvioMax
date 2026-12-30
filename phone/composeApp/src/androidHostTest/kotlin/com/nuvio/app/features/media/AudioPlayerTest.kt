@@ -205,6 +205,38 @@ class AudioPlayerTest {
         assertEquals(false to before, state?.playing to AudioPlayer.positionMs)
     }
 
+    @Test
+    fun nextDuringRecoveryRestartsAtTheChosenSong() {
+        val songs = tracks(2)
+        val current = songs.first().copy(artist = "Fixture")
+        AudioPlayer.play(AudioQueue(listOf(current, songs.last())))
+        waitForSound()
+        MusicSources.remember(current, listOf(MusicSource(current, "Fixture")))
+        // The looper has not delivered the asynchronous lookup result yet.
+        AudioPlayer.onError(trackOnly = true)
+        AudioPlayer.open(1)
+        assertEquals(1, state?.index)
+        waitForSound()
+        assertEquals(songs.last(), state?.track)
+        assertNull(AudioPlayer.sourceRequest.value)
+    }
+
+    @Test
+    fun recoveryAfterTheSleepTimerKeepsTheNewFilePaused() {
+        val files = tracks(2)
+        val copy = files[1].copy(artist = "Fixture")
+        val failed = copy.copy(id = "failed", url = File(folder.root, "absent.wav").toURI().toString())
+        MusicSources.remember(failed, listOf(MusicSource(copy, "Fixture")))
+        AudioPlayer.play(AudioQueue(listOf(files[0], failed)))
+        waitForSound()
+        AudioPlayer.setSleep(SleepTimer.EndOfTrack)
+        AudioPlayer.onTrack(1, byItself = true)
+        AudioPlayer.onError(trackOnly = true)
+        waitFor("a paused replacement") { state?.track == copy && state?.playing == false }
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(2))
+        assertEquals(false, state?.playing)
+    }
+
     /** The account's data is wiped in the background, where the player must not be touched. */
     @Test
     fun aWipeInTheBackgroundGoesOn() {

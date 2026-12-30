@@ -234,10 +234,8 @@ internal fun BillboardHome(everything: SkinHomeState, posture: SkinPosture, list
         posture,
         list,
         gap = 14.dp,
-        heroHeight = { width, height -> if (width >= 600.dp) height * 0.64f else minOf(height * 0.84f, width * 1.78f) },
-        hero = if (state.heroes.isEmpty()) null else { room ->
-            if (room.wide) WideBillboard(state, pager, room, filters) else CardBillboard(state, pager, room, filters)
-        },
+        heroHeight = ::billboardHeight,
+        hero = if (state.heroes.isEmpty()) null else { room -> Billboard(state, pager, room, filters) },
     ) { width ->
         val margin = skinMargin(width)
         val posters = if (width < 600.dp) 108.dp else 128.dp
@@ -249,7 +247,10 @@ internal fun BillboardHome(everything: SkinHomeState, posture: SkinPosture, list
         state.shelves.forEach { shelf ->
             item(shelf.key, if (shelf === numbered) "numbered" else "shelf") {
                 Column {
-                    SkinHeading(shelf.title, Modifier.padding(horizontal = margin), action = viewAll, onClick = state.openAll(shelf))
+                    Row(Modifier.padding(horizontal = margin), Arrangement.spacedBy(9.dp), Alignment.CenterVertically) {
+                        if (shelf === numbered) CinemaMark()
+                        SkinHeading(shelf.title, size = if (shelf === numbered) 23 else 20, action = viewAll, onClick = state.openAll(shelf))
+                    }
                     if (shelf === numbered && shelf is SkinTitles) NumberedRow(shelf, state, margin, posters + 6.dp)
                     else SkinShelfRow(shelf, state, rememberSkinPosters(posters), margin)
                 }
@@ -259,83 +260,80 @@ internal fun BillboardHome(everything: SkinHomeState, posture: SkinPosture, list
 }
 
 @Composable
-private fun CardBillboard(state: SkinHomeState, pager: MovingPages, room: HeroRoom, filters: @Composable (Modifier) -> Unit) {
-    val glow = MaterialTheme.colorScheme.secondary
-    Column(
-        room.modifier.background(Brush.verticalGradient(listOf(glow.copy(alpha = 0.75f), Color.Black))).padding(top = skinTopInset() + 4.dp, bottom = 8.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        val profiles by ProfileRepository.state.collectAsStateWithLifecycle()
-        profiles.activeProfile?.name?.takeIf { it.isNotBlank() }?.let {
-            Text(
-                stringResource(Res.string.skin_for_profile, it),
-                Modifier.heightIn(min = cornerOrbRow()).wrapContentHeight().besideCornerOrb().padding(horizontal = 16.dp).semantics { heading() },
-                color = Color.White,
-                style = MaterialTheme.typography.titleLarge.copy(fontSize = 24.sp, lineHeight = 30.sp, fontWeight = FontWeight.Bold),
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
-        filters(Modifier.padding(horizontal = 16.dp))
-        HorizontalPager(
-            pager.here(),
-            Modifier.weight(1f).fillMaxWidth(),
-            contentPadding = PaddingValues(horizontal = 20.dp),
-            pageSpacing = 12.dp,
-            key = { state.heroes[it].stableKey() },
-        ) { page ->
-            val item = state.heroes[page]
-            // The poster is shown whole, with its own title, so the words below do not repeat it.
-            Column(
-                Modifier.fillMaxSize().clip(RoundedCornerShape(12.dp)).background(MaterialTheme.colorScheme.surface)
-                    .border(1.dp, Color.White.copy(alpha = 0.35f), RoundedCornerShape(12.dp)).then(state.heroClick(item)),
-            ) {
-                SkinArt(item.poster ?: item.banner, item.name, Modifier.weight(1f).fillMaxWidth(), item.rawPosterUrl)
-                Column(
-                    Modifier.fillMaxWidth().padding(14.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(10.dp),
-                ) {
-                    if (item.poster.isNullOrBlank()) SkinTitleArt(item, MaterialTheme.typography.displayLarge.copy(fontSize = 38.sp, lineHeight = 40.sp), center = true)
-                    Text(item.genres.take(3).joinToString("  •  "), color = Color.White, style = MaterialTheme.typography.labelLarge, maxLines = 1)
-                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        SkinDetailsButton(item, state, Modifier.weight(1f), Icons.Rounded.PlayArrow, Color.White, Color.Black)
-                        SkinSaveButton(item)
-                        MoreButton(item, state)
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun WideBillboard(state: SkinHomeState, pager: MovingPages, room: HeroRoom, filters: @Composable (Modifier) -> Unit) {
-    val base = MaterialTheme.colorScheme.background
-    Box(room.modifier) {
+private fun Billboard(state: SkinHomeState, pager: MovingPages, room: HeroRoom, filters: @Composable (Modifier) -> Unit) {
+    BoxWithConstraints(room.modifier.background(Color.Black)) {
+        // Use the pane's actual constraints. A tabletop's top half can be much shorter than the window.
+        val wide = maxWidth >= 600.dp
+        val edge = skinMargin(maxWidth)
+        val top = skinTopInset() + 4.dp
+        val roomForText = (maxHeight - top) / LocalDensity.current.fontScale.coerceAtLeast(1f)
+        val short = roomForText < 340.dp
+        val showProfile = !wide && roomForText >= 460.dp
+        val inset = top + 48.dp + if (showProfile) cornerOrbRow() else 0.dp
         HorizontalPager(pager.here(), Modifier.fillMaxSize(), key = { state.heroes[it].stableKey() }) { page ->
             val item = state.heroes[page]
             val (art, backup) = item.heroArt()
+            val resume = state.heroResume(item)
             Box(Modifier.fillMaxSize().then(state.heroClick(item))) {
-                SkinArt(art, item.name, Modifier.fillMaxSize().alive(LocalSkinLive.current), backup, BiasAlignment(0f, -0.4f), preview = item)
-                Box(Modifier.fillMaxSize().background(Brush.horizontalGradient(0f to base.copy(alpha = 0.88f), 0.62f to base.copy(alpha = 0f))).skinScrim(base, 0.45f))
+                SkinArt(art, item.name, Modifier.fillMaxSize().alive(LocalSkinLive.current), backup, BiasAlignment(0f, -0.36f), preview = item)
+                Box(Modifier.matchParentSize().cinemaShade(wide))
                 Column(
-                    Modifier.align(Alignment.BottomStart).padding(start = 28.dp, end = 28.dp, bottom = 26.dp).widthIn(max = 440.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                    Modifier.align(if (wide) Alignment.BottomStart else Alignment.BottomCenter)
+                        .padding(start = edge, end = edge, top = inset, bottom = if (short) 16.dp else 30.dp)
+                        .widthIn(max = 440.dp).fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(if (short) 6.dp else 10.dp),
+                    horizontalAlignment = if (wide) Alignment.Start else Alignment.CenterHorizontally,
                 ) {
-                    SkinTitleArt(item, MaterialTheme.typography.displayLarge.copy(fontSize = 54.sp, lineHeight = 54.sp), height = 110.dp)
-                    item.factLine()?.let { Text(it, color = Color.White, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis) }
-                    item.description?.let { Text(it, color = Color.White, style = MaterialTheme.typography.bodyLarge, maxLines = 3, overflow = TextOverflow.Ellipsis) }
-                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        SkinDetailsButton(item, state, icon = Icons.Rounded.PlayArrow, fill = Color.White, ink = Color.Black)
-                        SkinSaveButton(item)
-                        MoreButton(item, state)
+                    val size = if (short) 30 else if (wide) 54 else 42
+                    Box(Modifier.weight(1f, fill = false), contentAlignment = if (wide) Alignment.BottomStart else Alignment.BottomCenter) {
+                        SkinTitleArt(
+                            item,
+                            MaterialTheme.typography.displayLarge.copy(fontSize = size.sp, lineHeight = (size + 1).sp, fontWeight = FontWeight.Black),
+                            height = if (short) 58.dp else if (wide) 106.dp else 88.dp,
+                            center = !wide,
+                        )
+                    }
+                    if (!short) item.factLine()?.let {
+                        Text(it, color = Color.White, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
+                    if (wide && roomForText >= 435.dp) item.description?.takeIf { it.isNotBlank() }?.let {
+                        Text(it, color = Color.White, style = MaterialTheme.typography.bodyMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    }
+                    resume?.skinProgress()?.let { progress ->
+                        Box(Modifier.fillMaxWidth().height(3.dp).background(Color.White.copy(alpha = 0.32f))) {
+                            Box(Modifier.fillMaxWidth(progress).fillMaxHeight().background(MaterialTheme.colorScheme.primary))
+                        }
+                    }
+                    Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(10.dp), Alignment.CenterVertically) {
+                        HeroTitleAction(item, state, resume, Modifier.weight(1f))
+                        SkinSaveButton(item, fill = Color(0xE6353535))
+                        MoreButton(item, state, fill = Color(0xE6353535))
                     }
                 }
             }
         }
-        filters(Modifier.align(Alignment.TopStart).besideCornerOrb().padding(start = 28.dp, top = skinTopInset() + 4.dp))
-        SkinDots(pager, Modifier.align(Alignment.BottomEnd).padding(28.dp))
+        Column(Modifier.align(Alignment.TopStart).padding(top = top).besideCornerOrb().padding(horizontal = edge)) {
+            if (showProfile) {
+                val profiles by ProfileRepository.state.collectAsStateWithLifecycle()
+                profiles.activeProfile?.name?.takeIf { it.isNotBlank() }?.let {
+                    Text(
+                        stringResource(Res.string.skin_for_profile, it),
+                        Modifier.heightIn(min = cornerOrbRow()).wrapContentHeight().semantics { heading() },
+                        color = Color.White,
+                        style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            }
+            filters(Modifier)
+        }
+        if (!short) {
+            SkinDots(
+                pager, Modifier.align(if (wide) Alignment.BottomEnd else Alignment.BottomCenter).padding(horizontal = edge, vertical = 9.dp),
+                off = Color.White.copy(alpha = 0.42f),
+            )
+        }
     }
 }
 

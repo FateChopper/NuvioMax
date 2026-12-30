@@ -292,8 +292,6 @@ private fun PlayerColumn(
     onView: (PlayerView?) -> Unit,
     picture: @Composable () -> Unit,
 ) {
-    var sources by remember(state.track.url) { mutableStateOf(false) }
-    if (sources) MusicSourceSheet(state.track) { sources = false }
     var tool by remember { mutableStateOf<PlayerTool?>(null) }
     var more by remember { mutableStateOf<AudioTrack?>(null) }
     more?.let { SongSheet(it, onDismiss = { more = null }) }
@@ -328,7 +326,7 @@ private fun PlayerColumn(
                 ) { toggle(PlayerTool.Sleep) }
                 if (!state.isSpoken && !state.track.isStation) {
                     val name = stringResource(Res.string.compose_player_panel_sources)
-                    ToolButton(Icons.Rounded.CloudQueue, name, name, false, Modifier.weight(1f)) { sources = true }
+                    ToolButton(Icons.Rounded.CloudQueue, name, name, false, Modifier.weight(1f)) { AudioPlayer.showSources(state.track) }
                 }
                 for (it in views.asReversed()) {
                     val name = when (it) {
@@ -412,18 +410,20 @@ private fun PlayerButtons(state: AudioState) {
     }
 }
 
-/** A small button with its word or value next to it. */
+/** Stack player actions so all four labels fit on a narrow cover display. */
 @Composable
 private fun ToolButton(icon: ImageVector, name: String, value: String, on: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
     val colors = MaterialTheme.nuvio.colors
     val tint = if (on) colors.accent else colors.textSecondary
-    Row(
-        modifier.sinks().clip(CircleShape).clickable(onClickLabel = name, role = Role.Button, onClick = onClick).semantics { selected = on }.heightIn(min = 48.dp).padding(horizontal = 8.dp),
-        Arrangement.spacedBy(6.dp),
-        Alignment.CenterVertically,
+    Column(
+        modifier.sinks().clip(RoundedCornerShape(14.dp))
+            .clickable(onClickLabel = name, role = Role.Button, onClick = onClick)
+            .semantics { selected = on }.heightIn(min = 52.dp).widthIn(min = 48.dp).padding(horizontal = 3.dp),
+        verticalArrangement = Arrangement.spacedBy(3.dp, Alignment.CenterVertically),
+        horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Icon(icon, contentDescription = name.takeIf { it != value }, Modifier.size(22.dp), tint = tint)
-        Text(value, color = tint, style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(value, color = tint, style = MaterialTheme.typography.labelMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 

@@ -35,11 +35,13 @@ component DeskChoices inherits HorizontalLayout {
 
 export component DeskBillboardHome inherits Arriving {
     // Everything is a little larger than on a TV, which shows less.
-    private property <float> k: 9 / 8;
+    private property <length> available: root.height - Desk.foot;
+    private property <float> k: Look.cinematic ? max(0.66, min(9 / 8, (root.available / Ui.u - 218) / max(1, Look.shelf-foot))) : 9 / 8;
     private property <length> wide: root.width - Desk.left - Desk.right;
     private property <length> board-y: Desk.side ? 72 * Ui.u : Desk.top;
     // A tall window shows more of the shelves.
-    private property <length> shelves-y: root.height - Desk.foot - max(Look.shelf-foot * root.k * Ui.u, root.height * 0.36);
+    private property <length> start: root.available - max(Look.shelf-foot * root.k * Ui.u, root.height * 0.36);
+    private property <length> shelves-y: Look.cinematic ? max(218 * Ui.u, root.start) : root.start;
     private property <length> board-h: root.shelves-y - root.board-y - 26 * Ui.u;
     private property <bool> low: root.board-h < 300 * Ui.u;
     init => { Desk.offset = 0; Ui.veil = 0; Ui.topped(false); }
@@ -63,21 +65,25 @@ export component DeskBillboardHome inherits Arriving {
             DeskChoices { x: 40 * Ui.u; y: parent.height - self.height - (root.low ? 16 : 26) * Ui.u; opacity: parent.told; }
         }
         if !Look.deck && Ui.shelves.length > 0: Board {
-            x: Desk.left;
-            y: root.board-y;
-            width: root.wide;
-            height: root.board-h;
+            x: Look.cinematic ? 0px : Desk.left;
+            y: Look.cinematic ? 0px : root.board-y;
+            width: Look.cinematic ? root.width : root.wide;
+            height: Look.cinematic ? root.shelves-y + 16 * Ui.u : root.board-h;
             HeroText {
-                x: 40 * Ui.u;
+                x: Look.cinematic ? Desk.left : 40 * Ui.u;
+                y: Look.cinematic ? root.board-y : 0px;
                 // The picture is bright from there on.
-                story: parent.width * 0.58 - self.x;
-                width: min(600 * Ui.u, parent.width - 2 * self.x);
-                bottom: parent.height - (root.low ? 76 : 92) * Ui.u;
-                title-size: root.low ? 38 : 60;
+                story: parent.width * (Look.cinematic ? 0.64 : 0.58) - self.x;
+                width: min((Look.cinematic ? 660 : 600) * Ui.u, parent.width - 2 * self.x);
+                bottom: parent.height - self.y - (Look.cinematic ? (root.low ? 84 : 110) : (root.low ? 76 : 92)) * Ui.u;
+                title-size: Look.cinematic ? min(68, max(24, self.bottom / Ui.u * 0.23)) : root.low ? 38 : 60;
                 overview-lines: root.board-h < 250 * Ui.u ? 0 : root.low ? 1 : 2;
                 note: Ui.button-note;
             }
-            DeskChoices { x: 40 * Ui.u; y: parent.height - self.height - (root.low ? 16 : 26) * Ui.u; }
+            DeskChoices {
+                x: Look.cinematic ? Desk.left : 40 * Ui.u;
+                y: parent.height - self.height - (Look.cinematic ? (root.low ? 24 : 42) : (root.low ? 16 : 26)) * Ui.u;
+            }
         }
         for shelf[r] in Ui.shelves: Rectangle {
             property <float> top: shelf.y * root.k - slide.value;

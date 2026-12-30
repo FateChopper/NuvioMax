@@ -43,6 +43,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.layout.ContentScale
@@ -68,9 +69,12 @@ import com.nuvio.app.core.ui.icons.AppIcons
 import com.nuvio.app.core.ui.icons.Icon
 import com.nuvio.app.core.ui.pageTopPadding
 import com.nuvio.app.features.details.MetaDetails
+import com.nuvio.app.features.themestore.CinemaMark
 import com.nuvio.app.features.themestore.LocalSkin
 import com.nuvio.app.features.themestore.Skin
 import com.nuvio.app.features.themestore.SkinTitle
+import com.nuvio.app.features.themestore.cinemaShade
+import com.nuvio.app.features.themestore.cinematic
 import com.nuvio.app.features.themestore.playButton
 import com.nuvio.app.features.themestore.tileCorner
 import com.nuvio.app.foldable.details.FoldDetailArtSlot
@@ -122,7 +126,12 @@ internal class ThemedDetailHead(
             actions = deeds?.takeIf { kind == SkinTitle.Over }?.let { { DetailActions(it, isTablet = true) } },
         ) }
         SkinTitle.Framed -> Box(modifier.fillMaxWidth()) {
-            Box(Modifier.matchParentSize().padding(LocalVerticalBarPadding.current).navigationBarsPadding().pageTopPadding().padding(PaneMargin).clip(frame())) {
+            if (LocalSkin.current.skin.cinematic) {
+                // A zoomed background must stop at the edge of its pane.
+                Box(Modifier.matchParentSize().clipToBounds()) { Art() }
+                Box(Modifier.matchParentSize().cinemaShade(wide = false))
+                FoldTrailerSound(trailer, Modifier.align(Alignment.TopEnd))
+            } else Box(Modifier.matchParentSize().padding(LocalVerticalBarPadding.current).navigationBarsPadding().pageTopPadding().padding(PaneMargin).clip(frame())) {
                 Art()
                 FoldTrailerSound(trailer, Modifier.align(Alignment.TopEnd))
             }
@@ -143,7 +152,13 @@ internal class ThemedDetailHead(
     fun Words(modifier: Modifier) {
         if (kind == SkinTitle.Over) return
         Column(modifier.fillMaxWidth()) {
-            if (kind != SkinTitle.Console) {
+            if (LocalSkin.current.skin.cinematic) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    CinemaMark(36.dp)
+                    Title(48)
+                }
+                Facts(Modifier.padding(top = 12.dp))
+            } else if (kind != SkinTitle.Console) {
                 Title(44)
                 Facts(Modifier.padding(top = 10.dp))
             }
@@ -182,7 +197,23 @@ internal class ThemedDetailHead(
                     Rest(Modifier.padding(top = 16.dp))
                 }
             }
-            SkinTitle.Framed -> {
+            SkinTitle.Framed -> if (LocalSkin.current.skin.cinematic) {
+                // Reuse the trailer, focus-aware artwork and title logo as the page stretches and folds.
+                DetailHero(
+                    meta = meta,
+                    scrollOffset = scrollOffset,
+                    stretchPx = stretchPx,
+                    onHeightChanged = onPictureHeight,
+                    art = art,
+                    trailer = trailer,
+                    centred = false,
+                    modifier = Modifier.posterLanding(),
+                )
+                Column(words) {
+                    Facts(Modifier.padding(top = 6.dp))
+                    Rest(Modifier.padding(top = 14.dp))
+                }
+            } else {
                 Box(
                     Modifier.fillMaxWidth().onSizeChanged { onPictureHeight(it.height) }.pageTopPadding()
                         .padding(start = PaneMargin, end = PaneMargin, top = FrameTop),
@@ -269,12 +300,14 @@ internal class ThemedDetailHead(
                 About(TextAlign.Center)
             }
             SkinTitle.Framed -> {
+                val cinema = LocalSkin.current.skin.cinematic
                 deeds?.let {
-                    PlayBar(it)
-                    if (it.left != null) Text(it.left, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
+                    PlayBar(it, withTime = cinema)
+                    if (cinema) WordButtons(it.others)
+                    else if (it.left != null) Text(it.left, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
                 }
                 About()
-                deeds?.let { WordButtons(it.others) }
+                if (!cinema) deeds?.let { WordButtons(it.others) }
             }
             SkinTitle.Cover -> {
                 deeds?.let {
@@ -349,7 +382,7 @@ private val Skin.frameCorner: Dp get() = if (cardCorner > 26.dp) cardCorner * 1.
  * inside the picture, and further in where the corner is very round. [ownPane] is for a picture with a pane of its own.
  */
 internal fun Skin.backButtonPlace(kind: SkinTitle, ownPane: Boolean, size: Dp): DpOffset {
-    if (kind != SkinTitle.Framed) return DpOffset(16.dp, BackTop)
+    if (kind != SkinTitle.Framed || cinematic) return DpOffset(16.dp, BackTop)
     val corner = frameCorner
     val button = size / 2
     // Along the diagonal, the button's edge stays as far from the corner's curve as from the straight edges.

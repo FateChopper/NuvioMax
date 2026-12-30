@@ -5,8 +5,8 @@ import { Solid } from "solid.slint";
 
 export component Grid inherits Rectangle {
     in property <int> zone;
-    // Search shows only pictures. One without a picture has its name on it.
-    property <bool> named: !Ui.grid-tiles && Ui.screen != Screen.search;
+    // Binge Night adds the title and year under each search result.
+    property <bool> named: !Ui.grid-tiles && (Ui.screen != Screen.search || Look.cinematic);
     property <length> gap: 22 * Ui.u;
     property <length> card-w: (self.width - (Ui.grid-columns - 1) * self.gap) / Ui.grid-columns;
     property <length> art-h: self.card-w * (Ui.grid-wide ? 0.5635 : 1.5);
@@ -73,20 +73,38 @@ export component Search inherits Arriving {
     private property <length> side: root.left + 382 * Ui.u;
     private property <float> recent: Ui.recent.length > 0 ? 70 : 0;
     private property <length> filters: 72 * Ui.u;
+    if Look.cinematic: Rectangle {
+        background: @linear-gradient(110deg, #000000ed, #00000096);
+        Rectangle {
+            x: root.left + 352 * Ui.u;
+            y: root.below;
+            width: max(1px, Ui.u);
+            height: max(0px, parent.height - self.y - 36 * Ui.u);
+            background: @linear-gradient(180deg, #ffffff36, #ffffff00);
+        }
+    }
     Rectangle {
         x: root.left;
         y: (Look.heading + 4) * Ui.u;
         width: Ui.win-w - root.left - 72 * Ui.u;
         height: 72 * Ui.u;
+        property <length> inset: Look.cinematic ? 68 * Ui.u : 0px;
+        if Look.cinematic: Rectangle {
+            background: Look.surface;
+            border-radius: 6 * Ui.u;
+            Image { x: 20 * Ui.u; width: 30 * Ui.u; height: self.width; source: @image-url("icons/search.svg"); colorize: Ink.text; }
+            Rectangle { x: 0; y: parent.height - self.height; height: 3 * Ui.u; background: Look.accent; }
+        }
         if Ui.query == "": Label {
-            x: 0;
+            x: parent.inset;
+            width: parent.width - self.x;
             text: Ui.say(Ui.query-hint);
-            font-size: 50 * Ui.u;
+            font-size: (Look.cinematic ? 30 : 50) * Ui.u;
             font-weight: 700;
             letter-spacing: -1.2 * Ui.u;
             color: Ink.veil(0.55);
         }
-        Label { x: 0; text: Ui.query; font-size: 50 * Ui.u; font-weight: 700; letter-spacing: -1.2 * Ui.u; }
+        Label { x: parent.inset; width: parent.width - self.x; text: Ui.query; font-size: (Look.cinematic ? 34 : 50) * Ui.u; font-weight: 700; letter-spacing: -1.2 * Ui.u; }
     }
     KeyGrid { x: root.left; y: root.below; zone: 0; active: Ui.zone == 0 && !Ui.dock-focused; }
     if Ui.grid-headline != "": Empty {

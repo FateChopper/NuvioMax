@@ -312,6 +312,7 @@ export global Look {
     in property <bool> glass: true;
     in property <bool> panes: false;
     in property <bool> screening: false;
+    in property <bool> cinematic: false;
     in property <float> card-corner: 24;
     in property <float> button-corner: 40;
     in property <float> poster-corner: 14;
@@ -391,8 +392,9 @@ export global Ui {
     // Nobody touched anything for a few seconds, so the menus are gone.
     in property <bool> calm;
     in property <bool> reduce-motion: false;
-    out property <duration> move: reduce-motion ? 0ms : 320ms;
-    out property <duration> fade: reduce-motion ? 0ms : 420ms;
+    out property <bool> quick-pages: Look.panes || Look.screening || Look.cinematic;
+    out property <duration> move: reduce-motion ? 0ms : quick-pages ? 215ms : 320ms;
+    out property <duration> fade: reduce-motion ? 0ms : quick-pages ? 180ms : 420ms;
     // One more for every OK of the remote or Enter of the keyboard, so that what has the focus sinks as under a finger.
     in property <int> pulse;
 
@@ -582,6 +584,10 @@ export global Ui {
     in property <int> sheet-count;
     in property <[StreamRow]> streams;
     in property <int> stream-scroll;
+    out property <bool> compact-streams: quick-pages;
+    // The TV sheet and the remote both need to know how many complete rows fit.
+    out property <float> tv-stream-step: compact-streams ? 76 : 90;
+    out property <int> tv-stream-rows: max(1, floor((win-h / max(u, 0.1px) - 184) / tv-stream-step));
     in property <string> sheet-note;
 
     in property <[AddonRow]> addons;

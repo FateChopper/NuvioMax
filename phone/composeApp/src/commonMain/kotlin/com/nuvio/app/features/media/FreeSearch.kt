@@ -1,9 +1,11 @@
 package com.nuvio.app.features.media
 
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withTimeout
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
@@ -17,8 +19,10 @@ internal suspend fun <T> askAll(vararg sources: suspend () -> List<T>, patience:
         async {
             try {
                 Result.success(withTimeout(patience) { source() })
-            } catch (late: kotlinx.coroutines.TimeoutCancellationException) {
-                Result.failure(late)
+            } catch (late: TimeoutCancellationException) {
+                // A provider timeout is retryable. Cancellation of the whole search still propagates.
+                coroutineContext.ensureActive()
+                Result.failure(IllegalStateException("Music source timed out", late))
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (error: Exception) {

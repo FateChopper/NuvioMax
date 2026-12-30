@@ -7,7 +7,7 @@ import androidx.compose.ui.Modifier
 internal actual object AudioEngine {
     actual val supported: Boolean = false
     actual val positionMs: Long = 0
-    actual fun play(queue: AudioQueue, index: Int, positionMs: Long, speed: Float, listener: AudioEngineListener) = Unit
+    actual fun play(queue: AudioQueue, index: Int, positionMs: Long, speed: Float, playWhenReady: Boolean, listener: AudioEngineListener) = Unit
     actual fun setPlaying(playing: Boolean) = Unit
     actual fun seekTo(index: Int, positionMs: Long) = Unit
     actual fun setSpeed(speed: Float) = Unit

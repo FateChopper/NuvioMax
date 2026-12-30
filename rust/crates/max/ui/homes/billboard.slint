@@ -86,19 +86,20 @@ export component BillboardHome inherits Arriving {
         Choices { x: 36 * Ui.u; y: parent.height - 68 * Ui.u; lit: parent.focused; fade: parent.told; }
     }
     if !Look.deck && Ui.shelves.length > 0: Board {
-        x: root.edge;
-        y: Look.board-top * Ui.u;
-        width: Ui.win-w - self.x - 64 * Ui.u;
-        height: root.shelves-y - self.y - 22 * Ui.u;
+        x: Look.cinematic ? 0px : root.edge;
+        y: Look.cinematic ? 0px : Look.board-top * Ui.u;
+        width: Look.cinematic ? Ui.win-w : Ui.win-w - self.x - 64 * Ui.u;
+        height: root.shelves-y - self.y + (Look.cinematic ? 16 : -22) * Ui.u;
         HeroText {
-            x: 36 * Ui.u;
-            width: 560 * Ui.u;
-            bottom: parent.height - 84 * Ui.u;
-            title-size: 50;
+            x: Look.cinematic ? root.edge : 36 * Ui.u;
+            y: Look.cinematic ? Look.board-top * Ui.u : 0px;
+            width: (Look.cinematic ? 620 : 560) * Ui.u;
+            bottom: parent.height - self.y - (Look.cinematic ? 112 : 84) * Ui.u;
+            title-size: Look.cinematic ? 56 : 50;
             overview-lines: 2;
             note: Ui.button-note;
         }
-        Choices { x: 36 * Ui.u; y: parent.height - 68 * Ui.u; }
+        Choices { x: Look.cinematic ? root.edge : 36 * Ui.u; y: parent.height - (Look.cinematic ? 94 : 68) * Ui.u; }
     }
     for shelf[r] in Ui.shelves: line := Rectangle {
         property <float> top: shelf.y - slide.value;

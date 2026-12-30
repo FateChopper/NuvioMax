@@ -2,7 +2,7 @@
 
 # NUVIO MAX
 
-One app for the films and series you watch, on mobile (Android), Android TV and PC (Linux, Windows and Mac). Foldable phones get a few extras. [Website](https://fatechopper.github.io/NuvioMax/)
+One app for films, series, music, podcasts and audiobooks on Android phones and foldables, Android TV, Linux, Windows and Mac. [Website](https://fatechopper.github.io/NuvioMax/)
 
 Every new build appears on the [website](https://fatechopper.github.io/NuvioMax/#devices) as soon as it is made, with its source code next to it. These are early test versions, so some will have problems. The newest are [1.0.0-beta.28 for phones](downloads/phone-1.0.0-beta.28) and [1.0.0-beta.26 for Android TV and PC](downloads/tv-pc-1.0.0-beta.26).
 
@@ -19,11 +19,25 @@ It comes without films, series, channels or add-ons. You connect your own.
 
 ## Music in this review branch
 
-Open **Media → Music** on a phone, TV or computer. Connect your own cloud account in the app, or add an Eclipse-compatible music manifest from a provider you trust. A music add-on can see requests you send it. Use the TorBox account settings for TorBox credentials. The app does not supply a music subscription or any recordings.
+Open **Media → Music** on a phone, TV or computer. Podcasts and audiobooks have their own tabs.
 
-Tap a song for playback. **Sources** lets you switch between matching copies. Available quality information depends on the provider. Open the full player to see timed lyrics when available.
+1. Connect your TorBox account in Nuvio's cloud settings to play files already in your account.
+2. On a phone, select **Add source**. On a TV or computer, open **Sources**. Paste an Eclipse-compatible music manifest from a provider you trust.
+3. Search for a recording or choose one from a shelf. Playback prefers the highest available quality by default, including on mobile data. Quality information depends on the provider.
+4. Choose **Sources** to switch copies. When a source fails, Nuvio tries a matching recording before asking you to choose.
+5. Expand the player for timed lyrics. If timing is unavailable, the artwork stays visible and the queue is close by.
+
+Add-ons receive search terms and may receive a recording ID. Enter TorBox credentials only in the account settings. Other profiles can see suggestions for public HTTPS add-on roots. Addresses with paths, query strings or add-on settings stay private to their profile. Nuvio supplies no music subscription or recordings.
+
+On TV and desktop, existing music files stay in place. The profile open at the first upgrade owns the old music library and downloads. If the account is waiting at the profile picker, the first profile selected for that account takes ownership.
 
 The imported source snapshots are phone beta.28 and the TV and desktop development revision `1c7cce7`. The download links above still point to the existing public releases.
+
+## Themes and navigation
+
+Select **Binge Night** for the cinematic Home, Search, Details and video player. Your existing theme selection carries over. **Apple TV** and **Liquid Glass** keep their own palettes, with a more prominent featured title and clearer playback actions. All three use a more compact video source list and shorter page transitions.
+
+To check remote or keyboard navigation, scroll down a long source list, change the filter, and wait for another provider to finish. The focused result should remain visible. For a foldable, try the music player on the cover, open the device, then switch between lyrics, queue and sources while a track plays.
 
 ## Work on the website
 

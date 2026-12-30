@@ -67,6 +67,8 @@ import com.nuvio.app.features.player.playerTimelineBottomInsets
 import com.nuvio.app.features.streams.StreamBadge
 import com.nuvio.app.features.themestore.LocalSkin
 import com.nuvio.app.features.themestore.SkinPlayer
+import com.nuvio.app.features.themestore.CinemaMark
+import com.nuvio.app.features.themestore.cinematic
 import com.nuvio.app.foldable.dock.FoldDockSide
 import com.nuvio.app.foldable.dock.FoldDockThumbLine
 import com.nuvio.app.foldable.motion.FoldMotion
@@ -141,6 +143,7 @@ internal fun FoldFlatControls(
     val edge = horizontalSafePadding + EdgeInset
     val top = WindowInsets.safeContent.asPaddingValues().calculateTopPadding() + TopInset
     val kind = LocalSkin.current.skin.pages.player
+    val cinema = LocalSkin.current.skin.cinematic
     val barHeight = foldPlayerBarHeight(maxWidth)
     val barTop = maxHeight - playerTimelineBottomInsets(metrics).asPaddingValues().calculateBottomPadding() - barHeight
 
@@ -149,8 +152,10 @@ internal fun FoldFlatControls(
     val oneRow = free < SmallPlaySize
     val pillRoom = if (oneRow) maxWidth / 2 - edge - SmallPlaySize * 1.5f - ButtonGap else Dp.Infinity
 
-    Box(Modifier.fillMaxWidth().height(120.dp).background(TopShade))
-    Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(180.dp).background(BottomShade))
+    if (!cinema || shown) {
+        Box(Modifier.fillMaxWidth().height(120.dp).background(if (cinema) CinemaTop else TopShade))
+        Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(180.dp).background(if (cinema) CinemaBottom else BottomShade))
+    }
 
     Reveal(shown, Modifier.align(Alignment.TopCenter), fromTop = true) {
         val pill = @Composable { slot: Modifier ->
@@ -195,6 +200,7 @@ internal fun FoldFlatControls(
                 FoldPlayerTransport(
                     snapshot.isPlaying, snapshot.isLoading, transport, glass, play,
                     gap = if (maxWidth < 480.dp || play < PlaySize) ButtonGap / 2 else ButtonGap,
+                    white = cinema,
                 )
             }
         }
@@ -208,7 +214,7 @@ internal fun FoldFlatControls(
                 .offset(y = foldPlayerColumnTop(maxHeight, column, FoldDockThumbLine, top + TitleHeight + BadgesRoom, barTop)),
             pops = true,
         ) {
-            FoldPlayerTransport(snapshot.isPlaying, snapshot.isLoading, transport, glass, PlaySize, UprightGap, upright = true, white = kind == SkinPlayer.Capsule)
+            FoldPlayerTransport(snapshot.isPlaying, snapshot.isLoading, transport, glass, PlaySize, UprightGap, upright = true, white = cinema || kind == SkinPlayer.Capsule)
         }
     }
 
@@ -228,7 +234,8 @@ internal fun FoldFlatControls(
             }
             SkinPlayer.Line -> Column(
                 Modifier.fillMaxWidth().padding(horizontal = edge).height(barHeight)
-                    .foldPlayerGlass(glass, corner = 28.dp).padding(horizontal = 12.dp, vertical = 2.dp),
+                    .then(if (cinema) Modifier else Modifier.foldPlayerGlass(glass, corner = 28.dp))
+                    .padding(horizontal = if (cinema) 0.dp else 12.dp, vertical = 2.dp),
             ) {
                 times()
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -247,9 +254,11 @@ internal fun FoldFlatControls(
 /** Back and what plays, in one piece of glass, with the stream's badges under it. */
 @Composable
 private fun TitlePill(title: FoldPlayerTitle, badges: List<StreamBadge>, glass: FoldPlayerGlass, onBack: () -> Unit) = Column {
-    Row(Modifier.height(TitleHeight).foldPlayerGlass(glass), verticalAlignment = Alignment.CenterVertically) {
+    val cinema = LocalSkin.current.skin.cinematic
+    Row(Modifier.height(TitleHeight).then(if (cinema) Modifier else Modifier.foldPlayerGlass(glass)), verticalAlignment = Alignment.CenterVertically) {
         FoldBackIcon(onBack, Modifier.size(TitleHeight - 8.dp, TitleHeight).padding(start = 4.dp))
-        Column(Modifier.padding(end = 28.dp)) {
+        if (cinema) CinemaMark(28.dp)
+        Column(Modifier.padding(start = if (cinema) 12.dp else 0.dp, end = 28.dp)) {
             PromptWords(title.title) {
                 Text(
                     it,
@@ -308,3 +317,5 @@ private fun Fading(shown: Boolean, modifier: Modifier = Modifier, pops: Boolean 
 
 private val TopShade = Brush.verticalGradient(listOf(Color.Black.copy(alpha = 0.4f), Color.Transparent))
 private val BottomShade = Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.5f)))
+private val CinemaTop = Brush.verticalGradient(0f to Color(0xE6000000), 0.58f to Color(0x99000000), 1f to Color.Transparent)
+private val CinemaBottom = Brush.verticalGradient(0f to Color.Transparent, 0.44f to Color(0xB8000000), 1f to Color(0xF5000000))

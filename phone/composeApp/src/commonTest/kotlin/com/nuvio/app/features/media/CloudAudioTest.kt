@@ -52,6 +52,20 @@ class CloudAudioTest {
     }
 
     @Test
+    fun oneIndexPerCloudSnapshotAndNoReuseAfterReset() {
+        val album = item("Mira Vale - Night", "01 Copper Sky.flac", "02 Slow Tide.flac")
+        val cloud = CloudLibraryUiState(isLoaded = true, providers = listOf(CloudLibraryProviderState(DebridProviders.Torbox, items = listOf(album))))
+        val index = CloudAudio.musicIn(cloud)
+        val query = AudioTrack("query", "Slow Tide", "Mira Vale", "nuvio-find://query")
+        assertEquals(album.audioTracks().last(), index.matches(query).single())
+        kotlin.test.assertSame(index.songs, cloud.songs())
+        kotlin.test.assertTrue(CloudAudio.musicIn(cloud.copy(providers = emptyList())).matches(query).isEmpty())
+        val latest = CloudAudio.musicIn(cloud)
+        CloudAudio.reset()
+        kotlin.test.assertNotSame(latest, CloudAudio.musicIn(cloud))
+    }
+
+    @Test
     fun filmsAndUnfinishedDownloadsAreLeftOut() {
         val film = item("A Film", "film.mkv", "theme.mp3")
         val unfinished = item("An Album", "01 A.mp3", "02 B.mp3", progress = 0.4f)

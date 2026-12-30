@@ -1,6 +1,8 @@
 package com.nuvio.app.features.media
 
 import com.nuvio.app.features.addons.RawHttpResponse
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.async
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -133,6 +135,46 @@ class EclipseAddonsTest {
         installed = installed.map { it.copy(settings = listOf(AddonSetting("quality", AddonSetting.Type.Text, "Quality", value = "low"))) }
         assertFailsWith<TrackUnavailable> { client.link(song) }
         assertEquals("https://h.test/stream/1?quality=low", asked.last())
+    }
+
+    @Test
+    fun lateLinksAndSearchResultsCannotOverwriteTheNewProfilesCache() = runTest {
+        val addon = harbour.copy(base = "https://h.test")
+        val song = "nuvio-addon://com.test%2Fharbour/1"
+        val resolving = CompletableDeferred<Unit>()
+        val searching = CompletableDeferred<Unit>()
+        val release = CompletableDeferred<Unit>()
+        var streams = 0
+        val client = EclipseAddons({ addon }, { time }) { url ->
+            val body = when (url) {
+                "https://h.test/search?q=salt" -> {
+                    searching.complete(Unit)
+                    release.await()
+                    """{"tracks":[{"id":"1","title":"Salt","streamURL":"https://cdn.test/old-search"}]}"""
+                }
+                "https://h.test/stream/1" -> {
+                    streams++
+                    if (streams == 1) {
+                        resolving.complete(Unit)
+                        release.await()
+                        """{"url":"https://cdn.test/old-stream"}"""
+                    } else """{"url":"https://cdn.test/new"}"""
+                }
+                else -> error("Unexpected request")
+            }
+            RawHttpResponse(200, "OK", url, body, emptyMap())
+        }
+        val oldStream = async { assertFailsWith<IllegalStateException> { client.link(song) } }
+        val oldSearch = async { assertFailsWith<IllegalStateException> { client.search(addon, "salt") } }
+        resolving.await()
+        searching.await()
+        client.forget()
+        assertEquals("https://cdn.test/new", client.link(song))
+        release.complete(Unit)
+        oldStream.await()
+        oldSearch.await()
+        assertEquals("https://cdn.test/new", client.link(song))
+        assertEquals(2, streams)
     }
 
     @Test

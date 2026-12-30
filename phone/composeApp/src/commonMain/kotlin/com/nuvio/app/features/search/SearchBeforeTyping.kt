@@ -51,6 +51,9 @@ import com.nuvio.app.features.browse.BrowseSide
 import com.nuvio.app.features.collection.Collection
 import com.nuvio.app.features.collection.builtin.BuiltInIdPrefix
 import com.nuvio.app.features.collection.builtin.FolderCover
+import com.nuvio.app.features.themestore.CinemaMark
+import com.nuvio.app.features.themestore.LocalSkin
+import com.nuvio.app.features.themestore.cinematic
 import com.nuvio.app.foldable.ChipRow
 import com.nuvio.app.foldable.motion.sinks
 import nuvio.composeapp.generated.resources.Res
@@ -72,6 +75,16 @@ internal const val RecentSearchesShown = 5
 
 @Composable
 internal fun SearchHeading(text: String, modifier: Modifier = Modifier) {
+    if (LocalSkin.current.skin.cinematic) {
+        Row(modifier.semantics { heading() }, Arrangement.spacedBy(9.dp), Alignment.CenterVertically) {
+            CinemaMark()
+            Text(
+                text, color = MaterialTheme.colorScheme.onBackground, style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis,
+            )
+        }
+        return
+    }
     Text(
         text, modifier.semantics { heading() },
         style = shelfTitleStyle, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onBackground,

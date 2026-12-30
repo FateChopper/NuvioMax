@@ -54,6 +54,7 @@ import com.nuvio.app.foldable.motion.FoldMotion
 import com.nuvio.app.foldable.motion.Movement
 import com.nuvio.app.foldable.player.Detents
 import com.nuvio.app.features.themestore.LocalSkin
+import com.nuvio.app.features.themestore.cinematic
 import com.nuvio.app.foldable.player.playedColor
 import kotlin.math.abs
 import kotlinx.coroutines.CoroutineScope
@@ -100,7 +101,8 @@ internal fun PlayerTimeline(
     val detents = remember(haptics) { Detents(haptics::play) }
     val chapterNames = PlayerSettingsRepository.uiState.collectAsState().value.chapterTitleEnabled
     val track = remember { Path() }
-    val playedColor = LocalSkin.current.palette?.accent?.let(::playedColor)
+    val cinema = LocalSkin.current.skin.cinematic
+    val playedColor = if (cinema) playedColor(CinemaTrack) else LocalSkin.current.palette?.accent?.let(::playedColor)
     val glide = remember { TimelineGlide() }
 
     val sliderState = remember(rangeEnd) { SliderState(trackRange = 0f..rangeEnd) }
@@ -132,7 +134,7 @@ internal fun PlayerTimeline(
                         .fillMaxWidth()
                         .height(48.dp)
                         .drawBehind {
-                            val height = trackHeight.toPx() * (1f + 0.4f * grown.value)
+                            val height = (if (cinema) 4.dp else trackHeight).toPx() * (1f + 0.4f * grown.value)
                             val played = (state.value / rangeEnd + glide.offset).coerceIn(0f, 1f)
                             track.timeline(size, height, chapters, rangeEnd, played, grown.value, gap = ChapterGap.toPx())
                             drawPath(track, timelineBrush(played, bufferedPositionMs() / rangeEnd, size.width, playedColor))
@@ -143,8 +145,9 @@ internal fun PlayerTimeline(
                                 drawCircle(MomentPin, height / 2, pin)
                             }
                             val knob = knobSize.toPx() / 2 * (1f + 0.3f * grown.value)
-                            drawCircle(TrackInk.copy(alpha = 0.25f), knob + 1.dp.toPx(), Offset((size.width * played).coerceIn(knob, (size.width - knob).coerceAtLeast(knob)), center.y))
-                            drawCircle(Color.White, knob, Offset((size.width * played).coerceIn(knob, (size.width - knob).coerceAtLeast(knob)), center.y))
+                            val point = Offset((size.width * played).coerceIn(knob, (size.width - knob).coerceAtLeast(knob)), center.y)
+                            drawCircle(if (cinema) Color.White else TrackInk.copy(alpha = 0.25f), knob + 1.dp.toPx(), point)
+                            drawCircle(if (cinema) CinemaTrack else Color.White, knob, point)
                         },
                 ) {
                     if (isInteracting) {
@@ -243,6 +246,8 @@ private class TimelineGlide {
 }
 
 private val ChapterGap = 3.dp
+// Brighter than the page accent so it remains visible on the dark seek track.
+internal val CinemaTrack = Color(0xFFFF4656)
 private val TrackRest = Color.White.copy(alpha = 0.24f)
 private val TrackBuffered = Color.White.copy(alpha = 0.48f)
 private val TrackPlayed = listOf(Color(0xFF46E0F5), Color(0xFF8F93FF), Color.White)

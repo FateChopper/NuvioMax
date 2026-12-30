@@ -1,7 +1,6 @@
 package com.nuvio.app.features.media
 
 import com.nuvio.app.features.cloud.CloudLibraryRepository
-import com.nuvio.app.features.cloud.CloudLibraryUiState
 import com.nuvio.app.features.debrid.DebridProviderCapability
 import com.nuvio.app.features.debrid.DebridProviders
 import com.nuvio.app.features.debrid.DebridSettingsRepository
@@ -12,10 +11,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.withTimeoutOrNull
-import kotlin.concurrent.Volatile
 import kotlin.math.abs
 import kotlin.time.Duration.Companion.seconds
 
@@ -24,30 +20,12 @@ internal class NotAsked : Exception()
 
 /** Finds where a song of the catalogue plays: in the user's own cloud, with one of their addons, or free on the web. */
 internal object SongFinder {
-    private class CloudSongs(val cloud: CloudLibraryUiState, val lossless: Boolean, songs: List<AudioTrack>) {
-        val byName: Map<List<String>, List<AudioTrack>> = songs.flatMap { song -> Wanted(song).names.map { it to song } }.groupBy({ it.first }, { it.second })
-
-        /** Every row of a list asks for its song each time it shows. */
-        val answers = MutableStateFlow(emptyMap<String, AudioTrack?>())
-    }
-
-    @Volatile
-    private var cloudSongs: CloudSongs? = null
-
-    /** The same song in the cloud, as far as the cloud's list is loaded. */
+    /** The same recording in the current snapshot of the user's cloud. */
     fun inCloud(song: AudioTrack): AudioTrack? {
-        val cloud = CloudLibraryRepository.uiState.value
-        val lossless = MediaRepository.library.value.lossless
-        val known = cloudSongs?.takeIf { it.cloud === cloud && it.lossless == lossless } ?: CloudSongs(cloud, lossless, cloud.songs()).also { cloudSongs = it }
-        val answers = known.answers.value
-        if (song.url in answers) return answers[song.url]
-        val wanted = Wanted(song)
-        return wanted.names.flatMap { known.byName[it].orEmpty() }.filter(Recording(song)::matches).best(lossless)
-            // The screen, the player and the downloads all ask, each on a thread of its own.
-            .also { match ->
-                known.answers.update { cache ->
-                    (if (cache.size >= 256) emptyMap() else cache) + (song.url to match)
-                } }
+        val library = MediaRepository.library.value
+        val cloud = CloudAudio.musicIn(CloudLibraryRepository.uiState.value)
+        return cloud.matches(song).best(library.lossless || library.losslessOnly)
+            ?.takeIf { !library.losslessOnly || it.lossless }
     }
 
     /** Of the same song as a small file and as a lossless one, the one the user prefers. */

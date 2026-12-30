@@ -73,15 +73,15 @@ internal object AudioPlayer : AudioEngineListener {
             play(AudioQueue(listOf(next)))
             return
         }
-        replaceSource(state, next, positionMs)
+        replaceSource(state, next, positionMs, playWhenReady = state.failed || state.playing)
     }
 
-    private fun replaceSource(state: AudioState, next: AudioTrack, at: Long) {
+    private fun replaceSource(state: AudioState, next: AudioTrack, at: Long, playWhenReady: Boolean) {
         val replacement = next.copy(artworkUrl = next.artworkUrl ?: state.track.artworkUrl)
         fun List<AudioTrack>.replaced() = map { if (it.url == state.track.url) replacement else it }.distinctBy { it.id }
         val queue = state.queue.copy(tracks = state.queue.tracks.replaced())
         val index = queue.tracks.indexOfFirst { it.id == replacement.id }
-        retry(state.copy(queue = queue, ordered = state.ordered?.replaced()), index, at)
+        retry(state.copy(queue = queue, ordered = state.ordered?.replaced()), index, at, playWhenReady)
     }
 
     private fun recoverSource(state: AudioState) {
@@ -113,7 +113,7 @@ internal object AudioPlayer : AudioEngineListener {
             if (!isActive || live.track.url != song.url || MediaRepository.profile != profile) return@launch
             val next = choices.firstOrNull { it.track.url != failed && it.track.url != song.url }
             recovery = null
-            if (next != null) replaceSource(live, next.track, at)
+            if (next != null) replaceSource(live, next.track, at, playWhenReady = live.playing)
             else {
                 mutableState.value = live.copy(failed = true, playing = false, loading = false)
                 request.value = song
@@ -150,7 +150,7 @@ internal object AudioPlayer : AudioEngineListener {
 
     private fun start(state: AudioState, positionMs: Long) {
         mutableState.value = state
-        AudioEngine.play(state.queue, state.index, positionMs, state.speed, this)
+        AudioEngine.play(state.queue, state.index, positionMs, state.speed, state.playing, this)
         AudioEngine.setRepeat(state.repeat)
         remember(state)
         saving?.cancel()
@@ -163,8 +163,8 @@ internal object AudioPlayer : AudioEngineListener {
     }
 
     /** Tries again, or [index] instead, with all else as it is. */
-    private fun retry(state: AudioState, index: Int, positionMs: Long = 0) =
-        start(state.copy(index = index, playing = true, loading = true, failed = false, durationMs = state.queue.tracks[index].durationMs), positionMs)
+    private fun retry(state: AudioState, index: Int, positionMs: Long = 0, playWhenReady: Boolean = true) =
+        start(state.copy(index = index, playing = playWhenReady, loading = true, failed = false, durationMs = state.queue.tracks[index].durationMs), positionMs)
 
     private fun remember(state: AudioState) {
         if (!state.isSpoken) MediaRepository.played(state.track)
@@ -229,6 +229,10 @@ internal object AudioPlayer : AudioEngineListener {
             cancelRecovery()
             return retry(state, state.index, positionMs)
         }
+        if (recovery?.isActive == true) {
+            mutableState.value = state.copy(playing = !state.playing)
+            return
+        }
         AudioEngine.setPlaying(!state.playing)
     }
 
@@ -243,8 +247,10 @@ internal object AudioPlayer : AudioEngineListener {
     fun open(index: Int) {
         val state = mutableState.value ?: return
         if (index !in state.queue.tracks.indices) return
+        // The controller may already have stopped while another copy was being resolved.
+        val needsRestart = state.failed || recovery?.isActive == true
         cancelRecovery()
-        if (state.failed) return retry(state, index)
+        if (needsRestart) return retry(state, index)
         AudioEngine.seekTo(index, 0)
         AudioEngine.setPlaying(true)
     }
@@ -298,6 +304,9 @@ internal object AudioPlayer : AudioEngineListener {
 
     override fun onPlayback(playing: Boolean, loading: Boolean, durationMs: Long) {
         val before = mutableState.value ?: return
+        // The failing engine reports paused as it tears down. Only a user pause or timer should
+        // change the requested play state while another copy is being found.
+        if (recovery?.isActive == true) return
         if (playing && !loading) skipped = 0
         mutableState.value = before.copy(
             playing = playing,
@@ -339,9 +348,7 @@ internal object AudioPlayer : AudioEngineListener {
         }
         if (trackOnly && state != null && !state.isSpoken && state.index < state.queue.tracks.lastIndex && state.sleep != SleepTimer.EndOfTrack && skipped < MostSkipped) {
             skipped++
-            retry(state, state.index + 1)
-            // It stood ready without playing, such as after the sleep timer, and the next one does too.
-            if (!state.playing) AudioEngine.setPlaying(false)
+            retry(state, state.index + 1, playWhenReady = state.playing)
             return
         }
         skipped = 0

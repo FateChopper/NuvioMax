@@ -421,6 +421,7 @@ class PlayerActivity : Activity(), Stage {
         controls.hasNext = live || request.optString("next").isNotEmpty()
         controls.hasEpisodes = request.optJSONArray("episodes").objects().size > 1
         controls.still = look.optBoolean("still")
+        controls.cinematic = look.optBoolean("cinematic")
         controls.accent = look.optInt("first", 0x46E0F5) or (0xFF shl 24)
         controls.fonts(look.optString("font"), look.optString("bold"))
         controls.reset()

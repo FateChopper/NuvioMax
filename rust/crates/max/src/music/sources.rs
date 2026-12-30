@@ -11,6 +11,7 @@ use futures_util::future::BoxFuture;
 use futures_util::stream::FuturesUnordered;
 use tokio::time::{Instant, timeout, timeout_at};
 
+use super::addons::{compatible_duration, same_label};
 use super::find::{Finder, in_time, words};
 use super::play::safe;
 use super::song::{Kind, Song, Sound};
@@ -20,21 +21,13 @@ fn recording(song: &Song, other: &Song) -> bool {
     if song.kind != Kind::Song || other.kind != Kind::Song {
         return false;
     }
-    // Leave version words such as "live", "remix" and "cover" in the title.
-    let tokens = |s: &str| {
-        s.split(|c: char| !c.is_alphanumeric()).filter(|v| !v.is_empty()).map(str::to_lowercase).collect::<Vec<_>>()
-    };
-    let title = tokens(&song.title);
-    if title.is_empty() || title != tokens(&other.title) {
+    if !same_label(&song.title, &other.title) || !compatible_duration(song.seconds, other.seconds) {
         return false;
     }
     if song.artist.trim().is_empty() || words(&song.artist) != words(&other.artist) {
         return false;
     }
-    if !song.isrc.is_empty() && !other.isrc.is_empty() {
-        return song.isrc == other.isrc;
-    }
-    song.seconds <= 0.0 || other.seconds <= 0.0 || (song.seconds - other.seconds).abs() <= 5.0
+    song.isrc.is_empty() || other.isrc.is_empty() || song.isrc == other.isrc
 }
 
 pub(super) struct Ready {
@@ -111,7 +104,7 @@ impl Finder {
                 let found = in_time(addon.search(&self.client, query.trim())).await;
                 let mut copies: Vec<_> =
                     found.into_iter().flat_map(|found| found.songs).filter(|copy| recording(song, copy)).collect();
-                if copies.is_empty() && !only {
+                if !copies.iter().any(|copy| !only || copy.lossless) {
                     copies.extend(addon.by_isrc(&self.client, song).await);
                 }
                 (3 + i, copies)
@@ -149,7 +142,7 @@ impl Finder {
     }
 
     /// Do not start a second stream while resolving the first. Fresh links may expire or be metered.
-    pub async fn resolve_next(&self, mut remaining: VecDeque<Song>) -> Result<Ready> {
+    pub(super) async fn resolve_next(&self, mut remaining: VecDeque<Song>) -> Result<Ready> {
         let end = Instant::now() + Duration::from_secs(24);
         while let Some(song) = remaining.pop_front() {
             if self.provider_name(&song).is_none() {
@@ -207,9 +200,17 @@ mod tests {
         b.artist = "Other".into();
         assert!(!recording(&a, &b));
         b = a.clone();
-        b.seconds += 15.0;
+        b.seconds += 3.0;
+        assert!(recording(&a, &b));
+        b.seconds += 0.001;
         assert!(!recording(&a, &b));
         a.isrc = "XXABC0000001".into();
+        b.isrc.clone_from(&a.isrc);
+        assert!(!recording(&a, &b));
+        b.seconds = a.seconds - 3.0;
+        assert!(recording(&a, &b));
+        b.seconds = 0.0;
+        assert!(recording(&a, &b));
         b.isrc = "XXABC0000002".into();
         assert!(!recording(&a, &b));
         b.isrc.clone_from(&a.isrc);
@@ -231,6 +232,51 @@ mod tests {
         let found = vec![(1, mp3.clone()), (2, flac.clone()), (3, hi.clone()), (6, flac.clone())];
         assert_eq!(finder.ordered(found.clone(), false), vec![hi.clone(), flac.clone(), mp3]);
         assert_eq!(finder.ordered(found, true), vec![hi, flac]);
+    }
+
+    #[tokio::test]
+    async fn lossless_only_still_checks_the_resolver_after_a_lossy_search_hit() {
+        use serde_json::json;
+        use tokio::io::{AsyncReadExt, AsyncWriteExt};
+        use tokio::net::TcpListener;
+
+        let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let base = format!("http://{}", listener.local_addr().unwrap());
+        let provider = tokio::spawn(async move {
+            for (path, body) in [
+                ("/manifest.json", json!({"id":"a","name":"Demo","resources":["search","stream","isrc"]})),
+                (
+                    "/search?q=Violet+Bay+Violet",
+                    json!({"tracks":[{"id":"s","title":"Violet","artist":"Violet Bay","format":"mp3"}]}),
+                ),
+                ("/resolve-isrc?isrc=XXABC0000001", json!({"trackId":"q","lossless":true,"sampleRate":48000})),
+            ] {
+                let (mut socket, _) = listener.accept().await.unwrap();
+                let mut request = Vec::new();
+                while !request.ends_with(b"\r\n\r\n") {
+                    assert!(request.len() < 8192);
+                    request.push(socket.read_u8().await.unwrap());
+                }
+                let request = String::from_utf8(request).unwrap();
+                assert!(request.starts_with(&format!("GET {path} HTTP/1.1")));
+                assert!(!request.to_ascii_lowercase().contains("authorization:"));
+                let body = body.to_string();
+                let response =
+                    format!("HTTP/1.1 200 OK\r\nConnection: close\r\nContent-Length: {}\r\n\r\n{body}", body.len());
+                socket.write_all(response.as_bytes()).await.unwrap();
+            }
+        });
+        let mut finder = finder();
+        finder.accounts.clear();
+        finder.client = reqwest::Client::builder().no_proxy().timeout(Duration::from_secs(3)).build().unwrap();
+        finder.addons.push(super::super::addons::read(&finder.client, &base).await.unwrap());
+        let wanted = Song { isrc: "XXABC0000001".into(), ..song("a", "Violet") };
+        let choices = finder.alternatives(&wanted, None, true, false).await;
+        assert_eq!(choices.len(), 1);
+        assert_eq!(choices[0].id, "addon:a/q");
+        assert!(choices[0].lossless);
+        assert_eq!(choices[0].quality.sample_rate, 48000);
+        provider.await.unwrap();
     }
 
     #[tokio::test]

@@ -32,11 +32,22 @@ internal object CloudAudio {
     /** The address of a cloud file until it plays. The real one holds for a few hours only, so it is never kept. */
     const val Scheme = "nuvio-cloud"
     private class Session(val profile: Int?, val account: Any) {
+        val owner = Any()
         val links = MutableStateFlow(mapOf<String, Pair<TimeMark, String>>())
     }
     private val session = MutableStateFlow<Session?>(null)
 
-    fun reset() { session.value = null }
+    private val music = MutableStateFlow<CloudMusic?>(null)
+
+    fun reset() {
+        session.value = null
+        music.value = null
+    }
+
+    /** Cloud snapshots are immutable. Reuse one index for lists, searches, playback and recovery. */
+    fun musicIn(cloud: CloudLibraryUiState): CloudMusic = music.updateAndGet { previous ->
+        previous?.takeIf { it.cloud === cloud } ?: CloudMusic(cloud)
+    }!!
 
     private fun activeSession(): Session {
         val account = DebridSettingsRepository.uiState.value
@@ -45,6 +56,9 @@ internal object CloudAudio {
             existing?.takeIf { it.profile == profile && it.account === account } ?: Session(profile, account)
         }!!
     }
+
+    /** Opaque lifetime for lookups. Consumers never retain the cloud settings or keys. */
+    val owner: Any get() = activeSession().owner
 
     fun invalidate(url: String) {
         session.value?.links?.update { it - url }
@@ -135,17 +149,47 @@ internal fun CloudLibraryUiState.shelf(kind: AudioKind, known: List<AudioCollect
     else -> {
         val copies = known.filter { copyOf(it.id)?.isWhole == true }
         val names = copies.map { it.id.lowercase() }.toSet()
-        val (single, whole) = items.filter { it.name.trim().lowercase() !in names && it.audioKind() == kind }.partition { kind == AudioKind.Music && it.audioFiles().size == 1 }
-        CloudShelf.Ready(copies.filter { it.kind == kind } + whole.map { it.audioCollection() }, single.flatMap { it.audioTracks() })
+        val collections = copies.filterTo(mutableListOf()) { it.kind == kind }
+        val single = mutableListOf<AudioTrack>()
+        for (item in items) {
+            if (item.name.trim().lowercase() in names) continue
+            val files = item.audioFiles()
+            if (item.audioKind(files) != kind) continue
+            if (kind == AudioKind.Music && files.size == 1) single += item.audioTracks(files)
+            else collections += item.audioCollection(kind, files)
+        }
+        CloudShelf.Ready(collections, single)
     }
 }
 
-/** Every song in the cloud, on its own or on an album. */
-internal fun CloudLibraryUiState.songs(): List<AudioTrack> = items.filter { it.audioKind() == AudioKind.Music }.flatMap { it.audioTracks() }
+/** Build only what the current screen needs. Grouping by title avoids scanning a whole library for one track. */
+internal class CloudMusic(val cloud: CloudLibraryUiState) {
+    val songs: List<AudioTrack> by lazy {
+        buildList {
+            for (item in cloud.items) {
+                val files = item.audioFiles()
+                if (item.audioKind(files) == AudioKind.Music) addAll(item.audioTracks(files))
+            }
+        }
+    }
+
+    private val titles by lazy { songs.groupBy { words(it.title) } }
+    private val answers = MutableStateFlow(emptyMap<AudioTrack, List<AudioTrack>>())
+
+    fun matches(song: AudioTrack): List<AudioTrack> {
+        answers.value[song]?.let { return it }
+        val found = titles[words(song.title)].orEmpty().filter(Recording(song)::matches)
+        answers.update { previous ->
+            (if (previous.size >= 256) emptyMap() else previous) + (song to found)
+        }
+        return found
+    }
+}
+
+internal fun CloudLibraryUiState.songs(): List<AudioTrack> = CloudAudio.musicIn(this).songs
 
 /** Null when this is not something to listen to: a film with its theme tune is still a film. */
-private fun CloudLibraryItem.audioKind(): AudioKind? {
-    val audio = audioFiles()
+private fun CloudLibraryItem.audioKind(audio: List<CloudLibraryFile>): AudioKind? {
     if (audio.isEmpty() || (progressFraction ?: 1f) < 1f || files.count { it.playable } >= audio.size) return null
     return if (audio.any { it.extension() == "m4b" } || BookName.containsMatchIn(name)) AudioKind.Book else AudioKind.Music
 }
@@ -155,6 +199,7 @@ private fun CloudLibraryItem.audioFiles() =
 
 /** Of a song that is there as MP3 and as FLAC, or in two qualities, prefer a lossless copy, then the largest. Two files with one name are two songs. */
 private fun List<CloudLibraryFile>.withoutVersions(): List<CloudLibraryFile> {
+    if (size < 2) return this
     val bySong = groupBy { it.name.substringBeforeLast('.').replace(Quality, "").lowercase() }
     val best = compareBy<CloudLibraryFile> { it.extension() in LosslessTypes }.thenBy { it.sizeBytes ?: 0 }
     val selected = bySong.values.flatMap { versions ->
@@ -167,13 +212,20 @@ private fun List<CloudLibraryFile>.withoutVersions(): List<CloudLibraryFile> {
 private fun CloudLibraryFile.extension() = name.substringAfterLast('.', "").lowercase()
 
 internal fun CloudLibraryItem.audioCollection(): AudioCollection {
-    val (creator, title) = albumName(name)
-    return AudioCollection(CloudAudio.IdPrefix + stableKey, audioKind() ?: AudioKind.Music, title, creator, lossless = audioFiles().let { files -> files.isNotEmpty() && files.all { it.extension() in LosslessTypes } })
+    val files = audioFiles()
+    return audioCollection(audioKind(files) ?: AudioKind.Music, files)
 }
 
-internal fun CloudLibraryItem.audioTracks(): List<AudioTrack> {
+private fun CloudLibraryItem.audioCollection(kind: AudioKind, files: List<CloudLibraryFile>): AudioCollection {
+    val (creator, title) = albumName(name)
+    val lossless = files.isNotEmpty() && files.all { it.extension() in LosslessTypes }
+    return AudioCollection(CloudAudio.IdPrefix + stableKey, kind, title, creator, lossless = lossless)
+}
+
+internal fun CloudLibraryItem.audioTracks(): List<AudioTrack> = audioTracks(audioFiles())
+
+private fun CloudLibraryItem.audioTracks(files: List<CloudLibraryFile>): List<AudioTrack> {
     val creator = albumName(name).first
-    val files = audioFiles()
     val tracks = files.map { file ->
         // A song on its own has no number, so "99 Red Kites" keeps its own.
         val (place, title) = if (files.size == 1) null to spaced(file.name.substringBeforeLast('.')) else trackName(file.name)

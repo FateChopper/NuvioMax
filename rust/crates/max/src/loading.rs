@@ -205,6 +205,7 @@ impl Loading {
 pub struct Page {
     kind: i32,
     still: bool,
+    cinematic: bool,
     colours: [u32; 2],
     art: Option<slint::SharedPixelBuffer<slint::Rgb8Pixel>>,
     file: std::path::PathBuf,
@@ -225,6 +226,7 @@ impl Page {
         Self {
             kind: ui.get_loading_kind(),
             still: ui.get_reduce_motion(),
+            cinematic: look.get_cinematic(),
             colours: [colour(first), colour(second)],
             art: scene.to_rgb8(),
             file: Default::default(),
@@ -248,6 +250,7 @@ impl Page {
         serde_json::json!({
             "kind": self.kind,
             "still": self.still,
+            "cinematic": self.cinematic,
             "first": self.colours[0],
             "second": self.colours[1],
             "art": self.file,

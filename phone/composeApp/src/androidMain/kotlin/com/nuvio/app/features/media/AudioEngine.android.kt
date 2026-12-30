@@ -41,7 +41,7 @@ internal actual object AudioEngine {
 
     actual val positionMs: Long get() = controller?.currentPosition?.coerceAtLeast(0) ?: 0
 
-    actual fun play(queue: AudioQueue, index: Int, positionMs: Long, speed: Float, listener: AudioEngineListener) {
+    actual fun play(queue: AudioQueue, index: Int, positionMs: Long, speed: Float, playWhenReady: Boolean, listener: AudioEngineListener) {
         this.listener = listener
         val items = queue.tracks.map { it.toMediaItem(queue.source) }
         whenConnected { player ->
@@ -55,8 +55,8 @@ internal actual object AudioEngine {
             )
             player.setPlaybackSpeed(speed)
             player.setMediaItems(items, index, positionMs)
+            player.playWhenReady = playWhenReady
             player.prepare()
-            player.play()
         }
     }
 
