@@ -113,7 +113,7 @@ internal object SongStart {
         if (best == null || best.qualityRank() <= song.qualityRank() || queue.tracks.any { it.id == best.id }) {
             return start(queue, song, shuffle)
         }
-        val replacement = best.copy(artworkUrl = best.artworkUrl ?: song.artworkUrl)
+        val replacement = best.withRecordingOf(song)
         start(queue.copy(tracks = queue.tracks.map { if (it.id == song.id) replacement else it }), replacement, shuffle)
     }
 

@@ -7,11 +7,13 @@ use futures_util::StreamExt;
 use futures_util::future::BoxFuture;
 use futures_util::stream::FuturesUnordered;
 
+use super::addons::label_key;
 use super::catalogue::{self, Named};
 use super::find::{Finder, in_time, same_book, same_song, words};
 use super::free;
 use super::page::Row;
 use super::song::{Album, Entry, Group, Song};
+use super::sources::conflicting;
 
 /// What is there by then is shown. The slower sources add theirs after it, at most once in each `NEXT_LOOK`.
 const FIRST_LOOK: Duration = Duration::from_millis(1800);
@@ -83,9 +85,28 @@ fn merged_songs<'a>(query: &str, sources: impl IntoIterator<Item = &'a Song>, wh
     let mut merged: Vec<Song> = Vec::new();
     let mut by_title: HashMap<Vec<String>, Vec<usize>> = HashMap::new();
     let mut ids = HashSet::new();
-    for song in sources.into_iter().filter(|song| ids.insert(song.id.as_str())) {
+    let sources: Vec<_> = sources.into_iter().filter(|song| ids.insert(song.id.as_str())).collect();
+    // Detect conflicting versions before a higher-quality filename can absorb either one.
+    let mut groups = HashMap::<_, Vec<_>>::new();
+    for &song in &sources {
+        groups.entry((label_key(&song.title), label_key(&song.artist))).or_default().push(song);
+    }
+    let ambiguous: HashSet<_> = groups
+        .into_values()
+        .filter(|group| conflicting(group.iter().copied()))
+        .flatten()
+        .map(|song| song.id.as_str())
+        .collect();
+    for song in sources {
         let same = by_title.entry(words(&song.title)).or_default();
-        match same.iter().find(|at| same_song(&merged[**at], song)) {
+        match same.iter().find(|at| {
+            let other = &merged[**at];
+            if ambiguous.contains(song.id.as_str()) && ambiguous.contains(other.id.as_str()) {
+                !song.isrc.is_empty() && song.isrc == other.isrc && song.seconds == other.seconds
+            } else {
+                same_song(other, song)
+            }
+        }) {
             Some(at) if whole && song.fidelity() > merged[*at].fidelity() => {
                 let small = std::mem::replace(&mut merged[*at], song.clone());
                 learn(&mut merged[*at], &small);
@@ -348,6 +369,16 @@ mod tests {
         assert_eq!(ids(&merged_songs("slow tide", &all, false)), ["cloud", "live", "other"]);
         // What has all the words comes before what only has some, whoever it is from.
         assert_eq!(merged_songs("tide", [&all[3], &all[2]], true)[0].id, "live");
+    }
+
+    #[test]
+    fn a_cloud_filename_does_not_hide_distinct_recordings() {
+        let cloud = song("Slow Tide", "Mira Vale", "cloud", true, 0.0);
+        let short = Song { isrc: "XXABC0000001".into(), ..song("Slow Tide", "Mira Vale", "a", false, 180.0) };
+        let long = Song { isrc: "XXABC0000002".into(), ..song("Slow Tide", "Mira Vale", "b", false, 210.0) };
+        assert_eq!(ids(&merged_songs("tide", [&cloud, &short, &long], true)), ["cloud", "a", "b"]);
+        assert_eq!(ids(&merged_songs("tide", [&long, &cloud, &short], true)), ["b", "cloud", "a"]);
+        assert_eq!(ids(&merged_songs("tide", [&short, &cloud], true)), ["cloud"]);
     }
 
     #[test]

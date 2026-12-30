@@ -36,11 +36,14 @@ internal fun AudioTrack.qualityLabel(): String = listOfNotNull(
     bitrateKbps.takeIf { it > 0 }?.let { "$it kbps" },
 ).joinToString(" · ")
 
+internal const val DurationToleranceMs = 3_000L
+
 /** Automatic switches are stricter than browsing. Keep the artist, recording and duration. */
 internal class Recording(private val original: AudioTrack) {
     private val code = recordingCode(original.isrc)
     private val artist = label(original.artist)
     private val title = label(original.title)
+    val nameKey: Pair<String, String>? get() = if (artist.isEmpty() || title.isEmpty()) null else artist to title
 
     fun matches(candidate: AudioTrack): Boolean {
         if (code != null) recordingCode(candidate.isrc)?.let { if (it != code) return false }
@@ -50,7 +53,7 @@ internal class Recording(private val original: AudioTrack) {
         if (artist.isEmpty() || title.isEmpty()) return false
         if (artist != label(candidate.artist) || title != label(candidate.title)) return false
         return candidate.durationMs <= 0 || original.durationMs <= 0 ||
-            kotlin.math.abs(original.durationMs - candidate.durationMs) <= 3_000
+            kotlin.math.abs(original.durationMs - candidate.durationMs) <= DurationToleranceMs
     }
 
     private companion object {
@@ -61,9 +64,49 @@ internal class Recording(private val original: AudioTrack) {
     }
 }
 
-internal fun rankedSources(song: AudioTrack, sources: List<MusicSource>, preferQuality: Boolean): List<MusicSource> {
+/** A filename can match several recordings individually. Check the whole set before an automatic switch. */
+internal class RecordingRange {
+    private var code: String? = null
+    private var shortest = Long.MAX_VALUE
+    private var longest = 0L
+    var differentCodes = false
+        private set
+    val differentLengths get() = longest - shortest > DurationToleranceMs
+    val ambiguous get() = differentCodes || differentLengths
+
+    fun include(track: AudioTrack) {
+        recordingCode(track.isrc)?.let {
+            if (code != null && it != code) differentCodes = true
+            code = it
+        }
+        if (track.durationMs > 0) {
+            shortest = minOf(shortest, track.durationMs)
+            longest = maxOf(longest, track.durationMs)
+        }
+    }
+}
+
+internal fun List<MusicSource>.forPlayback(song: AudioTrack): List<MusicSource> {
+    if (size < 2) return this
+    val evidence = RecordingRange()
+    for (source in this) {
+        evidence.include(source.track)
+        if (evidence.ambiguous) return filter { it.track.url == song.url }
+    }
+    return this
+}
+
+/** When a better copy has only a filename, keep what the listener selected for the next retry. */
+internal fun AudioTrack.withRecordingOf(selected: AudioTrack): AudioTrack = copy(
+    artworkUrl = artworkUrl ?: selected.artworkUrl,
+    isrc = if (recordingCode(isrc) == null) selected.isrc else isrc,
+    durationMs = durationMs.takeIf { it > 0 } ?: selected.durationMs,
+)
+
+internal fun rankedSources(song: AudioTrack, sources: List<MusicSource>, preferQuality: Boolean, manual: Boolean = false): List<MusicSource> {
     val recording = Recording(song)
-    return sources.asSequence().filter { recording.matches(it.track) && (!it.track.isCatalogSong || it.offline) }
+    val matches = sources.filter { recording.matches(it.track) && (!it.track.isCatalogSong || it.offline) }
+    return (if (manual) matches else matches.forPlayback(song))
         .sortedWith(compareByDescending<MusicSource> { if (preferQuality) it.track.qualityRank() else 0L }
             .thenByDescending { it.offline }.thenByDescending { it.track.isCloudFile })
         .distinctBy { it.track.url }.toList()
@@ -73,6 +116,20 @@ internal fun rankedSources(song: AudioTrack, sources: List<MusicSource>, preferQ
 internal object MusicSources {
     private val slots = Semaphore(4)
     private class Entry(val options: List<MusicSource>, val at: TimeMark = TimeSource.Monotonic.markNow())
+
+    // Keep evidence of conflicts even when a provider returns more than the cache limit.
+    private fun bounded(sources: List<MusicSource>): List<MusicSource> {
+        if (sources.size <= 24) return sources.toList()
+        val codes = sources.asSequence().mapNotNull { source ->
+            recordingCode(source.track.isrc)?.let { it to source }
+        }.distinctBy { it.first }.take(2).map { it.second }.toList()
+        val durations = sources.filter { it.track.durationMs > 0 }
+        val evidence = codes + listOfNotNull(
+            durations.minByOrNull { it.track.durationMs }, durations.maxByOrNull { it.track.durationMs },
+        )
+        return (sources.take(24 - evidence.size) + evidence).distinct()
+    }
+
     private class Cache(val owner: Any) {
         val recent = MutableStateFlow<Map<String, Entry>>(emptyMap())
         val attempts = MutableStateFlow<Map<String, Attempt>>(emptyMap())
@@ -90,13 +147,19 @@ internal object MusicSources {
     /** Opening Sources can re-rank results mid-song. Keep the actual attempt distinct from
      * those suggestions, including during preloading. Never keep a resolved playback URL here.
      */
-    internal data class Attempt(val trackId: String, val virtualLink: String?)
+    internal data class Attempt(val trackId: String, val virtualLink: String?, val isrc: String, val durationMs: Long) {
+        fun anchor(song: AudioTrack) = song.copy(
+            isrc = isrc.ifEmpty { song.isrc },
+            durationMs = durationMs.takeIf { it > 0 } ?: song.durationMs,
+        )
+    }
     val attempts get() = activeCache().attempts.asStateFlow()
 
     fun markAttempt(catalogUrl: String, track: AudioTrack, owner: Any): Boolean {
         val current = activeCache()
         if (owner !== current) return false
-        val attempt = Attempt(track.id, track.url.takeIf { track.isCloudFile || track.isAddonFile })
+        val attempt = Attempt(track.id, track.url.takeIf { track.isCloudFile || track.isAddonFile },
+            recordingCode(track.isrc).orEmpty(), track.durationMs)
         current.attempts.update { previous ->
             val next = LinkedHashMap(previous)
             next.remove(catalogUrl)
@@ -107,11 +170,17 @@ internal object MusicSources {
         return true
     }
 
-    fun cached(song: AudioTrack): List<MusicSource> {
+    private fun remembered(song: AudioTrack): List<MusicSource> {
         val entry = activeCache().recent.value[song.url] ?: return emptyList()
         if (entry.at.elapsedNow() > 5.minutes) return emptyList()
         val recording = Recording(song)
         return entry.options.filter { recording.matches(it.track) }
+    }
+
+    fun cached(song: AudioTrack, manual: Boolean = false): List<MusicSource> {
+        val matches = remembered(song)
+        val choices = if (manual) matches else matches.forPlayback(song)
+        return if (MediaRepository.library.value.losslessOnly) choices.filter { it.track.lossless } else choices
     }
 
     fun remember(song: AudioTrack, sources: List<MusicSource>, owner: Any = session) {
@@ -125,7 +194,7 @@ internal object MusicSources {
             val next = LinkedHashMap(previous)
             for ((url, sources) in groups) {
                 if (sources.isEmpty()) continue
-                val entry = Entry(sources.take(24))
+                val entry = Entry(bounded(sources))
                 for (key in (listOf(url) + sources.map { it.track.url }).distinct().take(12)) {
                     next.remove(key)
                     next[key] = entry
@@ -194,14 +263,14 @@ internal object MusicSources {
         }
     }
 
-    suspend fun choices(song: AudioTrack, timeoutMs: Long = 4_000L): List<MusicSource> = withContext(Dispatchers.Default) {
+    suspend fun choices(song: AudioTrack, timeoutMs: Long = 4_000L, manual: Boolean = false): List<MusicSource> = withContext(Dispatchers.Default) {
         val owner = session
         val library = MediaRepository.library.value
         val profile = MediaRepository.profile
         val cloud = CloudLibraryRepository.uiState.value
         val recording = Recording(song)
         val known = buildList {
-            addAll(cached(song).filterNot { it.offline })
+            addAll(remembered(song).filterNot { it.offline })
             if (!song.isCatalogSong && (!song.isAddonFile || label(song, library) != null)) add(MusicSource(song, label(song, library)))
             for (copy in library.downloads) {
                 if (copy.done && recording.matches(copy.track) && AudioDownloads.file(copy.track.url) != null) {
@@ -213,11 +282,12 @@ internal object MusicSources {
         val others = library.addons.filterNot { song.id.startsWith("${EclipseAddons.IdPrefix}${it.id}/") }
         var missed = false
         val candidates = known + fromAddons(song, others, { missed = true }, timeoutMs)
-        val allowed = if (library.losslessOnly) candidates.filter { it.track.lossless } else candidates
         if (owner !== session || profile != MediaRepository.profile || library.addons != MediaRepository.library.value.addons) return@withContext emptyList()
-        val matches = rankedSources(song, allowed, library.lossless || library.losslessOnly)
-        if (matches.isEmpty() && missed) error("Some providers did not respond")
+        val matches = rankedSources(song, candidates, library.lossless || library.losslessOnly, manual = true)
         remember(song, matches, owner)
-        matches
+        val choices = if (manual) matches else matches.forPlayback(song)
+        val allowed = if (library.losslessOnly) choices.filter { it.track.lossless } else choices
+        if (allowed.isEmpty() && missed) error("Some providers did not respond")
+        allowed
     }
 }

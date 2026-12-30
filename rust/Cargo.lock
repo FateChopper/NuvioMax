@@ -5236,7 +5236,7 @@ dependencies = [
 
 [[package]]
 name = "nuvio-max"
-version = "1.0.0-beta.27"
+version = "1.0.0-beta.28"
 dependencies = [
  "android-activity",
  "anyhow",

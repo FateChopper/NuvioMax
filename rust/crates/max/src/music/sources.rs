@@ -30,15 +30,54 @@ pub(super) fn recording(song: &Song, other: &Song) -> bool {
     song.isrc.is_empty() || other.isrc.is_empty() || song.isrc == other.isrc
 }
 
+/// Matching an unknown value is not transitive. A filename can match two releases that
+/// contradict each other. Check the whole group in one pass, independent of quality order.
+pub(super) fn conflicting<'a>(copies: impl IntoIterator<Item = &'a Song>) -> bool {
+    let mut code = "";
+    let (mut shortest, mut longest) = (f64::INFINITY, 0.0_f64);
+    for copy in copies {
+        if !copy.isrc.is_empty() {
+            if !code.is_empty() && code != copy.isrc {
+                return true;
+            }
+            code = &copy.isrc;
+        }
+        if copy.seconds > 0.0 {
+            shortest = shortest.min(copy.seconds);
+            longest = longest.max(copy.seconds);
+            if !compatible_duration(shortest, longest) {
+                return true;
+            }
+        }
+    }
+    false
+}
+
+/// Keep every choice in Sources. For playback, ambiguity requires an explicit selection
+/// or the same recording code with no remaining duration conflict.
+fn playback_group(song: &Song, mut copies: Vec<Song>, manual: bool) -> Vec<Song> {
+    if conflicting(&copies) {
+        let picked = if manual { copies.first().unwrap_or(song) } else { song };
+        let (id, code) = (picked.id.clone(), picked.isrc.clone());
+        copies.retain(|copy| copy.id == id || (!code.is_empty() && copy.isrc == code));
+        if conflicting(&copies) {
+            copies.retain(|copy| copy.id == id);
+        }
+    }
+    copies
+}
+
 pub(super) struct Ready {
     pub link: String,
     pub lossless: bool,
     pub remaining: VecDeque<Song>,
+    /// Renew only the source that actually played if its connection breaks.
+    pub retry: Option<Song>,
 }
 
 impl Ready {
     pub fn direct((link, lossless): (String, bool)) -> Self {
-        Self { link, lossless, remaining: VecDeque::new() }
+        Self { link, lossless, remaining: VecDeque::new(), retry: None }
     }
 }
 
@@ -144,7 +183,15 @@ impl Finder {
                 found.push((at, copy));
             }
         }
-        self.ordered(found, only)
+        if manual {
+            return self.ordered(found, only);
+        }
+        // A lossy source can still identify a conflicting recording.
+        let mut copies = playback_group(song, self.ordered(found, false), false);
+        if only {
+            copies.retain(|copy| copy.lossless);
+        }
+        copies
     }
 
     /// Reuse the list the listener just inspected. A second search here would delay a manual
@@ -156,15 +203,15 @@ impl Finder {
         only: bool,
         selected: Option<Vec<Song>>,
     ) -> Vec<Song> {
-        if let Some(mut copies) = selected {
+        if let Some(copies) = selected {
+            // A disabled provider must not move a conflicting copy into the selected slot.
+            let mut copies = playback_group(song, copies, true);
             copies.retain(|copy| {
                 (!only || copy.lossless)
                     && self.provider_name(copy).is_some()
                     && (song.id == copy.id || recording(song, copy))
             });
-            if !copies.is_empty() {
-                return copies;
-            }
+            return copies;
         }
         self.alternatives(song, known, only, false).await
     }
@@ -183,7 +230,7 @@ impl Finder {
             if let Ok(Ok((link, lossless))) = timeout(wait, self.link(&song)).await
                 && let Ok(link) = safe(link)
             {
-                return Ok(Ready { link, lossless, remaining });
+                return Ok(Ready { link, lossless, remaining, retry: Some(song) });
             }
         }
         bail!("This one can't be loaded now")
@@ -249,6 +296,53 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn a_cloud_file_cannot_bridge_two_recordings_during_playback_or_retry() {
+        use serde_json::json;
+        use tokio::io::{AsyncReadExt, AsyncWriteExt};
+        use tokio::net::TcpListener;
+
+        let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let base = format!("http://{}", listener.local_addr().unwrap());
+        let provider = tokio::spawn(async move {
+            let search = json!({"tracks":[
+                {"id":"a","title":"Violet","artist":"Violet Bay","duration":180,"isrc":"XXABC0000001"},
+                {"id":"b","title":"Violet","artist":"Violet Bay","duration":210,"isrc":"XXABC0000002"}
+            ]});
+            for body in [json!({"id":"a","name":"Demo","resources":["search","stream"]}), search.clone(), search] {
+                let (mut socket, _) = listener.accept().await.unwrap();
+                let mut request = Vec::new();
+                while !request.ends_with(b"\r\n\r\n") {
+                    assert!(request.len() < 8192);
+                    request.push(socket.read_u8().await.unwrap());
+                }
+                let body = body.to_string();
+                let response =
+                    format!("HTTP/1.1 200 OK\r\nConnection: close\r\nContent-Length: {}\r\n\r\n{body}", body.len());
+                socket.write_all(response.as_bytes()).await.unwrap();
+            }
+        });
+        let mut finder = finder();
+        finder.client = reqwest::Client::builder().no_proxy().timeout(Duration::from_secs(3)).build().unwrap();
+        finder.addons.push(super::super::addons::read(&finder.client, &base).await.unwrap());
+        let cloud = Song {
+            seconds: 0.0,
+            lossless: true,
+            sound: Sound::Cloud("TorBox:torrents/1/0".into()),
+            ..song("cloud", "Violet")
+        };
+        assert!(finder.held.set(Vec::new().into()).is_ok());
+        let mut manual = finder.alternatives(&cloud, None, false, true).await;
+        assert_eq!(manual.iter().map(|copy| copy.id.as_str()).collect::<Vec<_>>(), ["cloud", "addon:a/a", "addon:a/b"]);
+        let automatic = finder.playback_copies(&cloud, None, false, None).await;
+        assert_eq!(automatic, [cloud.clone()]);
+        manual.rotate_right(1);
+        let selected = manual[0].clone();
+        let copies = finder.playback_copies(&cloud, None, false, Some(manual)).await;
+        assert_eq!(copies, [selected]);
+        provider.await.unwrap();
+    }
+
+    #[tokio::test]
     async fn manual_choice_reuses_verified_copies_without_another_cloud_request() {
         let finder = finder();
         let wanted = song("wanted", "Ocean Light");
@@ -259,7 +353,29 @@ mod tests {
         let played = finder.playback_copies(&wanted, None, false, Some(choices.clone())).await;
         assert_eq!(played, vec![primary, best.clone()]);
         assert_eq!(finder.playback_copies(&wanted, None, true, Some(choices)).await, vec![best]);
+        let unknown = Song { seconds: 0.0, ..wanted };
+        let gone = song("addon:gone/manual", "Ocean Light");
+        let other = Song { seconds: 210.0, ..song("other", "Ocean Light") };
+        let choices = vec![gone, unknown.clone(), other];
+        assert!(finder.playback_copies(&unknown, None, false, Some(choices)).await.is_empty());
         assert!(!finder.held.initialized());
+    }
+
+    #[test]
+    fn unknown_metadata_cannot_hide_a_code_or_duration_conflict() {
+        let cloud = Song { seconds: 0.0, ..song("cloud", "Violet") };
+        let a = Song { isrc: "XXABC0000001".into(), ..song("a", "Violet") };
+        let b = Song { isrc: "XXABC0000002".into(), ..song("b", "Violet") };
+        let same = Song { id: "same".into(), seconds: a.seconds + 3.0, ..a.clone() };
+        let choices = vec![a.clone(), cloud.clone(), b, same.clone()];
+        assert_eq!(playback_group(&cloud, choices.clone(), false), [cloud.clone()]);
+        assert_eq!(playback_group(&cloud, choices, true), [a.clone(), same.clone()]);
+        let shorter = Song { id: "shorter".into(), seconds: a.seconds - 3.0, ..a.clone() };
+        let copies = vec![a.clone(), shorter, cloud.clone(), same];
+        assert_eq!(playback_group(&cloud, copies, true), [a]);
+        let named = Song { sound: Sound::Find, id: "catalog".into(), ..cloud.clone() };
+        let long = Song { seconds: 188.01, ..song("long", "Violet") };
+        assert!(playback_group(&named, vec![song("short", "Violet"), cloud, long], false).is_empty());
     }
 
     #[test]
@@ -378,8 +494,9 @@ mod tests {
     async fn ignores_an_unusable_address_and_resolves_the_next_one_without_fetching_audio() {
         let bad = Song { sound: Sound::Link("file:///private".into()), ..song("a", "Violet") };
         let good = song("b", "Violet");
-        let got = finder().resolve_next(VecDeque::from([bad, good.clone(), good])).await.unwrap();
+        let got = finder().resolve_next(VecDeque::from([bad, good.clone(), good.clone()])).await.unwrap();
         assert_eq!(got.link, "https://example.test/a");
         assert_eq!(got.remaining.len(), 1);
+        assert_eq!(got.retry, Some(good));
     }
 }

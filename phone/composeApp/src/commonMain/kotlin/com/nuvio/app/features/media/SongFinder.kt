@@ -57,7 +57,12 @@ internal object SongFinder {
 
     private fun freeQuery(song: AudioTrack) = "${withoutNotes(song.artist)} ${withoutNotes(song.title)}"
 
-    private fun List<AudioTrack>.best(song: AudioTrack): AudioTrack? = filter(Recording(song)::matches).best(MediaRepository.library.value.lossless)
+    private fun List<AudioTrack>.best(song: AudioTrack): AudioTrack? {
+        val matches = filter(Recording(song)::matches)
+        val range = RecordingRange()
+        matches.forEach(range::include)
+        return if (range.ambiguous) null else matches.best(MediaRepository.library.value.lossless)
+    }
 
     private suspend fun find(song: AudioTrack, everywhere: Boolean, onMissed: () -> Unit): AudioTrack? = withContext(Dispatchers.Default) {
         // The first settings read can replace the default account. Capture the lookup session
@@ -83,8 +88,8 @@ internal object SongFinder {
         val cloud = inCloud(song)?.let { MusicSource(it, MusicSources.label(it, library)) }
         val free = if (cloud == null) async { freely(song, everywhere, onMissed) } else null
         val matches = listOfNotNull(cloud) + providers.await()
-        val choices = rankedSources(song, matches.filter { !library.losslessOnly || it.track.lossless }, preferQuality)
-        val available = if (choices.isNotEmpty()) {
+        val choices = rankedSources(song, matches, preferQuality, manual = true)
+        val available = if (choices.any { !library.losslessOnly || it.track.lossless }) {
             free?.cancel()
             choices
         } else {
@@ -97,7 +102,7 @@ internal object SongFinder {
             return@withContext null
         }
         MusicSources.remember(song, available, owner)
-        available.firstOrNull()?.track
+        available.forPlayback(song).firstOrNull { !library.losslessOnly || it.track.lossless }?.track
     }
 
     /** Where the song at [url] plays now. */

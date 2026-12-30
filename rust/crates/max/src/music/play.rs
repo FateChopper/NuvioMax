@@ -53,6 +53,7 @@ pub struct Playing {
     ahead: Option<(String, Option<Ready>)>,
     /// Untried copies of the same recording. No URL is resolved until the previous copy fails.
     remaining: std::collections::VecDeque<Song>,
+    retry: Option<Song>,
     starting: Option<Instant>,
     pub sleep: Option<Sleep>,
     kept_at: Instant,
@@ -81,6 +82,7 @@ impl Default for Playing {
             problem: String::new(),
             ahead: None,
             remaining: Default::default(),
+            retry: None,
             starting: None,
             sleep: None,
             kept_at: Instant::now(),
@@ -121,6 +123,7 @@ impl App {
             self.music.alternatives.clear();
             self.music.selected = None;
             sound.remaining.clear();
+            sound.retry = None;
         }
         if sound.held_of.0 != accounts || sound.held_of.1.elapsed() > FRESH {
             sound.held = Arc::default();
@@ -189,6 +192,14 @@ impl App {
         self.finder();
         let selected = self.music.selected.take();
         let sound = &mut self.music.sound;
+        // A reconnect must not rediscover a different recording through a sparse queue entry.
+        // Re-resolving the active source still renews cloud and add-on stream addresses.
+        let retry = sound.retry.take();
+        let selected = if from.is_some() && !switching && song.kind == Kind::Song {
+            Some(retry.into_iter().collect())
+        } else {
+            selected
+        };
         sound.remaining.clear();
         sound.starting = None;
         sound.turn += 1;
@@ -237,7 +248,7 @@ impl App {
         if self.music.sound.turn != turn {
             return;
         }
-        let Ready { link: url, lossless, remaining } = match link {
+        let Ready { link: url, lossless, remaining, retry } = match link {
             Ok(heard) => heard,
             Err(error) => return self.song_failed(&error.to_string()),
         };
@@ -271,6 +282,7 @@ impl App {
         }
         sound.loaded = true;
         sound.remaining = remaining;
+        sound.retry = retry;
         sound.starting = Some(Instant::now());
         self.ui_tunes(|tunes| tunes.set_lossless(lossless));
         self.music.sound.lossless = lossless;
@@ -305,7 +317,8 @@ impl App {
         if self.try_again() {
             return;
         }
-        if forgotten && !deaf {
+        // Songs already tried the fresh, verified copies above. Do not start an unguarded lookup.
+        if forgotten && !deaf && track.is_none() {
             let paused = self.music.sound.paused;
             self.start_song(None);
             if paused {
@@ -537,6 +550,7 @@ impl App {
         sound.beat.stop();
         sound.ahead = None;
         sound.remaining.clear();
+        sound.retry = None;
         self.music.selected = None;
         (sound.loaded, sound.paused, sound.sleep) = (false, false, None);
         // Dropping it gives the sound device back.

@@ -128,5 +128,6 @@ jobs:
         run: |
           ANDROID_NDK_HOME="$ANDROID_NDK_LATEST_HOME" RUST_ONLY=1 pack/android.sh arm64-v8a
           cd android
-          gradle --no-daemon assembleDebug
+          sed -i 's|mavenCentral()|maven { url = uri("https://maven-central.storage-download.googleapis.com/maven2/") }; mavenCentral()|g' settings.gradle.kts
+          gradle --no-daemon --max-workers=3 assembleDebug
         working-directory: rust/crates/max

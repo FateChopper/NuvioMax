@@ -49,8 +49,8 @@ import org.jetbrains.compose.resources.stringResource
 internal fun MusicSourceSheet(song: AudioTrack, onDismiss: () -> Unit) {
     val profile = MediaRepository.profile
     val owner = MusicSources.session
-    val known = remember(owner, song.url) { MusicSources.cached(song).filterNot { it.offline } }
-    val options = rememberLoad(owner to song.url) { MusicSources.choices(song) }
+    val known = remember(owner, song) { MusicSources.cached(song, manual = true).filterNot { it.offline } }
+    val options = rememberLoad(owner to song) { MusicSources.choices(song, manual = true) }
     val sources = (options as? Load.Ready)?.items ?: known
     val playback by AudioPlayer.state.collectAsStateWithLifecycle()
     val current = playback?.takeUnless { it.failed }?.track

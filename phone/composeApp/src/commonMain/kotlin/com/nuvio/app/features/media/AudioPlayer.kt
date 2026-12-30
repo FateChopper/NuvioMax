@@ -77,7 +77,7 @@ internal object AudioPlayer : AudioEngineListener {
     }
 
     private fun replaceSource(state: AudioState, next: AudioTrack, at: Long, playWhenReady: Boolean) {
-        val replacement = next.copy(artworkUrl = next.artworkUrl ?: state.track.artworkUrl)
+        val replacement = next.withRecordingOf(state.track)
         fun List<AudioTrack>.replaced() = map { if (it.url == state.track.url) replacement else it }.distinctBy { it.id }
         val queue = state.queue.copy(tracks = state.queue.tracks.replaced())
         val index = queue.tracks.indexOfFirst { it.id == replacement.id }
@@ -104,7 +104,7 @@ internal object AudioPlayer : AudioEngineListener {
         mutableState.value = state.copy(loading = true, failed = false)
         recovery = scope.launch {
             val choices = try {
-                MusicSources.choices(song)
+                MusicSources.choices(attempted?.anchor(song) ?: song)
             } catch (cancelled: kotlinx.coroutines.CancellationException) {
                 throw cancelled
             } catch (_: Exception) {

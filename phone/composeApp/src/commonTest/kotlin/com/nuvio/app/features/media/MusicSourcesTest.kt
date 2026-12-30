@@ -13,6 +13,78 @@ import kotlin.test.assertTrue
 
 class MusicSourcesTest {
     private val studio = AudioTrack("studio", "January Lights", "Test Artist", "content://fixture/1", durationMs = 180_000)
+    private val first = studio.copy(isrc = "USABC2400001")
+    private val second = studio.copy(id = "other", url = "https://music.test/other", isrc = "USABC2400002", durationMs = 210_000)
+    private val unnamed = studio.copy(id = "cloud", url = "nuvio-cloud://torbox/Torrent/7/0", durationMs = 0, lossless = true)
+
+    @Test
+    fun aCloudFilenameCannotBridgeTwoKnownRecordingsRegardlessOfProviderOrder() {
+        for (different in listOf(second, second.copy(durationMs = first.durationMs), second.copy(isrc = ""))) {
+            for (tracks in listOf(listOf(unnamed, first, different), listOf(first, unnamed, different), listOf(first, different, unnamed))) {
+                val songs = mergedSongs("", listOf(tracks)) { _, copies ->
+                    assertFalse(first in copies && different in copies)
+                }
+                assertEquals(tracks, songs)
+                val sources = tracks.map { MusicSource(it, null) }
+                assertEquals(listOf(unnamed), rankedSources(unnamed, sources, true).map { it.track })
+            }
+        }
+    }
+
+    @Test
+    fun missingMetadataCanStillUpgradeAnUnambiguousRecording() {
+        val short = first.copy(id = "short", url = "https://music.test/short", durationMs = 177_000)
+        val tracks = listOf(first, unnamed, short)
+        assertEquals(listOf(unnamed), mergedSongs("", listOf(tracks)) { _, copies -> assertEquals(tracks, copies) })
+        assertEquals(unnamed, rankedSources(first, tracks.map { MusicSource(it, null) }, true).first().track)
+    }
+
+    @Test
+    fun ambiguousCacheHasManualChoicesButNoAutomaticSubstitution() = runTest {
+        MusicSources.clear()
+        try {
+            val choices = listOf(unnamed, first, second).map { MusicSource(it, null) }
+            MusicSources.remember(unnamed, choices)
+            assertEquals(listOf(unnamed), MusicSources.cached(unnamed).map { it.track })
+            assertEquals(choices, MusicSources.cached(unnamed, manual = true))
+            assertEquals(listOf(unnamed), MusicSources.choices(unnamed).map { it.track })
+            assertEquals(choices.map { it.track }, MusicSources.choices(unnamed, manual = true).map { it.track })
+            assertEquals(listOf(unnamed), MusicSources.cached(unnamed).map { it.track })
+            assertFalse(MusicSources.cached(first).any { it.track == second })
+            val catalog = unnamed.copy(id = "apple:song:1", url = "nuvio-find://music")
+            MusicSources.remember(catalog, choices)
+            assertTrue(MusicSources.cached(catalog).isEmpty())
+        } finally {
+            MusicSources.clear()
+        }
+    }
+
+    @Test
+    fun aKnownCopyConstrainsRetriesAfterAnUpgradeOrCatalogRefresh() {
+        val upgraded = unnamed.withRecordingOf(first)
+        assertEquals(first.isrc, upgraded.isrc)
+        assertEquals(first.durationMs, upgraded.durationMs)
+        assertFalse(Recording(upgraded).matches(second))
+        val catalog = unnamed.copy(id = "apple:song:1", url = "nuvio-find://music")
+        val owner = MusicSources.session
+        assertTrue(MusicSources.markAttempt(catalog.url, first, owner))
+        MusicSources.remember(catalog, listOf(MusicSource(second, null)), owner)
+        val attempted = checkNotNull(MusicSources.attempts.value[catalog.url])
+        assertTrue(MusicSources.cached(attempted.anchor(catalog)).isEmpty())
+        MusicSources.clear()
+    }
+
+    @Test
+    fun lateContradictionBeyondTheCacheLimitStillBlocksAutomaticSwitching() {
+        val copies = List(25) { first.copy(id = "copy-$it", url = "https://music.test/$it") }
+        val sources = (listOf(unnamed) + copies + second).map { MusicSource(it, null) }
+        MusicSources.remember(unnamed, sources)
+        assertEquals(listOf(unnamed), MusicSources.cached(unnamed).map { it.track })
+        val manual = MusicSources.cached(unnamed, manual = true)
+        assertTrue(manual.size <= 24)
+        assertTrue(manual.any { it.track == second })
+        MusicSources.clear()
+    }
 
     @Test
     fun qualityWinsEvenAgainstAnOfflineCopyAndDuplicatesDoNotPlayTwice() {
@@ -66,7 +138,7 @@ class MusicSourcesTest {
         assertTrue(MusicSources.markAttempt(catalog.url, original, owner))
         MusicSources.remember(catalog, listOf(MusicSource(better, "TorBox")), owner)
         assertEquals(better, MusicSources.cached(catalog).first().track)
-        assertEquals(MusicSources.Attempt(original.id, null), MusicSources.attempts.value[catalog.url])
+        assertEquals(MusicSources.Attempt(original.id, null, "", original.durationMs), MusicSources.attempts.value[catalog.url])
         MusicSources.clear()
         assertFalse(MusicSources.markAttempt(catalog.url, better, owner))
         assertTrue(MusicSources.attempts.value.isEmpty())
