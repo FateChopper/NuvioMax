@@ -1,0 +1,145 @@
+name: Preview install and launch
+on:
+  push:
+    branches: [review/music-sources]
+    paths: [.github/workflows/music-launch.yml]
+  workflow_dispatch:
+    inputs:
+      phone:
+        description: Phone run ID (defaults to the latest phone package run on this branch)
+        required: false
+        type: string
+      tv:
+        description: TV run ID (defaults to the latest TV package run on this branch)
+        required: false
+        type: string
+permissions:
+  actions: read
+  contents: read
+jobs:
+  emulator:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {kind: phone, source: music-packages.yml, package: com.nuviomax.mobile.preview}
+          - {kind: tv, source: music-tv.yml, package: com.nuviomax.tv.preview}
+    env:
+      KIND: ${{ matrix.kind }}
+      APP_ID: ${{ matrix.package }}
+    steps:
+      - name: Identify the matching preview run
+        id: source
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REQUESTED: ${{ inputs[matrix.kind] }}
+          SOURCE: .github/workflows/${{ matrix.source }}
+        run: |
+          set -euo pipefail
+          run="$REQUESTED"
+          if [[ -z "$run" ]]; then
+            run=$(gh api -X GET "repos/$GITHUB_REPOSITORY/actions/runs" -f branch="$GITHUB_REF_NAME" -F per_page=50 \
+              | jq -r --arg path "$SOURCE" '[.workflow_runs[] | select(.path == $path)][0].id')
+          fi
+          [[ "$run" =~ ^[0-9]+$ ]]
+          info=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run")
+          jq -e --arg path "$SOURCE" --arg ref "$GITHUB_REF_NAME" --arg repo "$GITHUB_REPOSITORY" \
+            '.path == $path and .head_branch == $ref and .head_repository.full_name == $repo' <<<"$info"
+          jq -r '.head_sha' <<<"$info"
+          # The phone and TV builds finish independently. Wait only for this package.
+          for attempt in {1..40}; do
+            if gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run/artifacts" \
+                | jq -e --arg name "unsigned-$KIND" 'any(.artifacts[]; .name == $name and (.expired | not))'; then
+              echo "run=$run" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            if [[ $(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run" --jq .status) == completed ]]; then break; fi
+            sleep 30
+          done
+          echo "No unsigned-$KIND artifact available for $run"
+          exit 1
+      - uses: actions/download-artifact@v7
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ steps.source.outputs.run }}
+          name: unsigned-${{ matrix.kind }}
+          path: packages
+      - name: Prepare disposable test copies
+        run: |
+          set -euo pipefail
+          sdk="$ANDROID_HOME/build-tools/36.0.0"
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "build-tools;36.0.0" "platform-tools" "emulator" "system-images;android-35;google_apis;x86_64"
+          # The private preview identities never enter CI. Install the same payload with an emulator-only signer.
+          temp="$RUNNER_TEMP/emulator.p12"
+          openssl rand -hex 24 > "$RUNNER_TEMP/password"
+          keytool -genkeypair -alias emulator -dname CN=Emulator -keyalg RSA -validity 2 \
+            -keystore "$temp" -storepass:file "$RUNNER_TEMP/password"
+          sha256sum "packages/$KIND-unsigned.apk"
+          "$sdk/apksigner" sign --ks "$temp" --ks-pass "file:$RUNNER_TEMP/password" \
+            --v4-signing-enabled false --out "$KIND.apk" "packages/$KIND-unsigned.apk"
+      - name: Check normal installs, launch, window resizing and return from Home
+        run: |
+          set -euo pipefail
+          export PATH="$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$ANDROID_HOME/cmdline-tools/latest/bin:$PATH"
+          sudo chgrp "$(id -gn)" /dev/kvm
+          sudo chmod g+rw /dev/kvm
+          echo no | avdmanager create avd --force -n preview -k 'system-images;android-35;google_apis;x86_64'
+          emulator -avd preview -no-window -no-snapshot -no-boot-anim -no-audio -no-metrics -gpu swiftshader \
+            -cores 4 -memory 4096 -partition-size 8192 > "$RUNNER_TEMP/emulator.log" 2>&1 &
+          trap 'adb emu kill >/dev/null 2>&1 || true' EXIT
+          timeout 90 adb wait-for-device || { tail -30 "$RUNNER_TEMP/emulator.log"; exit 1; }
+          timeout 240 bash -c 'until adb shell getprop sys.boot_completed | grep -q 1; do sleep 2; done'
+          adb shell getprop ro.product.cpu.abilist | grep -F arm64-v8a
+          adb shell input keyevent 82
+          adb shell svc wifi disable
+          adb shell svc data disable
+          adb shell settings put secure immersive_mode_confirmations confirmed
+          mkdir results
+          check() {
+            local label=$1
+            sleep 7
+            adb shell pidof "$pkg" | grep -w "$pid"
+            adb shell dumpsys activity activities | grep -E 'topResumedActivity|mResumedActivity|ResumedActivity' | grep -F "$pkg"
+            adb exec-out screencap -p > "results/$label.png"
+            test -s "results/$label.png"
+          }
+          launch() {
+            adb shell am start -W -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -p "$pkg" | tee start.txt
+            grep -F 'Status: ok' start.txt
+          }
+          smoke() {
+            kind=$1
+            pkg=$2
+            adb install "$kind.apk"
+            adb shell wm density 320
+            adb shell wm size 808x1776
+            launch
+            pid=$(adb shell pidof "$pkg" | tr -d '\r')
+            test -n "$pid"
+            check "$kind"
+            if [[ "$kind" == phone ]]; then
+              adb shell wm size 1720x1700
+              check expanded
+              adb shell wm size 808x1776
+              check folded
+            else
+              adb shell input keyevent KEYCODE_DPAD_RIGHT
+              adb shell input keyevent KEYCODE_DPAD_LEFT
+            fi
+            adb shell input keyevent KEYCODE_HOME
+            sleep 2
+            launch
+            check "$kind-resumed"
+            adb shell am force-stop "$pkg"
+          }
+          trap 'adb logcat -b crash -d | tail -65; adb emu kill >/dev/null 2>&1 || true' EXIT
+          smoke "$KIND" "$APP_ID"
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: offline-launch-${{ matrix.kind }}
+          path: results/*.png
+          retention-days: 2
+          if-no-files-found: ignore
