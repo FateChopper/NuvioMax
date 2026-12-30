@@ -10,6 +10,7 @@ import androidx.media3.common.util.UnstableApi
 import androidx.media3.extractor.metadata.vorbis.VorbisComment
 import androidx.media3.session.MediaSessionService
 import com.nuvio.app.core.storage.ProfileScopedKey
+import com.nuvio.app.features.debrid.DebridSettingsRepository
 import com.nuvio.app.foldable.FoldProfileStorage
 import kotlinx.coroutines.runBlocking
 import org.junit.After
@@ -282,15 +283,28 @@ class AudioPlayerTest {
     fun aSongIsOnlyMissingWhenItWasLookedFor() = runBlocking {
         val song = AudioTrack("c1", "Slow Tide", "Mira Vale", "$CatalogSongScheme://Slow%20Tide/Mira%20Vale/187000")
         val before = Triple(MediaCatalog.audius, MediaCatalog.openAudio, MediaCatalog.openverse)
+        DebridSettingsRepository.clearLocalState()
         try {
-            MediaCatalog.openAudio = OpenAudioCatalog { throw IOException("offline") }
+            var contacted = false
+            MediaCatalog.openAudio = OpenAudioCatalog {
+                contacted = true
+                throw IOException("offline")
+            }
             MediaCatalog.openverse = OpenverseCatalog { throw IOException("offline") }
             MediaCatalog.audius = AudiusCatalog("https://audius.test") { throw IOException("offline") }
             assertFailsWith<NotAsked> { SongFinder.soundForSure(song) }
+            assertTrue(contacted)
             assertNull(SongFinder.sound(song))
             MediaCatalog.audius = AudiusCatalog("https://audius.test") { """{"data":[]}""" }
             // The other one may still have it.
             assertFailsWith<NotAsked> { SongFinder.soundForSure(song) }
+            // An answer to a request made before an account change cannot establish absence either.
+            MediaCatalog.openAudio = OpenAudioCatalog {
+                CloudAudio.reset()
+                """{"results":[]}"""
+            }
+            assertFailsWith<NotAsked> { SongFinder.soundForSure(song) }
+            MediaCatalog.forget()
             MediaCatalog.openAudio = OpenAudioCatalog { """{"results":[]}""" }
             assertNull(SongFinder.soundForSure(song))
             assertFailsWith<NotAsked> { SongFinder.onOpenverse(song) }

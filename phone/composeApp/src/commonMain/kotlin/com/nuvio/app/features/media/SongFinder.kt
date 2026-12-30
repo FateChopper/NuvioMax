@@ -60,6 +60,9 @@ internal object SongFinder {
     private fun List<AudioTrack>.best(song: AudioTrack): AudioTrack? = filter(Recording(song)::matches).best(MediaRepository.library.value.lossless)
 
     private suspend fun find(song: AudioTrack, everywhere: Boolean, onMissed: () -> Unit): AudioTrack? = withContext(Dispatchers.Default) {
+        // The first settings read can replace the default account. Capture the lookup session
+        // after that read, so a cold start cannot invalidate its own result.
+        DebridSettingsRepository.ensureLoaded()
         val owner = MusicSources.session
         val library = MediaRepository.library.value
         val preferQuality = library.lossless || library.losslessOnly
@@ -74,6 +77,7 @@ internal object SongFinder {
         }
         if (owner !== MusicSources.session) {
             providers.cancel()
+            onMissed()
             return@withContext null
         }
         val cloud = inCloud(song)?.let { MusicSource(it, MusicSources.label(it, library)) }
@@ -87,7 +91,11 @@ internal object SongFinder {
             val fallback = free?.await()?.takeIf { !library.losslessOnly || it.lossless }
             listOfNotNull(fallback?.let { MusicSource(it, null) })
         }
-        if (owner !== MusicSources.session) return@withContext null
+        // The answer belongs to the previous account. Leave this track in the queue for a retry.
+        if (owner !== MusicSources.session) {
+            onMissed()
+            return@withContext null
+        }
         MusicSources.remember(song, available, owner)
         available.firstOrNull()?.track
     }
