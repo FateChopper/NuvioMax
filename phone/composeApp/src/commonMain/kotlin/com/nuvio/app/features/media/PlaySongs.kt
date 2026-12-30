@@ -17,8 +17,8 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.takeWhile
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import nuvio.composeapp.generated.resources.Res
-import nuvio.composeapp.generated.resources.media_song_nowhere
 import nuvio.composeapp.generated.resources.media_songs_nowhere
 import org.jetbrains.compose.resources.getString
 
@@ -34,6 +34,7 @@ internal object SongStart {
     fun reset() {
         asking?.cancel()
         sorting?.cancel()
+        AudioPlayer.dismissSources()
         mutableLooking.value = null
         mutableMissing.value = emptySet()
         askedOpenverse = null
@@ -55,7 +56,33 @@ internal object SongStart {
         asking?.cancel()
         sorting?.cancel()
         mutableLooking.value = null
-        if (song.isSound) return start(queue, song, shuffle)
+        AudioPlayer.dismissSources()
+        if (song.isSound) {
+            val library = MediaRepository.library.value
+            val remote = song.isCloudFile || song.isAddonFile || song.id.startsWith(EclipseAddons.IdPrefix)
+            if (!remote || (!library.lossless && !library.losslessOnly) || song.isStation) return start(queue, song, shuffle)
+            val known = MusicSources.cached(song)
+            val canLookUp = library.addons.any {
+                !it.books && (it.searchable || it.resolvesIsrc && song.isrc.isNotBlank()) &&
+                    !song.id.startsWith("${EclipseAddons.IdPrefix}${it.id}/")
+            }
+            if (known.isNotEmpty() || !canLookUp && song.isCloudFile) return startBest(queue, song, known, shuffle)
+            val owner = MusicSources.session
+            mutableLooking.value = song.id
+            asking = scope.launch {
+                // A slow alternative must never hold a known playable file for the full provider timeout.
+                val options = try {
+                    withTimeoutOrNull(1_500L) { MusicSources.choices(song) }
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (_: Exception) {
+                    null
+                }
+                mutableLooking.value = null
+                if (owner === MusicSources.session) startBest(queue, song, options.orEmpty(), shuffle)
+            }
+            return
+        }
         mutableLooking.value = song.id
         asking = scope.launch {
             val others = queue.tracks.drop(index + 1) + queue.tracks.take(index)
@@ -65,7 +92,11 @@ internal object SongStart {
             val found = candidates.firstOrNull { it.isFound().also { found -> if (!found) missed += it } }
             mutableLooking.value = null
             mutableMissing.update { it + missed.map(AudioTrack::id) }
-            if (found == null) return@launch NuvioToastController.show(if (goOn) getString(Res.string.media_songs_nowhere) else getString(Res.string.media_song_nowhere, song.title))
+            if (found == null) {
+                if (goOn) NuvioToastController.show(getString(Res.string.media_songs_nowhere))
+                else AudioPlayer.showSources(song)
+                return@launch
+            }
             start(queue.copy(tracks = queue.tracks - missed.toSet()), found, shuffle)
         }
     }
@@ -76,6 +107,15 @@ internal object SongStart {
         throw cancelled
     } catch (_: Exception) {
         false
+    }
+
+    private fun startBest(queue: AudioQueue, song: AudioTrack, options: List<MusicSource>, shuffle: Boolean?) {
+        val best = options.firstOrNull()?.track
+        if (best == null || best.qualityRank() <= song.qualityRank() || queue.tracks.any { it.id == best.id }) {
+            return start(queue, song, shuffle)
+        }
+        val replacement = best.copy(artworkUrl = best.artworkUrl ?: song.artworkUrl)
+        start(queue.copy(tracks = queue.tracks.map { if (it.id == song.id) replacement else it }), replacement, shuffle)
     }
 
     private fun start(queue: AudioQueue, song: AudioTrack, shuffle: Boolean?) {

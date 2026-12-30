@@ -56,6 +56,7 @@ internal object AudioPlayer : AudioEngineListener {
     val sourceRequest = request.asStateFlow()
 
     fun dismissSources() { request.value = null }
+    fun showSources(song: AudioTrack) { request.value = song }
 
     private fun cancelRecovery() {
         recovery?.cancel()
@@ -89,6 +90,10 @@ internal object AudioPlayer : AudioEngineListener {
         val at = positionMs
         val profile = MediaRepository.profile
         val failed = if (song.isCatalogSong) MusicSources.cached(song).firstOrNull()?.track?.url ?: SongFinder.inCloud(song)?.url else song.url
+        if (failed != null) {
+            CloudAudio.invalidate(failed)
+            MediaCatalog.addons.invalidate(failed)
+        }
         if (retried) {
             mutableState.value = state.copy(failed = true, playing = false, loading = false)
             request.value = song
@@ -238,6 +243,7 @@ internal object AudioPlayer : AudioEngineListener {
     fun open(index: Int) {
         val state = mutableState.value ?: return
         if (index !in state.queue.tracks.indices) return
+        cancelRecovery()
         if (state.failed) return retry(state, index)
         AudioEngine.seekTo(index, 0)
         AudioEngine.setPlaying(true)
@@ -327,7 +333,8 @@ internal object AudioPlayer : AudioEngineListener {
         // One song that is gone should not end the music. Many in a row mean that something else is wrong.
         val state = mutableState.value
         if (state != null && !state.isSpoken && !state.track.isStation && state.sleep != SleepTimer.EndOfTrack &&
-            (state.track.isAddonFile || state.track.isCloudFile || state.track.isCatalogSong || MusicSources.cached(state.track).isNotEmpty())) {
+            (state.track.isAddonFile || state.track.id.startsWith(EclipseAddons.IdPrefix) || state.track.isCloudFile ||
+                state.track.isCatalogSong || MusicSources.cached(state.track).isNotEmpty())) {
             return recoverSource(state)
         }
         if (trackOnly && state != null && !state.isSpoken && state.index < state.queue.tracks.lastIndex && state.sleep != SleepTimer.EndOfTrack && skipped < MostSkipped) {

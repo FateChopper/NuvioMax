@@ -302,18 +302,28 @@ export component DeskMusic inherits Rectangle {
     if Tunes.page: DeskAlbum { width: 100%; height: 100%; }
     if !Tunes.page: page := Page {
         content-height: root.head + (Tunes.shelves.length > 0 ? Tunes.shelves[Tunes.shelves.length - 1].y + Tunes.shelves[Tunes.shelves.length - 1].art-h + 116 : 200) * Ui.u;
+        margin-top: Desk.top;
+        margin-bottom: 12 * Ui.u;
         property <int> line-at: Ui.by-keys && !Ui.dock-focused && Ui.zone == 1 ? Ui.row : -1;
+        property <bool> tabs-focused: Ui.by-keys && !Ui.dock-focused && Ui.zone == 0;
+        changed tabs-focused => { if (self.tabs-focused) { self.aim = 0; } }
+        // At high text zoom even the first row can extend behind the player.
+        property <length> first-offset: self.line-at == 0 && Tunes.shelves.length > 0
+            ? max(0px, root.head + (Tunes.shelves[0].art-h + 100) * Ui.u + self.margin-bottom + Desk.foot - root.height)
+            : 0px;
+        changed first-offset => { if (self.line-at == 0) { self.aim = self.first-offset / 1px; } }
         changed line-at => {
-            if (self.line-at == 0) { self.aim = 0; }
+            if (self.line-at == 0) { self.aim = self.first-offset / 1px; }
             else if (self.line-at > 0 && self.line-at < Tunes.shelves.length) { self.reveal(root.head + Tunes.shelves[self.line-at].y * Ui.u, root.head + (Tunes.shelves[self.line-at].y + Tunes.shelves[self.line-at].art-h + 100) * Ui.u); }
         }
+        init => { if (self.line-at == 0) { self.aim = self.first-offset / 1px; } }
         property <int> what: Tunes.tab;
         changed what => { self.to-top(); }
         Label {
             x: Desk.left;
             y: Desk.top + 10 * Ui.u;
             width: (root.width - self.x - Desk.right) * (root.show-providers ? 0.46 : 1);
-            text: (Tunes.provider == "" ? "" : Tunes.provider + "  ·  ") + Ui.say(Tunes.searching && Ui.query != "" ? "Results for \"" + Ui.query + "\"" : Tunes.searching ? "Search music" : "Music");
+            text: (Tunes.provider == "" ? "" : Tunes.provider + "  ·  ") + Ui.say(Tunes.searching && Ui.query != "" ? "Results for \"" + Ui.query + "\"" : Tunes.searching ? "Search music" : "Media");
             font-size: 36 * Ui.u;
             font-weight: 700;
             letter-spacing: -0.8 * Ui.u;
@@ -324,9 +334,10 @@ export component DeskMusic inherits Rectangle {
             width: root.width - self.x - Desk.right;
             text: Tunes.providers;
             horizontal-alignment: right;
-            color: Look.accent;
+            color: source-link.has-hover ? Ink.text : Look.accent;
             font-size: 15 * Ui.u;
             font-weight: 600;
+            source-link := Click { zone: 0; at-col: Tunes.tabs.length - 1; }
         }
         if root.strip-visible: Strip { x: Desk.left; y: Desk.top + 70 * Ui.u; width: root.width - Desk.left - Desk.right; names: Tunes.tabs; chosen: Tunes.tab; zone: 0; }
         if Tunes.note == Waiting.sign: Waits { x: Desk.left; y: root.head; }

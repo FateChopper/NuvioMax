@@ -38,19 +38,27 @@ internal fun rememberMusicSearch(words: String, library: MediaLibrary, shelf: Cl
     val catalog = rememberLoad("catalog" to words, settle = true) { MediaCatalog.catalog(words) }
     val web = listOf(openAudio, openverse, audius, archive) + addons.map { it.answer }
     val lossless = library.lossless || losslessOnly
-    return rememberMerged(words, listOf(cloud, lossless, losslessOnly, shelf, phone, web, catalog)) {
+    val owner = MusicSources.session
+    return rememberMerged(words, listOf(owner, cloud, lossless, losslessOnly, shelf, phone, web, catalog)) {
         val fromAddons = addons.mapNotNull { (it.answer as? Load.Ready)?.items?.firstOrNull() }
         val own = (shelf as? CloudShelf.Ready)?.collections.orEmpty().filter { it.matches(words) }
         val mine = cloud.songs().filter { it.matches(words) }
         val found = (catalog as? Load.Ready)?.items?.firstOrNull() ?: CatalogFinds(emptyList(), emptyList(), emptyList())
         val named = found.songs.map { it to Wanted(it) }
-        val songs = mergedSongs(words, listOf(mine, phone.ready()) + fromAddons.map { it.songs } + listOf(openAudio.ready(), openverse.ready(), audius.ready()), lossless)
-            .filter { !losslessOnly || it.lossless }
+        val sources = listOf(mine, phone.ready()) + fromAddons.map { it.songs } +
+            listOf(openAudio.ready(), openverse.ready(), audius.ready())
+        val alternatives = mutableMapOf<String, List<MusicSource>>()
+        val songs = mergedSongs(words, sources, lossless) { best, copies ->
+            val choices = copies.filter { !losslessOnly || it.lossless }.map { MusicSource(it, MusicSources.label(it, library)) }
+            alternatives[best.url] = rankedSources(best, choices, lossless)
+        }.filter { !losslessOnly || it.lossless }
             // Files have no picture of their own, but the catalogue often knows them.
             .map { song -> if (song.artworkUrl != null) song else song.copy(artworkUrl = named.firstOrNull { (_, wanted) -> wanted.matches(song) }?.first?.artworkUrl) }
+        MusicSources.rememberGroups(alternatives, owner)
         val albums = mergedAlbums(listOf(own) + fromAddons.map { it.collections } + listOf(archive.ready()), lossless).filter { !losslessOnly || it.lossless }
+        val byTitle = songs.groupBy { words(it.title) }
         val others = if (losslessOnly) CatalogFinds(emptyList(), found.artists, emptyList()) else CatalogFinds(
-            songs = named.filter { (_, wanted) -> songs.none(wanted::matches) }.map { it.first },
+            songs = named.filter { (song, wanted) -> byTitle[wanted.title].orEmpty().none(Recording(song)::matches) }.map { it.first },
             artists = found.artists,
             albums = found.albums.filter { album -> mergedAlbums(listOf(albums, listOf(album)), wantLossless = false).size > albums.size },
         )

@@ -57,7 +57,7 @@ impl App {
             }
             let plugins = crate::plugins::read(&client, &typed).await;
             if let Some(result) = plugins.transpose() {
-                return post(move |app| {
+                return owner.post(move |app| {
                     app.sound(if result.is_ok() { Sound::Done } else { Sound::Error });
                     let text = match result {
                         Ok(repository) => app.add_plugins(repository),
@@ -70,7 +70,7 @@ impl App {
                 });
             }
             let result = sources::install(&client, &typed).await;
-            post(move |app| {
+            owner.post(move |app| {
                 app.sound(if result.is_ok() { Sound::Done } else { Sound::Error });
                 let text = match result {
                     Ok(addon) => {

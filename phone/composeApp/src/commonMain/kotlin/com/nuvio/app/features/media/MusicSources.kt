@@ -13,6 +13,9 @@ import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
+import kotlin.time.Duration.Companion.minutes
+import kotlin.time.TimeMark
+import kotlin.time.TimeSource
 
 /** A source is a playable track, never a provider key or a resolved cloud link. */
 internal data class MusicSource(val track: AudioTrack, val provider: String?, val offline: Boolean = false)
@@ -33,12 +36,14 @@ internal fun AudioTrack.qualityLabel(): String = listOfNotNull(
 
 /** Automatic switches are stricter than browsing. Keep the artist, recording and duration. */
 internal class Recording(private val original: AudioTrack) {
+    private val code = recordingCode(original.isrc)
     private val artist = words(original.artist).sorted()
     private val title = words(original.title)
     private val versions = versions(original.title)
 
     fun matches(candidate: AudioTrack): Boolean {
-        if (candidate.url == original.url) return true
+        if (code != null) recordingCode(candidate.isrc)?.let { return it == code }
+        if (candidate.url.isNotEmpty() && candidate.url == original.url) return true
         if (artist.isEmpty() || title.isEmpty() || words(candidate.artist).sorted() != artist) return false
         if (title != words(candidate.title) || versions(candidate.title) != versions) return false
         return candidate.durationMs <= 0 || original.durationMs <= 0 ||
@@ -63,25 +68,41 @@ internal fun rankedSources(song: AudioTrack, sources: List<MusicSource>, preferQ
 /** Search installed manifests concurrently with a process-wide bound. One failing provider cannot hide the rest. */
 internal object MusicSources {
     private val slots = Semaphore(4)
-    private val recent = MutableStateFlow<Map<String, List<MusicSource>>>(emptyMap())
+    private class Entry(val options: List<MusicSource>, val at: TimeMark = TimeSource.Monotonic.markNow())
+    private class Cache {
+        val recent = MutableStateFlow<Map<String, Entry>>(emptyMap())
+    }
+    private val cache = MutableStateFlow(Cache())
 
-    fun clear() { recent.value = emptyMap() }
+    // Each pending lookup writes only to the session that started it, even after switching away and back.
+    val session: Any get() = cache.value
+    fun clear() { cache.value = Cache() }
 
     fun cached(song: AudioTrack): List<MusicSource> {
-        val options = recent.value[song.url] ?: return emptyList()
-        return options.takeIf { options.isNotEmpty() && Recording(song).matches(it.first().track) }.orEmpty()
+        val entry = cache.value.recent.value[song.url] ?: return emptyList()
+        if (entry.at.elapsedNow() > 5.minutes) return emptyList()
+        val recording = Recording(song)
+        return entry.options.filter { recording.matches(it.track) }
     }
 
-    fun remember(song: AudioTrack, sources: List<MusicSource>) {
-        if (sources.isEmpty()) return
-        recent.update { previous ->
-            val keys = (sources.map { it.track.url } + song.url).distinct().take(12)
+    fun remember(song: AudioTrack, sources: List<MusicSource>, owner: Any = session) {
+        rememberGroups(mapOf(song.url to sources), owner)
+    }
+
+    fun rememberGroups(groups: Map<String, List<MusicSource>>, owner: Any) {
+        val current = cache.value
+        if (groups.isEmpty() || current !== owner) return
+        current.recent.update { previous ->
             val next = LinkedHashMap(previous)
-            for (key in keys) {
-                next.remove(key)
-                next[key] = sources.take(24)
+            for ((url, sources) in groups) {
+                if (sources.isEmpty()) continue
+                val entry = Entry(sources.take(24))
+                for (key in (listOf(url) + sources.map { it.track.url }).distinct().take(12)) {
+                    next.remove(key)
+                    next[key] = entry
+                }
+                while (next.size > 160) next.remove(next.keys.first())
             }
-            while (next.size > 160) next.remove(next.keys.first())
             next
         }
     }
@@ -91,6 +112,9 @@ internal object MusicSources {
         return when {
             track.isCloudFile -> provider.decodeURLPart().let { if (it.equals("torbox", true)) "TorBox" else it }
             track.isAddonFile -> library.addons.firstOrNull { it.id == provider.decodeURLPart() }?.name
+            track.id.startsWith(EclipseAddons.IdPrefix) -> library.addons
+                .filter { track.id.startsWith("${EclipseAddons.IdPrefix}${it.id}/") }
+                .maxByOrNull { it.id.length }?.name
             else -> null
         }
     }
@@ -98,13 +122,18 @@ internal object MusicSources {
     suspend fun fromAddons(song: AudioTrack, addons: List<MusicAddon>, onMissed: () -> Unit = {}): List<MusicSource> = coroutineScope {
         val query = "${song.artist} ${song.title}".trim()
         val recording = Recording(song)
-        val results = addons.filter { !it.books && it.searchable }.map { addon ->
+        val results = addons.filter { !it.books && (it.searchable || it.resolvesIsrc && song.isrc.isNotBlank()) }.map { addon ->
             async {
                 try {
                     withTimeoutOrNull(4_000L) {
                         slots.withPermit {
-                            MediaCatalog.search(addon, query).flatMap { it.songs }.filter(recording::matches)
-                                .map { MusicSource(it, addon.name) }
+                            val exact = if (addon.resolvesIsrc) MediaCatalog.addons.resolveRecording(addon, song) else null
+                            when {
+                                exact != null -> listOf(MusicSource(exact, addon.name))
+                                !addon.searchable -> emptyList()
+                                else -> MediaCatalog.search(addon, query).flatMap { it.songs }.filter(recording::matches)
+                                    .map { MusicSource(it, addon.name) }
+                            }
                         }
                     }
                 } catch (e: CancellationException) {
@@ -119,6 +148,7 @@ internal object MusicSources {
     }
 
     suspend fun choices(song: AudioTrack): List<MusicSource> = withContext(Dispatchers.Default) {
+        val owner = session
         val library = MediaRepository.library.value
         val profile = MediaRepository.profile
         val cloud = CloudLibraryRepository.uiState.value
@@ -133,9 +163,10 @@ internal object MusicSources {
             }
             cloud.songs().filter(recording::matches).forEach { add(MusicSource(it, label(it, library))) }
         }
-        val candidates = known + fromAddons(song, library.addons)
+        val others = library.addons.filterNot { song.id.startsWith("${EclipseAddons.IdPrefix}${it.id}/") }
+        val candidates = known + fromAddons(song, others)
         val allowed = if (library.losslessOnly) candidates.filter { it.track.lossless } else candidates
-        if (profile != MediaRepository.profile || library.addons != MediaRepository.library.value.addons) return@withContext emptyList()
-        rankedSources(song, allowed, library.lossless || library.losslessOnly).also { remember(song, it) }
+        if (owner !== session || profile != MediaRepository.profile || library.addons != MediaRepository.library.value.addons) return@withContext emptyList()
+        rankedSources(song, allowed, library.lossless || library.losslessOnly).also { remember(song, it, owner) }
     }
 }

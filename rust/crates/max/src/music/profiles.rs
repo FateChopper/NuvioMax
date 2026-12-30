@@ -33,7 +33,8 @@ impl Files {
         // Keep the old library and its often large downloads in place. Bind them once, even
         // when they are empty later. An unreadable owner file never grants access.
         let owner = root.join("original-owner.json");
-        if !owner.exists() && ["music.json", "music-offline.json", "music"].iter().any(|name| data.join(name).exists())
+        if matches!(owner.try_exists(), Ok(false))
+            && ["music.json", "music-offline.json", "music"].iter().any(|name| data.join(name).exists())
         {
             let original = if !email.is_empty() || !guest { format!("{account}/{profile}") } else { key.clone() };
             let _ = crate::store::replace_private(&owner, &original);
@@ -57,6 +58,9 @@ impl Files {
     pub fn publish(&self, addons: &[AddOn]) {
         let Some(file) = &self.public else { return };
         let safe: BTreeSet<_> = addons.iter().filter_map(AddOn::public_address).collect();
+        if safe.is_empty() && crate::writer::read(file).is_err_and(|e| e.kind() == std::io::ErrorKind::NotFound) {
+            return;
+        }
         crate::writer::keep(file, &safe);
     }
 

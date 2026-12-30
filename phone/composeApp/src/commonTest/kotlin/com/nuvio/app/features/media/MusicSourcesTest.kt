@@ -26,6 +26,27 @@ class MusicSourcesTest {
     }
 
     @Test
+    fun searchKeepsStudioAndOtherVersionsSeparateAndRetainsTheFallback() {
+        val flac = studio.copy(id = "flac", url = "https://music.test/file", lossless = true)
+        val live = flac.copy(id = "live", title = "January Lights (Live)", url = "https://music.test/live")
+        val radio = flac.copy(id = "radio", title = "January Lights (Radio Edit)", url = "https://music.test/radio")
+        val retained = mutableMapOf<AudioTrack, List<AudioTrack>>()
+        val songs = mergedSongs("Lights", listOf(listOf(studio), listOf(live, flac, radio))) { best, copies ->
+            retained[best] = copies
+        }
+        assertEquals(listOf(flac, live, radio), songs)
+        assertEquals(mapOf(flac to listOf(studio, flac)), retained)
+    }
+
+    @Test
+    fun aLateProviderAnswerCannotRepopulateTheNextProfile() {
+        val previous = MusicSources.session
+        MusicSources.clear()
+        MusicSources.remember(studio, listOf(MusicSource(studio, "Fixture")), previous)
+        assertTrue(MusicSources.cached(studio).isEmpty())
+    }
+
+    @Test
     fun doNotSubstituteVersionsOrUnrelatedArtists() {
         val recording = Recording(studio)
         val other = studio.copy(url = "https://fixture.test/file")
@@ -55,11 +76,28 @@ class MusicSourcesTest {
     fun suggestOnlyPublicRoots() {
         val addon = MusicAddon("fixture", "Fixture", "https://music.example.org")
         assertEquals(addon.base, SharedMusicAddresses.address(addon))
-        for (bad in listOf("https://key@site.org", "https://site.org/key", "http://host.local", "https://127.0.0.1", "https://host.local", "https://host.org:443")) {
+        for (bad in listOf("https://key@site.org", "https://site.org/key", "http://host.local", "https://127.0.0.1", "https://host.local", "https://host.org:443", "https://music.TEST", "https://host.internal", "https://site.onion")) {
             assertNull(SharedMusicAddresses.address(addon.copy(base = bad)))
         }
         assertNull(SharedMusicAddresses.address(addon.copy(query = "token=example")))
         assertNull(SharedMusicAddresses.address(addon.copy(settings = listOf(AddonSetting("auth", AddonSetting.Type.Text, "Auth")))))
+    }
+
+    @Test
+    fun resolveByRecordingIdBeforeTryingText() = runTest {
+        val song = studio.copy(isrc = "us-abc-24-00001")
+        val addon = MusicAddon("catalog", "Catalog", "https://music.test", searchable = false, resolvesIsrc = true)
+        val client = EclipseAddons(addon = { addon }, now = { 0 }) { url ->
+            assertEquals("https://music.test/resolve-isrc?isrc=USABC2400001", url)
+            RawHttpResponse(200, "OK", url, """{"trackId":"song/1","quality":"320kbps"}""", emptyMap())
+        }
+        val exact = checkNotNull(client.resolveRecording(addon, song))
+        assertEquals("nuvio-addon://catalog/song%2F1", exact.url)
+        assertEquals(320, exact.bitrateKbps)
+        assertFalse(exact.lossless)
+        assertTrue(Recording(song).matches(exact))
+        assertFalse(Recording(song).matches(exact.copy(isrc = "USABC2400002")))
+        assertNull(client.resolveRecording(addon, song.copy(isrc = "malformed")))
     }
 
     @Test

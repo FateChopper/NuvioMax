@@ -1,7 +1,7 @@
 // Which icon stands for what, for the TV's and the desktop's screens.
 export global Icons {
     // The screens in the navigation, in the order of `DOCK` in input.rs.
-    out property <[string]> screens: ["Home", "Search", "Live TV", "Music", "Library", "Downloads", "Add-ons", "Settings"];
+    out property <[string]> screens: ["Home", "Search", "Live TV", "Media", "Library", "Downloads", "Add-ons", "Settings"];
 
     public pure function of-screen(index: int, on: bool) -> image {
         index == 0 ? (on ? @image-url("icons/home-fill.svg") : @image-url("icons/home.svg"))

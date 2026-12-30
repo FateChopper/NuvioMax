@@ -54,6 +54,7 @@ pub struct AddOn {
     query: String,
     /// Whether it knows more of a song than the address its search gave.
     streams: bool,
+    resolves_isrc: bool,
     pub books: bool,
     podcasts: bool,
     /// Older installations predate the catalog field. Read their manifest again on first use.
@@ -145,6 +146,7 @@ fn parse(manifest: &Value, base: String, query: String) -> Option<AddOn> {
         base,
         query,
         streams: has("stream"),
+        resolves_isrc: has("isrc"),
         books: manifest["contentType"] == "audiobook",
         podcasts: manifest["contentType"] == "podcast",
         catalogs: Some(catalogs(manifest)),
@@ -328,12 +330,43 @@ impl AddOn {
         rows.as_array().into_iter().flatten().filter_map(|row| self.song(row, album)).collect()
     }
 
+    /// Some providers can match a recording even when a text search does not list it.
+    /// An id alone makes no claim about the audio quality available from this provider.
+    pub(super) async fn by_isrc(&self, client: &Client, wanted: &Song) -> Option<Song> {
+        if !self.music() || !self.streams || !self.resolves_isrc || wanted.isrc.len() != 12 {
+            return None;
+        }
+        let url = self.address("resolve-isrc", &[("isrc", wanted.isrc.clone())]);
+        let answer = ask(client, &url).await.ok()?;
+        let song = text(&answer["trackId"]).or_else(|| text(&answer["id"]))?;
+        Some(Song {
+            id: format!("addon:{}/{song}", self.id),
+            sound: Sound::AddOn { addon: self.id.clone(), song },
+            quality: Quality::default(),
+            lossless: false,
+            shared: false,
+            ..wanted.clone()
+        })
+    }
+
     /// The songs of an album, an artist or a playlist of this add-on.
     pub async fn songs_of(&self, client: &Client, album: &Album) -> Result<Vec<Song>> {
+        Ok(self.contents(client, album).await?.0)
+    }
+
+    /// An artist's albums come in the same response as the top tracks.
+    pub(super) async fn contents(&self, client: &Client, album: &Album) -> Result<(Vec<Song>, Vec<Entry>)> {
         let mut parts = album.id.split('/').skip(1);
         let (Some(kind), Some(id)) = (parts.next(), parts.next()) else { bail!("This list is gone") };
         let answer = ask(client, &self.address(&format!("{kind}/{id}"), &[])).await?;
-        Ok(self.songs(&answer[if kind == "artist" { "topTracks" } else { "tracks" }], Some(album)))
+        let songs = self.songs(&answer[if kind == "artist" { "topTracks" } else { "tracks" }], Some(album));
+        let albums = answer["albums"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .filter_map(|row| self.album(row, "album", Group::Album).map(Entry::Album))
+            .collect();
+        Ok((songs, albums))
     }
 
     /// Where a song plays now.
@@ -414,7 +447,7 @@ mod tests {
         let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
         let addr = listener.local_addr().unwrap();
         let example = tokio::spawn(async move {
-            let manifest = json!({"id":"a","name":"Demo","resources":["search","catalog","stream"],
+            let manifest = json!({"id":"a","name":"Demo","resources":["search","catalog","stream","isrc"],
                 "catalogs":[{"id":"top","name":"Top","type":"track"},{"id":"top","name":"Duplicate","type":"track"}]});
             let track = json!({"id":"t/1","title":"Violet","artist":"Violet Bay","durationMs":185000,
                 "isrc":"xx-abc-00-00001","bitDepth":24,"sampleRate":96000,"hiRes":true});
@@ -424,6 +457,8 @@ mod tests {
                     "/catalog/top?skip=0",
                     json!({"items":[track.clone(),track,{"id":"t/2","title":"Locked","encrypted":true}]}),
                 ),
+                ("/resolve-isrc?isrc=XXABC0000001", json!({"trackId":"t/1"})),
+                ("/artist/a", json!({"topTracks":[{"id":"s","title":"A"}],"albums":[{"id":"b","title":"B"}]})),
                 ("/stream/t%2F1", json!({"url":"https://example.test/never-requested"})),
             ] {
                 let (mut socket, _) = listener.accept().await.unwrap();
@@ -452,6 +487,13 @@ mod tests {
         assert_eq!(song.quality.bit_depth, 24);
         assert_eq!(song.quality.sample_rate, 96000);
         assert_eq!(song.isrc, "XXABC0000001");
+        let exact = addon.by_isrc(&client, song).await.unwrap();
+        assert_eq!(exact.sound, song.sound);
+        assert!(!exact.lossless);
+        let artist = addon.album(&json!({"id":"a","name":"A"}), "artist", Group::Artist).unwrap();
+        let (songs, albums) = addon.contents(&client, &artist).await.unwrap();
+        assert_eq!(songs.len(), 1);
+        assert_eq!(albums[0].id(), "addon:a/album/b");
         let Sound::AddOn { song, .. } = &song.sound else { panic!() };
         assert_eq!(addon.link(&client, song).await.unwrap(), "https://example.test/never-requested");
         example.await.unwrap();

@@ -35,6 +35,7 @@ internal data class AudioTrack(
     val bitDepth: Int = 0,
     val sampleRateHz: Int = 0,
     val bitrateKbps: Int = 0,
+    val isrc: String = "",
 )
 
 /** A concert, album or book. Its tracks are fetched when it is opened. */

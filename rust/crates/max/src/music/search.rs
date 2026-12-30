@@ -192,6 +192,8 @@ impl Answers {
         }
         let songs_of = |songs: Vec<Song>| songs.into_iter().take(MOST).map(Entry::Song).collect::<Vec<_>>();
         let albums_of = |albums: Vec<Album>| albums.into_iter().take(MOST).map(Entry::Album).collect::<Vec<_>>();
+        let mut podcasts = self.podcasts.clone();
+        podcasts.extend(albums_of(of(false, &[Group::Podcast]).into_iter().flatten().collect()));
         let mut artists = self.artists.clone();
         artists.extend(albums_of(of(false, &[Group::Artist]).into_iter().flatten().collect()));
         const MISSING: &str = "Not in your sources yet";
@@ -200,7 +202,7 @@ impl Answers {
             Row::new("Albums and concerts", "", albums_of(albums)),
             Row::new("Artists", "", artists),
             Row::new("Audiobooks", "", albums_of(books)),
-            Row::new("Podcasts", "", self.podcasts.clone()),
+            Row::new("Podcasts", "", podcasts),
             Row::new("Stations", "", self.stations.clone()),
         ];
         rows.push(Row::faint(MISSING, "songs", songs_of(named)));

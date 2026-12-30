@@ -33,6 +33,10 @@ internal class EclipseAddons(
 
     fun forget() { links.value = emptyMap() }
 
+    fun invalidate(url: String) {
+        links.update { values -> values.filterKeys { it.second != url } }
+    }
+
     /** What the user typed or pasted, asked for its manifest. */
     suspend fun read(typed: String): MusicAddon {
         val address = manifestAddress(typed) ?: throw NotAnAddon()
@@ -41,7 +45,9 @@ internal class EclipseAddons(
         val id = manifest.text("id")
         val name = manifest.text("name")
         // An addon for films has a manifest too, but nothing that could be asked for a song.
-        if (id == null || name == null || "search" !in resources && "catalog" !in resources || manifest.isForVideo()) throw NotAnAddon()
+        val resolvesIsrc = "isrc" in resources && "stream" in resources
+        if (id == null || name == null || manifest.isForVideo() ||
+            ("search" !in resources && "catalog" !in resources && !resolvesIsrc)) throw NotAnAddon()
         return MusicAddon(
             id = id,
             name = name,
@@ -50,9 +56,37 @@ internal class EclipseAddons(
             about = manifest.text("description").orEmpty(),
             streams = "stream" in resources,
             searchable = "search" in resources,
+            resolvesIsrc = resolvesIsrc,
             books = manifest.text("contentType") == "audiobook",
             shelves = manifest.objects("catalogs").mapNotNull { shelf -> shelf.text("id")?.let { AddonShelf(it, shelf.text("name") ?: name) } }.distinctBy { it.id },
             settings = manifest.objects("settings").mapNotNull(::setting).distinctBy { it.key },
+        )
+    }
+
+    /** Ask for an exact recording without forwarding any other provider's identifier, settings or link. */
+    suspend fun resolveRecording(addon: MusicAddon, song: AudioTrack): AudioTrack? {
+        val code = recordingCode(song.isrc) ?: return null
+        if (!addon.resolvesIsrc || !addon.streams) return null
+        val answer = try {
+            ask(addon.request("resolve-isrc", "isrc" to code))
+        } catch (error: AddonAnswer) {
+            if (error.status == 404) return null
+            throw error
+        }
+        val id = answer.text("trackId") ?: answer.text("id") ?: return null
+        return AudioTrack(
+            id = "$IdPrefix${addon.id}/$id",
+            title = song.title,
+            artist = song.artist,
+            url = "$Scheme://${addon.id.encodeURLPathPart()}/${id.encodeURLPathPart()}",
+            artworkUrl = song.artworkUrl,
+            durationMs = song.durationMs,
+            isrc = code,
+            lossless = answer.isLossless(),
+            audioFormat = answer.format(),
+            bitDepth = answer.positiveInt("bitDepth", 64),
+            sampleRateHz = answer.positiveInt("sampleRate", 1_536_000),
+            bitrateKbps = answer.bitrate(),
         )
     }
 
@@ -148,6 +182,7 @@ internal class EclipseAddons(
             bitDepth = song.positiveInt("bitDepth", 64),
             sampleRateHz = song.positiveInt("sampleRate", 1_536_000),
             bitrateKbps = song.bitrate(),
+            isrc = recordingCode(song.text("isrc")).orEmpty(),
             durationMs = song.number("durationMs")?.toLong() ?: ((song.number("duration") ?: 0.0) * 1000).toLong(),
         )
     }.distinctBy { it.id }
@@ -249,6 +284,12 @@ private fun JsonObject.list(key: String): List<JsonElement> = (get(key) as? Json
 
 private fun JsonObject.objects(key: String): List<JsonObject> = list(key).filterIsInstance<JsonObject>()
 
+private val IsrcPattern = Regex("[A-Z]{2}[A-Z0-9]{3}[0-9]{7}")
+private val KbpsPattern = Regex("""(?i)([0-9]{1,5})\s*kbps""")
+
+internal fun recordingCode(value: String?): String? =
+    value?.trim()?.replace("-", "")?.uppercase()?.takeIf(IsrcPattern::matches)
+
 private val LosslessFormats = setOf("FLAC", "ALAC", "WAV", "AIFF", "APE", "WAVPACK")
 private val Formats = LosslessFormats + setOf("AAC", "MP3", "M4A", "OPUS", "VORBIS", "OGG")
 
@@ -264,5 +305,7 @@ private fun JsonObject.positiveInt(key: String, limit: Int) = number(key)?.toInt
 
 private fun JsonObject.bitrate(): Int {
     val value = positiveInt("bitrate", 65_535_000)
+    if (value == 0) return KbpsPattern.matchEntire(text("quality").orEmpty().trim())
+        ?.groupValues?.get(1)?.toIntOrNull()?.takeIf { it in 1..65535 } ?: 0
     return if (value >= 65_536) value / 1000 else value
 }

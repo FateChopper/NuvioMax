@@ -28,12 +28,13 @@ fn recording(song: &Song, other: &Song) -> bool {
     if title.is_empty() || title != tokens(&other.title) {
         return false;
     }
+    if song.artist.trim().is_empty() || words(&song.artist) != words(&other.artist) {
+        return false;
+    }
     if !song.isrc.is_empty() && !other.isrc.is_empty() {
         return song.isrc == other.isrc;
     }
-    !song.artist.trim().is_empty()
-        && words(&song.artist) == words(&other.artist)
-        && (song.seconds <= 0.0 || other.seconds <= 0.0 || (song.seconds - other.seconds).abs() <= 5.0)
+    song.seconds <= 0.0 || other.seconds <= 0.0 || (song.seconds - other.seconds).abs() <= 5.0
 }
 
 pub(super) struct Ready {
@@ -108,8 +109,11 @@ impl Finder {
             pending.push(Box::pin(async move {
                 let query = format!("{} {}", song.artist, song.title);
                 let found = in_time(addon.search(&self.client, query.trim())).await;
-                let copies =
+                let mut copies: Vec<_> =
                     found.into_iter().flat_map(|found| found.songs).filter(|copy| recording(song, copy)).collect();
+                if copies.is_empty() && !only {
+                    copies.extend(addon.by_isrc(&self.client, song).await);
+                }
                 (3 + i, copies)
             }));
         }
@@ -129,7 +133,17 @@ impl Finder {
                 until = until.min(Instant::now() + Duration::from_millis(grace));
             }
             let Ok(Some((at, copies))) = timeout_at(until, pending.next()).await else { break };
-            found.extend(copies.into_iter().map(|copy| (at, copy)));
+            for copy in copies {
+                // A saved song may contain yesterday's expiring link. Preserve its place but
+                // replace the cached address with the one just returned by its own provider.
+                if matches!(copy.sound, Sound::Link(_))
+                    && let Some((_, known)) = found.iter_mut().find(|(_, known)| known.id == copy.id)
+                {
+                    known.sound = copy.sound;
+                    continue;
+                }
+                found.push((at, copy));
+            }
         }
         self.ordered(found, only)
     }
@@ -200,6 +214,9 @@ mod tests {
         assert!(!recording(&a, &b));
         b.isrc.clone_from(&a.isrc);
         assert!(recording(&a, &b));
+        b.artist = "Other".into();
+        assert!(!recording(&a, &b));
+        b.artist.clone_from(&a.artist);
         b.title = "Violet (cover)".into();
         assert!(!recording(&a, &b));
     }

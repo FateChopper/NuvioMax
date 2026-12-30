@@ -257,7 +257,7 @@ impl App {
                         };
                         // A suggestion must never overwrite a configured copy in this profile.
                         if app.music.kept.addons.iter().any(|known| known.id == addon.id) {
-                            return app.toast("Already installed");
+                            return app.toast("Not added");
                         }
                         let message = app.add_music_addon(addon);
                         app.toast(&message);

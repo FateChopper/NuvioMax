@@ -162,6 +162,7 @@ impl App {
         if self.music.files == files {
             return;
         }
+        let had_search = !self.music.query.is_empty();
         self.stop_music();
         self.reset_music();
         self.menu_pick(None);
@@ -180,23 +181,57 @@ impl App {
         self.music = Music::default();
         self.music = Music::load(files);
         self.ui_tunes(|tunes| {
+            // Stopping playback hides the player but leaves the last song and artwork in the window.
+            tunes.set_title("".into());
+            tunes.set_by("".into());
+            tunes.set_from("".into());
+            tunes.set_line("".into());
+            tunes.set_cover(Default::default());
+            tunes.set_has_cover(false);
+            tunes.set_queue(Default::default());
             tunes.set_listing(false);
             tunes.set_shelves(Default::default());
             tunes.set_rows(Default::default());
+            tunes.set_page(false);
+            tunes.set_page_title("".into());
+            tunes.set_page_by("".into());
+            tunes.set_page_art(Default::default());
+            tunes.set_page_has_art(false);
             tunes.set_page_albums(Default::default());
             tunes.set_lyrics(Default::default());
             tunes.set_provider("".into());
+            tunes.set_providers("".into());
+            tunes.set_recent(false);
         });
         self.ui(|ui| {
             ui.set_addon_url("".into());
             ui.set_addon_note("".into());
+            if had_search || self.screen == Screen::Music {
+                ui.set_query("".into());
+            }
         });
         self.run_offline();
         if self.screen == Screen::Music {
-            self.ui(|ui| ui.set_query("".into()));
             self.show_music();
         } else if self.screen == Screen::Addons {
             self.show_addon_rows();
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[tokio::test]
+    async fn leaving_a_profile_cancels_its_work_and_invalidates_queued_replies() {
+        let jobs = Jobs::default();
+        let reply = Reply(Arc::downgrade(&jobs.token));
+        let task = tokio::spawn(std::future::pending::<()>());
+        jobs.tasks.borrow_mut().push(task.abort_handle());
+        drop(jobs);
+        let _next_visit = Jobs::default();
+        assert!(reply.0.upgrade().is_none());
+        assert!(task.await.unwrap_err().is_cancelled());
     }
 }

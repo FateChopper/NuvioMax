@@ -19,7 +19,7 @@ It comes without films, series, channels or add-ons. You connect your own.
 
 ## Music in this review branch
 
-Open **Media → Music** on a phone or **Music** on TV and desktop. Connect your own cloud account in the app, or add an Eclipse-compatible music manifest from a provider you trust. A music add-on can see requests you send it. Use the TorBox account settings for TorBox credentials. The app does not supply a music subscription or any recordings.
+Open **Media → Music** on a phone, TV or computer. Connect your own cloud account in the app, or add an Eclipse-compatible music manifest from a provider you trust. A music add-on can see requests you send it. Use the TorBox account settings for TorBox credentials. The app does not supply a music subscription or any recordings.
 
 Tap a song for playback. **Sources** lets you switch between matching copies. Available quality information depends on the provider. Open the full player to see timed lyrics when available.
 

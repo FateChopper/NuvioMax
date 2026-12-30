@@ -35,13 +35,23 @@ internal suspend fun <T> askAll(vararg sources: suspend () -> List<T>, patience:
  * The songs of all [sources] as one list, each song once. Of a song that several have, the lossless one stays when it is [wantLossless],
  * else the one of the first source. What holds every word of [query] goes first.
  */
-internal fun mergedSongs(query: String, sources: List<List<AudioTrack>>, wantLossless: Boolean = true): List<AudioTrack> {
+internal fun mergedSongs(
+    query: String,
+    sources: List<List<AudioTrack>>,
+    wantLossless: Boolean = true,
+    onCopies: ((AudioTrack, List<AudioTrack>) -> Unit)? = null,
+): List<AudioTrack> {
+    val copies = mutableMapOf<Int, MutableList<AudioTrack>>()
     val merged = mutableListOf<AudioTrack>()
     val byTitle = HashMap<List<String>, MutableList<Pair<Wanted, Int>>>()
-    for (song in sources.flatten()) {
+    for (source in sources) for (song in source) {
         val wanted = Wanted(song)
         val same = byTitle.getOrPut(wanted.title) { mutableListOf() }
-        val place = same.firstOrNull { it.first.matches(song) }?.second
+        val place = same.firstOrNull { (other, index) ->
+            // The broad match is useful for browsing. Playback needs the exact recording.
+            if (onCopies == null) other.matches(song) else Recording(merged[index]).matches(song)
+        }?.second
+        if (place != null && onCopies != null) copies.getOrPut(place) { mutableListOf(merged[place]) }.add(song)
         when {
             place == null -> {
                 same += wanted to merged.size
@@ -50,6 +60,7 @@ internal fun mergedSongs(query: String, sources: List<List<AudioTrack>>, wantLos
             wantLossless && song.qualityRank() > merged[place].qualityRank() -> merged[place] = song
         }
     }
+    if (onCopies != null) for ((place, alternatives) in copies) onCopies(merged[place], alternatives)
     val asked = words(query)
     return merged.distinctBy { it.id }.sortedBy { song -> if ((words(song.title) + words(song.artist)).containsAll(asked)) 0 else 1 }
 }

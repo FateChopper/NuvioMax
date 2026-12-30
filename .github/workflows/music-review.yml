@@ -42,7 +42,7 @@ jobs:
           name: android-test-results
           path: phone/composeApp/build/test-results/
           if-no-files-found: ignore
-  desktop-and-tv:
+  linux-and-shared-ui:
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
@@ -62,3 +62,54 @@ jobs:
       - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libmpv2 libfontconfig-dev libasound2-dev libxkbcommon-x11-0 libx11-xcb1 libxcursor1 libxi6 libwayland-client0
       - run: cargo test --locked --release --lib -p nuvio-max
         working-directory: rust
+  desktop-targets:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { system: ubuntu-24.04, toolchain: '1.97.0', target: x86_64-pc-windows-gnu }
+          - { system: macos-15-intel, toolchain: stable, target: aarch64-apple-darwin }
+    runs-on: ${{ matrix.system }}
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          sparse-checkout: rust
+      - run: rustup toolchain install ${{ matrix.toolchain }} --profile minimal --target ${{ matrix.target }} && rustup default ${{ matrix.toolchain }}
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: rust
+          key: ${{ matrix.target }}
+      - if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends mingw-w64
+      - run: cargo check --locked --release --bin nuvio-max --target ${{ matrix.target }}
+        working-directory: rust/crates/max
+        env:
+          MACOSX_DEPLOYMENT_TARGET: '11.0'
+  android-tv:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          sparse-checkout: rust
+      - run: rustup toolchain install stable --profile minimal --target aarch64-linux-android && rustup default stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: rust
+          key: android-tv
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v5
+        with:
+          gradle-version: '8.14.3'
+      - name: Compile the TV engine and Android app
+        run: |
+          ANDROID_NDK_HOME="$ANDROID_NDK_LATEST_HOME" RUST_ONLY=1 pack/android.sh arm64-v8a
+          cd android
+          gradle --no-daemon assembleDebug
+        working-directory: rust/crates/max

@@ -448,6 +448,9 @@ impl App {
         self.keep_place();
         let state = &self.music.sound.state;
         let cut = self.music.queue.now().is_some_and(|song| is_cut(song.kind, state.position, state.duration));
+        if cut && self.music.queue.now().is_some_and(|song| song.kind == Kind::Song) {
+            return self.song_failed("This one can't be loaded now");
+        }
         if cut && self.try_again() {
             return;
         }

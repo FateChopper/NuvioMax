@@ -710,7 +710,7 @@ impl App {
         let first = self.music.sites_first || Site::of(&words).is_some();
         let finder = self.finder();
         let settings = &self.store.data.settings;
-        let wish = Wish { whole: settings.prefer_lossless, only: settings.lossless_only };
+        let wish = Wish { whole: finder.whole, only: settings.lossless_only };
         if let Some(id) = &self.music.provider {
             let Some(addon) = finder.addons.iter().find(|addon| &addon.id == id && addon.enabled).cloned() else {
                 return;
@@ -860,7 +860,14 @@ impl App {
         }
         let finder = self.finder();
         self.spawn_music(move |reply| async move {
-            let (songs, albums) = tokio::join!(finder.songs(&album), catalogue::albums(&finder.client, &album));
+            let (songs, albums) = if let Some(addon) = super::addons::owner(&finder.addons, &album.id) {
+                match super::find::in_time(addon.contents(&finder.client, &album)).await {
+                    Ok((songs, albums)) => (Ok(songs), albums),
+                    Err(error) => (Err(error), Vec::new()),
+                }
+            } else {
+                tokio::join!(finder.songs(&album), catalogue::albums(&finder.client, &album))
+            };
             reply.post(move |app| {
                 if app.music.page_turn == turn {
                     // Without a connection there is still what was kept.
@@ -877,7 +884,7 @@ impl App {
             Ok(songs) if songs.is_empty() && page.album.group == Group::Playlist => {
                 "Nothing here yet. Add songs from their menu.".to_owned()
             }
-            Ok(songs) if songs.is_empty() => "There is nothing to play here.".to_owned(),
+            Ok(songs) if songs.is_empty() && albums.is_empty() => "There is nothing to play here.".to_owned(),
             Ok(_) => String::new(),
             Err(error) => error.to_string(),
         };

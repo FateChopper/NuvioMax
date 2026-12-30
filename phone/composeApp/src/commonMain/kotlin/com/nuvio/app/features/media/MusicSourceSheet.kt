@@ -13,7 +13,7 @@ import com.nuvio.app.core.ui.NuvioModalBottomSheet
 import nuvio.composeapp.generated.resources.Res
 import nuvio.composeapp.generated.resources.compose_player_panel_sources
 import nuvio.composeapp.generated.resources.media_downloads
-import nuvio.composeapp.generated.resources.media_empty_search
+import nuvio.composeapp.generated.resources.media_song_nowhere
 import nuvio.composeapp.generated.resources.media_lossless
 import nuvio.composeapp.generated.resources.media_on_phone
 import nuvio.composeapp.generated.resources.media_songs
@@ -33,7 +33,7 @@ internal fun MusicSourceSheet(song: AudioTrack, onDismiss: () -> Unit) {
                 is Load.Failed -> item { MediaFailed(options.retry) }
                 Load.Loading -> item { MediaLoading() }
                 is Load.Ready -> {
-                    if (options.items.isEmpty()) item { MediaNote(stringResource(Res.string.media_empty_search)) }
+                    if (options.items.isEmpty()) item { MediaNote(stringResource(Res.string.media_song_nowhere, song.title)) }
                     items(options.items) { source ->
                         val track = source.track
                         val name = when {

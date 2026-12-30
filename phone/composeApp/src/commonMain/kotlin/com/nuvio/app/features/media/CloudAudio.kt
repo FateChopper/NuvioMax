@@ -20,6 +20,7 @@ import io.ktor.http.encodeURLPathPart
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.flow.updateAndGet
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.TimeMark
 import kotlin.time.TimeSource
@@ -40,9 +41,13 @@ internal object CloudAudio {
     private fun activeSession(): Session {
         val account = DebridSettingsRepository.uiState.value
         val profile = MediaRepository.profile
-        val existing = session.value
-        if (existing != null && existing.profile == profile && existing.account === account) return existing
-        return Session(profile, account).also { session.value = it }
+        return session.updateAndGet { existing ->
+            existing?.takeIf { it.profile == profile && it.account === account } ?: Session(profile, account)
+        }!!
+    }
+
+    fun invalidate(url: String) {
+        session.value?.links?.update { it - url }
     }
 
     suspend fun tracks(collectionId: String): List<AudioTrack> {

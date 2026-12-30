@@ -120,6 +120,7 @@ internal object MediaRepository {
         val changed = change(previous)
         if (changed == previous) return@synchronized
         if (changed.addons != previous.addons) MediaCatalog.forget()
+        else if (changed.lossless != previous.lossless || changed.losslessOnly != previous.losslessOnly) MusicSources.clear()
         FoldProfileStorage.save(ProfileScopedKey.of(BaseKey, profileId), json.encodeToString(MediaLibrary.serializer(), changed))
         mutableLibrary.value = changed
     }

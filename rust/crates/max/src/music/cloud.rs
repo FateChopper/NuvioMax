@@ -239,7 +239,16 @@ async fn of_account(client: &Client, account: &Account) -> Result<Vec<Held>> {
     match account.service {
         Service::TorBox => {
             let lists = TORBOX.map(|kind| torbox_pages(client, account, kind));
-            gather(join_all(lists).await)
+            let mut lists = join_all(lists).await;
+            // Torrents are available on every plan. A plan can omit Usenet or web downloads.
+            if lists.first().is_some_and(Result::is_ok) {
+                for optional in lists.iter_mut().skip(1) {
+                    if optional.is_err() {
+                        *optional = Ok(Vec::new());
+                    }
+                }
+            }
+            gather(lists)
         }
         Service::Premiumize => Ok(premiumize(&get("item/listall".to_owned()).await?)),
         Service::RealDebrid => {

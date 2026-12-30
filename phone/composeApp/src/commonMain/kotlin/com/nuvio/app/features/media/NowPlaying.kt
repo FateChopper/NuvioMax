@@ -147,10 +147,12 @@ internal fun nowPlayingContentInset(): Dp = barHeight.value.let { if (it > 0.dp)
 internal fun NowPlayingHost(hidden: Boolean, bottomBarHeight: Dp, dockInset: PaddingValues, modifier: Modifier = Modifier) {
     val open by AudioPlayer.state.collectAsStateWithLifecycle()
     var expanded by rememberSaveable { mutableStateOf(false) }
+    val requested by AudioPlayer.sourceRequest.collectAsStateWithLifecycle()
     val state = open?.takeUnless { hidden }
     if (state == null) {
         // The next song starts with the bar, not with a player left open an hour ago.
         if (open == null) expanded = false
+        if (!hidden) requested?.let { MusicSourceSheet(it, AudioPlayer::dismissSources) }
         return
     }
     DisposableEffect(Unit) { onDispose { barHeight.value = 0.dp } }
@@ -171,7 +173,6 @@ internal fun NowPlayingHost(hidden: Boolean, bottomBarHeight: Dp, dockInset: Pad
             .onSizeChanged { barHeight.value = with(density) { it.height.toDp() } },
     )
     if (expanded) NowPlayingSheet(state, onDismiss = { expanded = false })
-    val requested by AudioPlayer.sourceRequest.collectAsStateWithLifecycle()
     requested?.let { MusicSourceSheet(it, AudioPlayer::dismissSources) }
 }
 
@@ -255,7 +256,7 @@ internal fun NowPlayingPanel(state: AudioState, modifier: Modifier = Modifier) {
         PlayerView.Lyrics.takeIf { !state.isSpoken && !state.track.isStation },
     )
     val view = if (automatic && lyrics?.shown?.timed == true) PlayerView.Lyrics else wanted?.takeIf { it in views }
-    val shown = @Composable { it: PlayerView ->
+    val shown: @Composable (PlayerView) -> Unit = {
         when (it) {
             PlayerView.Queue -> QueueList(state, Modifier.fillMaxSize())
             PlayerView.Lyrics -> if (lyrics != null) LyricsPane(state, Modifier.fillMaxSize(), lyrics)

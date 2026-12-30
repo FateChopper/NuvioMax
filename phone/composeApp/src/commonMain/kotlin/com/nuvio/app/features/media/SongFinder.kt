@@ -8,8 +8,9 @@ import com.nuvio.app.features.debrid.DebridSettingsRepository
 import com.nuvio.app.features.debrid.supports
 import io.ktor.http.decodeURLPart
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.async
-import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
@@ -41,7 +42,7 @@ internal object SongFinder {
         val answers = known.answers.value
         if (song.url in answers) return answers[song.url]
         val wanted = Wanted(song)
-        return wanted.names.flatMap { known.byName[it].orEmpty() }.filter(wanted::matches).best(lossless)
+        return wanted.names.flatMap { known.byName[it].orEmpty() }.filter(Recording(song)::matches).best(lossless)
             // The screen, the player and the downloads all ask, each on a thread of its own.
             .also { match ->
                 known.answers.update { cache ->
@@ -78,35 +79,39 @@ internal object SongFinder {
 
     private fun freeQuery(song: AudioTrack) = "${withoutNotes(song.artist)} ${withoutNotes(song.title)}"
 
-    private fun List<AudioTrack>.best(song: AudioTrack): AudioTrack? = filter(Wanted(song)::matches).best(MediaRepository.library.value.lossless)
+    private fun List<AudioTrack>.best(song: AudioTrack): AudioTrack? = filter(Recording(song)::matches).best(MediaRepository.library.value.lossless)
 
-    private suspend fun find(song: AudioTrack, everywhere: Boolean, onMissed: () -> Unit): AudioTrack? {
+    private suspend fun find(song: AudioTrack, everywhere: Boolean, onMissed: () -> Unit): AudioTrack? = withContext(Dispatchers.Default) {
+        val owner = MusicSources.session
+        val library = MediaRepository.library.value
+        val preferQuality = library.lossless || library.losslessOnly
+        val cached = MusicSources.cached(song).filterNot { it.offline || it.track.isCatalogSong }
+        cached.firstOrNull { !library.losslessOnly || it.track.lossless }?.let { return@withContext it.track }
+
+        // Look up providers while a cold cloud library loads, so their timeouts never add up.
+        val providers = async { MusicSources.fromAddons(song, library.addons, onMissed) }
         if (cloudIsLoading()) {
             CloudLibraryRepository.ensureLoaded()
             withTimeoutOrNull(Patience) { CloudLibraryRepository.uiState.first { it.isLoaded && !it.isRefreshing } } ?: onMissed()
         }
-        val library = MediaRepository.library.value
-        val preferQuality = library.lossless || library.losslessOnly
-        val cloud = inCloud(song)?.takeIf(Recording(song)::matches)
-        val addons = library.addons.filter { !it.books && it.searchable }
-        val cached = MusicSources.cached(song)
-        if (cached.isNotEmpty()) return cached.first().track
-        if (cloud != null && addons.isEmpty()) return cloud.takeIf { !library.losslessOnly || it.lossless }
-        return coroutineScope {
-            val free = if (cloud == null) async { freely(song, everywhere, onMissed) } else null
-            val matched = MusicSources.fromAddons(song, addons, onMissed)
-            val choices = rankedSources(song, listOfNotNull(cloud?.let { MusicSource(it, MusicSources.label(it, library)) }) + matched, preferQuality)
-            if (library.addons != MediaRepository.library.value.addons) return@coroutineScope null
-            if (library.losslessOnly && choices.none { it.track.lossless }) {
-                free?.cancel()
-                return@coroutineScope null
-            }
-            if (choices.isNotEmpty()) {
-                free?.cancel()
-                MusicSources.remember(song, choices)
-                choices.first().track
-            } else free?.await()?.takeIf(Recording(song)::matches)
+        if (owner !== MusicSources.session) {
+            providers.cancel()
+            return@withContext null
         }
+        val cloud = inCloud(song)?.let { MusicSource(it, MusicSources.label(it, library)) }
+        val free = if (cloud == null) async { freely(song, everywhere, onMissed) } else null
+        val matches = listOfNotNull(cloud) + providers.await()
+        val choices = rankedSources(song, matches.filter { !library.losslessOnly || it.track.lossless }, preferQuality)
+        val available = if (choices.isNotEmpty()) {
+            free?.cancel()
+            choices
+        } else {
+            val fallback = free?.await()?.takeIf { !library.losslessOnly || it.lossless }
+            listOfNotNull(fallback?.let { MusicSource(it, null) })
+        }
+        if (owner !== MusicSources.session) return@withContext null
+        MusicSources.remember(song, available, owner)
+        available.firstOrNull()?.track
     }
 
     /** Where the song at [url] plays now. */

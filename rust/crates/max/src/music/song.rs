@@ -186,7 +186,7 @@ impl Kept {
             serde_json::from_slice(&bytes).unwrap_or_else(|_| {
                 // Keep a damaged file for repair instead of writing over it.
                 let _ = std::fs::rename(&file, folder.join("music.damaged.json"));
-                Self::default()
+                Self { volume: full_volume(), ..Self::default() }
             })
         });
         let mut kept: Self = kept.unwrap_or_else(|| Self { volume: full_volume(), ..Self::default() });
@@ -289,6 +289,14 @@ mod tests {
 
     fn song(id: &str, kind: Kind) -> Song {
         Song { id: id.into(), kind, ..Song::default() }
+    }
+
+    #[test]
+    fn a_saved_mute_survives_while_older_files_default_to_full_volume() {
+        let old: Kept = serde_json::from_str("{}").unwrap();
+        assert_eq!(old.volume, 100);
+        let muted: Kept = serde_json::from_str(r#"{"volume":0}"#).unwrap();
+        assert_eq!(muted.volume, 0);
     }
 
     #[test]

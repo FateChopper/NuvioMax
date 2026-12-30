@@ -159,6 +159,24 @@ class AudioPlayerTest {
     }
 
     @Test
+    fun aBrokenMusicSourceRecoversInPlaceAndNeverSubstitutesALiveVersion() {
+        val songs = tracks(2)
+        val working = songs[0].copy(artist = "Fixture", title = "Fixture")
+        val missing = working.copy(id = "gone", url = File(folder.root, "gone.wav").toURI().toString(), lossless = true)
+        val live = songs[1].copy(artist = "Fixture", title = "Fixture (Live)", lossless = true)
+        MusicSources.remember(missing, listOf(MusicSource(missing, "A"), MusicSource(live, "B"), MusicSource(working, "C")))
+        AudioPlayer.play(AudioQueue(listOf(missing, songs[1])))
+        waitFor("the matching file") { state?.track == working && state?.durationMs == LengthMs }
+        assertEquals(listOf(working, songs[1]), state?.queue?.tracks)
+        assertNull(AudioPlayer.sourceRequest.value)
+        AudioPlayer.onError(trackOnly = true)
+        assertEquals(working, AudioPlayer.sourceRequest.value)
+        assertEquals(true, state?.failed)
+        AudioPlayer.open(1)
+        assertNull(AudioPlayer.sourceRequest.value)
+    }
+
+    @Test
     fun aSongThatIsGoneIsSkipped() {
         val songs = tracks(2)
         val gone = AudioTrack("gone", "Gone", url = File(folder.root, "gone.wav").toURI().toString())

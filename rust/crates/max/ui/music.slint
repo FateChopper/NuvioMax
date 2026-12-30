@@ -220,7 +220,7 @@ export component Music inherits Rectangle {
             x: root.left;
             y: Look.heading * Ui.u;
             width: Tunes.tab == 0 && Tunes.providers != "" ? (Ui.win-w - self.x) * 0.46 : Ui.win-w - self.x - 72 * Ui.u;
-            text: (Tunes.provider == "" ? "" : Tunes.provider + "  ·  ") + (Tunes.searching && Ui.query != "" ? Ui.query : Ui.say(Tunes.searching ? "Search music" : "Music"));
+            text: (Tunes.provider == "" ? "" : Tunes.provider + "  ·  ") + (Tunes.searching && Ui.query != "" ? Ui.query : Ui.say(Tunes.searching ? "Search music" : "Media"));
             color: Tunes.searching && Ui.query == "" ? Ink.veil(0.55) : Ink.text;
             font-size: 56 * Ui.u;
             font-weight: 700;
