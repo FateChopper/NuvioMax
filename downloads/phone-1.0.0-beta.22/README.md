@@ -1,4 +1,4 @@
-# NUVIO MAX 1.0.0-beta.21 for phones and foldables
+# NUVIO MAX 1.0.0-beta.22 for phones and foldables
 
 **Before you install**
 
@@ -11,12 +11,10 @@
 - Seen twice, on a virtual foldable with Android 12: after a film in the small window was dragged away and the app was ended, it opened as a very small page. Started once more, it was full size again. If you see it, please report it.
 - The larger model for Greek subtitles by AI, new in beta.18, was not seen to load in our tests of that version on virtual phones. Until it is there, the smaller model translates as before.
 
-**What is new since beta.20**
+**What is new since beta.21**
 
-- Every theme moves in its own way: calm, quick, playful or fading. Films and whatever follows your finger stay the same in all of them.
-- On an open foldable, a grid beside a menu at the side fills the page up to its edge.
-- The preview in a collection has Continue for a title you have begun.
-- Two downloads at once share the free room. One that is too large says so, and the others go on.
+- Icons differ per theme too. There are four sets: fine lines, solid shapes, soft thick lines and sharp corners. Every page uses the set of your theme: menus, title pages, the player, the library, Live TV and settings.
+- In themes with line icons, the open tab's icon is filled in.
 
 **What it runs on**
 

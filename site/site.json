@@ -386,6 +386,10 @@
   "news": [
     {
       "date": "2026-12-30",
+      "text": "Phones: icons now differ per theme too, with fine lines, solid shapes, soft thick lines or sharp corners on every page."
+    },
+    {
+      "date": "2026-12-30",
       "text": "Phones: every theme moves in its own way, grids fill an open foldable, and two downloads at once share the free room."
     },
     {
@@ -461,14 +465,14 @@
   "builds": [
     {
       "id": "phone",
-      "name": "NUVIO MAX 1.0.0-beta.21 for mobile",
+      "name": "NUVIO MAX 1.0.0-beta.22 for mobile",
       "date": "2026-12-30",
       "files": [
         {
           "device": "mobile",
           "label": "Download",
-          "file": "downloads/phone-1.0.0-beta.21/NuvioMax-1.0.0-beta.21-arm64-v8a.apk",
-          "size": 104250039,
+          "file": "downloads/phone-1.0.0-beta.22/NuvioMax-1.0.0-beta.22-arm64-v8a.apk",
+          "size": 104305408,
           "note": "Coming from beta 13 or older? Live TV playlists now belong to all profiles of your account, those with a PIN too. Keep a note of your playlist’s address or login before you update."
         }
       ],
@@ -482,7 +486,7 @@
         "Seen twice, on a virtual foldable with Android 12: after a film in the small window was dragged away and the app was ended, it opened as a very small page. Started once more, it was full size again. If you see it, please report it.",
         "The larger model for Greek subtitles by AI, new in beta.18, was not seen to load in our tests of that version on virtual phones. Until it is there, the smaller model translates as before."
       ],
-      "source": "downloads/phone-1.0.0-beta.21/NuvioMax-1.0.0-beta.21-source.zip"
+      "source": "downloads/phone-1.0.0-beta.22/NuvioMax-1.0.0-beta.22-source.zip"
     },
     {
       "id": "tv-pc",
