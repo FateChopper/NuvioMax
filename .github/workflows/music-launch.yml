@@ -13,6 +13,9 @@ on:
         description: TV run ID (defaults to the latest TV package run on this branch)
         required: false
         type: string
+concurrency:
+  group: preview-check-${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   actions: read
   contents: read
@@ -85,7 +88,16 @@ jobs:
           export PATH="$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$ANDROID_HOME/cmdline-tools/latest/bin:$PATH"
           sudo chgrp "$(id -gn)" /dev/kvm
           sudo chmod g+rw /dev/kvm
-          echo no | avdmanager create avd --force -n preview -k 'system-images;android-35;google_apis;x86_64'
+          export ANDROID_USER_HOME="$HOME/.android"
+          export ANDROID_EMULATOR_HOME="$ANDROID_USER_HOME"
+          export ANDROID_AVD_HOME="$ANDROID_USER_HOME/avd"
+          mkdir -p "$ANDROID_AVD_HOME"
+          avdmanager create avd -f -n preview -d pixel_6 -p "$ANDROID_AVD_HOME/preview.avd" -k 'system-images;android-35;google_apis;x86_64' <<<no
+          test -f "$ANDROID_AVD_HOME/preview.avd/config.ini"
+          if ! test -s "$ANDROID_AVD_HOME/preview.ini"; then
+            printf 'avd.ini.encoding=UTF-8\npath=%s/preview.avd\ntarget=android-35\n' "$ANDROID_AVD_HOME" > "$ANDROID_AVD_HOME/preview.ini"
+          fi
+          emulator -list-avds | grep -Fx preview
           emulator -avd preview -no-window -no-snapshot -no-boot-anim -no-audio -no-metrics -gpu swiftshader \
             -cores 4 -memory 4096 -partition-size 8192 > "$RUNNER_TEMP/emulator.log" 2>&1 &
           trap 'adb emu kill >/dev/null 2>&1 || true' EXIT
