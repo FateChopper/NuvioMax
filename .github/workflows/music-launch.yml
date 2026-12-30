@@ -56,6 +56,15 @@ jobs:
           jq -e --arg path "$SOURCE" --arg ref "$GITHUB_REF_NAME" --arg repo "$GITHUB_REPOSITORY" \
             '.path == $path and .head_branch == $ref and .head_repository.full_name == $repo' <<<"$info"
           jq -r '.head_sha' <<<"$info"
+          # When the preceding preview is still available, test installing over it.
+          prior=$(gh api -X GET "repos/$GITHUB_REPOSITORY/actions/artifacts" -f name="unsigned-$KIND" -F per_page=30 \
+            | jq -r --arg ref "$GITHUB_REF_NAME" --argjson run "$run" \
+              '[.artifacts[] | select(.expired == false and .workflow_run.head_branch == $ref and .workflow_run.id < $run
+                and .workflow_run.head_repository_id == .workflow_run.repository_id) | .workflow_run.id] | max // empty')
+          if [[ "$prior" =~ ^[0-9]+$ ]]; then
+            gh api "repos/$GITHUB_REPOSITORY/actions/runs/$prior" | jq -e --arg path "$SOURCE" '.path == $path'
+            echo "prior=$prior" >> "$GITHUB_OUTPUT"
+          fi
           # The phone and TV builds finish independently. Wait only for this package.
           for attempt in {1..40}; do
             if gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run/artifacts" \
@@ -74,6 +83,13 @@ jobs:
           run-id: ${{ steps.source.outputs.run }}
           name: unsigned-${{ matrix.kind }}
           path: packages
+      - uses: actions/download-artifact@v7
+        if: steps.source.outputs.prior != ''
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ steps.source.outputs.prior }}
+          name: unsigned-${{ matrix.kind }}
+          path: prior
       - name: Prepare disposable test copies
         run: |
           set -euo pipefail
@@ -84,9 +100,14 @@ jobs:
           openssl rand -hex 24 > "$RUNNER_TEMP/password"
           keytool -genkeypair -alias emulator -dname CN=Emulator -keyalg RSA -validity 2 \
             -keystore "$temp" -storepass:file "$RUNNER_TEMP/password"
-          sha256sum "packages/$KIND-unsigned.apk"
-          "$sdk/apksigner" sign --ks "$temp" --ks-pass "file:$RUNNER_TEMP/password" \
-            --v4-signing-enabled false --out "$KIND.apk" "packages/$KIND-unsigned.apk"
+          for folder in packages prior; do
+            input="$folder/$KIND-unsigned.apk"
+            if [[ "$folder" == prior && ! -f "$input" ]]; then continue; fi
+            sha256sum "$input"
+            "$sdk/aapt" dump badging "$input" | grep -F "package: name='$APP_ID'"
+            "$sdk/apksigner" sign --ks "$temp" --ks-pass "file:$RUNNER_TEMP/password" \
+              --v4-signing-enabled false --out "$folder.apk" "$input"
+          done
       - name: Check normal installs, launch, window resizing and return from Home
         run: |
           set -euo pipefail
@@ -111,7 +132,11 @@ jobs:
           adb shell getprop ro.product.cpu.abilist | grep -F arm64-v8a
           # Allow the system launcher to finish its first boot before resizing the display.
           sleep 25
+          adb() { timeout --kill-after=5 90 "$ANDROID_HOME/platform-tools/adb" "$@"; }
           adb shell input keyevent 82
+          for animation in animator_duration_scale transition_animation_scale window_animation_scale; do
+            adb shell settings put global "$animation" 0
+          done
           adb shell svc wifi disable
           adb shell svc data disable
           adb shell settings put secure immersive_mode_confirmations confirmed
@@ -134,7 +159,12 @@ jobs:
           smoke() {
             kind=$1
             pkg=$2
-            adb install "$kind.apk"
+            if [[ -s prior.apk ]]; then
+              adb install prior.apk
+              adb install -r packages.apk
+            else
+              adb install packages.apk
+            fi
             adb shell pm path "$pkg"
             component=$(adb shell cmd package resolve-activity --brief --user 0 -a android.intent.action.MAIN \
               -c android.intent.category.LAUNCHER -p "$pkg" | tr -d '\r' | tail -n 1)
@@ -161,12 +191,11 @@ jobs:
             sleep 2
             launch
             check "$kind-resumed"
-
           }
-          trap 'adb logcat -b crash -d | tail -65; adb emu kill >/dev/null 2>&1 || true' EXIT
+          trap 'timeout 10 "$ANDROID_HOME/platform-tools/adb" logcat -b crash -d | tail -65 || true; timeout 12 "$ANDROID_HOME/platform-tools/adb" emu kill || true' EXIT
           smoke "$KIND" "$APP_ID"
           if [[ "$KIND" == phone ]]; then
-            python3 .github/scripts/music-guest.py
+            timeout --kill-after=10 300 python3 -u .github/scripts/music-guest.py
             check music-foreground
           fi
       - uses: actions/upload-artifact@v6
