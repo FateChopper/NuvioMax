@@ -112,19 +112,26 @@ jobs:
           check() {
             local label=$1
             sleep 7
+            adb exec-out screencap -p > "results/$label.png"
             adb shell pidof "$pkg" | grep -w "$pid"
             adb shell dumpsys activity activities | grep -E 'topResumedActivity|mResumedActivity|ResumedActivity' | grep -F "$pkg"
-            adb exec-out screencap -p > "results/$label.png"
             test -s "results/$label.png"
           }
           launch() {
-            adb shell am start -W -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -p "$pkg" | tee start.txt
+            # A launcher discovers MAIN/LAUNCHER entries and starts an explicit component.
+            # An implicit am start would also require CATEGORY_DEFAULT.
+            adb shell am start -W -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n "$component" | tee start.txt
             grep -F 'Status: ok' start.txt
           }
           smoke() {
             kind=$1
             pkg=$2
             adb install "$kind.apk"
+            adb shell pm path "$pkg"
+            component=$(adb shell cmd package resolve-activity --brief --user 0 -a android.intent.action.MAIN \
+              -c android.intent.category.LAUNCHER -p "$pkg" | tr -d '\r' | tail -n 1)
+            echo "Resolved launcher: $component"
+            [[ "$component" == "$pkg/"* ]]
             adb shell wm density 320
             adb shell wm size 808x1776
             launch
