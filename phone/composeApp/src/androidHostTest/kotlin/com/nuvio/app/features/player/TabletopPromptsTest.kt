@@ -69,6 +69,16 @@ class TabletopPromptsTest {
         assertTrue(left >= 92f && right <= 760f - 92f, "It reaches from $left to $right")
     }
 
+    @Test @Config(qualifiers = "el-w360dp-h780dp-xhdpi")
+    fun `the question keeps its shape while it leaves`() {
+        show(360, question = true)
+        val before = widest()
+        compose.mainClock.autoAdvance = false
+        countdown = null
+        repeat(4) { compose.mainClock.advanceTimeByFrame() }
+        assertEquals(before, widest())
+    }
+
     private fun skipIsWhole(width: Int, name: String) {
         show(width, skip = true, postCredits = true)
         picture("skip-$name")
@@ -84,8 +94,10 @@ class TabletopPromptsTest {
     }
 
     private var room = PromptRoom.None
+    private var countdown by mutableStateOf<Int?>(null)
 
     private fun show(width: Int, skip: Boolean = false, postCredits: Boolean = false, question: Boolean = false) {
+        countdown = if (question) 60 else null
         compose.setContent {
             NuvioTheme {
                 Box(Modifier.size(width.dp, 440.dp).background(Color(0xFF284A66))) {
@@ -118,7 +130,7 @@ class TabletopPromptsTest {
                         blurUnwatchedEpisodes = false,
                         onPlayNextEpisode = {},
                         onDismissNextEpisode = {},
-                        stillWatchingCountdown = if (question) 60 else null,
+                        stillWatchingCountdown = countdown,
                         onContinueStillWatching = {},
                         onExitStillWatching = {},
                     )
@@ -142,7 +154,7 @@ class TabletopPromptsTest {
             val layout = mutableListOf<TextLayoutResult>().also { node.config.getOrNull(SemanticsActions.GetTextLayoutResult)?.action?.invoke(it) }.single()
             val text = layout.layoutInput.text.text
             if ("hinge" in text) continue
-            assertTrue((0 until layout.lineCount).none(layout::isLineEllipsized), "\"$text\" is cut")
+            assertTrue(!layout.multiParagraph.didExceedMaxLines && (0 until layout.lineCount).none(layout::isLineEllipsized), "\"$text\" is cut")
             for (line in 0 until layout.lineCount - 1) {
                 val end = layout.getLineEnd(line)
                 assertTrue(text[end - 1].isWhitespace() || text[end - 1] == '-', "\"$text\" breaks inside a word")

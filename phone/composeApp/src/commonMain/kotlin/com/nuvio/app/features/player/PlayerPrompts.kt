@@ -85,10 +85,14 @@ internal fun PlayerPrompts(
         (showNextEpisodeCard || nextEpisodeAutoPlaySearching || nextEpisodeAutoPlayCountdown != null || stillWatchingCountdown != null)
     // The question has two answers beside it, which a narrow title's place does not hold.
     val wholeRow = nextEpisodeVisible && stillWatchingCountdown != null && besideTitle < QuestionWidth
-    val rowWidth = if (wholeRow) maxWidth - TabletopRow.Edge * 2 else besideTitle
+    // A leaving question keeps its place and its spacing, or its words would wrap anew while it fades.
+    var asked by remember { mutableStateOf(false) }
+    if (nextEpisodeVisible) asked = stillWatchingCountdown != null
+    val heldRow = asked && besideTitle < QuestionWidth
+    val rowWidth = if (heldRow) maxWidth - TabletopRow.Edge * 2 else besideTitle
     // The question stands alone: with Skip beside it, it would reach over back and the lock.
     val skipAway = tabletop && nextEpisodeVisible && (stillWatchingCountdown != null || rowWidth < BothWidth)
-    val skipWidth = if (nextEpisodeVisible) rowWidth - CardWidth - PromptGap else rowWidth
+    val skipWidth = if (nextEpisodeVisible) rowWidth - CardWidth - PromptGap else besideTitle
     var cardSize by remember { mutableStateOf(IntSize.Zero) }
     var skipSize by remember { mutableStateOf(IntSize.Zero) }
     var skipShown by remember { mutableStateOf(false) }
@@ -145,7 +149,7 @@ internal fun PlayerPrompts(
             blurred = blurUnwatchedEpisodes && nextEpisodeInfo?.isWatched == false,
             compact = short || tabletop,
             lowQuestion = tabletop,
-            tight = tabletop && wholeRow,
+            tight = tabletop && heldRow,
             glass = glass,
             onPlayNext = if (stillWatchingCountdown != null) onContinueStillWatching else onPlayNextEpisode,
             onDismiss = if (stillWatchingCountdown != null) onExitStillWatching else onDismissNextEpisode,
