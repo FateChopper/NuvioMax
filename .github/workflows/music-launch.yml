@@ -104,6 +104,8 @@ jobs:
           timeout 90 adb wait-for-device || { tail -30 "$RUNNER_TEMP/emulator.log"; exit 1; }
           timeout 240 bash -c 'until adb shell getprop sys.boot_completed | grep -q 1; do sleep 2; done'
           adb shell getprop ro.product.cpu.abilist | grep -F arm64-v8a
+          # Allow the system launcher to finish its first boot before resizing the display.
+          sleep 25
           adb shell input keyevent 82
           adb shell svc wifi disable
           adb shell svc data disable
@@ -115,6 +117,7 @@ jobs:
             adb exec-out screencap -p > "results/$label.png"
             adb shell pidof "$pkg" | grep -w "$pid"
             adb shell dumpsys activity activities | grep -E 'topResumedActivity|mResumedActivity|ResumedActivity' | grep -F "$pkg"
+            adb shell dumpsys window | grep 'mCurrentFocus=' | grep -F "$pkg"
             test -s "results/$label.png"
           }
           launch() {
@@ -133,7 +136,9 @@ jobs:
             echo "Resolved launcher: $component"
             [[ "$component" == "$pkg/"* ]]
             adb shell wm density 320
+            sleep 4
             adb shell wm size 808x1776
+            sleep 8
             launch
             pid=$(adb shell pidof "$pkg" | tr -d '\r')
             test -n "$pid"
@@ -151,10 +156,79 @@ jobs:
             sleep 2
             launch
             check "$kind-resumed"
-            adb shell am force-stop "$pkg"
+
           }
           trap 'adb logcat -b crash -d | tail -65; adb emu kill >/dev/null 2>&1 || true' EXIT
           smoke "$KIND" "$APP_ID"
+          if [[ "$KIND" == phone ]]; then
+            python3 - <<'PYTHON'
+          """Navigate only the blank, offline emulator account. Never enter credentials or open a track."""
+          import re
+          import subprocess
+          import time
+          from pathlib import Path
+          from xml.etree import ElementTree
+
+          def device(*args):
+              return subprocess.check_output(["adb", *args], timeout=30)
+
+          def snapshot():
+              device("shell", "uiautomator", "dump", "/sdcard/nuvio.xml")
+              nodes = ElementTree.fromstring(device("exec-out", "cat", "/sdcard/nuvio.xml"))
+              buttons = {}
+              for node in nodes.iter("node"):
+                  if node.get("package") != "com.nuviomax.mobile.preview":
+                      continue
+                  coords = list(map(int, re.findall(r"\d+", node.get("bounds", ""))))
+                  if len(coords) != 4:
+                      continue
+                  x1, y1, x2, y2 = coords
+                  if x1 >= x2 or y1 >= y2:
+                      continue
+                  for key in ("text", "content-desc"):
+                      label = node.get(key, "").strip()
+                      if label:
+                          buttons[label] = (str((x1+x2)//2), str((y1+y2)//2))
+              return buttons
+
+          def capture(label):
+              Path("results", label + ".png").write_bytes(device("exec-out", "screencap", "-p"))
+
+          # Use the actual labels and bounds. Stop on any unknown setup screen.
+          pages = [
+              ["Continue without account"],
+              ["Media", "More", "Skip", "Not now", "Continue", "Profile 1", "Guest"],
+              ["Media", "Music", "Skip", "Not now", "Continue", "Profile 1", "Guest"],
+              ["Media", "Music", "Skip", "Not now", "Continue", "Profile 1", "Guest"],
+              ["Media", "Music"],
+              ["Music"],
+          ]
+          visited = set()
+          for i, options in enumerate(pages):
+              buttons = snapshot()
+              print("Visible controls", list(buttons)[:28])
+              if "Music" in buttons and ("Audiobooks" in buttons or "Podcasts" in buttons):
+                  capture("media")
+                  if "Music" not in visited:
+                      device("shell", "input", "tap", *buttons["Music"])
+                      time.sleep(5)
+                  capture("music")
+                  print("Found Music in Media")
+                  break
+              action = next((name for name in options if name in buttons and name not in visited), None)
+              if not action:
+                  capture("unrecognized")
+                  raise SystemExit("Expected an offline navigation control")
+              print("Opening", action)
+              visited.add(action)
+              device("shell", "input", "tap", *buttons[action])
+              time.sleep(6)
+              capture("step-" + str(i))
+          else:
+              raise SystemExit("Music did not appear")
+          PYTHON
+            check music-foreground
+          fi
       - uses: actions/upload-artifact@v6
         if: always()
         with:
