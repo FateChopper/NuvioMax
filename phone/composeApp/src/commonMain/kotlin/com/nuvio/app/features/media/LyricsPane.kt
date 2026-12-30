@@ -38,17 +38,26 @@ import nuvio.composeapp.generated.resources.media_lyrics_source
 import org.jetbrains.compose.resources.stringResource
 
 /** The words of the song that plays: those in its own file, unless they have no times and [LyricsCatalog] has some that do. */
+internal class PlayerLyrics(val shown: Lyrics?, val credit: Boolean, val load: Load<Lyrics>?)
+
 @Composable
-internal fun LyricsPane(state: AudioState, modifier: Modifier = Modifier) {
-    val song = state.track
+internal fun rememberPlayerLyrics(song: AudioTrack): PlayerLyrics {
     val inFile by LyricsInFile.found.collectAsStateWithLifecycle()
     val own = inFile?.takeIf { it.first == song.id }?.second
+    val load = if (own?.timed == true) null else rememberLoad(song.id) { MediaCatalog.lyrics(song) }
+    val found = (load as? Load.Ready)?.items?.firstOrNull()
+    val shown = if (own == null || !own.timed && found?.timed == true) found else own
+    return PlayerLyrics(shown, shown !== own, load)
+}
+
+@Composable
+internal fun LyricsPane(state: AudioState, modifier: Modifier = Modifier, data: PlayerLyrics = rememberPlayerLyrics(state.track)) {
+    val song = state.track
+    val shown = data.shown
+    val load = data.load
     BoxWithConstraints(modifier.fillMaxWidth(), Alignment.Center) {
-        val load = if (own?.timed == true) null else rememberLoad(song.id) { MediaCatalog.lyrics(song) }
-        val found = (load as? Load.Ready)?.items?.firstOrNull()
-        val shown = if (own == null || !own.timed && found?.timed == true) found else own
         when {
-            shown != null -> LyricsList(song.id, shown, state.playing, credit = shown !== own, PaddingValues(vertical = maxHeight * EdgePart))
+            shown != null -> LyricsList(song.id, shown, state.playing, credit = data.credit, PaddingValues(vertical = maxHeight * EdgePart))
             load is Load.Failed -> MediaFailed(load.retry)
             load == Load.Loading -> MediaLoading()
             else -> MediaNote(stringResource(Res.string.media_lyrics_none))

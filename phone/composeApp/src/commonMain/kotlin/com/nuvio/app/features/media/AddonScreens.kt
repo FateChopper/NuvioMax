@@ -46,7 +46,7 @@ internal class AddonFind(val key: String, val name: String, val answer: Load<Add
 
 /** Each addon answers in its own time: a search for [words], or without any its own lists. */
 @Composable
-internal fun rememberAddonFinds(addons: List<MusicAddon>, words: String): List<AddonFind> = addons.flatMap { addon ->
+internal fun rememberAddonFinds(addons: List<MusicAddon>, words: String): List<AddonFind> = addons.filter { words.isEmpty() || it.searchable }.flatMap { addon ->
     key(addon.id) {
         if (words.isNotEmpty()) {
             listOf(AddonFind(addon.id, addon.name, rememberLoad(addon to words, settle = true) { MediaCatalog.search(addon, words) }))
@@ -142,13 +142,15 @@ internal val SheetPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 8.dp
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun AddAddonSheet(onDismiss: () -> Unit) {
+internal fun AddAddonSheet(onDismiss: () -> Unit) {
     NuvioModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) { AddAddon(onDismiss) }
 }
 
 @Composable
 internal fun AddAddon(onDone: () -> Unit) {
-    var address by rememberSaveable { mutableStateOf("") }
+    val profile = MediaRepository.profile
+    var address by remember(profile) { mutableStateOf("") }
+    val suggestions = remember(profile) { SharedMusicAddresses.suggestions(MediaRepository.library.value.addons) }
     var problem by remember { mutableStateOf<StringResource?>(null) }
     var asking by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
@@ -157,7 +159,9 @@ internal fun AddAddon(onDone: () -> Unit) {
             asking = true
             problem = null
             try {
-                MediaRepository.install(MediaCatalog.addons.read(address))
+                val manifest = MediaCatalog.addons.read(address)
+                if (MediaRepository.profile != profile) return@launch
+                MediaRepository.install(manifest)
                 onDone()
             } catch (cancelled: CancellationException) {
                 throw cancelled
@@ -175,6 +179,9 @@ internal fun AddAddon(onDone: () -> Unit) {
         movingItem { SectionTitle(stringResource(Res.string.media_addon_add)) }
         movingItem { SourceNote(stringResource(Res.string.media_addon_add_about)) }
         movingItem { NuvioInputField(address, { address = it; problem = null }, stringResource(Res.string.media_addon_address), onSearch = add) }
+        if (address.isEmpty()) movingItems(suggestions, key = { "public|$it" }) { origin ->
+            MediaActionRow(Icons.Rounded.Extension, origin.removePrefix("https://")) { address = origin }
+        }
         problem?.let { item { SourceNote(stringResource(it)) } }
         movingItem { NuvioPrimaryButton(stringResource(if (asking) Res.string.media_addon_asking else Res.string.media_addon_install), enabled = address.isNotBlank() && !asking, onClick = add) }
     }

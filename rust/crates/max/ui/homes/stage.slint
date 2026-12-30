@@ -1,7 +1,7 @@
 // The Home where the chosen title's picture fills the screen, on a TV: its words, and one shelf after the other below them.
 // `src/home/stage.rs` moves through it.
 import { Ui, Look } from "../state.slint";
-import { Spring, Arriving } from "../motion.slint";
+import { Spring, Arriving, Watched } from "../motion.slint";
 import { Ink, Label, Empty, Pill } from "../widgets.slint";
 import { HeroText } from "../home.slint";
 import { Named } from "parts.slint";
@@ -10,11 +10,67 @@ import { Tile } from "tile.slint";
 // What makes the words and the menu readable on any picture. Each lies only where it is needed, because a TV draws every
 // see-through layer slowly.
 export component StageShade inherits Rectangle {
+    in property <bool> short;
     width: Ui.win-w;
     height: Ui.win-h;
     if !Look.centred: Rectangle { x: 0; y: 0; width: parent.width * 0.64; background: @linear-gradient(90deg, Look.background.with-alpha(0.88) 0%, Look.background.with-alpha(0.56) 50%, Look.background.with-alpha(0) 100%); }
     Rectangle { x: 0; y: 0; height: parent.height * 0.22; background: @linear-gradient(180deg, Look.background.with-alpha(0.66), Look.background.with-alpha(0)); }
-    Rectangle { x: 0; y: parent.height * 0.4; height: parent.height - self.y; background: @linear-gradient(180deg, Look.background.with-alpha(0) 0%, Look.background.with-alpha(Look.centred ? 0.8 : 0.9) 56%, Look.background 92%); }
+    if !Look.screening: Rectangle { x: 0; y: parent.height * 0.4; height: parent.height - self.y; background: @linear-gradient(180deg, Look.background.with-alpha(0) 0%, Look.background.with-alpha(Look.centred ? 0.8 : 0.9) 56%, Look.background 92%); }
+    if Look.screening: Rectangle {
+        x: 0;
+        // A short window lifts the title into the brightest part of the picture.
+        y: root.short ? 0px : parent.height * 0.12;
+        height: parent.height - self.y;
+        background: root.short
+            ? @linear-gradient(180deg, #00000000 0%, #00000099 20%, #000000df 57%, Look.background 86%)
+            : @linear-gradient(180deg, #00000000 0%, #00000099 32%, #000000df 57%, Look.background 86%);
+    }
+}
+
+// Keep the episode and the time left with the artwork, even when focus moves up to the controls.
+export component ScreeningTitle inherits Rectangle {
+    in property <float> size;
+    private property <string> title: Ui.hero.title != "" ? Ui.hero.title : Ui.shelves[Ui.row].cards[Ui.col].title;
+    private property <string> note: Ui.hero-fits && root.height >= 228 * Ui.u ? Ui.button-note : "";
+    private property <float> progress: Ui.shelves[Ui.row].cards[Ui.col].progress;
+    if root.height < 154 * Ui.u: Label {
+        width: parent.width;
+        height: parent.height;
+        text: root.title;
+        font-size: min(36 * Ui.u, parent.height * 0.7);
+        font-weight: 700;
+        horizontal-alignment: center;
+        vertical-alignment: bottom;
+    }
+    if root.height >= 154 * Ui.u: HeroText {
+        x: 0;
+        width: root.width;
+        bottom: root.height - (root.note == "" ? 0 : 36) * Ui.u;
+        title: root.title;
+        title-size: min(root.size, (self.bottom / Ui.u - 74) / 2.5);
+        overview-lines: 0;
+        centred: true;
+    }
+    if root.note != "": HorizontalLayout {
+        x: 0;
+        y: root.height - self.height;
+        width: root.width;
+        height: 24 * Ui.u;
+        spacing: 12 * Ui.u;
+        alignment: center;
+        if root.progress > 0: VerticalLayout {
+            alignment: center;
+            Watched {
+                width: 90 * Ui.u;
+                height: 5 * Ui.u;
+                ink: Look.ink;
+                rest: Ink.veil(0.3);
+                of: Ui.shelves[Ui.row].cards[Ui.col].id;
+                progress: root.progress;
+            }
+        }
+        Label { text: Ui.say(root.note); font-size: 17 * Ui.u; font-weight: 600; vertical-alignment: center; }
+    }
 }
 
 export component StageHome inherits Arriving {
@@ -24,7 +80,14 @@ export component StageHome inherits Arriving {
     private property <length> buttons-y: root.shelves-y - 76 * Ui.u;
     slide := Spring { target: Ui.shelf-scroll; }
     StageShade { x: 0; y: 0; }
-    if Ui.shelves.length > 0: HeroText {
+    if Look.screening && Ui.shelves.length > 0: ScreeningTitle {
+        x: (Ui.win-w - self.width) / 2;
+        y: 100 * Ui.u;
+        width: 820 * Ui.u;
+        height: root.buttons-y - self.y - 20 * Ui.u;
+        size: 68;
+    }
+    if !Look.screening && Ui.shelves.length > 0: HeroText {
         x: Look.centred ? (Ui.win-w - self.width) / 2 : root.edge;
         width: (Look.centred ? 860 : 640) * Ui.u;
         bottom: Look.centred ? root.buttons-y - 16 * Ui.u : root.shelves-y - 26 * Ui.u;

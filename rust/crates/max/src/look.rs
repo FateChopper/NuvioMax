@@ -390,6 +390,7 @@ impl App {
         look.set_light(palette.is_some_and(|palette| palette.light));
         look.set_glass(theme.glass);
         look.set_panes(theme.id.starts_with("liquid-glass"));
+        look.set_screening(theme.id.starts_with("screening/"));
         look.set_card_corner(theme.corners.card);
         look.set_button_corner(row.button_corner);
         let poster = row.corner;

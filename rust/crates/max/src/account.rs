@@ -70,6 +70,10 @@ fn tint(profile: &Profile) -> Color {
 }
 
 impl Account {
+    pub(crate) fn music_session(&self) -> &Session {
+        &self.session
+    }
+
     fn signed_in(&self) -> bool {
         !self.session.refresh.is_empty()
     }
@@ -88,6 +92,7 @@ impl App {
     /// At the start of the app.
     pub fn open_account(&mut self) {
         self.account.session = read_session(&self.data_folder);
+        self.music = crate::music::Music::open(&self.data_folder, &self.account.session);
         self.account.server = Some(Arc::new(Nuvio::new(self.client.clone(), &self.data_folder)));
         self.account.saves = self.store.saves.get();
         let cards = self.account.cards.clone();
@@ -395,6 +400,7 @@ impl App {
 
     fn signed_in(&mut self, session: Session) {
         self.account.session = session;
+        self.switch_music_profile();
         self.account.link = None;
         self.account.turn += 1;
         self.account.problem.clear();
@@ -456,6 +462,7 @@ impl App {
         }
         self.playlists_changed();
         self.account.session.profile = profile;
+        self.switch_music_profile();
         self.account.last = None;
         if let Some((_, account, of)) = self.plugin_account()
             && self.plugins.kept.is_of_other(&account, Some(of))
@@ -497,6 +504,7 @@ impl App {
         self.store.data.pin_marks.clear();
         self.playlists_changed();
         self.account.session = Session { device: self.account.session.device.clone(), ..Session::default() };
+        self.switch_music_profile();
         if let Some(server) = self.account.server.clone() {
             self.spawn(async move { server.sign_out().await });
         }
@@ -723,6 +731,7 @@ impl App {
         if problem == Problem::SignedOut {
             self.account.session.refresh.clear();
             self.account.session.profile = 0;
+            self.switch_music_profile();
             self.show_household();
         }
         match self.account.after.take() {

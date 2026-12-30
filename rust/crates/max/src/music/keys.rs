@@ -7,7 +7,7 @@ use std::time::Duration;
 
 use slint::ComponentHandle;
 
-use super::page::{SEARCH, TABS};
+use super::page::{SEARCH, SOURCES, TABS};
 use super::play::JUMP;
 use super::song::{Entry, Kind};
 use crate::app::{App, model, with};
@@ -137,10 +137,10 @@ impl App {
             }
             Tool::Full => self.open_now_playing(),
             Tool::Mute => {
-                let quiet = self.music.kept.volume <= 1;
+                let quiet = self.music.kept.volume == 0;
                 // After a restart nobody knows how loud it was.
-                let loud = if self.music.loud > 1 { self.music.loud } else { 100 };
-                let volume = if quiet { loud } else { 1 };
+                let loud = if self.music.loud > 0 { self.music.loud } else { 100 };
+                let volume = if quiet { loud } else { 0 };
                 if !quiet {
                     self.music.loud = self.music.kept.volume;
                 }
@@ -155,7 +155,8 @@ impl App {
 
     /// The desktop's bar opens the full view for them.
     fn toggle_lyrics(&mut self) {
-        let shown = self.screen == Screen::Song && !self.music.kept.without_lyrics;
+        let shown = self.screen == Screen::Song && self.shows_lyrics();
+        self.music.plain_words_for = if shown { None } else { self.music.queue.now().map(|song| song.id.clone()) };
         self.music.kept.without_lyrics = shown;
         self.music.kept.save();
         self.open_now_playing();
@@ -236,7 +237,7 @@ impl App {
                 self.show_queue();
             }
             (12, Press::Up | Press::Down) => {
-                step(&mut self.row, press == Press::Down, songs.min(super::page::MOST_ROWS));
+                step(&mut self.row, press == Press::Down, songs);
                 self.queue_moved();
             }
             (12, Press::Ok) if self.row == self.music.queue.at => self.toggle_music(),
@@ -270,6 +271,9 @@ impl App {
             self.music_moved();
         } else if top || self.zone == 5 {
             (self.zone, self.row, self.col) = (0, 0, self.music.tab);
+        } else if self.music.provider.is_some() {
+            self.pick_music_tab(0);
+            (self.zone, self.row, self.col) = (0, 0, 0);
         } else {
             self.leave();
         }
@@ -291,11 +295,12 @@ impl App {
                 if !step(&mut self.col, press == Press::Right, tabs) {
                     return self.press_from_dock(press);
                 }
-                if self.col < TABS.len() {
+                if self.col < TABS.len() && self.col != SOURCES {
                     self.pick_music_tab(self.col);
                 }
             }
             Press::Ok if self.col >= TABS.len() => self.open_now_playing(),
+            Press::Ok | Press::Down if self.col == SOURCES => self.open_music_providers(),
             Press::Ok if self.music.tab != self.col => self.pick_music_tab(self.col),
             Press::Down | Press::Ok if self.music.tab == SEARCH && self.tv => {
                 (self.zone, self.row, self.col) = (5, 0, 0)

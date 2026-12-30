@@ -103,6 +103,9 @@ pub fn words(name: &str) -> Vec<String> {
 }
 
 pub fn same_song(wanted: &Song, other: &Song) -> bool {
+    if !wanted.isrc.is_empty() && !other.isrc.is_empty() {
+        return wanted.isrc == other.isrc;
+    }
     if wanted.seconds > 0.0 && other.seconds > 0.0 && (wanted.seconds - other.seconds).abs() > APART {
         return false;
     }
@@ -159,7 +162,11 @@ fn beats(whole: bool, one: (usize, bool), other: (usize, bool)) -> bool {
 
 impl Finder {
     async fn held(&self) -> &[Held] {
-        self.held.get_or_init(|| cloud::everything(&self.client, &self.accounts)).await
+        self.held
+            .get_or_try_init(|| cloud::everything(&self.client, &self.accounts))
+            .await
+            .map(Vec::as_slice)
+            .unwrap_or_default()
     }
 
     /// Reads what the accounts hold before the first song needs it.
@@ -170,7 +177,7 @@ impl Finder {
     }
 
     /// Every song in the user's own accounts.
-    async fn held_songs(&self) -> impl Iterator<Item = &Song> {
+    pub(super) async fn held_songs(&self) -> impl Iterator<Item = &Song> {
         self.held().await.iter().flat_map(|(_, songs)| songs)
     }
 
@@ -192,10 +199,13 @@ impl Finder {
 
     async fn link_of(&self, song: &Song) -> Result<String> {
         match &song.sound {
+            Sound::Link(_) if song.id.starts_with("addon:") && self.provider_name(song).is_none() => {
+                bail!("The add-on of this song is gone")
+            }
             Sound::Link(link) => Ok(link.clone()),
             Sound::Cloud(place) => crate::cloud::link_to(&self.client, &self.accounts, place).await,
             Sound::AddOn { addon, song } => {
-                let Some(addon) = self.addons.iter().find(|known| known.id == *addon) else {
+                let Some(addon) = self.addons.iter().find(|known| known.enabled && known.id == *addon) else {
                     bail!("The add-on of this song is gone")
                 };
                 addon.link(&self.client, song).await
@@ -239,13 +249,14 @@ impl Finder {
     async fn ask_addon(&self, addon: &AddOn, song: &Song) -> Result<Option<Song>> {
         let asked = format!("{} {}", song.artist, song.title);
         let found = addon.search(&self.client, asked.trim()).await?;
-        Ok(found.songs.into_iter().find(|other| same_song(song, other)))
+        let mut matching = found.songs.into_iter().filter(|other| same_song(song, other));
+        Ok(if self.whole { matching.max_by_key(Song::fidelity) } else { matching.next() })
     }
 
     /// The makers' own copies of a song that anyone may have, asked one by one so that a slow place holds up nobody.
     /// Openverse and the Archive are only asked for a song that somebody plays: one answers a few questions a minute,
     /// and the other has to be asked for whole albums.
-    fn given_away<'a>(&'a self, song: &'a Song, played: bool) -> Vec<BoxFuture<'a, Result<Option<Song>>>> {
+    pub(super) fn given_away<'a>(&'a self, song: &'a Song, played: bool) -> Vec<BoxFuture<'a, Result<Option<Song>>>> {
         let words = format!("{} {}", without_notes(&song.artist), without_notes(&song.title)).trim().to_owned();
         let same = |found: Vec<Song>| {
             let mut same: Vec<Song> =
@@ -278,7 +289,7 @@ impl Finder {
         let mut asked: FuturesUnordered<BoxFuture<(usize, Result<Option<Heard>>)>> = FuturesUnordered::new();
         let ready = &ready;
         asked.push(Box::pin(async move { (0, in_time(async { ready(self.in_cloud(song).await).await }).await) }));
-        for (at, addon) in self.addons.iter().filter(|addon| addon.enabled && !addon.books).enumerate() {
+        for (at, addon) in self.addons.iter().filter(|addon| addon.music()).enumerate() {
             let found = async move { ready(self.ask_addon(addon, song).await?).await };
             asked.push(Box::pin(async move { (1 + at, in_time(found).await) }));
         }

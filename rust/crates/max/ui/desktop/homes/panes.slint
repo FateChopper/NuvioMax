@@ -2,7 +2,7 @@
 // one. The mouse chooses by resting on a card, the wheel goes from shelf to shelf.
 import { Ui, Look } from "../../state.slint";
 import { Spring, Arriving } from "../../motion.slint";
-import { Glass, Empty } from "../../widgets.slint";
+import { Glass, Empty, Label } from "../../widgets.slint";
 import { HeroText } from "../../home.slint";
 import { PanePicture } from "../../homes/panes.slint";
 import { NextName } from "../../homes/parts.slint";
@@ -12,12 +12,15 @@ export component DeskPanesHome inherits Arriving {
     private property <length> wide: root.width - Desk.left - Desk.right;
     // The navigation lies below the panes, 60 units high.
     private property <length> foot: root.height - Desk.foot - 112 * Ui.u;
-    private property <length> art: max(150 * Ui.u, min(300 * Ui.u, root.height * 0.255));
-    private property <length> lower-h: root.art + 88 * Ui.u;
+    // At high zoom the music bar can leave less height than two cards. Put the panes side by side then.
+    private property <length> available: root.foot - Desk.top;
+    private property <bool> beside: root.available < 300 * Ui.u;
+    private property <length> feature-w: root.beside ? root.wide * 0.51 : root.wide;
+    private property <length> art: root.beside ? root.available - 76 * Ui.u : min(300 * Ui.u, root.height * 0.255, root.available - 234 * Ui.u);
+    private property <length> lower-h: root.beside ? root.available : root.art + 88 * Ui.u;
     private property <length> lower-y: root.foot - root.lower-h;
-    private property <length> upper-h: root.lower-y - 22 * Ui.u - Desk.top;
-    // A narrow window leaves more of the pane to the words.
-    private property <float> share: root.wide < 960 * Ui.u ? 0.53 : 0.586;
+    private property <length> upper-h: root.beside ? root.available : root.lower-y - 22 * Ui.u - Desk.top;
+    private property <bool> compact: root.beside || root.upper-h < 210 * Ui.u;
     private property <bool> low: root.upper-h < 290 * Ui.u;
     init => { Desk.offset = 0; Ui.veil = 0; Ui.topped(false); }
     turn := Spring { target: Ui.shelf; }
@@ -25,31 +28,58 @@ export component DeskPanesHome inherits Arriving {
         changed has-hover => { Ui.pointer(); }
         scroll-event(e) => { Ui.wheel(e.delta-x / 1px, e.delta-y / 1px); accept }
         if Ui.shelves.length > 0: Rectangle {
-            property <length> words-x: self.width * root.share + 44 * Ui.u;
+            property <length> words-x: root.beside ? 24 * Ui.u : self.width * (self.width < 960 * Ui.u ? 0.50 : 0.56);
+            property <string> title: Ui.hero.title != "" ? Ui.hero.title : Ui.shelves[Ui.row].cards[Ui.col].title;
             x: Desk.left;
             y: Desk.top;
-            width: root.wide;
+            width: root.feature-w;
             height: root.upper-h;
             Glass { radius: Look.card-corner * Ui.u; depth: 0.16; }
-            PanePicture { x: 12 * Ui.u; y: 12 * Ui.u; width: parent.width * root.share; height: parent.height - 24 * Ui.u; }
-            HeroText {
+            PanePicture {
+                x: 10 * Ui.u;
+                y: 10 * Ui.u;
+                width: parent.width - 20 * Ui.u;
+                height: parent.height - 20 * Ui.u;
+                narrow: parent.width < 960 * Ui.u;
+                compact: root.beside;
+            }
+            if root.compact: Label {
+                x: parent.words-x;
+                width: parent.width - self.x - 24 * Ui.u;
+                y: 12 * Ui.u;
+                height: parent.height - 82 * Ui.u;
+                vertical-alignment: center;
+                text: parent.title;
+                font-weight: 700;
+                font-size: (root.beside ? 21 : 28) * Ui.u;
+            }
+            if !root.compact: HeroText {
                 x: parent.words-x;
                 width: parent.width - self.x - 28 * Ui.u;
-                bottom: parent.height - (root.low ? 76 : 92) * Ui.u;
-                title: Ui.hero.title != "" ? Ui.hero.title : Ui.shelves[Ui.row].cards[Ui.col].title;
+                bottom: parent.height - (root.low ? 84 : 92) * Ui.u;
+                title: parent.title;
                 title-size: root.low ? 32 : 46;
-                overview-lines: root.low ? 0 : root.upper-h > 420 * Ui.u ? 4 : 3;
+                overview-lines: root.low ? 0 : root.upper-h > 400 * Ui.u ? 3 : root.upper-h > 340 * Ui.u ? 2 : 1;
                 narrow: true;
                 note: Ui.button-note;
             }
             HorizontalLayout {
                 x: parent.words-x;
-                y: parent.height - self.height - (root.low ? 16 : 28) * Ui.u;
+                y: parent.height - self.height - (root.compact ? 16 : root.low ? 24 : 28) * Ui.u;
                 height: 48 * Ui.u;
                 spacing: 12 * Ui.u;
                 alignment: start;
                 Button { height: 48 * Ui.u; text: Ui.first-button; icon: Ui.first-button == "Open" ? @image-url("../../icons/library.svg") : @image-url("../../icons/play.svg"); primary: true; ring: Ui.by-keys && !Ui.dock-focused && Ui.zone == 40; zone: 40; at-row: Ui.row; at-col: Ui.col; }
-                if Ui.more-buttons: Button { height: 48 * Ui.u; text: Ui.is-saved ? "Saved" : "Save"; icon: Ui.is-saved ? @image-url("../../icons/check.svg") : @image-url("../../icons/plus.svg"); ring: Ui.by-keys && !Ui.dock-focused && Ui.zone == 41; zone: 41; at-row: Ui.row; at-col: Ui.col; }
+                if Ui.more-buttons: Button {
+                    height: 48 * Ui.u;
+                    text: root.beside ? "" : Ui.is-saved ? "Saved" : "Save";
+                    accessible-label: Ui.say(Ui.is-saved ? "Saved" : "Save");
+                    icon: Ui.is-saved ? @image-url("../../icons/check.svg") : @image-url("../../icons/plus.svg");
+                    ring: Ui.by-keys && !Ui.dock-focused && Ui.zone == 41;
+                    zone: 41;
+                    at-row: Ui.row;
+                    at-col: Ui.col;
+                }
                 if Ui.more-buttons: Button {
                     property <float> right: (self.absolute-position.x + self.width) / Ui.u;
                     property <float> top: self.absolute-position.y / Ui.u;
@@ -68,15 +98,16 @@ export component DeskPanesHome inherits Arriving {
             }
         }
         if Ui.shelves.length > 0: Rectangle {
-            x: Desk.left;
+            x: Desk.left + (root.beside ? root.feature-w + 16 * Ui.u : 0px);
             y: root.lower-y;
-            width: root.wide;
+            width: root.wide - (self.x - Desk.left);
             height: root.lower-h;
             Glass { radius: Look.card-corner * Ui.u; depth: 0.16; }
             next := NextName {
                 x: parent.width - self.width - 28 * Ui.u;
                 y: 14 * Ui.u;
-                width: self.preferred-width;
+                width: min(self.preferred-width, parent.width * 0.33);
+                visible: !root.beside && Ui.shelf + 1 < Ui.shelves.length;
                 height: 34 * Ui.u;
                 strong: way.has-hover;
             }

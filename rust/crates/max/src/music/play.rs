@@ -10,9 +10,10 @@ use super::find::Finder;
 use super::lyrics;
 use super::queue::Repeat;
 use super::song::{Entry, Kind, Song, clock};
+use super::sources::Ready;
 use super::speaker::{Order, Speaker};
 use crate::Tunes;
-use crate::app::{App, Place, post, with};
+use crate::app::{App, Place, with};
 use crate::art::Shape;
 use crate::player::State;
 
@@ -35,9 +36,6 @@ pub enum Sleep {
     EndOfSong,
 }
 
-/// The address of a song, and whether it sounds as it was recorded.
-type Heard = (String, bool);
-
 /// What plays, and how far it is.
 pub struct Playing {
     pub speaker: Option<Speaker>,
@@ -52,7 +50,10 @@ pub struct Playing {
     again: Option<Instant>,
     pub problem: String,
     /// The next song's address, by its id.
-    ahead: Option<(String, Option<Heard>)>,
+    ahead: Option<(String, Option<Ready>)>,
+    /// Untried copies of the same recording. No URL is resolved until the previous copy fails.
+    remaining: std::collections::VecDeque<Song>,
+    starting: Option<Instant>,
     pub sleep: Option<Sleep>,
     kept_at: Instant,
     /// It counts as heard.
@@ -79,6 +80,8 @@ impl Default for Playing {
             again: None,
             problem: String::new(),
             ahead: None,
+            remaining: Default::default(),
+            starting: None,
             sleep: None,
             kept_at: Instant::now(),
             heard: false,
@@ -115,29 +118,38 @@ impl App {
         if sound.held_of.0 != accounts || sound.held_of.1.elapsed() > FRESH {
             sound.held = Arc::default();
             sound.held_of = (accounts.clone(), Instant::now());
+            self.music.held = [None, None];
+            sound.ahead = None;
             self.music.known.clear();
         }
         let addons = self.music.kept.addons.clone();
         if sound.asked != addons {
             sound.asked.clone_from(&addons);
+            self.music.catalogs.clear();
+            sound.ahead = None;
             self.music.known.clear();
         }
-        let (held, whole) = (sound.held.clone(), self.store.data.settings.prefer_lossless);
+        let held = sound.held.clone();
+        let whole = self.store.data.settings.prefer_lossless || self.store.data.settings.lossless_only;
         Finder { client: self.client.clone(), accounts, addons, whole, held }
     }
 
-    /// Gets a song ready, first from where it was found before.
-    fn link_to(&mut self, song: Song) -> impl Future<Output = Result<Heard>> + Send + use<> {
+    /// Keep the queue entry intact while resolving a matching recording on an authorized source.
+    fn link_to(&mut self, song: Song, selected: Option<Song>) -> impl Future<Output = Result<Ready>> + Send + use<> {
         let finder = self.finder();
-        let found = self.music.known.get(&song.id).cloned().flatten();
+        let only = self.store.data.settings.lossless_only;
+        let known = self.music.known.get(&song.id).cloned().flatten().map(|copy| copy.song);
         async move {
-            if let Some(found) = found
-                && let Ok((link, lossless)) = finder.link(&found.song).await
-            {
-                return Ok((safe(link)?, lossless));
+            if song.kind == Kind::Song {
+                let mut copies = finder.alternatives(&song, known, only, false).await;
+                if let Some(selected) = selected {
+                    copies.retain(|copy| copy.id != selected.id);
+                    copies.insert(0, selected);
+                }
+                return finder.resolve_next(copies.into()).await;
             }
             let (link, lossless) = finder.link(&song).await?;
-            Ok((safe(link)?, lossless))
+            Ok(Ready::direct((safe(link)?, lossless)))
         }
     }
 
@@ -157,7 +169,12 @@ impl App {
     /// Starts the song that the queue is at, or goes on from `from`.
     fn start_song(&mut self, from: Option<f64>) {
         let Some(song) = self.music.queue.now().cloned() else { return self.stop_music() };
+        let selected = self.music.selected.take();
+        // Revalidate the account and add-on snapshot before consuming a preloaded link.
+        self.finder();
         let sound = &mut self.music.sound;
+        sound.remaining.clear();
+        sound.starting = None;
         sound.turn += 1;
         let turn = sound.turn;
         (sound.loaded, sound.paused, sound.heard, sound.lossless) = (false, false, false, false);
@@ -168,7 +185,8 @@ impl App {
             speaker.stop();
         }
         let known = sound.ahead.take().filter(|(id, _)| *id == song.id && from.is_none()).and_then(|(_, link)| link);
-        let known = self.music.offline.link(&song.id).or(known);
+        let known =
+            if selected.is_some() { None } else { self.music.offline.link(&song.id).map(Ready::direct).or(known) };
         let place = self.music.kept.places.get(&song.id).map_or(0.0, |place| (place.seconds - 3.0).max(0.0));
         let start = from.unwrap_or(place);
         self.music.sound.beat.start(TimerMode::Repeated, Duration::from_millis(250), || {
@@ -182,18 +200,18 @@ impl App {
         if let Some(link) = known {
             return self.sound_arrived(turn, start, Ok(link));
         }
-        let link = self.link_to(song);
-        self.spawn(async move {
+        let link = self.link_to(song, selected);
+        self.spawn_music(move |reply| async move {
             let link = link.await;
-            post(move |app| app.sound_arrived(turn, start, link));
+            reply.post(move |app| app.sound_arrived(turn, start, link));
         });
     }
 
-    fn sound_arrived(&mut self, turn: u64, start: f64, link: Result<Heard>) {
+    fn sound_arrived(&mut self, turn: u64, start: f64, link: Result<Ready>) {
         if self.music.sound.turn != turn {
             return;
         }
-        let (url, lossless) = match link {
+        let Ready { link: url, lossless, remaining } = match link {
             Ok(heard) => heard,
             Err(error) => return self.song_failed(&error.to_string()),
         };
@@ -226,6 +244,8 @@ impl App {
             speaker.set_paused(sound.paused);
         }
         sound.loaded = true;
+        sound.remaining = remaining;
+        sound.starting = Some(Instant::now());
         self.ui_tunes(|tunes| tunes.set_lossless(lossless));
         self.music.sound.lossless = lossless;
     }
@@ -236,6 +256,26 @@ impl App {
         // An add-on's address can run out. Without the one that is remembered, everybody is asked again.
         let remembered = self.music.queue.now().map(|song| song.id.clone());
         let forgotten = remembered.and_then(|song| self.music.known.remove(&song)).flatten().is_some();
+        let track = self.music.queue.now().filter(|song| song.kind == Kind::Song).cloned();
+        if !deaf && track.is_some() && !self.music.sound.remaining.is_empty() {
+            let finder = self.finder();
+            let sound = &mut self.music.sound;
+            sound.turn += 1;
+            let turn = sound.turn;
+            let from = sound.state.position.max(0.0);
+            let remaining = std::mem::take(&mut sound.remaining);
+            sound.loaded = false;
+            sound.starting = None;
+            sound.state.waiting = true;
+            if let Some(speaker) = &mut sound.speaker {
+                speaker.stop();
+            }
+            self.spawn_music(move |reply| async move {
+                let answer = finder.resolve_next(remaining).await;
+                reply.post(move |app| app.sound_arrived(turn, from, answer));
+            });
+            return;
+        }
         if self.try_again() {
             return;
         }
@@ -257,7 +297,8 @@ impl App {
             error => error,
         };
         sound.skipped = if deaf { MOST_SKIPPED } else { sound.skipped + 1 };
-        let next = self.music.queue.following(false).filter(|next| *next != self.music.queue.at);
+        // A queue advance would silently substitute a different song for the listener's choice.
+        let next = self.music.queue.following(false).filter(|next| track.is_none() && *next != self.music.queue.at);
         match next {
             Some(next) if self.music.sound.skipped < MOST_SKIPPED => {
                 self.toast(&format!("Skipped: {error}"));
@@ -283,6 +324,14 @@ impl App {
                     self.toast(error);
                 }
                 self.show_song();
+                if let Some(track) = track.filter(|_| {
+                    !deaf
+                        && !paused
+                        && self.menu.is_none()
+                        && matches!(self.screen, crate::Screen::Song | crate::Screen::Music)
+                }) {
+                    self.choose_music_source(track);
+                }
             }
         }
     }
@@ -305,7 +354,7 @@ impl App {
         let sound = &mut self.music.sound;
         if let Some(speaker) = &mut sound.speaker {
             for command in speaker.take_commands() {
-                post(move |app| app.sound_command(command));
+                super::Reply(Arc::downgrade(&self.music.jobs.token)).post(move |app| app.sound_command(command));
             }
         }
         if let Some(Sleep::At(when)) = sound.sleep
@@ -324,6 +373,14 @@ impl App {
             let error = state.error.take();
             if state.duration <= 0.0 {
                 state.duration = sound.state.duration;
+            }
+            if !sound.paused && state.waiting {
+                let since = sound.starting.get_or_insert_with(Instant::now);
+                if since.elapsed() >= Duration::from_secs(16) {
+                    return self.song_failed("This one can't be loaded now");
+                }
+            } else {
+                sound.starting = None;
             }
             sound.state = state;
             if let Some(error) = error {
@@ -372,11 +429,13 @@ impl App {
         if self.music.offline.link(&next.id).is_some() {
             return;
         }
-        let link = self.link_to(next.clone());
-        self.spawn(async move {
+        let turn = self.music.sound.turn;
+        let link = self.link_to(next.clone(), None);
+        self.spawn_music(move |reply| async move {
             let link = link.await.ok();
-            post(move |app| {
-                if let Some((id, slot)) = &mut app.music.sound.ahead
+            reply.post(move |app| {
+                if app.music.sound.turn == turn
+                    && let Some((id, slot)) = &mut app.music.sound.ahead
                     && *id == next.id
                 {
                     *slot = link;
@@ -447,6 +506,9 @@ impl App {
         let sound = &mut self.music.sound;
         sound.turn += 1;
         sound.beat.stop();
+        sound.ahead = None;
+        sound.remaining.clear();
+        self.music.selected = None;
         (sound.loaded, sound.paused, sound.sleep) = (false, false, None);
         // Dropping it gives the sound device back.
         sound.speaker = None;
@@ -535,7 +597,10 @@ impl App {
     /// Whether the lyrics stand where the queue would be.
     pub fn shows_lyrics(&self) -> bool {
         let playing = self.music.queue.now().is_some_and(|song| song.id == self.music.words.0);
-        playing && !self.music.kept.without_lyrics && !self.music.words.1.is_empty()
+        playing
+            && !self.music.kept.without_lyrics
+            && !self.music.words.1.is_empty()
+            && (self.music.words.1.timed || self.music.plain_words_for.as_deref() == Some(self.music.words.0.as_str()))
     }
 
     /// Shows the line that is sung, and looks for the words of a new song. Only while somebody can see them.
@@ -546,6 +611,9 @@ impl App {
         let wanted = !self.music.kept.without_lyrics;
         let sound = &self.music.sound;
         let Some(song) = self.music.queue.now() else { return };
+        if self.music.plain_words_for.as_ref().is_some_and(|id| id != &song.id) {
+            self.music.plain_words_for = None;
+        }
         if self.music.words.0 != song.id {
             let heard = sound.loaded && sound.state.position > 0.0;
             let song = song.clone();
@@ -560,6 +628,7 @@ impl App {
             }
             return;
         }
+        let wanted = wanted && (self.music.words.1.is_empty() || self.shows_lyrics());
         let at = self.music.words.1.at(sound.state.position).map_or(-1, |line| line as i32);
         self.ui_tunes(|tunes| {
             tunes.set_lyrics_wanted(wanted);
@@ -580,14 +649,14 @@ impl App {
             song.seconds = self.music.sound.state.duration;
         }
         let client = self.client.clone();
-        self.spawn(async move {
+        self.spawn_music(move |reply| async move {
             // Words that follow the song are better than the file's plain ones.
             let found = lyrics::look(&client, &song).await;
             let words = match (found, written) {
                 (Some(found), Some(written)) => Some(if found.timed { found } else { written }),
                 (found, written) => found.or(written),
             };
-            post(move |app| app.lyrics_arrived(&song.id, words));
+            reply.post(move |app| app.lyrics_arrived(&song.id, words));
         });
     }
 
@@ -646,7 +715,7 @@ impl App {
     }
 
     pub fn set_music_volume(&mut self, percent: f64) {
-        self.music.kept.volume = percent.clamp(1.0, 100.0).round() as u32;
+        self.music.kept.volume = percent.clamp(0.0, 100.0).round() as u32;
         let volume = self.music.kept.volume;
         if let Some(speaker) = &self.music.sound.speaker {
             speaker.set_volume(volume);

@@ -9,6 +9,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -26,6 +27,7 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.pager.HorizontalPager
 import com.nuvio.app.core.ui.MovingPages
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Info
@@ -64,6 +66,7 @@ import com.nuvio.app.features.home.personal.isPersonalKey
 import com.nuvio.app.features.home.components.HomePosterCard
 import com.nuvio.app.features.home.stableKey
 import com.nuvio.app.features.watching.application.WatchingState
+import com.nuvio.app.features.watchprogress.ContinueWatchingItem
 import com.nuvio.app.foldable.glass.FoldGlassSurface
 import com.nuvio.app.foldable.glass.FoldGlassTokens
 import com.nuvio.app.foldable.glass.LocalFoldAmbience
@@ -72,6 +75,7 @@ import dev.chrisbanes.haze.hazeSource
 import dev.chrisbanes.haze.rememberHazeState
 import kotlin.math.absoluteValue
 import nuvio.composeapp.generated.resources.Res
+import nuvio.composeapp.generated.resources.action_resume
 import nuvio.composeapp.generated.resources.home_view_all
 import nuvio.composeapp.generated.resources.skin_for_profile
 import org.jetbrains.compose.resources.stringResource
@@ -80,7 +84,28 @@ import com.nuvio.app.foldable.motion.sinks
 // Liquid Glass
 
 private val PaneGlass = FoldGlassTokens.E1.copy(cornerRadius = 32.dp, rimTopAlpha = 0.46f, rimBottomAlpha = 0.10f, specular = 0.42f)
-private val SlabGlass = FoldGlassTokens.E2.copy(cornerRadius = 28.dp, blurRadius = 2.dp)
+private val SlabGlass = FoldGlassTokens.E2.copy(cornerRadius = 32.dp, blurRadius = 2.dp)
+
+/** Match the specific title. An upcoming episode or a finished film has no place to resume. */
+internal fun SkinHomeState.heroResume(item: MetaPreview): ContinueWatchingItem? {
+    if (onResume == null || item.id.isBlank()) return null
+    return resume.firstOrNull {
+        it.parentMetaId == item.id && it.parentMetaType == item.type && !it.isWatched &&
+            !it.isReleaseAlert && (it.skinProgress() ?: 1f) < 1f
+    }
+}
+
+/** Both home screens still open details when the picture itself is tapped. */
+@Composable
+internal fun HeroTitleAction(item: MetaPreview, state: SkinHomeState, resume: ContinueWatchingItem?, modifier: Modifier) {
+    val open = state.onResume
+    val ink = MaterialTheme.colorScheme.background
+    if (resume != null && open != null) {
+        SkinButton(stringResource(Res.string.action_resume), { open(resume) }, modifier, Icons.Rounded.PlayArrow, Color.White, ink)
+    } else {
+        SkinDetailsButton(item, state, modifier, Icons.Rounded.Info, Color.White, ink)
+    }
+}
 
 /** Every row is a pane of glass over the aurora; the hero floats too, inset on all sides. */
 @Composable
@@ -96,7 +121,9 @@ internal fun PanesHome(state: SkinHomeState, posture: SkinPosture, list: LazyLis
         posture,
         list,
         gap = 14.dp,
-        heroHeight = { width, height -> if (width >= 600.dp) minOf(height * 0.50f, 440.dp) else minOf(height * 0.60f, 500.dp) },
+        heroHeight = { width, height ->
+            if (width >= 600.dp) (height * 0.54f).coerceIn(260.dp, 460.dp) else (height * 0.62f).coerceIn(270.dp, 520.dp)
+        },
         hero = if (state.heroes.isEmpty()) null else { room ->
             Row(
                 room.modifier.padding(start = 12.dp, end = 12.dp, top = skinTopInset() + 8.dp, bottom = if (room.pane) 12.dp else 0.dp),
@@ -114,7 +141,7 @@ internal fun PanesHome(state: SkinHomeState, posture: SkinPosture, list: LazyLis
                                 SkinResumeArt(item, state, Modifier.weight(1f).fillMaxHeight(), 16.dp)
                                 Column(Modifier.weight(1f)) {
                                     Text(item.title, color = Color.White, style = MaterialTheme.typography.labelLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                                    Text(item.subtitle, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                    Text(item.skinDetail(), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                 }
                             }
                         }
@@ -154,25 +181,42 @@ internal fun PanesHome(state: SkinHomeState, posture: SkinPosture, list: LazyLis
 private fun GlassHero(state: SkinHomeState, pager: MovingPages, modifier: Modifier) {
     val haze = rememberHazeState()
     val current = state.heroes[pager.currentPage.coerceAtMost(state.heroes.lastIndex)]
-    Box(modifier.clip(RoundedCornerShape(36.dp)).background(MaterialTheme.colorScheme.surface)) {
+    BoxWithConstraints(modifier.clip(RoundedCornerShape(36.dp)).background(MaterialTheme.colorScheme.surface)) {
+        val short = maxHeight < 260.dp
+        val showMenu = maxWidth >= 320.dp
+        val resume = state.heroResume(current)
         HorizontalPager(pager.here(), Modifier.fillMaxSize().hazeSource(haze), key = { state.heroes[it].stableKey() }) { page ->
             val item = state.heroes[page]
             val (art, backup) = item.heroArt()
             SkinArt(art, item.name, Modifier.fillMaxSize().then(state.heroClick(item)), backup, BiasAlignment(0f, -0.5f), preview = item)
         }
-        FoldGlassSurface(SlabGlass, haze, Modifier.align(Alignment.BottomStart).padding(10.dp).widthIn(max = 460.dp).fillMaxWidth()) {
-            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                SkinTitleArt(current, MaterialTheme.typography.headlineLarge.copy(fontSize = 26.sp, lineHeight = 30.sp), height = 54.dp)
-                Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text(current.factLine().orEmpty(), Modifier.weight(1f), Color.White, style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    SkinDots(pager, on = Color.White, off = Color.White.copy(alpha = 0.4f))
-                }
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    SkinDetailsButton(current, state, icon = Icons.Rounded.PlayArrow, fill = Color.White, ink = Color(0xFF14245C))
-                    SkinSaveButton(current, fill = Color.White.copy(alpha = 0.22f))
+        // Keep the title on the artwork. Only the controls need a glass surface.
+        Box(Modifier.fillMaxSize().background(Brush.verticalGradient(
+            (if (short) 0f else 0.28f) to Color.Transparent,
+            0.72f to Color(0xC206102D),
+            1f to Color(0xF0081030),
+        )))
+        Column(
+            Modifier.align(Alignment.BottomStart).padding(12.dp).widthIn(max = 440.dp).fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(if (short) 6.dp else 12.dp),
+        ) {
+            Column(Modifier.padding(horizontal = 10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                val size = if (short) 23 else 32
+                SkinTitleArt(current, MaterialTheme.typography.headlineLarge.copy(fontSize = size.sp, lineHeight = (size + 3).sp, fontWeight = FontWeight.Bold), height = if (short) 40.dp else 76.dp)
+                val detail = resume?.skinDetail()?.takeIf { it.isNotBlank() } ?: current.factLine()
+                if (detail != null) Text(detail, color = Color.White, style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+            FoldGlassSurface(SlabGlass, haze, Modifier.fillMaxWidth()) {
+                Row(Modifier.fillMaxWidth().padding(7.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    HeroTitleAction(current, state, resume, Modifier.weight(1f))
+                    SkinSaveButton(current, fill = Color.White.copy(alpha = 0.18f), shape = CircleShape)
+                    if (showMenu) MoreButton(current, state, Color.White.copy(alpha = 0.18f))
                 }
             }
         }
+        SkinDots(pager, Modifier.align(Alignment.TopCenter).padding(top = 12.dp).clip(CircleShape)
+            .background(Color.Black.copy(alpha = 0.55f)).padding(horizontal = 12.dp, vertical = 7.dp),
+            on = Color.White, off = Color.White.copy(alpha = 0.5f))
     }
 }
 

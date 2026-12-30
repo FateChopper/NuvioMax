@@ -2,7 +2,7 @@
 
 use std::collections::BTreeMap;
 
-use anyhow::Result;
+use anyhow::{Context, Result};
 use futures_util::future::join_all;
 use reqwest::{Client, Method};
 use serde_json::Value;
@@ -60,7 +60,13 @@ fn tidy(name: &str) -> String {
     let spaced = if name.contains(' ') { name.to_owned() } else { name.replace('_', " ") };
     let made = |note: &str| {
         let small = note.to_lowercase();
-        !note.starts_with('(') || small.split(|letter: char| !letter.is_alphanumeric()).any(|word| MADE.contains(&word))
+        let words = || small.split(|letter: char| !letter.is_alphanumeric());
+        if words()
+            .any(|word| ["live", "remix", "mix", "cover", "instrumental", "edit", "demo", "acoustic"].contains(&word))
+        {
+            return false;
+        }
+        !note.starts_with('(') || words().any(|word| MADE.contains(&word))
     };
     let tidied = without_notes(&spaced, made);
     if tidied.is_empty() { name.to_owned() } else { tidied }
@@ -93,9 +99,9 @@ fn held(service: Service, id: &str, name: &str, files: Vec<File>) -> Option<Held
         return None;
     }
     let mut files: Vec<File> = files.into_iter().filter(|file| is_audio(&file.name)).collect();
-    // Of a song that is there as MP3 and as FLAC, only the larger.
+    // Prefer lossless over a lossy copy, even when the latter has larger embedded artwork.
     let bare = |file: &File| file.name.rsplit_once('.').map_or(file.name.clone(), |(bare, _)| bare.to_owned());
-    files.sort_by_key(|file| std::cmp::Reverse(file.size));
+    files.sort_by_key(|file| std::cmp::Reverse((super::free::is_whole(&extension(&file.name)), file.size)));
     let mut seen = std::collections::HashSet::new();
     files.retain(|file| seen.insert(bare(file)));
     if files.is_empty() {
@@ -146,11 +152,18 @@ fn rows(value: &Value) -> impl Iterator<Item = &Value> {
 fn torbox(kind: &str, list: &Value) -> Vec<Held> {
     let read = |item: &Value| {
         let id = number(&item["id"])?;
-        if item["download_finished"] == false {
+        if item["download_finished"] == false || item["download_present"] == false || item["airlocked"] == true {
             return None;
         }
         let files = rows(&item["files"]).filter_map(|file| {
-            let name = file["name"].as_str().or_else(|| file["short_name"].as_str())?.to_owned();
+            if file["infected"] == true || file["zipped"] == true {
+                return None;
+            }
+            let name = file["name"]
+                .as_str()
+                .filter(|name| !name.trim().is_empty())
+                .or_else(|| file["short_name"].as_str())?
+                .to_owned();
             let size = number(&file["size"]).unwrap_or(0);
             Some(File { name, place: format!("{kind}/{id}/{}", number(&file["id"])?), size })
         });
@@ -186,13 +199,47 @@ fn real_debrid(torrent: &Value) -> Option<Held> {
     held(Service::RealDebrid, torrent["id"].as_str()?, torrent["filename"].as_str()?, files.collect())
 }
 
+/// Read all pages without retaining each raw response. Some gateways ignore offsets, so stop on a repeated page.
+async fn torbox_pages(client: &Client, account: &Account, kind: &str) -> Result<Vec<Held>> {
+    const PAGE: usize = 200;
+    let mut held = Vec::new();
+    let mut ids = std::collections::HashSet::new();
+    let mut offset = 0;
+    loop {
+        let path = format!("{kind}/mylist?files=true&limit={PAGE}&offset={offset}");
+        let list = match account.call(client, Method::GET, &path, Body::None).await {
+            Err(_) if offset > 0 => break,
+            answer => answer?,
+        };
+        let items =
+            list["data"].as_array().context("The lists couldn't be loaded. Check your connection and try again.")?;
+        let count = items.len();
+        let mut fresh = false;
+        for item in items {
+            if let Some(id) = number(&item["id"]) {
+                fresh |= ids.insert(id);
+            }
+        }
+        if !fresh {
+            break;
+        }
+        held.extend(torbox(kind, &list));
+        if count < PAGE {
+            break;
+        }
+        offset += count;
+    }
+    let mut seen = std::collections::HashSet::new();
+    held.retain(|(album, _)| seen.insert(album.id.clone()));
+    Ok(held)
+}
+
 async fn of_account(client: &Client, account: &Account) -> Result<Vec<Held>> {
     let get = async |path: String| account.call(client, Method::GET, &path, Body::None).await;
     match account.service {
         Service::TorBox => {
-            let lists = TORBOX.map(async |kind| (kind, get(format!("{kind}/mylist?limit=1000")).await));
-            let lists = join_all(lists).await;
-            Ok(lists.into_iter().flat_map(|(kind, list)| torbox(kind, &list.unwrap_or_default())).collect())
+            let lists = TORBOX.map(|kind| torbox_pages(client, account, kind));
+            gather(join_all(lists).await)
         }
         Service::Premiumize => Ok(premiumize(&get("item/listall".to_owned()).await?)),
         Service::RealDebrid => {
@@ -213,10 +260,28 @@ async fn of_account(client: &Client, account: &Account) -> Result<Vec<Held>> {
     }
 }
 
-/// Everything to listen to in all accounts. One that doesn't answer is left out.
-pub async fn everything(client: &Client, accounts: &[Account]) -> Vec<Held> {
+/// Retain partial success. An outage must not poison the cache with an empty library.
+fn gather(lists: Vec<Result<Vec<Held>>>) -> Result<Vec<Held>> {
+    let mut held = Vec::new();
+    let mut issue = None;
+    for answer in lists {
+        match answer {
+            Ok(items) => held.extend(items),
+            Err(error) if issue.is_none() => issue = Some(error),
+            Err(_) => {}
+        }
+    }
+    if held.is_empty()
+        && let Some(error) = issue
+    {
+        return Err(error);
+    }
+    Ok(held)
+}
+
+pub async fn everything(client: &Client, accounts: &[Account]) -> Result<Vec<Held>> {
     let lists = join_all(accounts.iter().map(|account| of_account(client, account))).await;
-    lists.into_iter().flat_map(Result::unwrap_or_default).collect()
+    gather(lists)
 }
 
 #[cfg(test)]
@@ -235,6 +300,25 @@ mod tests {
         assert_eq!(read("Glasshouse (Live).ogg"), (None, "Glasshouse (Live)".into()));
         assert_eq!(read("1979.mp3"), (None, "1979".into()));
         assert_eq!(read("02_night_tram.mp3"), (Some(2), "night tram".into()));
+    }
+
+    #[test]
+    fn skips_unavailable_files_and_accepts_zero_ids() {
+        let list = json!({"data": [
+            {"id": 0, "name": "First", "files":[
+                {"id": 0, "name": "01 A [Remix].flac", "size": 20},
+                {"id": 1, "name": "02 B.wav", "infected": true},
+                {"id": 2, "name": "03 C.wav", "zipped": true}
+            ]},
+            {"id": 1, "name":"Absent", "download_present": false, "files":[{"id": 1, "name":"04 D.wav"}]}
+        ]});
+        let all = torbox("webdl", &list);
+        assert_eq!(all.len(), 1);
+        assert_eq!(all[0].1.len(), 1);
+        assert_eq!(all[0].1[0].title, "A [Remix]");
+        assert_eq!(all[0].1[0].id, "cloud:TorBox:webdl/0/0");
+        assert!(gather(vec![Err(anyhow::anyhow!("timeout"))]).is_err());
+        assert_eq!(gather(vec![Ok(all), Err(anyhow::anyhow!("timeout"))]).unwrap().len(), 1);
     }
 
     #[test]

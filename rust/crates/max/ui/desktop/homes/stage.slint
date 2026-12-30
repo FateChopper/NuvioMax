@@ -4,23 +4,32 @@ import { Ui, Look } from "../../state.slint";
 import { Spring, Arriving } from "../../motion.slint";
 import { Empty } from "../../widgets.slint";
 import { HeroText } from "../../home.slint";
-import { StageShade } from "../../homes/stage.slint";
+import { StageShade, ScreeningTitle } from "../../homes/stage.slint";
 import { Desk, Button, Shelf2 } from "../parts.slint";
 
 export component DeskStageHome inherits Arriving {
     // Everything is a little larger than on a TV, which shows less.
     private property <float> k: 9 / 8;
     // A tall window shows more of the shelves.
-    private property <length> shelves-y: root.height - Desk.foot - max(Look.shelf-foot * root.k * Ui.u, root.height * 0.35);
+    private property <length> shelf-start: root.height - Desk.foot - max(Look.shelf-foot * root.k * Ui.u, root.height * 0.35);
+    // At high zoom keep the buttons below the window controls, including when a song is open.
+    private property <length> shelves-y: Look.screening ? max(Desk.top + 142 * Ui.u, root.shelf-start) : root.shelf-start;
     private property <length> buttons-y: root.shelves-y - 80 * Ui.u;
     private property <bool> low: root.height < 700 * Ui.u;
     init => { Desk.offset = 0; Ui.veil = 0; Ui.topped(false); }
     slide := Spring { target: Ui.shelf-scroll * root.k; }
-    StageShade { x: 0; y: 0; }
+    StageShade { x: 0; y: 0; short: root.low || root.buttons-y < root.height * 0.45; }
     TouchArea {
         changed has-hover => { Ui.pointer(); }
         scroll-event(e) => { Ui.wheel(e.delta-x / 1px, e.delta-y / 1px); accept }
-        if Ui.shelves.length > 0: HeroText {
+        if Look.screening && Ui.shelves.length > 0: ScreeningTitle {
+            x: (root.width - self.width) / 2;
+            y: Desk.top + 8 * Ui.u;
+            width: min(900 * Ui.u, root.width - Desk.left - Desk.right);
+            height: root.buttons-y - self.y - 18 * Ui.u;
+            size: root.low ? 44 : 76;
+        }
+        if !Look.screening && Ui.shelves.length > 0: HeroText {
             x: Look.centred ? (root.width - self.width) / 2 : Desk.left;
             width: min((Look.centred ? 900 : 640) * Ui.u, root.width - Desk.left - Desk.right);
             bottom: Look.centred ? root.buttons-y - 18 * Ui.u : root.shelves-y - 30 * Ui.u;

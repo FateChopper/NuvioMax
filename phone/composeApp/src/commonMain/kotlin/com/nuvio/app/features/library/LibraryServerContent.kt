@@ -22,6 +22,7 @@ import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import nuvio.composeapp.generated.resources.Res
 import nuvio.composeapp.generated.resources.action_retry
+import nuvio.composeapp.generated.resources.catalog_empty_title
 import nuvio.composeapp.generated.resources.library_server_load_failed
 import nuvio.composeapp.generated.resources.library_servers_empty_message
 import nuvio.composeapp.generated.resources.library_servers_empty_title
@@ -47,6 +48,10 @@ internal suspend fun loadServerShelves(): List<LibraryServerShelf> = coroutineSc
     }.awaitAll()
 }
 
+// Keep failures visible, even when every other library returned no titles.
+internal fun List<LibraryServerShelf>.allLibrariesEmpty(): Boolean =
+    isNotEmpty() && all { it.failure == null && it.section?.items.isNullOrEmpty() }
+
 internal fun LazyListScope.serverLibraryContent(
     shelves: List<LibraryServerShelf>?,
     watchedKeys: Set<String>,
@@ -64,6 +69,16 @@ internal fun LazyListScope.serverLibraryContent(
                 modifier = Modifier.padding(horizontal = 16.dp),
                 title = stringResource(Res.string.library_servers_empty_title),
                 message = stringResource(Res.string.library_servers_empty_message),
+            )
+        }
+
+        shelves.allLibrariesEmpty() -> movingItem(key = "server-no-titles") {
+            HomeEmptyStateCard(
+                modifier = Modifier.padding(horizontal = 16.dp),
+                title = stringResource(Res.string.catalog_empty_title),
+                message = shelves.joinToString(separator = "\n") { it.ref.title },
+                actionLabel = stringResource(Res.string.action_retry),
+                onActionClick = onRetry,
             )
         }
 

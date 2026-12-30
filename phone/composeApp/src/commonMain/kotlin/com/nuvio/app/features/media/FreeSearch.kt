@@ -47,7 +47,7 @@ internal fun mergedSongs(query: String, sources: List<List<AudioTrack>>, wantLos
                 same += wanted to merged.size
                 merged += song
             }
-            wantLossless && song.lossless && !merged[place].lossless -> merged[place] = song
+            wantLossless && song.qualityRank() > merged[place].qualityRank() -> merged[place] = song
         }
     }
     val asked = words(query)

@@ -86,7 +86,7 @@ fn merged_songs<'a>(query: &str, sources: impl IntoIterator<Item = &'a Song>, wh
     for song in sources.into_iter().filter(|song| ids.insert(song.id.as_str())) {
         let same = by_title.entry(words(&song.title)).or_default();
         match same.iter().find(|at| same_song(&merged[**at], song)) {
-            Some(at) if whole && song.lossless && !merged[*at].lossless => {
+            Some(at) if whole && song.fidelity() > merged[*at].fidelity() => {
                 let small = std::mem::replace(&mut merged[*at], song.clone());
                 learn(&mut merged[*at], &small);
             }
@@ -211,6 +211,12 @@ impl Answers {
     }
 }
 
+pub(super) fn from_addon(query: &str, found: super::addons::Found, wish: Wish) -> Vec<Row> {
+    let mut answers = Answers::default();
+    answers.add(Answer::Mixed(Source::AddOn(0), found.songs, found.albums));
+    answers.rows(query, wish)
+}
+
 /// Asks everyone, and tells `show` what there is: after a moment, whenever more came, and when all have answered.
 /// The second value is false while some are still looking. The third says that nobody could be reached.
 pub async fn search(
@@ -298,7 +304,7 @@ pub async fn search(
         }
     }
     // Add-ons list a few answers for a search, but may well have a song that they are asked for by name.
-    if finder.addons.iter().any(|addon| addon.enabled && !addon.books) {
+    if finder.addons.iter().any(|addon| addon.music()) {
         let (_, missing) = answers.songs(query, wish);
         let asked: Vec<Song> =
             missing.into_iter().filter(|song| holds(asked_words, &song.title, &song.artist)).take(MOST_ASKED).collect();

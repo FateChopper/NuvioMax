@@ -148,7 +148,7 @@ impl App {
             }
             Setting::Updates => return self.use_updates(),
             Setting::ReportCrash => self.report_crash = !self.report_crash,
-            Setting::Source => crate::playback::open_outside("https://github.com/FateChopper/NuvioFold"),
+            Setting::Source => crate::playback::open_outside("https://github.com/FateChopper/NuvioMax"),
             _ => {
                 let mut changed = self.store.data.settings.clone();
                 self.around(|around| settings::step(setting, &mut changed, forward, around));

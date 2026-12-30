@@ -219,12 +219,22 @@ export component Music inherits Rectangle {
         Label {
             x: root.left;
             y: Look.heading * Ui.u;
-            width: Ui.win-w - self.x - 72 * Ui.u;
-            text: Ui.say(Tunes.searching && Ui.query != "" ? Ui.query : Tunes.searching ? "Search music" : "Music");
+            width: Tunes.tab == 0 && Tunes.providers != "" ? (Ui.win-w - self.x) * 0.46 : Ui.win-w - self.x - 72 * Ui.u;
+            text: (Tunes.provider == "" ? "" : Tunes.provider + "  ·  ") + (Tunes.searching && Ui.query != "" ? Ui.query : Ui.say(Tunes.searching ? "Search music" : "Music"));
             color: Tunes.searching && Ui.query == "" ? Ink.veil(0.55) : Ink.text;
             font-size: 56 * Ui.u;
             font-weight: 700;
             letter-spacing: -1.5 * Ui.u;
+        }
+        if Tunes.tab == 0 && Tunes.providers != "": Label {
+            x: root.left + (Ui.win-w - root.left) * 0.48;
+            y: (Look.heading + 22) * Ui.u;
+            width: max(0px, root.width - self.x - 72 * Ui.u);
+            horizontal-alignment: right;
+            text: Tunes.providers;
+            color: Look.accent;
+            font-size: 19 * Ui.u;
+            font-weight: 600;
         }
         Rectangle {
             // More than fits beside each other, as in a language with longer words, moves on with the focus.
@@ -281,11 +291,20 @@ export component Music inherits Rectangle {
                 width: 100%;
                 height: (shelf.art-h + 112) * Ui.u;
                 property <float> fade: max(0, min(1, 1 + self.top / 150));
+                if self.near && Tunes.recent && r == 0: Rectangle {
+                    x: 4 * Ui.u;
+                    y: 0;
+                    width: parent.width;
+                    height: parent.height;
+                    background: @linear-gradient(92deg, Look.accent.with-alpha(0.13 * parent.fade), Look.accent.with-alpha(0));
+                    border-radius: 14 * Ui.u;
+                }
                 if self.near: Heading2 { x: 20 * Ui.u; y: 4 * Ui.u; name: shelf.name; kind: shelf.kind; fade: parent.fade; }
                 if self.near: CardRow {
                     left: 20 * Ui.u;
                     y: 50 * Ui.u;
                     cards: shelf.cards;
+                    named: Tunes.tab == 0 && !(Tunes.recent && r == 0);
                     card-w: shelf.card-w * Ui.u;
                     art-h: shelf.art-h * Ui.u;
                     scroll: shelf.scroll;

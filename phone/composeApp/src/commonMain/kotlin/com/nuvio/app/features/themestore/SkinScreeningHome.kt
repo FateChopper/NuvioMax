@@ -3,14 +3,13 @@ package com.nuvio.app.features.themestore
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -65,7 +64,7 @@ internal fun ScreeningHome(state: SkinHomeState, posture: SkinPosture, list: Laz
         posture,
         list,
         gap = 22.dp,
-        heroHeight = { width, height -> if (width >= 600.dp) height * 0.80f else height * 0.84f },
+        heroHeight = { width, height -> if (width >= 600.dp) height * 0.74f else height * 0.76f },
         hero = if (state.heroes.isEmpty()) null else { room -> Premiere(state, pager, room) },
     ) { width ->
         val margin = skinMargin(width) + 2.dp
@@ -93,43 +92,67 @@ internal fun ScreeningHome(state: SkinHomeState, posture: SkinPosture, list: Laz
     }
 }
 
-/** The film itself: its picture comes slowly closer, its words stand centred at the foot. */
+/** In a fold, measure the actual pane before deciding how much of the synopsis fits. */
 @Composable
 private fun Premiere(state: SkinHomeState, pager: MovingPages, room: HeroRoom) {
     val base = MaterialTheme.colorScheme.background
     val live = rememberSkinLive(LocalSkin.current.skin.live)
-    Box(room.modifier) {
+    BoxWithConstraints(room.modifier) {
+        val short = maxHeight < 360.dp
+        val wide = maxWidth >= 600.dp
+        val margin = if (wide) 36.dp else 16.dp
+        val typeSize = if (short) 26 else if (wide) 48 else 38
+        val showDescription = maxHeight >= 430.dp
+        val showFacts = maxHeight >= 216.dp
+        val moves = live.deviceAllows
         HorizontalPager(pager.here(), Modifier.fillMaxSize(), key = { state.heroes[it].stableKey() }) { page ->
             val item = state.heroes[page]
             val (art, backup) = item.heroArt()
+            val resume = state.heroResume(item)
             Box(Modifier.fillMaxSize().clipToBounds().then(state.heroClick(item))) {
-                // The picture moves at half the speed of the page, as a stage behind its curtain does.
+                // Reduced motion keeps the image and the page together.
+                val picture = Modifier.fillMaxSize()
                 SkinArt(
                     art,
                     item.name,
-                    Modifier.fillMaxSize().graphicsLayer {
-                        translationX = size.width * 0.5f * ((pager.currentPage - page) + pager.currentPageOffsetFraction).coerceIn(-1f, 1f)
-                    }.drifts(live),
+                    if (moves) picture.graphicsLayer {
+                        translationX = size.width * 0.32f * ((pager.currentPage - page) + pager.currentPageOffsetFraction).coerceIn(-1f, 1f)
+                    }.drifts(live) else picture,
                     backup,
                     BiasAlignment(0f, -0.5f),
                     preview = item,
                 )
-                Box(Modifier.fillMaxSize().skinScrim(base, 0.42f))
-                // Beside the upright capsule the picture fades in from the dark.
-                if (room.wide) Box(Modifier.fillMaxSize().background(Brush.horizontalGradient(0f to base, 0.18f to base.copy(alpha = 0f))))
+                Box(Modifier.fillMaxSize().background(Brush.verticalGradient(
+                    0f to base.copy(alpha = 0.38f),
+                    0.23f to base.copy(alpha = 0f),
+                    0.63f to base.copy(alpha = if (wide) 0.4f else 0.72f),
+                    1f to base,
+                )))
+                if (wide) Box(Modifier.fillMaxSize().background(Brush.horizontalGradient(
+                    0f to base.copy(alpha = 0.88f),
+                    0.58f to base.copy(alpha = 0f),
+                )))
                 Column(
-                    Modifier.align(if (room.wide) Alignment.BottomStart else Alignment.BottomCenter)
-                        .padding(start = if (room.wide) 30.dp else 24.dp, end = 24.dp, bottom = if (room.pane) 40.dp else 34.dp).widthIn(max = if (room.wide) 460.dp else 360.dp),
-                    Arrangement.spacedBy(12.dp),
-                    if (room.wide) Alignment.Start else Alignment.CenterHorizontally,
+                    Modifier.align(if (wide) Alignment.BottomStart else Alignment.BottomCenter)
+                        .padding(start = margin, end = margin, bottom = if (short) 28.dp else 38.dp)
+                        .widthIn(max = if (wide) 460.dp else 360.dp).fillMaxWidth(),
+                    Arrangement.spacedBy(if (short) 6.dp else 10.dp),
+                    if (wide) Alignment.Start else Alignment.CenterHorizontally,
                 ) {
-                    SkinTitleArt(item, MaterialTheme.typography.displayLarge.copy(fontSize = 44.sp, lineHeight = 46.sp, letterSpacing = (-0.8).sp), height = 104.dp, center = !room.wide)
-                    item.factLine()?.let { Text(it, color = Color.White, style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis) }
-                    item.description?.let {
-                        Text(it, color = Color.White, style = MaterialTheme.typography.bodyMedium, maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = if (room.wide) TextAlign.Start else TextAlign.Center)
+                    SkinTitleArt(
+                        item,
+                        MaterialTheme.typography.displayLarge.copy(fontSize = typeSize.sp, lineHeight = (typeSize + 2).sp, letterSpacing = (-0.8).sp, fontWeight = FontWeight.Bold),
+                        height = if (short) 48.dp else 96.dp,
+                        center = !wide,
+                    )
+                    val facts = resume?.skinDetail()?.takeIf { it.isNotBlank() } ?: item.factLine()
+                    if (showFacts && facts != null) Text(facts, color = Color.White, style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    if (showDescription) item.description?.takeIf { it.isNotBlank() }?.let {
+                        Text(it, color = Color.White.copy(alpha = 0.9f), style = MaterialTheme.typography.bodyMedium, maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = if (wide) TextAlign.Start else TextAlign.Center)
                     }
-                    Row(Modifier.padding(top = 4.dp), Arrangement.spacedBy(10.dp)) {
-                        SkinDetailsButton(item, state, Modifier.widthIn(min = 170.dp), Icons.Rounded.PlayArrow)
+                    resume?.skinProgress()?.let { SkinProgress(it, Modifier.width(176.dp).clip(CircleShape), Color.White) }
+                    Row(Modifier.widthIn(max = 332.dp).fillMaxWidth(), Arrangement.spacedBy(10.dp), Alignment.CenterVertically) {
+                        HeroTitleAction(item, state, resume, Modifier.weight(1f))
                         SkinSaveButton(item, fill = Color.White.copy(alpha = 0.22f), shape = CircleShape)
                         MoreButton(item, state, Color.White.copy(alpha = 0.22f))
                     }
@@ -153,13 +176,9 @@ private fun NextCard(item: ContinueWatchingItem, state: SkinHomeState, width: Dp
             Text(item.title, color = Color.White, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold), maxLines = 1, overflow = TextOverflow.Ellipsis)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Rounded.PlayArrow, null, Modifier.size(18.dp), Color.White)
-                item.skinProgress()?.let { done ->
-                    Box(Modifier.width(54.dp).height(5.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.35f))) {
-                        Box(Modifier.fillMaxHeight().fillMaxWidth(done).background(Color.White, CircleShape))
-                    }
-                }
-                Text(item.subtitle, Modifier.weight(1f), Color.White, style = MaterialTheme.typography.labelMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(item.skinDetail(), Modifier.weight(1f), Color.White, style = MaterialTheme.typography.labelMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
+            item.skinProgress()?.let { SkinProgress(it, Modifier.fillMaxWidth().clip(CircleShape), Color.White) }
         }
     }
 }

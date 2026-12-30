@@ -115,6 +115,7 @@ fn song(item: Item, show: &Album) -> Option<Song> {
         sound: Sound::Link(link),
         lossless: false,
         shared: true,
+        ..Song::default()
     })
 }
 

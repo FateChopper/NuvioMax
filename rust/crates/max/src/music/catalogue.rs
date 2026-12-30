@@ -248,6 +248,7 @@ fn recordings(answer: &Value, album: &Album, whole: bool) -> Vec<Song> {
             sound: Sound::Link(address("archive.org", &format!("download/{item}/{path}"))),
             lossless: LOSSLESS.iter().any(|lossless| file["format"] == *lossless),
             shared: true,
+            ..Song::default()
         };
         songs.push((digits.parse().unwrap_or(u64::MAX), small.clone(), format, song));
     }

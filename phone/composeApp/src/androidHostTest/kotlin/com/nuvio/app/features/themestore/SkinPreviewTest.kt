@@ -42,6 +42,29 @@ class SkinPreviewTest {
     }
 
     @Test
+    fun `rotation preserves row order through wraparound and fills short rows with featured titles last`() {
+        for ((size, step) in listOf(12 to 5, 17 to 5, 40 to 7)) {
+            val home = home(size)
+            Skins.all.forEachIndexed { index, skin ->
+                val start = index * step % size
+                val rotated = home.row.drop(start) + home.row.take(start)
+                val preview = home.previewOf(skin)
+                assertEquals(rotated.take(5), preview.heroes, skin.id)
+                assertEquals((rotated.drop(5) + rotated.take(5)).take(12), preview.row, skin.id)
+            }
+        }
+    }
+
+    @Test
+    fun `a skin outside the catalog uses the first preview`() {
+        val home = home(17)
+        val first = Skins.all.first()
+        val unknown = home.previewOf(first.copy(id = "unknown"))
+        assertEquals(home.previewOf(first).heroes, unknown.heroes)
+        assertEquals(home.previewOf(first).row, unknown.row)
+    }
+
+    @Test
     fun `few titles or none with wide art still fill a preview`() {
         Skins.all.forEach { skin ->
             assertEquals(2, home(2).previewOf(skin).heroes.size)

@@ -75,6 +75,9 @@ export global Tunes {
     in property <[string]> tabs;
     in property <int> tab;
     in property <bool> searching;
+    in property <string> provider;
+    in property <string> providers;
+    in property <bool> recent;
     in property <[Shelf]> shelves;
     in property <float> scroll;
     in property <string> note;
@@ -118,7 +121,7 @@ export global Tunes {
             : tool == 8 ? @image-url("icons/speed.svg")
             : tool == 9 ? @image-url("icons/more.svg")
             : tool == 10 ? @image-url("icons/full.svg")
-            : tool == 11 ? (root.volume <= 1 ? @image-url("icons/mute.svg") : @image-url("icons/sound.svg"))
+            : tool == 11 ? (root.volume == 0 ? @image-url("icons/mute.svg") : @image-url("icons/sound.svg"))
             : tool == 12 ? @image-url("icons/close.svg")
             : tool == 13 ? @image-url("icons/back15.svg")
             : tool == 15 ? @image-url("icons/lyrics.svg")

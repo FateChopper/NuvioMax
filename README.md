@@ -12,9 +12,18 @@ It comes without films, series, channels or add-ons. You connect your own.
 
 | Part | Today |
 |---|---|
-| Mobile | In [Nuvio Fold](https://github.com/FateChopper/NuvioFold), moving here with the first version |
-| Android TV and PC | [Pull request 40 on Nuvio Fold](https://github.com/FateChopper/NuvioFold/pull/40), moving here |
+| Android phones and foldables | [Source](phone) and [build notes](phone/BUILD-MAX.md) |
+| Android TV, Windows, macOS and Linux | [Shared Rust workspace](rust) and [app guide](rust/crates/max/README.md) |
+| Friends server | [Server](server) |
 | Website | `index.html`, `site/` and `friend/` in this repository |
+
+## Music in this review branch
+
+Open **Media → Music** on a phone or **Music** on TV and desktop. Connect your own cloud account in the app, or add an Eclipse-compatible music manifest from a provider you trust. A music add-on can see requests you send it. Use the TorBox account settings for TorBox credentials. The app does not supply a music subscription or any recordings.
+
+Tap a song for playback. **Sources** lets you switch between matching copies. Available quality information depends on the provider. Open the full player to see timed lyrics when available.
+
+The imported source snapshots are phone beta.28 and the TV and desktop development revision `1c7cce7`. The download links above still point to the existing public releases.
 
 ## Work on the website
 

@@ -11,6 +11,8 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.concurrent.Volatile
 import kotlin.math.abs
@@ -25,8 +27,7 @@ internal object SongFinder {
         val byName: Map<List<String>, List<AudioTrack>> = songs.flatMap { song -> Wanted(song).names.map { it to song } }.groupBy({ it.first }, { it.second })
 
         /** Every row of a list asks for its song each time it shows. */
-        @Volatile
-        var answers = emptyMap<String, AudioTrack?>()
+        val answers = MutableStateFlow(emptyMap<String, AudioTrack?>())
     }
 
     @Volatile
@@ -37,16 +38,19 @@ internal object SongFinder {
         val cloud = CloudLibraryRepository.uiState.value
         val lossless = MediaRepository.library.value.lossless
         val known = cloudSongs?.takeIf { it.cloud === cloud && it.lossless == lossless } ?: CloudSongs(cloud, lossless, cloud.songs()).also { cloudSongs = it }
-        val answers = known.answers
+        val answers = known.answers.value
         if (song.url in answers) return answers[song.url]
         val wanted = Wanted(song)
         return wanted.names.flatMap { known.byName[it].orEmpty() }.filter(wanted::matches).best(lossless)
             // The screen, the player and the downloads all ask, each on a thread of its own.
-            .also { known.answers = known.answers + (song.url to it) }
+            .also { match ->
+                known.answers.update { cache ->
+                    (if (cache.size >= 256) emptyMap() else cache) + (song.url to match)
+                } }
     }
 
     /** Of the same song as a small file and as a lossless one, the one the user prefers. */
-    private fun List<AudioTrack>.best(lossless: Boolean): AudioTrack? = firstOrNull { it.lossless == lossless } ?: firstOrNull()
+    private fun List<AudioTrack>.best(lossless: Boolean): AudioTrack? = if (lossless) maxByOrNull(AudioTrack::qualityRank) else firstOrNull { !it.lossless } ?: firstOrNull()
 
     fun inCloud(url: String): AudioTrack? = song(url)?.let(::inCloud)
 
@@ -81,10 +85,27 @@ internal object SongFinder {
             CloudLibraryRepository.ensureLoaded()
             withTimeoutOrNull(Patience) { CloudLibraryRepository.uiState.first { it.isLoaded && !it.isRefreshing } } ?: onMissed()
         }
-        return inCloud(song) ?: coroutineScope {
-            // Asked at the same time, so that a song nobody has does not wait for both.
-            val free = async { freely(song, everywhere, onMissed) }
-            withAddon(song, onMissed)?.also { free.cancel() } ?: free.await()
+        val library = MediaRepository.library.value
+        val preferQuality = library.lossless || library.losslessOnly
+        val cloud = inCloud(song)?.takeIf(Recording(song)::matches)
+        val addons = library.addons.filter { !it.books && it.searchable }
+        val cached = MusicSources.cached(song)
+        if (cached.isNotEmpty()) return cached.first().track
+        if (cloud != null && addons.isEmpty()) return cloud.takeIf { !library.losslessOnly || it.lossless }
+        return coroutineScope {
+            val free = if (cloud == null) async { freely(song, everywhere, onMissed) } else null
+            val matched = MusicSources.fromAddons(song, addons, onMissed)
+            val choices = rankedSources(song, listOfNotNull(cloud?.let { MusicSource(it, MusicSources.label(it, library)) }) + matched, preferQuality)
+            if (library.addons != MediaRepository.library.value.addons) return@coroutineScope null
+            if (library.losslessOnly && choices.none { it.track.lossless }) {
+                free?.cancel()
+                return@coroutineScope null
+            }
+            if (choices.isNotEmpty()) {
+                free?.cancel()
+                MusicSources.remember(song, choices)
+                choices.first().track
+            } else free?.await()?.takeIf(Recording(song)::matches)
         }
     }
 
@@ -95,22 +116,6 @@ internal object SongFinder {
             found.url.startsWith("${CloudAudio.Scheme}://") -> CloudAudio.link(found.url)
             found.url.startsWith("${EclipseAddons.Scheme}://") -> MediaCatalog.addons.link(found.url)
             else -> found.url
-        }
-    }
-
-    private suspend fun withAddon(song: AudioTrack, onMissed: () -> Unit): AudioTrack? {
-        val wanted = Wanted(song)
-        return songAddons().firstNotNullOfOrNull { addon ->
-            try {
-                val answer = withTimeoutOrNull(Patience) { MediaCatalog.search(addon, "${song.artist} ${song.title}".trim()) }
-                if (answer == null) onMissed()
-                answer?.firstOrNull()?.songs?.firstOrNull(wanted::matches)
-            } catch (cancelled: CancellationException) {
-                throw cancelled
-            } catch (_: Exception) {
-                onMissed()
-                null
-            }
         }
     }
 
@@ -130,8 +135,6 @@ internal object SongFinder {
         onMissed()
         null
     }
-
-    private fun songAddons() = MediaRepository.library.value.addons.filter { !it.books }
 
     private fun cloudIsLoading(): Boolean {
         val settings = DebridSettingsRepository.snapshot()

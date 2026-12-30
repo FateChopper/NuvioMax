@@ -9,6 +9,7 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -24,6 +25,19 @@ class LibraryServerContentTest {
 
         assertEquals(listOf("Box · Movies", "Box · Shows"), shelves.map { it.ref.title })
         assertTrue(shelves.all { it.failure == null && it.section?.items?.size == 5 && it.section?.hasMore == false })
+        assertFalse(shelves.allLibrariesEmpty())
+    }
+
+    @Test
+    fun showsNoTitlesOnlyWhenEverySelectedLibrarySucceededAndWasEmpty() = runTest {
+        val provider = FakeServerProvider(movieCount = 0)
+        installFakeServer(provider)
+
+        assertTrue(loadServerShelves().allLibrariesEmpty())
+        provider.failingLibraries += provider.shows.id
+        val shelves = loadServerShelves()
+        assertEquals(ServerFailure.UNREACHABLE, shelves.last().failure)
+        assertFalse(shelves.allLibrariesEmpty())
     }
 
     @Test
@@ -42,6 +56,8 @@ class LibraryServerContentTest {
         val connection = installFakeServer()
         ServerRepository.setEnabled(connection.id, false)
 
-        assertTrue(loadServerShelves().isEmpty())
+        val shelves = loadServerShelves()
+        assertTrue(shelves.isEmpty())
+        assertFalse(shelves.allLibrariesEmpty())
     }
 }

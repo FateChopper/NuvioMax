@@ -48,6 +48,8 @@ import com.nuvio.app.core.ui.NuvioToastController
 import com.nuvio.app.core.ui.nuvio
 import kotlinx.coroutines.launch
 import nuvio.composeapp.generated.resources.Res
+import nuvio.composeapp.generated.resources.compose_player_panel_sources
+import androidx.compose.material.icons.rounded.CloudQueue
 import nuvio.composeapp.generated.resources.action_back
 import nuvio.composeapp.generated.resources.media_download
 import nuvio.composeapp.generated.resources.media_download_remove
@@ -70,9 +72,11 @@ import org.jetbrains.compose.resources.stringResource
 internal fun SongSheet(song: AudioTrack, onDismiss: () -> Unit, onOpen: ((AudioCollection) -> Unit)? = null, onRemove: (() -> Unit)? = null) {
     val library by MediaRepository.library.collectAsStateWithLifecycle()
     var listing by rememberSaveable { mutableStateOf(false) }
+    var sources by remember(song.url) { mutableStateOf(false) }
+    if (sources) return MusicSourceSheet(song, onDismiss)
     NuvioModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         if (listing) PlaylistChoices(library, song, onBack = { listing = false }, onDone = onDismiss)
-        else SongActions(library, song, onPlaylists = { listing = true }, onDismiss, onOpen, onRemove)
+        else SongActions(library, song, onPlaylists = { listing = true }, onDismiss, onOpen, onRemove, { sources = true })
     }
 }
 
@@ -84,6 +88,7 @@ private fun SongActions(
     onDone: () -> Unit,
     onOpen: ((AudioCollection) -> Unit)?,
     onRemove: (() -> Unit)?,
+    onSources: () -> Unit,
 ) {
     val player by AudioPlayer.state.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
@@ -103,6 +108,9 @@ private fun SongActions(
                     if (song.artist.isNotEmpty()) SourceNote(song.artist)
                 }
             }
+        }
+        if (!song.isStation && !song.isEpisode) movingItem(key = "sources") {
+            NuvioBottomSheetActionRow(stringResource(Res.string.compose_player_panel_sources), onSources, icon = Icons.Rounded.CloudQueue)
         }
         if (player?.isSpoken == false && player?.track?.id != song.id && song.isSound) {
             movingItem(key = "next") { action(Icons.AutoMirrored.Rounded.PlaylistPlay, stringResource(Res.string.media_play_next)) { AudioPlayer.enqueue(song, last = false) } }

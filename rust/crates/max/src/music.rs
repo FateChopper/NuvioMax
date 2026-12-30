@@ -15,26 +15,37 @@ mod menu;
 mod offline;
 mod page;
 pub mod play;
+mod profiles;
 mod queue;
 mod search;
 pub mod song;
+mod sources;
 mod speaker;
 
+use std::cell::RefCell;
 use std::collections::HashMap;
 use std::path::Path;
 use std::rc::Rc;
+use std::sync::{Arc, Weak};
 use std::time::Instant;
 
 use slint::VecModel;
+use tokio::task::{AbortHandle, JoinHandle};
 
-use crate::{Card, SongRow};
+use crate::app::{App, Place};
+use crate::nuvio::Session;
+use crate::{Card, Screen, SongRow};
 use catalogue::List;
 pub use keys::connect;
 pub use menu::Choice;
 pub use page::TABS;
 use song::{Entry, Kept};
 
+#[derive(Default)]
 pub struct Music {
+    files: profiles::Files,
+    jobs: Jobs,
+    suggestions: Vec<String>,
     pub kept: Kept,
     pub offline: offline::Offline,
     pub queue: queue::Queue,
@@ -43,6 +54,8 @@ pub struct Music {
     shown: String,
     /// The words of a song, by its id. Empty while they are looked for, or when nobody has them.
     words: (String, lyrics::Lyrics),
+    /// Untimed words only replace the queue when explicitly requested for this song.
+    plain_words_for: Option<String>,
     /// The volume before the sound was taken away.
     loud: u32,
     tab: usize,
@@ -52,6 +65,14 @@ pub struct Music {
     scroll: usize,
     /// Lists that were loaded, and those on their way.
     lists: HashMap<List, (Instant, Option<Vec<Entry>>)>,
+    /// Ordered by the declarations in each installed music add-on.
+    catalogs: HashMap<String, page::CatalogRows>,
+    /// Search only this installed add-on when explicitly selected in Sources.
+    provider: Option<String>,
+    search_turn: u64,
+    source_turn: u64,
+    alternatives: Vec<song::Song>,
+    selected: Option<song::Song>,
     /// Who has a song of the catalogue, by its id, or that nobody does. What wasn't looked for yet is missing here.
     known: HashMap<String, Option<find::Found>>,
     /// What the accounts hold: music, then books.
@@ -75,34 +96,107 @@ pub struct Music {
 }
 
 impl Music {
-    pub fn open(data: &Path) -> Self {
-        Self {
-            kept: Kept::open(data),
-            offline: offline::Offline::open(data),
-            queue: Default::default(),
-            sound: Default::default(),
-            shown: String::new(),
-            words: Default::default(),
-            loud: 100,
-            tab: 0,
-            sites_first: false,
-            shelves: Vec::new(),
-            scroll: 0,
-            lists: HashMap::new(),
-            known: HashMap::new(),
-            held: [None, None],
-            pages: Vec::new(),
-            page_turn: 0,
-            choice: 0,
-            query: String::new(),
-            found: None,
-            searching: None,
-            subject: None,
-            queue_scroll: 0,
-            shelf_cards: Vec::new(),
-            page_cards: Rc::default(),
-            rows: Rc::default(),
-            queue_rows: Rc::default(),
+    pub fn open(data: &Path, session: &Session) -> Self {
+        Self::load(profiles::Files::for_session(data, session))
+    }
+
+    fn load(files: profiles::Files) -> Self {
+        let kept = Kept::open(&files.folder);
+        let offline = offline::Offline::open(&files.folder);
+        files.publish(&kept.addons);
+        let suggestions = files.suggestions(&kept.addons);
+        Self { kept, offline, files, suggestions, loud: 100, ..Self::default() }
+    }
+
+    pub(crate) fn save_addons(&mut self) {
+        self.kept.save();
+        self.files.publish(&self.kept.addons);
+        self.suggestions = self.files.suggestions(&self.kept.addons);
+    }
+}
+
+/// A task can finish just before cancellation, leaving its answer on the UI event queue.
+/// Each visit has its own token, even when the same profile is reopened.
+#[derive(Default)]
+struct Jobs {
+    token: Arc<()>,
+    tasks: RefCell<Vec<AbortHandle>>,
+}
+
+impl Drop for Jobs {
+    fn drop(&mut self) {
+        for task in self.tasks.get_mut() {
+            task.abort();
+        }
+    }
+}
+
+pub(crate) struct Reply(Weak<()>);
+
+impl Reply {
+    pub(crate) fn post(&self, action: impl FnOnce(&mut App) + Send + 'static) {
+        let token = self.0.clone();
+        crate::app::post(move |app| {
+            if token.upgrade().is_some() {
+                action(app);
+            }
+        });
+    }
+}
+
+impl App {
+    pub(crate) fn spawn_music<F>(&self, make: impl FnOnce(Reply) -> F) -> JoinHandle<()>
+    where
+        F: Future<Output = ()> + Send + 'static,
+    {
+        let jobs = &self.music.jobs;
+        let task = self.spawn(make(Reply(Arc::downgrade(&jobs.token))));
+        let mut running = jobs.tasks.borrow_mut();
+        running.retain(|handle| !handle.is_finished());
+        running.push(task.abort_handle());
+        task
+    }
+
+    pub(crate) fn switch_music_profile(&mut self) {
+        let files = profiles::Files::for_session(&self.data_folder, self.account.music_session());
+        if self.music.files == files {
+            return;
+        }
+        self.stop_music();
+        self.reset_music();
+        self.menu_pick(None);
+        self.forget_places(|place| {
+            matches!(
+                place,
+                Place::Cover
+                    | Place::Tune(..)
+                    | Place::TuneRow(_)
+                    | Place::PageArt
+                    | Place::PageAlbum(_)
+                    | Place::Queued(_)
+            )
+        });
+        // Drop the old workers before opening another profile's cache or restarting its downloads.
+        self.music = Music::default();
+        self.music = Music::load(files);
+        self.ui_tunes(|tunes| {
+            tunes.set_listing(false);
+            tunes.set_shelves(Default::default());
+            tunes.set_rows(Default::default());
+            tunes.set_page_albums(Default::default());
+            tunes.set_lyrics(Default::default());
+            tunes.set_provider("".into());
+        });
+        self.ui(|ui| {
+            ui.set_addon_url("".into());
+            ui.set_addon_note("".into());
+        });
+        self.run_offline();
+        if self.screen == Screen::Music {
+            self.ui(|ui| ui.set_query("".into()));
+            self.show_music();
+        } else if self.screen == Screen::Addons {
+            self.show_addon_rows();
         }
     }
 }

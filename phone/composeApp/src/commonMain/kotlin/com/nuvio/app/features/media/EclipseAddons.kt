@@ -11,6 +11,7 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.update
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -28,7 +29,9 @@ internal class EclipseAddons(
      * Until when a song plays from which address. Such an address can be short-lived, so it is only kept in memory. It is the
      * addon's with its settings, so another quality is asked for anew.
      */
-    private var links = mapOf<Pair<MusicAddon, String>, Pair<Long, String>>()
+    private val links = kotlinx.coroutines.flow.MutableStateFlow(mapOf<Pair<MusicAddon, String>, Pair<Long, String>>())
+
+    fun forget() { links.value = emptyMap() }
 
     /** What the user typed or pasted, asked for its manifest. */
     suspend fun read(typed: String): MusicAddon {
@@ -46,6 +49,7 @@ internal class EclipseAddons(
             query = address.substringAfter('?', ""),
             about = manifest.text("description").orEmpty(),
             streams = "stream" in resources,
+            searchable = "search" in resources,
             books = manifest.text("contentType") == "audiobook",
             shelves = manifest.objects("catalogs").mapNotNull { shelf -> shelf.text("id")?.let { AddonShelf(it, shelf.text("name") ?: name) } }.distinctBy { it.id },
             settings = manifest.objects("settings").mapNotNull(::setting).distinctBy { it.key },
@@ -86,7 +90,7 @@ internal class EclipseAddons(
     suspend fun link(url: String): String {
         val (addonId, id) = url.removePrefix("$Scheme://").split('/').map { it.decodeURLPart() }.takeIf { it.size == 2 } ?: throw TrackUnavailable("Not a song")
         val addon = addon(addonId) ?: throw TrackUnavailable("The addon is gone")
-        links[addon to url]?.let { (until, link) -> if (now() < until) return link }
+        links.value[addon to url]?.let { (until, link) -> if (now() < until) return link }
         val answer = try {
             ask(addon.request("stream/${id.encodeURLPathPart()}"))
         } catch (error: AddonAnswer) {
@@ -103,7 +107,11 @@ internal class EclipseAddons(
     }
 
     private fun keep(addon: MusicAddon, url: String, link: String, until: Long) {
-        links = links.filterValues { now() < it.first } + ((addon to url) to (until to link))
+        val at = now()
+        links.update { values ->
+            val kept = values.entries.asSequence().filter { at < it.value.first }.take(255).associate { it.toPair() }
+            mapOf((addon to url) to (until to link)) + (kept - (addon to url))
+        }
     }
 
     private suspend fun ask(url: String): JsonObject {
@@ -135,6 +143,11 @@ internal class EclipseAddons(
             artist = song.text("artist") ?: album?.creator.orEmpty(),
             url = url,
             artworkUrl = song.artwork() ?: album?.artworkUrl,
+            lossless = song.isLossless(),
+            audioFormat = song.format(),
+            bitDepth = song.positiveInt("bitDepth", 64),
+            sampleRateHz = song.positiveInt("sampleRate", 1_536_000),
+            bitrateKbps = song.bitrate(),
             durationMs = song.number("durationMs")?.toLong() ?: ((song.number("duration") ?: 0.0) * 1000).toLong(),
         )
     }.distinctBy { it.id }
@@ -149,6 +162,7 @@ internal class EclipseAddons(
             title = text("title") ?: text("name") ?: return null,
             creator = text("artist") ?: text("creator") ?: "",
             artworkUrl = artwork(),
+            lossless = isLossless(),
         )
     }
 
@@ -234,3 +248,21 @@ private fun JsonObject.artwork() = webAddress("artworkURL") ?: webAddress("artwo
 private fun JsonObject.list(key: String): List<JsonElement> = (get(key) as? JsonArray).orEmpty()
 
 private fun JsonObject.objects(key: String): List<JsonObject> = list(key).filterIsInstance<JsonObject>()
+
+private val LosslessFormats = setOf("FLAC", "ALAC", "WAV", "AIFF", "APE", "WAVPACK")
+private val Formats = LosslessFormats + setOf("AAC", "MP3", "M4A", "OPUS", "VORBIS", "OGG")
+
+private fun JsonObject.format(): String =
+    sequenceOf("format", "codec", "fileType", "extension", "mimeType", "quality").mapNotNull { text(it) }
+        .plus(listOfNotNull(webAddress("streamURL")?.substringBefore('?')?.substringAfterLast('.', "")))
+        .map { it.trim().substringAfterLast('/').trimStart('.').uppercase().removePrefix("X-") }
+        .firstOrNull { it in Formats }.orEmpty()
+
+private fun JsonObject.isLossless() = text("lossless") == "true" || text("quality").equals("lossless", true) || format() in LosslessFormats
+
+private fun JsonObject.positiveInt(key: String, limit: Int) = number(key)?.toInt()?.takeIf { it in 1..limit } ?: 0
+
+private fun JsonObject.bitrate(): Int {
+    val value = positiveInt("bitrate", 65_535_000)
+    return if (value >= 65_536) value / 1000 else value
+}

@@ -21,6 +21,7 @@ internal data class MusicAddon(
     val books: Boolean = false,
     val shelves: List<AddonShelf> = emptyList(),
     val settings: List<AddonSetting> = emptyList(),
+    val searchable: Boolean = true,
 ) {
     val kind: AudioKind get() = if (books) AudioKind.Book else AudioKind.Music
 }

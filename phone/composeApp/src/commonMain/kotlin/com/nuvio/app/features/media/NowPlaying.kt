@@ -102,6 +102,8 @@ import com.nuvio.app.foldable.glass.FoldGlassTier
 import com.nuvio.app.foldable.glass.FoldGlassTokens
 import kotlinx.coroutines.delay
 import nuvio.composeapp.generated.resources.Res
+import nuvio.composeapp.generated.resources.compose_player_panel_sources
+import androidx.compose.material.icons.rounded.CloudQueue
 import nuvio.composeapp.generated.resources.media_back_seconds
 import nuvio.composeapp.generated.resources.media_chapter_of
 import nuvio.composeapp.generated.resources.media_chapters
@@ -169,6 +171,8 @@ internal fun NowPlayingHost(hidden: Boolean, bottomBarHeight: Dp, dockInset: Pad
             .onSizeChanged { barHeight.value = with(density) { it.height.toDp() } },
     )
     if (expanded) NowPlayingSheet(state, onDismiss = { expanded = false })
+    val requested by AudioPlayer.sourceRequest.collectAsStateWithLifecycle()
+    requested?.let { MusicSourceSheet(it, AudioPlayer::dismissSources) }
 }
 
 @Composable
@@ -242,16 +246,19 @@ private enum class PlayerView { Queue, Lyrics }
  */
 @Composable
 internal fun NowPlayingPanel(state: AudioState, modifier: Modifier = Modifier) {
-    var wanted by rememberSaveable { mutableStateOf<PlayerView?>(null) }
+    var wanted by rememberSaveable(state.track.id) { mutableStateOf<PlayerView?>(null) }
+    var automatic by rememberSaveable(state.track.id) { mutableStateOf(true) }
+    val lyrics = if (!state.isSpoken && !state.track.isStation) rememberPlayerLyrics(state.track) else null
+    val choose: (PlayerView?) -> Unit = { automatic = false; wanted = it }
     val views = listOfNotNull(
         PlayerView.Queue.takeIf { state.queue.tracks.size > 1 },
         PlayerView.Lyrics.takeIf { !state.isSpoken && !state.track.isStation },
     )
-    val view = wanted?.takeIf { it in views }
+    val view = if (automatic && lyrics?.shown?.timed == true) PlayerView.Lyrics else wanted?.takeIf { it in views }
     val shown = @Composable { it: PlayerView ->
         when (it) {
             PlayerView.Queue -> QueueList(state, Modifier.fillMaxSize())
-            PlayerView.Lyrics -> LyricsPane(state, Modifier.fillMaxSize())
+            PlayerView.Lyrics -> if (lyrics != null) LyricsPane(state, Modifier.fillMaxSize(), lyrics)
         }
     }
     BoxWithConstraints(modifier.fillMaxWidth().padding(horizontal = 20.dp), Alignment.Center) {
@@ -260,7 +267,7 @@ internal fun NowPlayingPanel(state: AudioState, modifier: Modifier = Modifier) {
         val beside = view ?: views.firstOrNull { it == PlayerView.Queue }
         if (maxWidth >= SideBySideWidth && beside != null) {
             Row(Modifier.height(minOf(maxHeight, SideBySideHeight)), Arrangement.spacedBy(28.dp)) {
-                PlayerColumn(state, Modifier.weight(1f), views.takeIf { it.size > 1 || view != null }.orEmpty(), beside, { wanted = it }) { Cover(state) }
+                PlayerColumn(state, Modifier.weight(1f), views.takeIf { it.size > 1 || view != null }.orEmpty(), beside, choose) { Cover(state) }
                 Box(Modifier.weight(1f).fillMaxHeight()) { shown(beside) }
             }
         } else {
@@ -269,7 +276,7 @@ internal fun NowPlayingPanel(state: AudioState, modifier: Modifier = Modifier) {
                 Modifier.widthIn(max = CoverPaneMaxWidth).height(height),
                 views,
                 view,
-                onView = { wanted = it },
+                onView = choose,
             ) { if (view != null) shown(view) else Cover(state) }
         }
     }
@@ -284,6 +291,8 @@ private fun PlayerColumn(
     onView: (PlayerView?) -> Unit,
     picture: @Composable () -> Unit,
 ) {
+    var sources by remember(state.track.url) { mutableStateOf(false) }
+    if (sources) MusicSourceSheet(state.track) { sources = false }
     var tool by remember { mutableStateOf<PlayerTool?>(null) }
     var more by remember { mutableStateOf<AudioTrack?>(null) }
     more?.let { SongSheet(it, onDismiss = { more = null }) }
@@ -316,12 +325,16 @@ private fun PlayerColumn(
                     tool == PlayerTool.Sleep || state.sleep != null,
                     Modifier.weight(1f, fill = false),
                 ) { toggle(PlayerTool.Sleep) }
+                if (!state.isSpoken && !state.track.isStation) {
+                    val name = stringResource(Res.string.compose_player_panel_sources)
+                    ToolButton(Icons.Rounded.CloudQueue, name, name, false, Modifier.weight(1f)) { sources = true }
+                }
                 for (it in views.asReversed()) {
                     val name = when (it) {
                         PlayerView.Queue -> stringResource(state.queue.kind.word(Res.string.media_queue, Res.string.media_chapters, Res.string.media_episodes))
                         PlayerView.Lyrics -> stringResource(Res.string.media_lyrics)
                     }
-                    ToolButton(if (it == PlayerView.Queue) Icons.AutoMirrored.Rounded.QueueMusic else Icons.Rounded.Lyrics, name, name, it == view) { onView(it.takeIf { it != view }) }
+                    ToolButton(if (it == PlayerView.Queue) Icons.AutoMirrored.Rounded.QueueMusic else Icons.Rounded.Lyrics, name, name, it == view, Modifier.weight(1f)) { onView(it.takeIf { it != view }) }
                 }
             }
         }
@@ -369,7 +382,8 @@ private fun PlayerTitle(state: AudioState, onMore: () -> Unit) {
             val second = listOfNotNull(state.track.artist.ifEmpty { null }, state.queue.source?.title.takeIf { it != state.track.artist }).joinToString(" · ")
             if (second.isNotEmpty()) Text(second, color = tokens.colors.textSecondary, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
             if (state.isBook) SourceNote(stringResource(Res.string.media_chapter_of, state.index + 1, state.queue.tracks.size))
-            if (state.track.isLossless) LosslessSign()
+            val quality = state.track.qualityLabel()
+            if (quality.isNotEmpty()) SourceNote(quality) else if (state.track.isLossless) LosslessSign()
         }
         rememberDownloadToggle(state.track, state.queue.source)?.let { DownloadButton(state.track, it) }
         if (!state.isSpoken) {

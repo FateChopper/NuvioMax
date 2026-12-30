@@ -518,7 +518,7 @@ pub fn start(window: &MainWindow, platform: Platform) {
         trackers: Default::default(),
         resting: crate::resting::Resting::new(platform.tv),
         sounds: Default::default(),
-        music: crate::music::Music::open(&platform.data),
+        music: Default::default(),
         personal: crate::personal::Personal::open(&platform.data),
         charts: crate::personal::charts::Charts::open(&platform.data),
     };

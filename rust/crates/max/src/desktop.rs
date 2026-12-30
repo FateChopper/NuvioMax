@@ -88,6 +88,12 @@ pub struct Menu {
     video: String,
 }
 
+impl Menu {
+    pub(crate) fn has_choice(&self, choice: crate::music::Choice) -> bool {
+        self.picks.contains(&Pick::Music(choice))
+    }
+}
+
 pub fn connect(window: &MainWindow) {
     let ui = window.global::<Ui>();
     ui.on_pointer(|| {

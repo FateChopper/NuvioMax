@@ -1,15 +1,18 @@
 package com.nuvio.app.features.media
 
+import kotlinx.atomicfu.locks.synchronized
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
 
 /** How far a download is. [part] is null while its length is unknown. */
@@ -22,7 +25,10 @@ internal data class DownloadProgress(val part: Float? = null, val failed: Boolea
 internal object AudioDownloads {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private val mutableProgress = MutableStateFlow<Map<String, DownloadProgress>>(emptyMap())
+    // The job, not just the profile number, identifies this run after switching away and back.
     private var working: Job? = null
+    private class Write(val worker: Job, var discard: Boolean = false)
+    private val writes = mutableMapOf<String, Write>()
 
     /** By the id of the track, of those that are not done. */
     val progress: StateFlow<Map<String, DownloadProgress>> = mutableProgress.asStateFlow()
@@ -33,72 +39,103 @@ internal object AudioDownloads {
             track.url.startsWith("${P2pAudio.Scheme}://") && P2pAudio.allowed
     }
 
-    fun add(tracks: List<AudioTrack>, source: AudioCollection? = null) {
+    fun add(tracks: List<AudioTrack>, source: AudioCollection? = null) = synchronized(mediaLock) {
         val wanted = tracks.filter(::canKeep)
         MediaRepository.addDownloads(wanted, source?.takeIf { it.kind.isSpoken })
         val again = wanted.map { it.id }.toSet()
-        mutableProgress.update { all -> all.filterNot { it.key in again && it.value.failed } }
+        mutableProgress.value = mutableProgress.value.filterNot { it.key in again && it.value.failed }
         start()
     }
 
-    fun retry(trackIds: Set<String>) {
-        mutableProgress.update { it - trackIds }
+    fun retry(trackIds: Set<String>) = synchronized(mediaLock) {
+        mutableProgress.value = mutableProgress.value - trackIds
         start()
     }
 
-    fun remove(tracks: List<AudioTrack>) {
-        val profile = MediaRepository.profile ?: return
+    fun remove(tracks: List<AudioTrack>) = synchronized(mediaLock) {
+        val profile = MediaRepository.profile ?: return@synchronized
         val ids = tracks.map { it.id }.toSet()
         // The same song may have another address by now, such as that of its lossless copy.
         val addresses = MediaRepository.library.value.downloads.map { it.track }.filter { it.id in ids }.map { it.url }
-        MediaRepository.removeDownloads(ids)
         stop()
-        addresses.forEach { AudioFiles.delete(fileName(profile, it)) }
+        MediaRepository.removeDownloads(ids)
+        addresses.forEach { url ->
+            val name = fileName(profile, url)
+            writes[name]?.discard = true
+            AudioFiles.delete(name)
+        }
         start()
     }
 
     /** Where the audio of [url] is on this phone; null when it is not. */
-    fun file(url: String): String? {
-        val profile = MediaRepository.profile ?: return null
-        if (MediaRepository.library.value.downloads.none { it.done && it.track.url == url }) return null
-        return AudioFiles.address(fileName(profile, url))
+    fun file(url: String): String? = synchronized(mediaLock) {
+        val profile = MediaRepository.profile ?: return@synchronized null
+        if (MediaRepository.library.value.downloads.none { it.done && it.track.url == url }) return@synchronized null
+        AudioFiles.address(fileName(profile, url))
     }
 
-    fun start() {
-        if (working?.isActive == true) return
-        val profile = MediaRepository.profile ?: return
-        working = scope.launch {
+    private fun nextTrack() = MediaRepository.library.value.downloads.firstOrNull {
+        !it.done && mutableProgress.value[it.track.id]?.failed != true
+    }?.track
+
+    fun start() = synchronized(mediaLock) {
+        val profile = MediaRepository.profile ?: return@synchronized
+        if (working?.isActive == true || nextTrack() == null) return@synchronized
+        val job = scope.launch(start = CoroutineStart.LAZY) {
+            val worker = coroutineContext.job
             while (true) {
-                val next = MediaRepository.library.value.downloads.firstOrNull { !it.done && mutableProgress.value[it.track.id]?.failed != true } ?: break
-                fetch(next.track, profile)
+                val track = synchronized(mediaLock) {
+                    if (working !== worker) return@launch
+                    // Become idle under the same lock as add(), so a new track cannot miss its worker.
+                    nextTrack().also { if (it == null) working = null }
+                } ?: break
+                fetch(track, profile, worker)
             }
         }
+        working = job
+        job.start()
+        Unit
     }
 
-    fun stop() {
+    fun stop() = synchronized(mediaLock) {
         working?.cancel()
         working = null
         mutableProgress.value = emptyMap()
     }
 
-    fun forgetProfile(profile: Int) = AudioFiles.deleteAll("$profile-")
+    fun forgetProfile(profile: Int) = deleteFiles("$profile-")
 
-    fun forgetAll() = AudioFiles.deleteAll("")
+    fun forgetAll() = deleteFiles("")
 
-    private suspend fun fetch(track: AudioTrack, profile: Int) {
+    private fun deleteFiles(prefix: String) = synchronized(mediaLock) {
+        writes.forEach { (name, write) -> if (name.startsWith(prefix)) write.discard = true }
+        AudioFiles.deleteAll(prefix)
+    }
+
+    private fun report(worker: Job, id: String, value: DownloadProgress) = synchronized(mediaLock) {
+        worker.ensureActive()
+        if (working === worker && mutableProgress.value[id] != value) {
+            mutableProgress.value = mutableProgress.value + (id to value)
+        }
+    }
+
+    private suspend fun fetch(track: AudioTrack, profile: Int, worker: Job) {
         val id = track.id
-        mutableProgress.update { it + (id to DownloadProgress()) }
+        report(worker, id, DownloadProgress())
         repeat(Tries) { attempt ->
             try {
                 withLink(track.url) { link ->
-                    AudioFiles.save(fileName(profile, track.url), link) { part ->
+                    save(worker, fileName(profile, track.url), link) { part ->
                         // Often enough for the eye.
                         val shown = part?.let { (it * 50).toInt() / 50f }
-                        mutableProgress.update { if (id in it) it + (id to DownloadProgress(shown)) else it }
+                        report(worker, id, DownloadProgress(shown))
                     }
                 }
-                if (MediaRepository.profile == profile) MediaRepository.downloaded(id)
-                mutableProgress.update { it - id }
+                synchronized(mediaLock) {
+                    if (working !== worker || MediaRepository.profile != profile) return
+                    MediaRepository.downloaded(id)
+                    mutableProgress.value = mutableProgress.value - id
+                }
                 return
             } catch (cancelled: CancellationException) {
                 throw cancelled
@@ -106,7 +143,27 @@ internal object AudioDownloads {
                 if (attempt < Tries - 1) delay(4_000L * (attempt + 1))
             }
         }
-        mutableProgress.update { it + (id to DownloadProgress(failed = true)) }
+        report(worker, id, DownloadProgress(failed = true))
+    }
+
+    // A cancelled network read can return late. Only a download for this exact file needs to wait.
+    private suspend fun save(worker: Job, name: String, link: String, progress: (Float?) -> Unit) {
+        val write = Write(worker)
+        while (true) {
+            val previous = synchronized(mediaLock) {
+                worker.ensureActive()
+                writes[name]?.worker.also { if (it == null) writes[name] = write }
+            } ?: break
+            previous.join()
+        }
+        try {
+            AudioFiles.save(name, link, progress)
+        } finally {
+            synchronized(mediaLock) {
+                writes.remove(name)
+                if (write.discard) AudioFiles.delete(name)
+            }
+        }
     }
 
     private suspend fun withLink(url: String, use: suspend (link: String) -> Unit) =

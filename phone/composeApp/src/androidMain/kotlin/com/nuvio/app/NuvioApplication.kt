@@ -40,6 +40,7 @@ import kotlinx.serialization.json.Json
 import nuvio.composeapp.generated.resources.Res
 import nuvio.composeapp.generated.resources.app_brand_name
 import okhttp3.Dispatcher
+import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.concurrent.thread
 
 /**
@@ -98,11 +99,15 @@ class NuvioApplication : Application(), SingletonImageLoader.Factory, Configurat
         }
     }
 
+    private val firstScreenStarted = AtomicBoolean()
+
     /**
      * Makes what the first screen needs on other cores while the activity is still being set up: the client for pictures, of which
      * the first takes long to make, and tables that only hold data (the settings reader, the themes and the texts).
      */
     fun prepareFirstScreen() {
+        // Activity recreation reuses the process's client and resource tables.
+        if (!firstScreenStarted.compareAndSet(false, true)) return
         thread(name = "artwork-client") { runCatching { artworkClient } }
         thread(name = "first-screen") {
             runCatching {

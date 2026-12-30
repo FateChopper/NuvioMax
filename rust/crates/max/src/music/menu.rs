@@ -14,6 +14,14 @@ const SLEEPS: [u32; 4] = [15, 30, 45, 60];
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub enum Choice {
     Play,
+    Sources,
+    Searching(u64),
+    Source(usize),
+    Local,
+    Providers,
+    Provider(usize),
+    Suggested(usize),
+    Cloud,
     /// Goes to a song of the queue.
     Jump(usize),
     Shuffle,
@@ -59,6 +67,9 @@ impl App {
                 let plays = self.music.queue.now().is_some_and(|now| now.id == song.id);
                 if !plays {
                     lines.push(line(Choice::Play, "Play", false));
+                }
+                if song.kind == Kind::Song {
+                    lines.push(line(Choice::Sources, "Sources", false));
                 }
                 if self.has_music() && !plays && song.kind != Kind::Station {
                     lines.push(line(Choice::Next, "Play next", false));
@@ -124,6 +135,9 @@ impl App {
     pub fn open_queue_menu(&mut self, at: usize, x: f32, y: f32) {
         let Some(song) = self.music.queue.songs.get(at).cloned() else { return };
         let mut lines = vec![line(Choice::Jump(at), "Play", false)];
+        if song.kind == Kind::Song {
+            lines.push(line(Choice::Sources, "Sources", false));
+        }
         if at != self.music.queue.at {
             lines.push(line(Choice::Next, "Play next", false));
             lines.push(line(Choice::Drop(at), "Remove from the queue", false));
@@ -133,6 +147,70 @@ impl App {
         let title = song.title.clone();
         self.music.subject = Some(Entry::Song(song));
         self.show_music_menu(lines, &title, x, y);
+    }
+
+    /// Also reachable for add-ons that only provide search and have no Home catalogs.
+    pub(super) fn open_music_providers(&mut self) {
+        let mut lines = vec![(Pick::Open(crate::Screen::Addons), "Open Add-ons".into(), false)];
+        for (at, addon) in self.music.kept.addons.iter().enumerate().filter(|(_, addon)| addon.enabled) {
+            lines.push(line(Choice::Provider(at), format!("{} · {}", addon.name, "Search music"), false));
+        }
+        for account in crate::debrid::accounts(&self.store.data.settings) {
+            lines.push(line(Choice::Cloud, account.service.name(), false));
+        }
+        for (at, address) in self.music.suggestions.iter().enumerate() {
+            let host = address.trim_start_matches("https://").trim_end_matches("/manifest.json");
+            lines.push(line(Choice::Suggested(at), format!("Add {host}"), false));
+        }
+        self.show_music_menu(lines, "Sources", (self.width() - 320.0).max(0.0), 160.0);
+    }
+
+    pub(super) fn choose_music_source(&mut self, song: Song) {
+        self.music.source_turn += 1;
+        let turn = self.music.source_turn;
+        let finder = self.finder();
+        let known = self.music.known.get(&song.id).cloned().flatten().map(|copy| copy.song);
+        let only = self.store.data.settings.lossless_only;
+        let (x, y) = self.ui(|ui| (ui.get_menu_x(), ui.get_menu_y())).unwrap_or_default();
+        let mut lines = vec![line(Choice::Play, "Play the best match", false)];
+        if self.music.offline.link(&song.id).is_some() {
+            lines.push(line(Choice::Local, "On this device", false));
+        }
+        self.music.alternatives.clear();
+        self.music.subject = Some(Entry::Song(song.clone()));
+        let mut loading = lines.clone();
+        loading.push(line(Choice::Searching(turn), "Searching…", false));
+        self.show_music_menu(loading, &song.title, x, y);
+        self.spawn_music(move |reply| async move {
+            let copies = finder.alternatives(&song, known, only, true).await;
+            reply.post(move |app| {
+                if !app.menu.as_ref().is_some_and(|menu| menu.has_choice(Choice::Searching(turn))) {
+                    return;
+                }
+                for (at, copy) in copies.iter().enumerate() {
+                    let Some(mut label) = finder.provider_name(copy) else { continue };
+                    if copy.lossless {
+                        label.push_str(" · Lossless");
+                    }
+                    if copy.quality.bit_depth > 0 && copy.quality.sample_rate > 0 {
+                        label.push_str(&format!(" · {} / {} Hz", copy.quality.bit_depth, copy.quality.sample_rate));
+                    } else if copy.quality.kbps > 0 {
+                        label.push_str(&format!(" · {} kbps", copy.quality.kbps));
+                    }
+                    if !copy.album.is_empty() {
+                        label.push_str(" · ");
+                        label.push_str(&copy.album);
+                    }
+                    lines.push(line(Choice::Source(at), label, false));
+                }
+                if copies.is_empty() && lines.len() == 1 {
+                    app.toast(&format!("None of your sources has “{}”", song.title));
+                }
+                lines.push(line(Choice::Providers, "Add-ons", false));
+                app.music.alternatives = copies;
+                app.show_music_menu(lines, &song.title, x, y);
+            });
+        });
     }
 
     pub fn open_sleep_menu(&mut self, x: f32, y: f32) {
@@ -165,6 +243,50 @@ impl App {
 
     pub fn music_choice(&mut self, choice: Choice) {
         match choice {
+            Choice::Providers => return self.open_music_providers(),
+            Choice::Suggested(at) => {
+                let Some(address) = self.music.suggestions.get(at).cloned() else { return };
+                let client = self.client.clone();
+                self.toast("Checking the link…");
+                self.spawn_music(move |reply| async move {
+                    let result = super::addons::read(&client, &address).await;
+                    reply.post(move |app| {
+                        let Some(addon) = result.ok().filter(|addon| addon.public_address().as_ref() == Some(&address))
+                        else {
+                            return app.toast("The add-on can't be reached");
+                        };
+                        // A suggestion must never overwrite a configured copy in this profile.
+                        if app.music.kept.addons.iter().any(|known| known.id == addon.id) {
+                            return app.toast("Already installed");
+                        }
+                        let message = app.add_music_addon(addon);
+                        app.toast(&message);
+                        app.music_changed();
+                    });
+                });
+                return;
+            }
+            Choice::Provider(at) => {
+                let Some(addon) = self.music.kept.addons.get(at).filter(|a| a.enabled) else { return };
+                self.music.provider = Some(addon.id.clone());
+                self.search_music_for("");
+                if self.tv {
+                    (self.zone, self.row, self.col) = (5, 0, 0);
+                } else {
+                    self.focus_search();
+                }
+                return;
+            }
+            Choice::Cloud => {
+                self.close_now_playing();
+                if self.screen != crate::Screen::Music {
+                    self.open_root(crate::Screen::Music);
+                }
+                self.pick_music_tab(4);
+                (self.zone, self.row, self.col) = (0, 0, 4);
+                return;
+            }
+            Choice::Searching(_) => return,
             Choice::SleepIn(minutes) => {
                 let when = Instant::now() + Duration::from_secs(u64::from(minutes) * 60);
                 self.music.sound.sleep = Some(Sleep::At(when));
@@ -189,7 +311,21 @@ impl App {
         }
         let Some(subject) = self.music.subject.clone() else { return };
         match (choice, subject) {
-            (Choice::Play, Entry::Song(song)) => self.play_entry(&song),
+            (Choice::Sources, Entry::Song(song)) => self.choose_music_source(song),
+            (Choice::Source(_) | Choice::Local | Choice::Play, Entry::Song(song)) => {
+                if let Choice::Source(at) = choice {
+                    let Some(copy) = self.music.alternatives.get(at).cloned() else { return };
+                    self.music.selected = Some(copy);
+                }
+                self.music.known.remove(&song.id);
+                if let Some(at) = self.music.queue.songs.iter().position(|queued| queued.id == song.id)
+                    && (self.screen == crate::Screen::Song || self.music.queue.at == at)
+                {
+                    self.play_at(at);
+                } else {
+                    self.play_entry(&song);
+                }
+            }
             (Choice::Play, Entry::Album(album)) => self.play_album(album, false),
             (Choice::Play, Entry::Link(link)) => self.open_site(&link.url),
             (Choice::Outside, Entry::Link(link)) => crate::playback::open_outside(&link.url),

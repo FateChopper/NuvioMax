@@ -50,6 +50,71 @@ internal object AudioPlayer : AudioEngineListener {
 
     /** Songs in a row that could not be played. */
     private var skipped = 0
+    private var recovery: Job? = null
+    private var retried = false
+    private val request = MutableStateFlow<AudioTrack?>(null)
+    val sourceRequest = request.asStateFlow()
+
+    fun dismissSources() { request.value = null }
+
+    private fun cancelRecovery() {
+        recovery?.cancel()
+        recovery = null
+        retried = false
+        dismissSources()
+    }
+
+    /** Switch just this recording. Keep the queue, shuffle order, timer and elapsed time. */
+    fun chooseSource(original: AudioTrack, next: AudioTrack) {
+        cancelRecovery()
+        val state = mutableState.value
+        if (state == null || state.isSpoken || state.track.url != original.url) {
+            play(AudioQueue(listOf(next)))
+            return
+        }
+        replaceSource(state, next, positionMs)
+    }
+
+    private fun replaceSource(state: AudioState, next: AudioTrack, at: Long) {
+        val replacement = next.copy(artworkUrl = next.artworkUrl ?: state.track.artworkUrl)
+        fun List<AudioTrack>.replaced() = map { if (it.url == state.track.url) replacement else it }.distinctBy { it.id }
+        val queue = state.queue.copy(tracks = state.queue.tracks.replaced())
+        val index = queue.tracks.indexOfFirst { it.id == replacement.id }
+        retry(state.copy(queue = queue, ordered = state.ordered?.replaced()), index, at)
+    }
+
+    private fun recoverSource(state: AudioState) {
+        if (recovery?.isActive == true) return
+        val song = state.track
+        val at = positionMs
+        val profile = MediaRepository.profile
+        val failed = if (song.isCatalogSong) MusicSources.cached(song).firstOrNull()?.track?.url ?: SongFinder.inCloud(song)?.url else song.url
+        if (retried) {
+            mutableState.value = state.copy(failed = true, playing = false, loading = false)
+            request.value = song
+            return
+        }
+        retried = true
+        mutableState.value = state.copy(loading = true, failed = false)
+        recovery = scope.launch {
+            val choices = try {
+                MusicSources.choices(song)
+            } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                emptyList()
+            }
+            val live = mutableState.value ?: return@launch
+            if (!isActive || live.track.url != song.url || MediaRepository.profile != profile) return@launch
+            val next = choices.firstOrNull { it.track.url != failed && it.track.url != song.url }
+            recovery = null
+            if (next != null) replaceSource(live, next.track, at)
+            else {
+                mutableState.value = live.copy(failed = true, playing = false, loading = false)
+                request.value = song
+            }
+        }
+    }
 
     /** Null while nothing is open. */
     val state: StateFlow<AudioState?> = mutableState.asStateFlow()
@@ -59,6 +124,7 @@ internal object AudioPlayer : AudioEngineListener {
     /** Plays [queue] from [index]. Shuffling and repeating stay as they are for music, unless [shuffle] says otherwise. */
     fun play(queue: AudioQueue, index: Int = 0, positionMs: Long = 0, shuffle: Boolean? = null) {
         if (index !in queue.tracks.indices) return
+        cancelRecovery()
         keepPlace()
         val spoken = queue.kind.isSpoken
         val open = mutableState.value
@@ -154,7 +220,10 @@ internal object AudioPlayer : AudioEngineListener {
 
     fun toggle() {
         val state = mutableState.value ?: return
-        if (state.failed) return retry(state, state.index, positionMs)
+        if (state.failed) {
+            cancelRecovery()
+            return retry(state, state.index, positionMs)
+        }
         AudioEngine.setPlaying(!state.playing)
     }
 
@@ -239,6 +308,7 @@ internal object AudioPlayer : AudioEngineListener {
         // Also when the same song starts over.
         if (byItself && state.sleep == SleepTimer.EndOfTrack) fallAsleep()
         if (index == state.index) return
+        cancelRecovery()
         mutableState.update { it?.copy(index = index, durationMs = state.queue.tracks[index].durationMs) }
         mutableState.value?.let(::remember)
         keepPlace()
@@ -256,6 +326,10 @@ internal object AudioPlayer : AudioEngineListener {
         keepPlace()
         // One song that is gone should not end the music. Many in a row mean that something else is wrong.
         val state = mutableState.value
+        if (state != null && !state.isSpoken && !state.track.isStation && state.sleep != SleepTimer.EndOfTrack &&
+            (state.track.isAddonFile || state.track.isCloudFile || state.track.isCatalogSong || MusicSources.cached(state.track).isNotEmpty())) {
+            return recoverSource(state)
+        }
         if (trackOnly && state != null && !state.isSpoken && state.index < state.queue.tracks.lastIndex && state.sleep != SleepTimer.EndOfTrack && skipped < MostSkipped) {
             skipped++
             retry(state, state.index + 1)
@@ -268,6 +342,7 @@ internal object AudioPlayer : AudioEngineListener {
     }
 
     override fun onClosed() {
+        cancelRecovery()
         saving?.cancel()
         sleeping?.cancel()
         mutableState.value = null

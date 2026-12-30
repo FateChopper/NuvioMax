@@ -31,6 +31,15 @@ internal object SongStart {
     private var sorting: Job? = null
     private var askedOpenverse: TimeSource.Monotonic.ValueTimeMark? = null
 
+    fun reset() {
+        asking?.cancel()
+        sorting?.cancel()
+        mutableLooking.value = null
+        mutableMissing.value = emptySet()
+        askedOpenverse = null
+        MusicSources.clear()
+    }
+
     /** The least time between two questions to Openverse. */
     var openverseRest = 6.seconds
 
@@ -109,14 +118,18 @@ internal object SongStart {
         return SongFinder.onOpenverse(song)
     }
 
-    private fun AudioState.comingUp() = (queue.tracks.drop(index + 1) + queue.tracks.take(index)).take(LookedAhead)
+    private fun AudioState.comingUp(): List<AudioTrack> {
+        val tracks = queue.tracks
+        return List(minOf(LookedAhead, tracks.size - 1)) { tracks[(index + 1 + it) % tracks.size] }
+    }
 
     private const val LookedAhead = 5
     private const val MostTried = 9
 }
 
 /** Whether it is known where it plays. Any other song has to be looked for. */
-internal val AudioTrack.isSound: Boolean get() = !isCatalogSong || SongFinder.inCloud(this) != null || AudioDownloads.file(url) != null
+internal val AudioTrack.isSound: Boolean get() = !isCatalogSong || AudioDownloads.file(url) != null ||
+    (MediaRepository.library.value.addons.none { !it.books && it.searchable } && SongFinder.inCloud(this) != null)
 
 /** Whether what plays is the sound as it was recorded. */
 internal val AudioTrack.isLossless: Boolean get() = lossless || isCatalogSong && SongFinder.inCloud(this)?.lossless == true

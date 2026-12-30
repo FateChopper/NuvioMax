@@ -12,7 +12,7 @@ use tokio::task::JoinHandle;
 
 use super::find::Finder;
 use super::song::{Album, Entry, Group, Kind, Song, Sound};
-use crate::app::{App, post};
+use crate::app::App;
 use crate::downloads::{Final, LINK_GONE, bring};
 
 /// What the id of an album starts with when only its kept songs are meant.
@@ -73,7 +73,7 @@ fn may_keep(song: &Song, has_cloud: bool) -> bool {
 impl Offline {
     pub fn open(data: &Path) -> Self {
         let file = data.join("music-offline.json");
-        let list = std::fs::read(&file).ok().and_then(|bytes| serde_json::from_slice(&bytes).ok());
+        let list = crate::writer::read(&file).ok().and_then(|bytes| serde_json::from_slice(&bytes).ok());
         let mut offline = Self { list: list.unwrap_or_default(), folder: data.join("music"), file, ..Self::default() };
         let folder = offline.folder.clone();
         for item in &mut offline.list {
@@ -259,14 +259,14 @@ impl App {
         let (id, file) = (song.id.clone(), place(&offline.folder, &song.id));
         let finder = self.finder();
         self.music.offline.percent = 0;
-        let task = self.runtime.spawn(async move {
+        let task = self.spawn_music(move |reply| async move {
             let tell = |done: u64, size: u64| {
                 let percent = (done * 100).checked_div(size).unwrap_or(0).min(99) as u8;
                 let id = song.id.clone();
-                post(move |app| app.offline_moved(&id, percent));
+                reply.post(move |app| app.offline_moved(&id, percent));
             };
             let result = fetch(&finder, &song, &file, &tell).await;
-            post(move |app| app.offline_ended(&song, result));
+            reply.post(move |app| app.offline_ended(&song, result));
         });
         self.music.offline.running = Some((id, task));
     }

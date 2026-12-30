@@ -45,10 +45,10 @@ impl App {
         if typed.starts_with(servers::PLEX_SIGN_IN) {
             return self.add_plex(reply);
         }
-        self.spawn(async move {
+        self.spawn_music(move |owner| async move {
             // The two kinds of add-on look alike from outside. One for music says so.
             if let Ok(addon) = crate::music::addons::read(&client, &typed).await {
-                return post(move |app| {
+                return owner.post(move |app| {
                     let text = app.add_music_addon(addon);
                     if let Some(reply) = reply {
                         let _ = reply.send(text);
@@ -293,13 +293,13 @@ impl App {
         self.addon_moved();
     }
 
-    fn add_music_addon(&mut self, addon: crate::music::addons::AddOn) -> String {
+    pub(crate) fn add_music_addon(&mut self, addon: crate::music::addons::AddOn) -> String {
         self.sound(Sound::Done);
         let text = format!("Added {}. It is on under Music", addon.name);
         let known = &mut self.music.kept.addons;
         known.retain(|old| old.id != addon.id);
         known.push(addon);
-        self.music.kept.save();
+        self.music.save_addons();
         self.ui(|ui| {
             ui.set_addon_url("".into());
             ui.set_addon_note(text.as_str().into());
@@ -341,7 +341,7 @@ impl App {
             }
             _ => return,
         }
-        self.music.kept.save();
+        self.music.save_addons();
         self.show_addon_rows();
         self.addon_moved();
     }

@@ -296,7 +296,9 @@ component DeskAlbum inherits Page {
 }
 
 export component DeskMusic inherits Rectangle {
-    private property <length> head: Desk.top + (Tunes.searching ? 74 : 134) * Ui.u;
+    private property <bool> strip-visible: !Tunes.searching || Tunes.provider != "";
+    private property <bool> show-providers: Tunes.tab == 0 && Tunes.providers != "" && root.width - Desk.left - Desk.right > 440 * Ui.u;
+    private property <length> head: Desk.top + (root.strip-visible ? 134 : 74) * Ui.u;
     if Tunes.page: DeskAlbum { width: 100%; height: 100%; }
     if !Tunes.page: page := Page {
         content-height: root.head + (Tunes.shelves.length > 0 ? Tunes.shelves[Tunes.shelves.length - 1].y + Tunes.shelves[Tunes.shelves.length - 1].art-h + 116 : 200) * Ui.u;
@@ -307,8 +309,26 @@ export component DeskMusic inherits Rectangle {
         }
         property <int> what: Tunes.tab;
         changed what => { self.to-top(); }
-        Label { x: Desk.left; y: Desk.top + 10 * Ui.u; width: root.width - self.x - Desk.right; text: Ui.say(Tunes.searching ? "Results for \"" + Ui.query + "\"" : "Music"); font-size: 36 * Ui.u; font-weight: 700; letter-spacing: -0.8 * Ui.u; }
-        if !Tunes.searching: Strip { x: Desk.left; y: Desk.top + 70 * Ui.u; width: root.width - Desk.left - Desk.right; names: Tunes.tabs; chosen: Tunes.tab; zone: 0; }
+        Label {
+            x: Desk.left;
+            y: Desk.top + 10 * Ui.u;
+            width: (root.width - self.x - Desk.right) * (root.show-providers ? 0.46 : 1);
+            text: (Tunes.provider == "" ? "" : Tunes.provider + "  ·  ") + Ui.say(Tunes.searching && Ui.query != "" ? "Results for \"" + Ui.query + "\"" : Tunes.searching ? "Search music" : "Music");
+            font-size: 36 * Ui.u;
+            font-weight: 700;
+            letter-spacing: -0.8 * Ui.u;
+        }
+        if root.show-providers: Label {
+            x: Desk.left + (root.width - Desk.left - Desk.right) * 0.48;
+            y: Desk.top + 25 * Ui.u;
+            width: root.width - self.x - Desk.right;
+            text: Tunes.providers;
+            horizontal-alignment: right;
+            color: Look.accent;
+            font-size: 15 * Ui.u;
+            font-weight: 600;
+        }
+        if root.strip-visible: Strip { x: Desk.left; y: Desk.top + 70 * Ui.u; width: root.width - Desk.left - Desk.right; names: Tunes.tabs; chosen: Tunes.tab; zone: 0; }
         if Tunes.note == Waiting.sign: Waits { x: Desk.left; y: root.head; }
         if Tunes.note != "" && Tunes.note != Waiting.sign: Label { x: Desk.left; y: root.head + 6 * Ui.u; width: min(640 * Ui.u, root.width - 2 * Desk.left); text: Ui.say(Tunes.note); font-size: 17 * Ui.u; color: Ink.soft; wrap: word-wrap; }
         for shelf[r] in Tunes.shelves: Rectangle {
@@ -317,12 +337,21 @@ export component DeskMusic inherits Rectangle {
             y: self.top;
             width: root.width;
             height: (shelf.art-h + 100) * Ui.u;
+            if Tunes.recent && r == 0: Rectangle {
+                x: Desk.left - 14 * Ui.u;
+                y: -8 * Ui.u;
+                width: parent.width - self.x;
+                height: parent.height + 12 * Ui.u;
+                background: @linear-gradient(92deg, Look.accent.with-alpha(0.13), Look.accent.with-alpha(0));
+                border-radius: 14 * Ui.u;
+            }
             if self.top - page.offset < root.height + 300 * Ui.u && self.top + self.height - page.offset > -300 * Ui.u: Shelf2 {
                 y: 0;
                 width: parent.width;
                 name: shelf.name;
                 kind: shelf.kind;
                 cards: shelf.cards;
+                named: Tunes.tab == 0 && !(Tunes.recent && r == 0);
                 card-w: shelf.card-w * Ui.u;
                 art-h: shelf.art-h * Ui.u;
                 zone: 1;

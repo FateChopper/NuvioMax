@@ -4,7 +4,7 @@
 use std::collections::HashMap;
 use std::io::Write;
 use std::path::{Path, PathBuf};
-use std::sync::{Condvar, LazyLock, Mutex, MutexGuard, PoisonError};
+use std::sync::{Arc, Condvar, LazyLock, Mutex, MutexGuard, PoisonError};
 use std::time::Duration;
 
 use serde::Serialize;
@@ -15,9 +15,7 @@ const PATIENCE: Duration = Duration::from_secs(4);
 #[derive(Default)]
 struct Waiting {
     /// The newest of each file. One that nobody wrote yet needs no writing any more.
-    files: HashMap<PathBuf, Vec<u8>>,
-    /// The thread has something in its hands.
-    busy: bool,
+    files: HashMap<PathBuf, Arc<Vec<u8>>>,
     runs: bool,
 }
 
@@ -37,18 +35,20 @@ impl Writer {
     fn write(&self) {
         let mut waiting = self.waiting();
         loop {
-            let Some(file) = waiting.files.keys().next().cloned() else {
+            let Some((file, bytes)) = waiting.files.iter().next().map(|(path, bytes)| (path.clone(), bytes.clone()))
+            else {
                 waiting = self.changed.wait(waiting).unwrap_or_else(PoisonError::into_inner);
                 continue;
             };
-            let bytes = waiting.files.remove(&file).unwrap_or_default();
-            waiting.busy = true;
             drop(waiting);
             if let Err(error) = crate::store::replace_bytes(&file, &bytes) {
                 tell(&file, &error);
             }
             waiting = self.waiting();
-            waiting.busy = false;
+            // A newer save may have arrived while writing. Keep it visible to readers.
+            if waiting.files.get(&file).is_some_and(|latest| Arc::ptr_eq(latest, &bytes)) {
+                waiting.files.remove(&file);
+            }
             self.changed.notify_all();
         }
     }
@@ -79,20 +79,45 @@ pub fn keep(file: &Path, what: &impl Serialize) {
         }
         return;
     }
-    waiting.files.insert(file.to_owned(), bytes);
+    waiting.files.insert(file.to_owned(), Arc::new(bytes));
     WRITER.changed.notify_all();
+}
+
+/// Read a profile again without waiting for this or any other file to reach disk.
+pub(crate) fn read(file: &Path) -> std::io::Result<Arc<Vec<u8>>> {
+    let pending = WRITER.waiting().files.get(file).cloned();
+    pending.map_or_else(|| std::fs::read(file).map(Arc::new), Ok)
+}
+
+/// Check before listing the directory, as a new file may not be on disk yet.
+pub(crate) fn pending_in(folder: &Path) -> Vec<PathBuf> {
+    WRITER.waiting().files.keys().filter(|file| file.parent() == Some(folder)).cloned().collect()
 }
 
 /// Waits until everything is on the disk, but not for one that doesn't answer.
 pub fn finish() {
     let waiting = WRITER.waiting();
-    let more = |waiting: &mut Waiting| waiting.busy || !waiting.files.is_empty();
+    let more = |waiting: &mut Waiting| !waiting.files.is_empty();
     drop(WRITER.changed.wait_timeout_while(waiting, PATIENCE, more));
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_profile_reopened_immediately_sees_its_last_save() {
+        let folder = tempfile::tempdir().unwrap();
+        let file = folder.path().join("music.json");
+        for number in 0..100 {
+            keep(&file, &number);
+            assert!(pending_in(folder.path()).contains(&file) || file.is_file());
+            assert_eq!(read(&file).unwrap().as_slice(), number.to_string().as_bytes());
+        }
+        finish();
+        assert!(pending_in(folder.path()).is_empty());
+        assert_eq!(read(&file).unwrap().as_slice(), b"99");
+    }
 
     #[test]
     fn the_newest_is_what_stays() {

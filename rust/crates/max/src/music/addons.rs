@@ -9,12 +9,37 @@ use reqwest::Client;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
-use super::song::{Album, Group, Kind, Song, Sound};
+use super::song::{Album, Entry, Group, Kind, Quality, Song, Sound};
 use crate::debrid::form;
 use crate::sources::body;
 
 const LARGEST: usize = 4 * 1024 * 1024;
 const TRIES: usize = 3;
+// Home previews the first page of each catalogue. A slow row must not delay the rest of the screen.
+const MAX_SHELVES: usize = 12;
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub(super) struct Catalog {
+    pub id: String,
+    pub name: String,
+    kind: String,
+}
+
+fn catalogs(manifest: &Value) -> Vec<Catalog> {
+    let rows = manifest["catalogs"].as_array().into_iter().flatten();
+    let mut ids = std::collections::HashSet::new();
+    rows.filter_map(|row| {
+        let id = text(&row["id"])?;
+        let name = text(&row["name"])?;
+        let kind = text(&row["type"])?;
+        if !matches!(kind.as_str(), "track" | "album" | "artist" | "playlist") || !ids.insert(id.clone()) {
+            return None;
+        }
+        Some(Catalog { id, name, kind })
+    })
+    .take(MAX_SHELVES)
+    .collect()
+}
 
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
@@ -30,6 +55,11 @@ pub struct AddOn {
     /// Whether it knows more of a song than the address its search gave.
     streams: bool,
     pub books: bool,
+    podcasts: bool,
+    /// Older installations predate the catalog field. Read their manifest again on first use.
+    catalogs: Option<Vec<Catalog>>,
+    /// Unknown on older installs. A manifest with configuration fields is private by default.
+    private_manifest: Option<bool>,
     pub enabled: bool,
 }
 
@@ -116,11 +146,104 @@ fn parse(manifest: &Value, base: String, query: String) -> Option<AddOn> {
         query,
         streams: has("stream"),
         books: manifest["contentType"] == "audiobook",
+        podcasts: manifest["contentType"] == "podcast",
+        catalogs: Some(catalogs(manifest)),
+        private_manifest: Some(configured(manifest)),
         enabled: true,
     })
 }
 
+fn configured(value: &Value) -> bool {
+    match value {
+        Value::Array(values) => values.iter().any(configured),
+        Value::Object(object) => object.iter().any(|(key, value)| {
+            let key = key.to_ascii_lowercase().replace(['_', '-'], "");
+            ["setting", "token", "config", "secret", "auth", "apikey", "password", "credential"]
+                .iter()
+                .any(|part| key.contains(part) && !matches!(key.as_str(), "author" | "authors"))
+                || configured(value)
+        }),
+        _ => false,
+    }
+}
+
 impl AddOn {
+    /// Only the root manifest on a conventional public HTTPS hostname may be carried between
+    /// profiles. Local hosts, IP literals, credentials, tenant paths and configured manifests stay put.
+    pub fn is_public(&self) -> bool {
+        if self.private_manifest != Some(false) || !self.query.is_empty() {
+            return false;
+        }
+        let Some(host) = self.base.strip_prefix("https://") else { return false };
+        if !host.contains('.') || !host.bytes().all(|c| c.is_ascii_alphanumeric() || matches!(c, b'.' | b'-')) {
+            return false;
+        }
+        let Ok(url) = reqwest::Url::parse(&self.base) else { return false };
+        let Some(domain) = url.domain() else { return false };
+        let local =
+            ["localhost", "local", "lan", "home", "internal", "private", "invalid", "test", "example", "arpa", "onion"];
+        let suffix = domain.rsplit('.').next().unwrap_or_default();
+        !local.contains(&suffix)
+            && suffix.len() >= 2
+            && domain
+                .split('.')
+                .all(|label| !label.is_empty() && label.len() <= 63 && !label.starts_with('-') && !label.ends_with('-'))
+    }
+
+    pub(super) fn valid_public_address(address: &str) -> bool {
+        let Some(base) = address.strip_suffix("/manifest.json") else { return false };
+        let candidate = Self { base: base.to_owned(), private_manifest: Some(false), ..Self::default() };
+        candidate.is_public()
+    }
+
+    pub fn public_address(&self) -> Option<String> {
+        self.is_public().then(|| format!("{}/manifest.json", self.base))
+    }
+
+    pub(super) fn music(&self) -> bool {
+        self.enabled && !self.books && !self.podcasts
+    }
+
+    pub(super) async fn catalogs(&self, client: &Client) -> Result<Vec<Catalog>> {
+        if let Some(rows) = &self.catalogs {
+            return Ok(rows.clone());
+        }
+        let manifest = ask(client, &self.address("manifest.json", &[])).await?;
+        if manifest["id"].as_str() != Some(self.id.as_str()) {
+            bail!("That link isn't an add-on");
+        }
+        Ok(catalogs(&manifest))
+    }
+
+    pub(super) async fn shelf(&self, client: &Client, catalog: &Catalog) -> Result<Vec<Entry>> {
+        let path = format!("catalog/{}", part(&catalog.id));
+        let value = ask(client, &self.address(&path, &[("skip", "0".into())])).await?;
+        Ok(self.shelf_entries(catalog, &value["items"]))
+    }
+
+    fn shelf_entries(&self, catalog: &Catalog, items: &Value) -> Vec<Entry> {
+        let kind = catalog.kind.as_str();
+        let group = if kind == "artist" { Group::Artist } else { Group::Album };
+        let mut ids = std::collections::HashSet::new();
+        items
+            .as_array()
+            .into_iter()
+            .flatten()
+            .take(100)
+            .filter_map(|row| {
+                if row["type"].as_str().is_some_and(|item| item != kind) {
+                    return None;
+                }
+                let entry = if kind == "track" {
+                    Entry::Song(self.song(row, None)?)
+                } else {
+                    Entry::Album(self.album(row, kind, group)?)
+                };
+                ids.insert(entry.id().to_owned()).then_some(entry)
+            })
+            .collect()
+    }
+
     fn address(&self, path: &str, asked: &[(&'static str, String)]) -> String {
         let query = [form(asked), self.query.clone()].into_iter().filter(|part| !part.is_empty());
         let query = query.collect::<Vec<_>>().join("&");
@@ -133,7 +256,13 @@ impl AddOn {
             let rows = answer[name].as_array().cloned().unwrap_or_default();
             rows.iter().filter_map(|row| self.album(row, kind, group)).collect::<Vec<_>>()
         };
-        let whole = if self.books { Group::Book } else { Group::Album };
+        let whole = if self.books {
+            Group::Book
+        } else if self.podcasts {
+            Group::Podcast
+        } else {
+            Group::Album
+        };
         let mut found = albums("albums", "album", whole);
         found.extend(albums("artists", "artist", Group::Artist));
         found.extend(albums("playlists", "playlist", Group::Album));
@@ -147,35 +276,56 @@ impl AddOn {
             title: text(&row["title"]).or_else(|| text(&row["name"]))?,
             artist: text(&row["artist"]).or_else(|| text(&row["creator"])).unwrap_or_default(),
             art: art(row),
-            lossless: false,
+            lossless: row["hiRes"] == true || row["lossless"] == true,
+        })
+    }
+
+    fn song(&self, row: &Value, album: Option<&Album>) -> Option<Song> {
+        if row["encrypted"] == true || row["encrypted"] == "true" {
+            return None;
+        }
+        let id = text(&row["id"])?;
+        let sound = if self.streams {
+            Sound::AddOn { addon: self.id.clone(), song: id.clone() }
+        } else {
+            Sound::Link(web(&row["streamURL"])?)
+        };
+        let length = row["durationMs"].as_f64().map(|length| length / 1000.0);
+        let number = |name: &str| row[name].as_u64().and_then(|n| u32::try_from(n).ok()).unwrap_or_default();
+        let bitrate = number("bitrate");
+        let quality = Quality {
+            hi_res: row["hiRes"] == true,
+            bit_depth: number("bitDepth").min(64),
+            sample_rate: number("sampleRate").min(768000),
+            kbps: if bitrate > 2000 { bitrate / 1000 } else { bitrate },
+        };
+        let isrc = text(&row["isrc"]).unwrap_or_default().replace('-', "").to_ascii_uppercase();
+        Some(Song {
+            id: format!("addon:{}/{id}", self.id),
+            kind: if self.books || self.podcasts { Kind::Spoken } else { Kind::Song },
+            title: text(&row["title"])?,
+            artist: text(&row["artist"]).or_else(|| album.map(|album| album.artist.clone())).unwrap_or_default(),
+            album: album.map(|album| album.title.clone()).or_else(|| text(&row["album"])).unwrap_or_default(),
+            art: art(row).or_else(|| album.and_then(|album| album.art.clone())),
+            seconds: length.or_else(|| row["duration"].as_f64()).unwrap_or(0.0),
+            isrc: if isrc.len() == 12 && isrc.bytes().all(|c| c.is_ascii_alphanumeric()) {
+                isrc
+            } else {
+                String::new()
+            },
+            quality,
+            sound,
+            lossless: quality.hi_res
+                || row["lossless"] == true
+                || ["format", "fileType", "extension", "codec"]
+                    .iter()
+                    .any(|name| row[*name].as_str().is_some_and(super::free::is_whole)),
+            shared: false,
         })
     }
 
     fn songs(&self, rows: &Value, album: Option<&Album>) -> Vec<Song> {
-        let read = |row: &Value| {
-            let id = text(&row["id"])?;
-            let sound = if self.streams {
-                Sound::AddOn { addon: self.id.clone(), song: id.clone() }
-            } else {
-                Sound::Link(web(&row["streamURL"])?)
-            };
-            let length = row["durationMs"].as_f64().map(|length| length / 1000.0);
-            Some(Song {
-                id: format!("addon:{}/{id}", self.id),
-                kind: if self.books { Kind::Spoken } else { Kind::Song },
-                title: text(&row["title"])?,
-                artist: text(&row["artist"]).or_else(|| album.map(|album| album.artist.clone())).unwrap_or_default(),
-                album: album.map(|album| album.title.clone()).or_else(|| text(&row["album"])).unwrap_or_default(),
-                art: art(row).or_else(|| album.and_then(|album| album.art.clone())),
-                seconds: length.or_else(|| row["duration"].as_f64()).unwrap_or(0.0),
-                sound,
-                lossless: ["format", "fileType", "extension"]
-                    .iter()
-                    .any(|name| row[*name].as_str().is_some_and(super::free::is_whole)),
-                shared: false,
-            })
-        };
-        rows.as_array().into_iter().flatten().filter_map(read).collect()
+        rows.as_array().into_iter().flatten().filter_map(|row| self.song(row, album)).collect()
     }
 
     /// The songs of an album, an artist or a playlist of this add-on.
@@ -199,7 +349,7 @@ impl AddOn {
 /// The add-on that knows an album.
 pub fn owner<'a>(addons: &'a [AddOn], album: &str) -> Option<&'a AddOn> {
     let name = album.strip_prefix("addon:")?.split('/').next()?;
-    addons.iter().find(|addon| part(&addon.id) == name)
+    addons.iter().find(|addon| addon.enabled && part(&addon.id) == name)
 }
 
 #[cfg(test)]
@@ -225,5 +375,85 @@ mod tests {
         let album = addon.album(&json!({ "id": "1/2", "name": "N" }), "album", Group::Album).unwrap();
         assert_eq!(album.id, "addon:a%20b/album/1%2F2");
         assert!(owner(&[addon], &album.id).is_some());
+    }
+
+    #[test]
+    fn only_a_public_root_without_configuration_can_be_shared() {
+        let data = json!({"id":"a","name":"A","resources":["search"],"author":"Artist"});
+        let read = |manifest: &Value| parse(manifest, "https://music.example.org".into(), String::new()).unwrap();
+        let public = read(&data);
+        assert!(AddOn::valid_public_address(&public.public_address().unwrap()));
+        assert!(!AddOn { query: "x=1".into(), ..public.clone() }.is_public());
+        assert!(!AddOn { private_manifest: None, ..public.clone() }.is_public());
+        for hidden in ["settings", "api_key", "accessToken", "config", "auth", "password"] {
+            let mut private = data.clone();
+            private["nested"] = json!([{ (hidden): "x" }]);
+            assert!(read(&private).public_address().is_none());
+        }
+        for base in [
+            "http://music.example.org",
+            "https://u@music.example.org",
+            "https://music.example.org:443",
+            "https://127.0.0.1",
+            "https://[::1]",
+            "https://10.0.1.2",
+            "https://host.local",
+            "https://intranet",
+            "https://music.example.org/settings",
+            "https://music.example.org/?q",
+            "https://music.example.org#f",
+        ] {
+            assert!(!AddOn::valid_public_address(&format!("{base}/manifest.json")));
+        }
+    }
+
+    #[tokio::test]
+    async fn home_catalog_resolves_a_track_without_requesting_its_audio() {
+        use tokio::io::{AsyncReadExt, AsyncWriteExt};
+        use tokio::net::TcpListener;
+        let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let addr = listener.local_addr().unwrap();
+        let example = tokio::spawn(async move {
+            let manifest = json!({"id":"a","name":"Demo","resources":["search","catalog","stream"],
+                "catalogs":[{"id":"top","name":"Top","type":"track"},{"id":"top","name":"Duplicate","type":"track"}]});
+            let track = json!({"id":"t/1","title":"Violet","artist":"Violet Bay","durationMs":185000,
+                "isrc":"xx-abc-00-00001","bitDepth":24,"sampleRate":96000,"hiRes":true});
+            for (path, body) in [
+                ("/manifest.json", manifest),
+                (
+                    "/catalog/top?skip=0",
+                    json!({"items":[track.clone(),track,{"id":"t/2","title":"Locked","encrypted":true}]}),
+                ),
+                ("/stream/t%2F1", json!({"url":"https://example.test/never-requested"})),
+            ] {
+                let (mut socket, _) = listener.accept().await.unwrap();
+                let mut request = Vec::new();
+                while !request.ends_with(b"\r\n\r\n") {
+                    assert!(request.len() < 8192);
+                    request.push(socket.read_u8().await.unwrap());
+                }
+                let request = String::from_utf8(request).unwrap();
+                assert!(request.starts_with(&format!("GET {path} HTTP/1.1")));
+                assert!(!request.to_ascii_lowercase().contains("authorization:"));
+                let body = body.to_string();
+                let answer =
+                    format!("HTTP/1.1 200 OK\r\nConnection: close\r\nContent-Length: {}\r\n\r\n{body}", body.len());
+                socket.write_all(answer.as_bytes()).await.unwrap();
+            }
+        });
+        let client = Client::builder().no_proxy().timeout(Duration::from_secs(3)).build().unwrap();
+        let addon = read(&client, &format!("http://{addr}")).await.unwrap();
+        let shelves = addon.catalogs(&client).await.unwrap();
+        assert_eq!(shelves.len(), 1);
+        let entries = addon.shelf(&client, &shelves[0]).await.unwrap();
+        let [Entry::Song(song)] = &entries[..] else { panic!() };
+        assert_eq!(song.seconds, 185.0);
+        assert!(song.lossless && song.quality.hi_res);
+        assert_eq!(song.quality.bit_depth, 24);
+        assert_eq!(song.quality.sample_rate, 96000);
+        assert_eq!(song.isrc, "XXABC0000001");
+        let Sound::AddOn { song, .. } = &song.sound else { panic!() };
+        assert_eq!(addon.link(&client, song).await.unwrap(), "https://example.test/never-requested");
+        example.await.unwrap();
     }
 }

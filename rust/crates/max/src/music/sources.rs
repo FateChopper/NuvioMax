@@ -1,0 +1,227 @@
+//! Picking an existing copy of a recording. The queue keeps its original ids, which also own the
+//! history and artwork. A signed stream URL is resolved only when its copy is about to be played.
+
+use std::cmp::Reverse;
+use std::collections::{HashSet, VecDeque};
+use std::time::Duration;
+
+use anyhow::{Result, bail};
+use futures_util::StreamExt;
+use futures_util::future::BoxFuture;
+use futures_util::stream::FuturesUnordered;
+use tokio::time::{Instant, timeout, timeout_at};
+
+use super::find::{Finder, in_time, words};
+use super::play::safe;
+use super::song::{Kind, Song, Sound};
+
+/// Broad matches are useful in search. Switching a playing recording needs stronger evidence.
+fn recording(song: &Song, other: &Song) -> bool {
+    if song.kind != Kind::Song || other.kind != Kind::Song {
+        return false;
+    }
+    // Leave version words such as "live", "remix" and "cover" in the title.
+    let tokens = |s: &str| {
+        s.split(|c: char| !c.is_alphanumeric()).filter(|v| !v.is_empty()).map(str::to_lowercase).collect::<Vec<_>>()
+    };
+    let title = tokens(&song.title);
+    if title.is_empty() || title != tokens(&other.title) {
+        return false;
+    }
+    if !song.isrc.is_empty() && !other.isrc.is_empty() {
+        return song.isrc == other.isrc;
+    }
+    !song.artist.trim().is_empty()
+        && words(&song.artist) == words(&other.artist)
+        && (song.seconds <= 0.0 || other.seconds <= 0.0 || (song.seconds - other.seconds).abs() <= 5.0)
+}
+
+pub(super) struct Ready {
+    pub link: String,
+    pub lossless: bool,
+    pub remaining: VecDeque<Song>,
+}
+
+impl Ready {
+    pub fn direct((link, lossless): (String, bool)) -> Self {
+        Self { link, lossless, remaining: VecDeque::new() }
+    }
+}
+
+impl Finder {
+    /// Human-readable labels only. Never display an add-on address, cloud id, API key or CDN link.
+    pub fn provider_name(&self, song: &Song) -> Option<String> {
+        match &song.sound {
+            Sound::Find => None,
+            Sound::Cloud(place) => self
+                .accounts
+                .iter()
+                .find(|account| place.split_once(':').is_some_and(|(key, _)| key == format!("{:?}", account.service)))
+                .map(|account| account.service.name().to_owned()),
+            Sound::AddOn { addon, .. } => {
+                self.addons.iter().find(|a| a.enabled && a.id == *addon).map(|a| a.name.clone())
+            }
+            Sound::Link(_) if song.id.starts_with("addon:") => self
+                .addons
+                .iter()
+                .find(|a| a.enabled && song.id.starts_with(&format!("addon:{}/", a.id)))
+                .map(|a| a.name.clone()),
+            Sound::Link(_) => Some(
+                match song.id.split(':').next().unwrap_or_default() {
+                    "openverse" => "openverse.org",
+                    "openaudio" => "open.audio",
+                    "audius" => "audius.co",
+                    "archive" => "archive.org",
+                    _ => "Audio",
+                }
+                .to_owned(),
+            ),
+        }
+    }
+
+    /// The order is deterministic even when requests finish in a different order.
+    fn ordered(&self, mut found: Vec<(usize, Song)>, only: bool) -> Vec<Song> {
+        found.retain(|(_, song)| (!only || song.lossless) && self.provider_name(song).is_some());
+        found.sort_by_key(|(priority, song)| (Reverse(self.whole.then(|| song.fidelity())), *priority));
+        let mut ids = HashSet::new();
+        found.into_iter().map(|(_, song)| song).filter(|song| ids.insert(song.id.clone())).collect()
+    }
+
+    /// Look up metadata in parallel. Give slow sources only a short grace period once there is a match.
+    /// No account headers or cloud ids are passed to an add-on, just the artist and track name.
+    pub async fn alternatives(&self, song: &Song, known: Option<Song>, only: bool, manual: bool) -> Vec<Song> {
+        let mut found = Vec::new();
+        if self.provider_name(song).is_some() {
+            found.push((0, song.clone()));
+        }
+        if let Some(copy) = known.filter(|copy| recording(song, copy) && self.provider_name(copy).is_some()) {
+            found.push((1, copy));
+        }
+        let mut pending: FuturesUnordered<BoxFuture<'_, (usize, Vec<Song>)>> = FuturesUnordered::new();
+        if !self.accounts.is_empty() {
+            pending.push(Box::pin(async {
+                let mine = self.held_songs().await.filter(|copy| recording(song, copy)).cloned().collect();
+                (2, mine)
+            }));
+        }
+        for (i, addon) in self.addons.iter().filter(|addon| addon.music()).enumerate() {
+            pending.push(Box::pin(async move {
+                let query = format!("{} {}", song.artist, song.title);
+                let found = in_time(addon.search(&self.client, query.trim())).await;
+                let copies =
+                    found.into_iter().flat_map(|found| found.songs).filter(|copy| recording(song, copy)).collect();
+                (3 + i, copies)
+            }));
+        }
+        // Keep the existing discovery of recordings shared by their makers for metadata-only results.
+        if song.sound == Sound::Find {
+            for (i, task) in self.given_away(song, true).into_iter().enumerate() {
+                pending.push(Box::pin(async move {
+                    let copy = in_time(task).await.ok().flatten().filter(|copy| recording(song, copy));
+                    (self.addons.len() + 3 + i, copy.into_iter().collect())
+                }));
+            }
+        }
+        let mut until = Instant::now() + Duration::from_secs(8);
+        loop {
+            if found.iter().any(|(_, song)| !only || song.lossless) {
+                let grace = if manual { 3000 } else { 950 };
+                until = until.min(Instant::now() + Duration::from_millis(grace));
+            }
+            let Ok(Some((at, copies))) = timeout_at(until, pending.next()).await else { break };
+            found.extend(copies.into_iter().map(|copy| (at, copy)));
+        }
+        self.ordered(found, only)
+    }
+
+    /// Do not start a second stream while resolving the first. Fresh links may expire or be metered.
+    pub async fn resolve_next(&self, mut remaining: VecDeque<Song>) -> Result<Ready> {
+        let end = Instant::now() + Duration::from_secs(24);
+        while let Some(song) = remaining.pop_front() {
+            if self.provider_name(&song).is_none() {
+                continue;
+            }
+            let wait = Duration::from_secs(8).min(end.saturating_duration_since(Instant::now()));
+            if wait.is_zero() {
+                break;
+            }
+            if let Ok(Ok((link, lossless))) = timeout(wait, self.link(&song)).await
+                && let Ok(link) = safe(link)
+            {
+                return Ok(Ready { link, lossless, remaining });
+            }
+        }
+        bail!("This one can't be loaded now")
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::super::song::Quality;
+    use super::*;
+    use crate::debrid::{Account, Service};
+
+    fn song(id: &str, title: &str) -> Song {
+        Song {
+            id: id.into(),
+            title: title.into(),
+            artist: "Violet Bay".into(),
+            seconds: 185.0,
+            sound: Sound::Link("https://example.test/a".into()),
+            ..Song::default()
+        }
+    }
+
+    fn finder() -> Finder {
+        Finder {
+            accounts: vec![Account { service: Service::TorBox, key: "dummy".into() }],
+            addons: Vec::new(),
+            client: crate::sources::client(),
+            whole: true,
+            held: Default::default(),
+        }
+    }
+
+    #[test]
+    fn auto_switch_requires_the_same_recording() {
+        let mut a = song("a", "Violet");
+        assert!(recording(&a, &song("b", "VIOLET")));
+        for other in ["Violet (live)", "Violet - remix", "Violet (cover)", "Violet (radio edit)"] {
+            assert!(!recording(&a, &song("b", other)));
+        }
+        let mut b = a.clone();
+        b.artist = "Other".into();
+        assert!(!recording(&a, &b));
+        b = a.clone();
+        b.seconds += 15.0;
+        assert!(!recording(&a, &b));
+        a.isrc = "XXABC0000001".into();
+        b.isrc = "XXABC0000002".into();
+        assert!(!recording(&a, &b));
+        b.isrc.clone_from(&a.isrc);
+        assert!(recording(&a, &b));
+        b.title = "Violet (cover)".into();
+        assert!(!recording(&a, &b));
+    }
+
+    #[test]
+    fn ranks_quality_without_exposing_account_data() {
+        let finder = finder();
+        let mp3 = song("a", "Violet");
+        let flac = Song { lossless: true, sound: Sound::Cloud("TorBox:torrents/1/0".into()), ..song("b", "Violet") };
+        let hi = Song { quality: Quality { hi_res: true, ..Quality::default() }, id: "c".into(), ..flac.clone() };
+        assert_eq!(finder.provider_name(&hi).as_deref(), Some("TorBox"));
+        let found = vec![(1, mp3.clone()), (2, flac.clone()), (3, hi.clone()), (6, flac.clone())];
+        assert_eq!(finder.ordered(found.clone(), false), vec![hi.clone(), flac.clone(), mp3]);
+        assert_eq!(finder.ordered(found, true), vec![hi, flac]);
+    }
+
+    #[tokio::test]
+    async fn ignores_an_unusable_address_and_resolves_the_next_one_without_fetching_audio() {
+        let bad = Song { sound: Sound::Link("file:///private".into()), ..song("a", "Violet") };
+        let good = song("b", "Violet");
+        let got = finder().resolve_next(VecDeque::from([bad, good.clone(), good])).await.unwrap();
+        assert_eq!(got.link, "https://example.test/a");
+        assert_eq!(got.remaining.len(), 1);
+    }
+}

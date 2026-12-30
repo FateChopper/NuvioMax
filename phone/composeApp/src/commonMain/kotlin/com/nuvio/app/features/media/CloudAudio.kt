@@ -18,6 +18,8 @@ import com.nuvio.app.features.debrid.supports
 import io.ktor.http.decodeURLPart
 import io.ktor.http.encodeURLPathPart
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.update
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.TimeMark
 import kotlin.time.TimeSource
@@ -28,7 +30,20 @@ internal object CloudAudio {
 
     /** The address of a cloud file until it plays. The real one holds for a few hours only, so it is never kept. */
     const val Scheme = "nuvio-cloud"
-    private var links = mapOf<String, Pair<TimeMark, String>>()
+    private class Session(val profile: Int?, val account: Any) {
+        val links = MutableStateFlow(mapOf<String, Pair<TimeMark, String>>())
+    }
+    private val session = MutableStateFlow<Session?>(null)
+
+    fun reset() { session.value = null }
+
+    private fun activeSession(): Session {
+        val account = DebridSettingsRepository.uiState.value
+        val profile = MediaRepository.profile
+        val existing = session.value
+        if (existing != null && existing.profile == profile && existing.account === account) return existing
+        return Session(profile, account).also { session.value = it }
+    }
 
     suspend fun tracks(collectionId: String): List<AudioTrack> {
         CloudLibraryRepository.ensureLoaded()
@@ -41,7 +56,8 @@ internal object CloudAudio {
 
     /** Where the file behind [url] can be played now. */
     suspend fun link(url: String): String {
-        links[url]?.let { (since, link) -> if (since.elapsedNow() < LinkLife) return link }
+        val current = activeSession()
+        current.links.value[url]?.let { (since, link) -> if (since.elapsedNow() < LinkLife) return link }
         val link = when (val result = resolve(url)) {
             is CloudLibraryPlaybackResult.Success -> result.url
             is CloudLibraryPlaybackResult.Failed -> {
@@ -50,7 +66,11 @@ internal object CloudAudio {
             }
             else -> error("The cloud account is not connected")
         }
-        links = links.filterValues { it.first.elapsedNow() < LinkLife } + (url to (TimeSource.Monotonic.markNow() to link))
+        check(activeSession() === current) { "Cloud account changed" }
+        current.links.update { values ->
+            val retained = values.entries.filter { it.value.first.elapsedNow() < LinkLife }.takeLast(63).associate { it.toPair() }
+            retained + (url to (TimeSource.Monotonic.markNow() to link))
+        }
         return link
     }
 
@@ -128,13 +148,15 @@ private fun CloudLibraryItem.audioKind(): AudioKind? {
 private fun CloudLibraryItem.audioFiles() =
     files.filter { it.id != null && !it.playable && (it.extension() in AudioExtensions || it.mimeType?.startsWith("audio/") == true) }.withoutVersions()
 
-/** Of a song that is there as MP3 and as FLAC, or in two qualities, only the largest. Two files with one name are two songs. */
+/** Of a song that is there as MP3 and as FLAC, or in two qualities, prefer a lossless copy, then the largest. Two files with one name are two songs. */
 private fun List<CloudLibraryFile>.withoutVersions(): List<CloudLibraryFile> {
     val bySong = groupBy { it.name.substringBeforeLast('.').replace(Quality, "").lowercase() }
-    return filter { file ->
-        val versions = bySong.getValue(file.name.substringBeforeLast('.').replace(Quality, "").lowercase())
-        versions.distinctBy { it.name.lowercase() }.size < versions.size || file == versions.maxBy { it.sizeBytes ?: 0 }
-    }
+    val best = compareBy<CloudLibraryFile> { it.extension() in LosslessTypes }.thenBy { it.sizeBytes ?: 0 }
+    val selected = bySong.values.flatMap { versions ->
+        if (versions.size == 1 || versions.distinctBy { it.name.lowercase() }.size < versions.size) versions
+        else listOf(versions.maxWith(best))
+    }.toSet()
+    return filter { it in selected }
 }
 
 private fun CloudLibraryFile.extension() = name.substringAfterLast('.', "").lowercase()
@@ -158,6 +180,7 @@ internal fun CloudLibraryItem.audioTracks(): List<AudioTrack> {
             artist = if (named) parts[0] else creator,
             url = CloudAudio.trackUrl(this, file),
             lossless = file.extension() in LosslessTypes,
+            audioFormat = file.extension().uppercase(),
         )
     }
     // Discs that each start at 1 without saying so are left in the order of the cloud.

@@ -327,6 +327,8 @@ private fun musicSection(
     onOpen: (AudioCollection) -> Unit,
     onConnectCloud: () -> Unit,
 ): LazyListScope.() -> Unit {
+    var installing by remember { mutableStateOf(false) }
+    if (installing) AddAddonSheet { installing = false }
     var adding by remember { mutableStateOf<AudioTrack?>(null) }
     adding?.let { SongSheet(it, onDismiss = { adding = null }, onOpen) }
     var query by rememberSaveable { mutableStateOf("") }
@@ -409,9 +411,9 @@ private fun musicSection(
             }
             filterKey == Downloads -> downloads(library, words, AudioKind.Music, layout, playing, onOpen) { adding = it }
             filterKey == Phone && !phone.allowed -> movingItem(key = "music-allow") { PhoneQuestion(phone.ask) }
-            filterKey == Cloud -> cloudShelf(shelf, words, Res.string.media_empty_cloud_music, onConnectCloud) { own, loose ->
-                covers(own.filter { !losslessOnly || it.lossless }, layout, library, onOpen)
-                rows("", loose.filter { !losslessOnly || it.lossless })
+            filterKey == Cloud -> cloudShelf(shelf, words, Res.string.media_empty_cloud_music, onConnectCloud, losslessOnly) { own, loose ->
+                covers(own, layout, library, onOpen)
+                rows("", loose)
             }
             filterKey == Playlists -> {
                 val lists = library.playlists.map { it.collection }.filter { it.matches(words) }
@@ -442,10 +444,12 @@ private fun musicSection(
                 loaded(songs, Res.string.media_empty_search) { rows("", it) }
             }
             filter.isWeb -> {
-                val recent = library.recent
-                if (filterKey == Popular && recent.isNotEmpty()) shelfRow("recent", Res.string.media_recent) {
-                    movingItems(recent.size, key = { recent[it].id }) { SongCard(recent[it], onClick = { playSongs(AudioQueue(recent), it) }) }
-                }
+                if (filterKey == Popular) musicHome(
+                    library, shelf, connected, onOpen,
+                    onCloud = { if (connected) chosen = Cloud else onConnectCloud() },
+                    onAdd = { installing = true },
+                    onManage = { chosen = Addons },
+                )
                 if (losslessOnly) {
                     movingItem(key = "lossless-title") {
                         SectionTitle(stringResource(Res.string.media_free_lossless_albums))
@@ -702,6 +706,7 @@ private fun LazyListScope.cloudShelf(
     words: String,
     empty: StringResource,
     onConnect: () -> Unit,
+    losslessOnly: Boolean = false,
     items: LazyListScope.(List<AudioCollection>, List<AudioTrack>) -> Unit,
 ) {
     when (shelf) {
@@ -714,10 +719,10 @@ private fun LazyListScope.cloudShelf(
             }
         }
         is CloudShelf.Ready -> {
-            val collections = shelf.collections.filter { it.matches(words) }
-            val songs = shelf.songs.filter { it.matches(words) }
+            val collections = shelf.collections.filter { (!losslessOnly || it.lossless) && it.matches(words) }
+            val songs = shelf.songs.filter { (!losslessOnly || it.lossless) && it.matches(words) }
             if (collections.isEmpty() && songs.isEmpty()) {
-                movingItem(key = "cloud-empty") { MediaNote(stringResource(if (words.isEmpty()) empty else Res.string.media_empty_search)) }
+                movingItem(key = "cloud-empty") { MediaNote(stringResource(if (words.isEmpty() && !losslessOnly) empty else Res.string.media_empty_search)) }
             }
             items(collections, songs)
             movingItem(key = "cloud-refresh") {

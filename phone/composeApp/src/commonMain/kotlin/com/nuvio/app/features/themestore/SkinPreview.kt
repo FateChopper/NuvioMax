@@ -52,6 +52,7 @@ import com.nuvio.app.core.ui.icons.Icon
 import com.nuvio.app.core.ui.withDuplicateSafeLazyKeys
 import com.nuvio.app.core.ui.NuvioTheme
 import com.nuvio.app.features.home.HomeRepository
+import com.nuvio.app.features.home.MetaPreview
 import com.nuvio.app.features.home.canOpenCatalog
 import com.nuvio.app.features.home.stableKey
 import com.nuvio.app.features.settings.ThemeSettingsRepository
@@ -94,25 +95,41 @@ private const val PreviewHeroes = 5
  */
 internal fun SkinHomeState.previewOf(skin: Skin): SkinHomeState {
     if (this === SampleHome) return this
-    val turn = Skins.all.indexOf(skin)
+    val turn = Skins.all.indexOf(skin).coerceAtLeast(0)
     val titles = shelves.filterIsInstance<SkinTitles>()
-    val wide = (heroes + titles.flatMap { it.items }).distinctBy { it.stableKey() }.filter { it.banner != null }
-    val big = wide.ifEmpty { heroes }.startingAt(turn).take(PreviewHeroes)
+    val wide = (heroes.asSequence() + titles.asSequence().flatMap { it.items })
+        .distinctBy { it.stableKey() }
+        .filter { it.banner != null }
+        .toList()
+    val big = wide.ifEmpty { heroes }.previewItems(turn, PreviewHeroes)
     val taken = big.mapTo(mutableSetOf()) { it.stableKey() }
     return previewState(
         heroes = big,
         shelves = titles.map { shelf ->
-            SkinTitles(shelf.key, shelf.section, shelf.items.startingAt(turn).sortedBy { it.stableKey() in taken }.take(PreviewRow), shelf.opensAll)
+            SkinTitles(shelf.key, shelf.section, shelf.items.previewItems(turn, PreviewRow, taken), shelf.opensAll)
         },
     )
 }
 
-/** The same list from another place on: a step of its own for each [turn], and no place twice before all had one. */
-internal fun <T> List<T>.startingAt(turn: Int): List<T> {
+/** Walk the row from a different place for each theme, saving featured titles for any unfilled slots. */
+private fun List<MetaPreview>.previewItems(turn: Int, limit: Int, featured: Set<String> = emptySet()): List<MetaPreview> {
     if (size < 2) return this
+    // A coprime step visits every starting place before it repeats.
     val step = generateSequence(PreviewHeroes) { it + 1 }.first { gcd(it, size) == 1 }
     val from = turn * step % size
-    return drop(from) + take(from)
+    val result = ArrayList<MetaPreview>(minOf(size, limit))
+    val deferred = ArrayList<MetaPreview>(featured.size)
+    for (offset in indices) {
+        val item = this[(from + offset) % size]
+        if (featured.isNotEmpty() && item.stableKey() in featured) {
+            deferred += item
+        } else {
+            result += item
+            if (result.size == limit) return result
+        }
+    }
+    result.addAll(deferred.take(limit - result.size))
+    return result
 }
 
 private tailrec fun gcd(a: Int, b: Int): Int = if (b == 0) a else gcd(b, a % b)

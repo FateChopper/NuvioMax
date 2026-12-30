@@ -31,6 +31,10 @@ internal data class AudioTrack(
     val lossless: Boolean = false,
     /** Whether its maker lets anyone keep a copy. */
     val mayKeep: Boolean = false,
+    val audioFormat: String = "",
+    val bitDepth: Int = 0,
+    val sampleRateHz: Int = 0,
+    val bitrateKbps: Int = 0,
 )
 
 /** A concert, album or book. Its tracks are fetched when it is opened. */

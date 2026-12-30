@@ -49,8 +49,26 @@ pub struct Song {
     pub sound: Sound,
     /// It sounds as it was recorded, with nothing left out to make the file small.
     pub lossless: bool,
+    /// Optional recording identity and technical metadata supplied by the source.
+    pub isrc: String,
+    pub quality: Quality,
     /// Its maker lets anyone keep a copy.
     pub shared: bool,
+}
+
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
+#[serde(default)]
+pub struct Quality {
+    pub hi_res: bool,
+    pub bit_depth: u32,
+    pub sample_rate: u32,
+    pub kbps: u32,
+}
+
+impl Song {
+    pub fn fidelity(&self) -> (bool, Quality) {
+        (self.lossless, self.quality)
+    }
 }
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -138,11 +156,16 @@ pub struct Kept {
     /// The speed of podcasts and books, in percent.
     pub speed: u32,
     /// In percent. Only a computer has its own.
+    #[serde(default = "full_volume")]
     pub volume: u32,
     /// The queue stands beside the cover instead of the lyrics.
     pub without_lyrics: bool,
     #[serde(skip)]
     file: PathBuf,
+}
+
+fn full_volume() -> u32 {
+    100
 }
 
 /// Adds something at the start, or takes it away. True when it is there now.
@@ -159,20 +182,18 @@ fn toggle<T: Clone>(list: &mut Vec<T>, item: &T, same: impl Fn(&T) -> bool) -> b
 impl Kept {
     pub fn open(folder: &Path) -> Self {
         let file = folder.join("music.json");
-        let kept = std::fs::read(&file).ok().map(|bytes| {
+        let kept = crate::writer::read(&file).ok().map(|bytes| {
             serde_json::from_slice(&bytes).unwrap_or_else(|_| {
                 // Keep a damaged file for repair instead of writing over it.
                 let _ = std::fs::rename(&file, folder.join("music.damaged.json"));
                 Self::default()
             })
         });
-        let mut kept: Self = kept.unwrap_or_default();
+        let mut kept: Self = kept.unwrap_or_else(|| Self { volume: full_volume(), ..Self::default() });
         if kept.speed == 0 {
             kept.speed = 100;
         }
-        if kept.volume == 0 {
-            kept.volume = 100;
-        }
+        kept.volume = kept.volume.min(100);
         kept.file = file;
         kept
     }

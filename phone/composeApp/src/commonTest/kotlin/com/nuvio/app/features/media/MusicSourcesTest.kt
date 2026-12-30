@@ -1,0 +1,94 @@
+package com.nuvio.app.features.media
+
+import com.nuvio.app.features.addons.RawHttpResponse
+import com.nuvio.app.features.cloud.CloudLibraryFile
+import com.nuvio.app.features.cloud.CloudLibraryItem
+import com.nuvio.app.features.cloud.CloudLibraryItemType
+import kotlinx.coroutines.test.runTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+class MusicSourcesTest {
+    private val studio = AudioTrack("studio", "January Lights", "Test Artist", "content://fixture/1", durationMs = 180_000)
+
+    @Test
+    fun qualityWinsEvenAgainstAnOfflineCopyAndDuplicatesDoNotPlayTwice() {
+        val cd = studio.copy(id = "cd", url = "nuvio-cloud://torbox/Torrent/7/0", lossless = true, bitDepth = 16, sampleRateHz = 44100)
+        val high = studio.copy(id = "high", url = "nuvio-addon://fixture/3", lossless = true, bitDepth = 24, sampleRateHz = 96000)
+        val sources = listOf(MusicSource(studio, null, true), MusicSource(cd, "TorBox"), MusicSource(high, "Fixture"), MusicSource(cd, "TorBox"))
+        assertEquals(listOf(high, cd, studio), rankedSources(studio, sources, true).map { it.track })
+        assertEquals(studio, rankedSources(studio, sources, false).first().track)
+        assertEquals("24 bit · 96 kHz", high.qualityLabel())
+        assertEquals(high, mergedSongs("", listOf(listOf(cd), listOf(high))).single())
+    }
+
+    @Test
+    fun doNotSubstituteVersionsOrUnrelatedArtists() {
+        val recording = Recording(studio)
+        val other = studio.copy(url = "https://fixture.test/file")
+        assertTrue(recording.matches(other.copy(durationMs = 180_700)))
+        assertFalse(recording.matches(other.copy(durationMs = 187_000)))
+        assertFalse(recording.matches(other.copy(artist = "Different Artist")))
+        for (edition in listOf("Live", "Remix", "Cover", "Radio Edit", "Original Karaoke", "Remastered")) {
+            assertFalse(recording.matches(other.copy(title = "${studio.title} ($edition)")), edition)
+        }
+    }
+
+    @Test
+    fun torboxFileZeroAndLosslessArePreferredToALargerLossyFile() {
+        val album = CloudLibraryItem(
+            providerId = "torbox", providerName = "TorBox", id = "7", type = CloudLibraryItemType.Torrent,
+            name = "Test Artist - Album", files = listOf(
+                CloudLibraryFile("0", "01 Title.flac", sizeBytes = 10L, playable = false),
+                CloudLibraryFile("1", "01 Title.mp3", sizeBytes = 200L, playable = false),
+            ),
+        )
+        val track = album.audioTracks().single()
+        assertTrue(track.lossless)
+        assertEquals("nuvio-cloud://torbox/Torrent/7/0", track.url)
+    }
+
+    @Test
+    fun suggestOnlyPublicRoots() {
+        val addon = MusicAddon("fixture", "Fixture", "https://music.example.org")
+        assertEquals(addon.base, SharedMusicAddresses.address(addon))
+        for (bad in listOf("https://key@site.org", "https://site.org/key", "http://host.local", "https://127.0.0.1", "https://host.local", "https://host.org:443")) {
+            assertNull(SharedMusicAddresses.address(addon.copy(base = bad)))
+        }
+        assertNull(SharedMusicAddresses.address(addon.copy(query = "token=example")))
+        assertNull(SharedMusicAddresses.address(addon.copy(settings = listOf(AddonSetting("auth", AddonSetting.Type.Text, "Auth")))))
+    }
+
+    @Test
+    fun catalogOnlyAddonResolvesAStableIdAndRefreshesAfterReset() = runTest {
+        val requests = mutableListOf<String>()
+        val root = "https://fixture.test"
+        var installed: MusicAddon? = null
+        val client = EclipseAddons(addon = { installed }, now = { 0 }) { url ->
+            requests += url
+            val body = when (url.removePrefix(root)) {
+                "/manifest.json" -> """{"id":"fixture","name":"Fixture","resources":["catalog","stream"],"catalogs":[{"id":"releases","name":"Releases"}]}"""
+                "/catalog/releases?skip=0" -> """{"items":[{"id":"7","title":"Sample","format":"flac","bitDepth":24,"sampleRate":96000},{"id":"a","type":"album","title":"Samples","lossless":true}]}"""
+                "/stream/7" -> """{"url":"https://cdn.test/audio.flac?temporary=${requests.size}"}"""
+                else -> error("Unexpected request")
+            }
+            RawHttpResponse(200, "OK", url, body, emptyMap())
+        }
+        val addon = client.read(root)
+        installed = addon
+        assertFalse(addon.searchable)
+        val results = client.shelf(addon, addon.shelves.single())
+        assertTrue(results.collections.single().lossless)
+        val song = results.songs.single()
+        assertTrue(song.lossless)
+        assertEquals("FLAC · 24 bit · 96 kHz", song.qualityLabel())
+        assertEquals("nuvio-addon://fixture/7", song.url)
+        assertEquals(client.link(song.url), client.link(song.url))
+        client.forget()
+        client.link(song.url)
+        assertEquals(2, requests.count { it.endsWith("/stream/7") })
+    }
+}

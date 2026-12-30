@@ -177,15 +177,21 @@ internal fun sortLibraryItems(
                     .thenBy { libraryTitleTieBreakKey(it) }
                     .thenBy { it.id },
         )
-        LibrarySortOption.TITLE_ASC -> items.sortedWith(
-            compareBy<LibraryItem> { libraryTitleSortKey(it) }
-                .thenBy { it.id },
-        )
-        LibrarySortOption.TITLE_DESC -> items.sortedWith(
-            compareByDescending<LibraryItem> { libraryTitleSortKey(it) }
-                .thenBy { it.id },
-        )
+        LibrarySortOption.TITLE_ASC -> items.sortedByLibraryTitle(descending = false)
+        LibrarySortOption.TITLE_DESC -> items.sortedByLibraryTitle(descending = true)
     }
+
+private fun List<LibraryItem>.sortedByLibraryTitle(descending: Boolean): List<LibraryItem> {
+    if (size < 2) return toList()
+    // Normalize each title once. The ID tie-break stays ascending in both directions.
+    class Entry(val item: LibraryItem) {
+        val title = libraryTitleSortKey(item)
+    }
+    val entries = mapTo(ArrayList(size)) { Entry(it) }
+    val byTitle = compareBy<Entry> { it.title }
+    entries.sortWith((if (descending) byTitle.reversed() else byTitle).thenBy { it.item.id })
+    return entries.map { it.item }
+}
 
 internal fun sortLibrarySections(
     sections: List<LibrarySection>,

@@ -11,6 +11,8 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
+import kotlinx.atomicfu.locks.SynchronizedObject
+import kotlinx.atomicfu.locks.synchronized
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.TimeMark
@@ -28,6 +30,8 @@ internal object MediaCatalog {
     var feeds = PodcastFeeds()
     var radio = RadioCatalog()
     var lyrics = LyricsCatalog()
+    private val guard = SynchronizedObject()
+    private var generation = 0L
     private val answers = LinkedHashMap<String, Pair<TimeMark, List<*>>>()
 
     suspend fun songs(query: String, genre: String?): List<AudioTrack> = remembered("songs|$genre|$query") {
@@ -119,15 +123,29 @@ internal object MediaCatalog {
         else -> archive.tracks(collection, lossless)
     }
 
-    fun forget() = answers.clear()
+    fun forget() {
+        synchronized(guard) {
+            generation++
+            answers.clear()
+        }
+        addons.forget()
+        MusicSources.clear()
+    }
 
     @Suppress("UNCHECKED_CAST")
     private suspend fun <T> remembered(key: String, load: suspend () -> List<T>): List<T> {
-        answers[key]?.let { (time, answer) -> if (time.elapsedNow() < 30.minutes) return answer as List<T> }
+        val atStart = synchronized(guard) {
+            answers[key]?.let { (time, answer) -> if (time.elapsedNow() < 30.minutes) return answer as List<T> }
+            generation
+        }
         val answer = load()
-        answers.remove(key)
-        answers[key] = TimeSource.Monotonic.markNow() to answer
-        if (answers.size > MaxAnswers) answers.remove(answers.keys.first())
+        synchronized(guard) {
+            if (atStart == generation) {
+                answers.remove(key)
+                answers[key] = TimeSource.Monotonic.markNow() to answer
+                if (answers.size > MaxAnswers) answers.remove(answers.keys.first())
+            }
+        }
         return answer
     }
 

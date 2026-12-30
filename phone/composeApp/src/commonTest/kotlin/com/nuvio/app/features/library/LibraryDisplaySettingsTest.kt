@@ -138,6 +138,21 @@ class LibraryDisplaySettingsTest {
     }
 
     @Test
+    fun `title sorting keeps tied IDs ascending and falls back to the ID for blank names`() {
+        val items = listOf(
+            item("b", name = "  The   ARRIVAL  "),
+            item("Zeta", name = "  "),
+            item("a", name = "Arrival"),
+            item("c", name = "An Arrival"),
+        )
+        fun ids(sort: LibrarySortOption) = sortLibraryItems(items, sort, LibrarySourceMode.LOCAL).map { it.id }
+
+        assertEquals(listOf("a", "b", "c", "Zeta"), ids(LibrarySortOption.TITLE_ASC))
+        assertEquals(listOf("Zeta", "a", "b", "c"), ids(LibrarySortOption.TITLE_DESC))
+        assertEquals(listOf("b", "Zeta", "a", "c"), items.map { it.id })
+    }
+
+    @Test
     fun `horizontal sections sort independently without changing section order`() {
         val sections = listOf(
             LibrarySection(

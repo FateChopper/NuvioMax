@@ -1,6 +1,8 @@
 //! The screen of Music: its pages with rows of covers, the search, and what is inside an album, an artist or a podcast.
 
+use std::collections::BTreeMap;
 use std::rc::Rc;
+use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 use anyhow::Result;
@@ -11,17 +13,19 @@ use super::catalogue::{self, GENRES, List, STATIONS};
 use super::offline::{HERE, Stand};
 use super::search::{self, Wish};
 use super::song::{Album, Entry, Group, Kind, Song, Sound, clock};
-use crate::app::{App, Place, model, post, texts};
+use crate::app::{App, Place, model, texts};
 use crate::art::Shape;
 use crate::input::follow;
 use crate::sites::{self, Link, Site};
 use crate::titles::Title;
 use crate::{Card, Screen, Shelf, SongRow};
 
-pub const TABS: [&str; 7] = ["Music", "Podcasts", "Audiobooks", "Radio", "Your music", "Videos & live", "Search"];
+pub const TABS: [&str; 8] =
+    ["Music", "Podcasts", "Audiobooks", "Radio", "Your music", "Videos & live", "Sources", "Search"];
 /// YouTube, Twitch and Kick.
 const VIDEOS: usize = 5;
-pub const SEARCH: usize = 6;
+pub const SOURCES: usize = 6;
+pub const SEARCH: usize = 7;
 /// How long a list counts as fresh.
 const FRESH: Duration = Duration::from_secs(30 * 60);
 /// The width of a row's keys on a TV, which stand beside what was found.
@@ -32,6 +36,11 @@ const BELOW: f32 = 128.0;
 pub const MOST_ROWS: usize = 300;
 /// Songs of an open list that everyone is asked for, so that those nobody has can be dimmed.
 const MOST_CHECKED: usize = 40;
+
+pub(super) struct CatalogRows {
+    asked: Instant,
+    rows: BTreeMap<usize, Row>,
+}
 
 /// A row of covers.
 #[derive(Clone)]
@@ -64,6 +73,11 @@ impl Row {
 
     pub fn len(&self) -> usize {
         self.entries.len()
+    }
+
+    /// The shorter recent row leaves room for more covers on the opening screen.
+    fn cover_size(&self) -> f32 {
+        if self.key == "recent" { 128.0 } else { Shape::Square.size().0 }
     }
 
     pub fn entry(&self, col: usize) -> Option<&Entry> {
@@ -147,13 +161,17 @@ impl App {
         self.col = self.music.tab;
         self.fill_music();
         self.scene_of(None, false);
-        let finder = self.finder();
-        self.spawn(async move { finder.get_ready().await });
+        if !matches!(self.music.tab, 0 | 2 | 4) {
+            let finder = self.finder();
+            self.spawn_music(move |_| async move { finder.get_ready().await });
+        }
     }
 
     /// Starts again at the first page, as from the navigation.
     pub fn reset_music(&mut self) {
         self.close_pages();
+        self.cancel_music_search();
+        self.music.provider = None;
         self.music.query.clear();
         if self.music.tab == SEARCH {
             self.music.tab = 0;
@@ -162,7 +180,7 @@ impl App {
 
     /// Whether the user has a place where songs of the charts can come from.
     fn has_song_source(&self) -> bool {
-        let addons = self.music.kept.addons.iter().any(|addon| addon.enabled && !addon.books);
+        let addons = self.music.kept.addons.iter().any(super::addons::AddOn::music);
         addons || !crate::debrid::accounts(&self.store.data.settings).is_empty()
     }
 
@@ -225,7 +243,16 @@ impl App {
         match self.music.tab {
             0 => {
                 let recent = kept.recent.iter().filter(|song| song.kind == Kind::Song).cloned().collect::<Vec<_>>();
-                vec![Row::new("Recently", "played", songs(&recent))]
+                let mut played = Row::new("Recently", "played", songs(&recent));
+                played.key = "recent".into();
+                let mut rows = vec![played];
+                for addon in kept.addons.iter().filter(|addon| addon.music()) {
+                    if let Some(found) = self.music.catalogs.get(&addon.id) {
+                        rows.extend(found.rows.values().cloned());
+                    }
+                }
+                rows.push(Row::new("In your cloud", "", held(0)));
+                rows
             }
             1 => vec![
                 Row::new("Continue", "listening", begun(true)),
@@ -317,7 +344,7 @@ impl App {
         self.show_shelves();
         let note = match self.music.tab {
             _ if !empty => String::new(),
-            SEARCH if self.music.query.trim().is_empty() => {
+            SEARCH if self.music.query.trim().chars().count() < 2 => {
                 "Search songs, artists, podcasts, books and stations.".to_owned()
             }
             SEARCH if self.music.found.is_none() => crate::loading::WAITS.to_owned(),
@@ -328,7 +355,16 @@ impl App {
         };
         let note = if self.tv { note } else { note.replace("Hold OK on", "Right-click") };
         let (tab, searching) = (self.music.tab as i32, self.music.tab == SEARCH);
+        let provider =
+            self.music.provider.as_ref().and_then(|id| self.music.kept.addons.iter().find(|addon| &addon.id == id));
+        let providers = self.music.kept.addons.iter().filter(|addon| addon.music()).map(|addon| addon.name.as_str());
+        let accounts = crate::debrid::accounts(&self.store.data.settings);
+        let names =
+            providers.chain(accounts.iter().map(|account| account.service.name())).collect::<Vec<_>>().join("  ·  ");
         self.ui_tunes(|tunes| {
+            tunes.set_provider(provider.map_or("", |addon| addon.name.as_str()).into());
+            tunes.set_providers(names.into());
+            tunes.set_recent(self.music.shelves.first().is_some_and(|row| row.key == "recent"));
             tunes.set_tab(tab);
             tunes.set_searching(searching);
             tunes.set_note(note.into());
@@ -344,13 +380,15 @@ impl App {
             .filter(|_| links)
             .map(|site| (*site, slint::Image::from_rgba8(crate::art::tint(site.colour(), 256))))
             .collect();
-        let (_, high) = Shape::Square.size();
+        let mut top = 0.0;
         let rows: Vec<Shelf> = self
             .music
             .shelves
             .iter()
-            .enumerate()
-            .map(|(at, row)| {
+            .map(|row| {
+                let high = row.cover_size();
+                let y = top;
+                top += high + BELOW;
                 let mut cards: Vec<Card> = row.entries.iter().map(card).collect();
                 for (card, entry) in cards.iter_mut().zip(&row.entries) {
                     card.faint = row.faint;
@@ -377,7 +415,7 @@ impl App {
                     before: 0.0,
                     bare: 0,
                     captioned: true,
-                    y: at as f32 * (high + BELOW),
+                    y,
                     scroll: row.scroll as i32,
                     cards: cards.into(),
                 }
@@ -391,8 +429,7 @@ impl App {
     }
 
     pub fn scroll_music(&self) {
-        let (_, high) = Shape::Square.size();
-        let y = self.music.scroll as f32 * (high + BELOW);
+        let y = self.music.shelves.iter().take(self.music.scroll).map(|row| row.cover_size() + BELOW).sum::<f32>();
         self.ui_tunes(|tunes| {
             tunes.set_scroll(y);
             let shelves = tunes.get_shelves();
@@ -407,16 +444,70 @@ impl App {
         });
     }
 
+    /// Each row arrives independently. Use the manifest's order even if the last one arrives first.
+    fn ask_for_catalogs(&mut self) {
+        let only = self.store.data.settings.lossless_only;
+        for addon in self.music.kept.addons.iter().filter(|addon| addon.music()) {
+            if self.music.catalogs.get(&addon.id).is_some_and(|known| known.asked.elapsed() < FRESH) {
+                continue;
+            }
+            let asked = Instant::now();
+            self.music.catalogs.insert(addon.id.clone(), CatalogRows { asked, rows: BTreeMap::new() });
+            let (addon, client) = (addon.clone(), self.client.clone());
+            self.spawn_music(move |reply| async move {
+                let Ok(catalogs) = super::find::in_time(addon.catalogs(&client)).await else { return };
+                let load = |(at, catalog): (usize, super::addons::Catalog)| {
+                    let (addon, client) = (&addon, &client);
+                    async move {
+                        let mut entries = super::find::in_time(addon.shelf(client, &catalog)).await.ok()?;
+                        entries.retain(|entry| !only || !matches!(entry, Entry::Song(song) if !song.lossless));
+                        if entries.is_empty() {
+                            return None;
+                        }
+                        let mut row = Row::new(&catalog.name, &addon.name, entries);
+                        row.key = format!("addon:{}/{}", addon.id, catalog.id);
+                        Some((at, row))
+                    }
+                };
+                let mut rows =
+                    futures_util::stream::iter(catalogs.into_iter().enumerate()).map(load).buffer_unordered(3);
+                while let Some(answer) = rows.next().await {
+                    let Some((at, row)) = answer else { continue };
+                    let key = addon.id.clone();
+                    reply.post(move |app| {
+                        if let Some(cache) = app.music.catalogs.get_mut(&key).filter(|cache| cache.asked == asked) {
+                            cache.rows.insert(at, row);
+                            if app.music.tab == 0 {
+                                app.music_changed();
+                            }
+                        }
+                    });
+                }
+            });
+        }
+    }
+
     /// Asks for the lists of the open page that are missing or old, a few at a time.
     fn ask_for_lists(&mut self) {
-        for (books, tab) in [(false, 4), (true, 2)] {
-            if self.music.tab == tab && self.music.held[usize::from(books)].is_none() {
-                self.music.held[usize::from(books)] = Some(Vec::new());
-                let finder = self.finder();
-                self.spawn(async move {
+        if matches!(self.music.tab, 0 | 2 | 4) {
+            let finder = self.finder();
+            let books = self.music.tab == 2;
+            let index = usize::from(books);
+            if self.music.tab == 0 {
+                self.ask_for_catalogs();
+            }
+            if self.music.held[index].is_none() && !finder.accounts.is_empty() {
+                self.music.held[index] = Some(Vec::new());
+                self.spawn_music(move |reply| async move {
                     let entries = finder.shelf(books).await;
-                    post(move |app| {
-                        app.music.held[usize::from(books)] = Some(entries);
+                    reply.post(move |app| {
+                        if !Arc::ptr_eq(&finder.held, &app.finder().held) {
+                            return;
+                        }
+                        if !finder.held.initialized() && app.screen == Screen::Music && matches!(app.music.tab, 2 | 4) {
+                            app.toast("The lists couldn't be loaded. Check your connection and try again.");
+                        }
+                        app.music.held[index] = Some(entries);
                         app.music_changed();
                     });
                 });
@@ -434,10 +525,10 @@ impl App {
             [wanted.iter().copied().step_by(2).collect::<Vec<_>>(), wanted.iter().copied().skip(1).step_by(2).collect()]
         {
             let client = self.client.clone();
-            self.spawn(async move {
+            self.spawn_music(move |reply| async move {
                 for list in part {
                     let found = catalogue::list(&client, list).await;
-                    post(move |app| app.entries_arrived(list, found));
+                    reply.post(move |app| app.entries_arrived(list, found));
                 }
             });
         }
@@ -475,12 +566,24 @@ impl App {
     }
 
     pub fn pick_music_tab(&mut self, tab: usize) {
+        if tab == SOURCES {
+            return self.open_music_providers();
+        }
         if tab >= TABS.len() || (tab == self.music.tab && self.music.pages.is_empty()) {
             return;
+        }
+        if self.music.tab == SEARCH {
+            self.cancel_music_search();
+            self.music.provider = None;
+            self.music.query.clear();
+            self.ui(|ui| ui.set_query("".into()));
         }
         self.close_pages();
         self.music.sites_first = tab == SEARCH && self.music.tab == VIDEOS;
         self.music.tab = tab;
+        if matches!(tab, 0 | 2 | 4) && !self.finder().held.initialized() {
+            self.music.held[usize::from(tab == 2)] = None;
+        }
         self.music.shelves.clear();
         self.music.scroll = 0;
         self.in_view.clear();
@@ -511,7 +614,8 @@ impl App {
 
     pub fn music_moved(&mut self) {
         let left = self.theme().left() + if self.music.tab == SEARCH { KEYS } else { 0.0 };
-        let shown = self.fit(left, Shape::Square.size().0 + 20.0);
+        let Some(shelf) = self.music.shelves.get(self.row) else { return };
+        let shown = self.fit(left, shelf.cover_size() + 20.0);
         let (row, col) = (self.row, self.col);
         if let Some(shelf) = self.music.shelves.get_mut(row) {
             shelf.col = col;
@@ -549,25 +653,38 @@ impl App {
         self.pick_music_tab(SEARCH);
         self.search_music(words.to_owned());
         self.zone = 0;
-        self.col = SEARCH;
+        self.col = if self.tv { SEARCH } else { SOURCES };
         self.show_focus();
     }
 
     /// What was found fits other wishes than the ones that are set now.
     pub fn search_music_again(&mut self) {
         self.music.known.clear();
-        if self.music.found.is_some() {
+        self.music.catalogs.clear();
+        if self.music.tab == SEARCH {
+            if let Some(id) = &self.music.provider
+                && !self.music.kept.addons.iter().any(|addon| addon.enabled && addon.id == *id)
+            {
+                return self.pick_music_tab(0);
+            }
             let query = self.music.query.clone();
             self.search_music(query);
+        }
+    }
+
+    fn cancel_music_search(&mut self) {
+        self.music.search_turn += 1;
+        self.music.found = None;
+        if let Some(search) = self.music.searching.take() {
+            search.abort();
         }
     }
 
     /// Searches once typing pauses.
     pub fn search_music(&mut self, query: String) {
         self.music.query.clone_from(&query);
-        if let Some(search) = self.music.searching.take() {
-            search.abort();
-        }
+        self.cancel_music_search();
+        let turn = self.music.search_turn;
         self.ui(|ui| {
             if ui.get_query() != query.as_str() {
                 ui.set_query(query.as_str().into());
@@ -576,7 +693,7 @@ impl App {
         let words = query.trim().to_owned();
         if !self.tv {
             // The field in the bar opens and closes this page.
-            if words.is_empty() && self.music.tab == SEARCH {
+            if words.is_empty() && self.music.tab == SEARCH && self.music.provider.is_none() {
                 return self.pick_music_tab(0);
             }
             if !words.is_empty() && self.music.tab != SEARCH {
@@ -594,9 +711,30 @@ impl App {
         let finder = self.finder();
         let settings = &self.store.data.settings;
         let wish = Wish { whole: settings.prefer_lossless, only: settings.lossless_only };
+        if let Some(id) = &self.music.provider {
+            let Some(addon) = finder.addons.iter().find(|addon| &addon.id == id && addon.enabled).cloned() else {
+                return;
+            };
+            self.music.searching = Some(self.spawn_music(move |reply| async move {
+                tokio::time::sleep(Duration::from_millis(350)).await;
+                let answer = super::find::in_time(addon.search(&finder.client, &words)).await;
+                reply.post(move |app| {
+                    if app.music.search_turn != turn {
+                        return;
+                    }
+                    if answer.is_err() {
+                        app.toast("The add-on can't be reached");
+                    }
+                    app.music.found =
+                        Some(answer.map(|found| search::from_addon(&words, found, wish)).unwrap_or_default());
+                    app.music_changed();
+                });
+            }));
+            return;
+        }
         let here = self.music.offline.songs().into_iter();
         let here = here.filter_map(|entry| if let Entry::Song(song) = entry { Some(song) } else { None }).collect();
-        self.music.searching = Some(self.spawn(async move {
+        self.music.searching = Some(self.spawn_music(move |reply| async move {
             // Apple answers about 20 questions a minute.
             tokio::time::sleep(Duration::from_millis(450)).await;
             let mut links = sites::found(&words);
@@ -611,7 +749,10 @@ impl App {
             let on_sites = Row::new(row.0, row.1, links.into_iter().map(Entry::Link).collect());
             let show = |mut rows: Vec<Row>, _whole: bool, unreached: bool| {
                 rows.insert(if first { 0 } else { rows.len() }, on_sites.clone());
-                post(move |app| {
+                reply.post(move |app| {
+                    if app.music.search_turn != turn {
+                        return;
+                    }
                     app.music.found = Some(rows);
                     app.music_changed();
                     if unreached {
@@ -628,7 +769,7 @@ impl App {
     /// Plays a song together with the list it stands in.
     pub fn play_entry(&mut self, song: &Song) {
         let faint = self.zone == 1 && self.music.shelves.get(self.row).is_some_and(|row| row.faint);
-        if faint || self.is_missing(song) {
+        if self.music.selected.is_none() && (faint || self.is_missing(song)) {
             return self.try_missing(song.clone());
         }
         let list = match (self.zone, self.music.pages.last()) {
@@ -657,13 +798,18 @@ impl App {
 
     /// Asks once more for a song that nobody had, and plays it if somebody has it now.
     fn try_missing(&mut self, song: Song) {
+        if song.kind == Kind::Song {
+            self.music.known.remove(&song.id);
+            self.play_songs(vec![song], 0);
+            return self.show_what_plays();
+        }
         self.toast("Getting it ready…");
         let finder = self.finder();
         self.music.choice += 1;
         let choice = self.music.choice;
-        self.spawn(async move {
+        self.spawn_music(move |reply| async move {
             let link = finder.link(&song).await;
-            post(move |app| {
+            reply.post(move |app| {
                 if link.is_ok() {
                     app.music.known.remove(&song.id);
                 }
@@ -713,9 +859,9 @@ impl App {
             return self.songs_arrived(Ok(here), Vec::new());
         }
         let finder = self.finder();
-        self.spawn(async move {
+        self.spawn_music(move |reply| async move {
             let (songs, albums) = tokio::join!(finder.songs(&album), catalogue::albums(&finder.client, &album));
-            post(move |app| {
+            reply.post(move |app| {
                 if app.music.page_turn == turn {
                     // Without a connection there is still what was kept.
                     let songs = if here.is_empty() { songs } else { songs.or(Ok(here)) };
@@ -758,7 +904,7 @@ impl App {
         if songs.is_empty() {
             return;
         }
-        self.spawn(async move {
+        self.spawn_music(move |reply| async move {
             let early = !finder.held.initialized();
             let all = songs.clone();
             let asked = futures_util::stream::iter(songs).map(async |song| (finder.who_has(&song).await, song));
@@ -766,7 +912,7 @@ impl App {
             while let Some((found, song)) = asked.next().await {
                 // Without an answer from everyone nobody knows.
                 let Ok(found) = found else { continue };
-                post(move |app| {
+                reply.post(move |app| {
                     app.music.known.insert(song.id, found);
                     if app.music.page_turn == turn {
                         app.show_missing();
@@ -784,7 +930,7 @@ impl App {
                     mine.push(song.id);
                 }
             }
-            post(move |app| app.found_in_cloud(&mine, turn));
+            reply.post(move |app| app.found_in_cloud(&mine, turn));
         });
     }
 
@@ -1066,21 +1212,33 @@ impl App {
         if let Some(list) = self.music.kept.playlists.iter().find(|list| list.id == album.id) {
             return self.play_all(list.songs.clone(), mixed);
         }
+        let here = self.music.offline.songs_of(&album.id);
+        if album.id.starts_with(HERE) {
+            return self.play_all(here, mixed);
+        }
+        self.music.choice += 1;
+        let choice = self.music.choice;
         let finder = self.finder();
         self.toast("Getting it ready…");
-        self.spawn(async move {
+        self.spawn_music(move |reply| async move {
             let songs = finder.songs(&album).await;
-            post(move |app| match songs {
-                Ok(mut songs) => {
-                    for song in &mut songs {
-                        song.art = song.art.take().or_else(|| album.art.clone());
-                    }
-                    if songs.is_empty() {
-                        app.toast("There is nothing to play here");
-                    }
-                    app.play_all(songs, mixed);
+            reply.post(move |app| {
+                if app.music.choice != choice || app.playing.is_some() {
+                    return;
                 }
-                Err(error) => app.toast(&error.to_string()),
+                let songs: Result<Vec<Song>> = if here.is_empty() { songs } else { songs.or(Ok(here)) };
+                match songs {
+                    Ok(mut songs) => {
+                        for song in &mut songs {
+                            song.art = song.art.take().or_else(|| album.art.clone());
+                        }
+                        if songs.is_empty() {
+                            app.toast("There is nothing to play here");
+                        }
+                        app.play_all(songs, mixed);
+                    }
+                    Err(error) => app.toast(&error.to_string()),
+                }
             });
         });
     }
@@ -1150,11 +1308,20 @@ impl App {
 
     pub fn show_queue(&mut self) {
         self.forget_places(|place| matches!(place, Place::Queued(_)));
-        let songs = self.music.queue.songs.iter().take(MOST_ROWS);
+        let songs = self.music.queue.songs.iter();
         let rows: Vec<SongRow> = songs.map(|song| self.song_row(song, 0, song.artist.clone())).collect();
         self.music.queue_rows.set_vec(rows);
         let (at, count) = (self.music.queue.at as i32, self.music.queue.songs.len() as i32);
-        self.music.queue_scroll = self.music.queue.at.saturating_sub(1);
+        let focused = self.screen == Screen::Song && self.zone == 12;
+        if focused {
+            self.row = self.row.min(self.music.queue.songs.len().saturating_sub(1));
+            if self.music.queue.songs.len() <= 1 {
+                self.zone = 10;
+                self.col = 0;
+            }
+        }
+        let visible = if focused { self.row } else { self.music.queue.at };
+        self.music.queue_scroll = visible.saturating_sub(1);
         let (scroll, rows) = (self.music.queue_scroll as i32, self.music.queue_rows.clone());
         self.ui_tunes(|tunes| {
             tunes.set_queue(rows.into());
@@ -1207,9 +1374,9 @@ impl App {
             }
             places.extend((0..page.albums.len().min(self.col + 12)).map(|col| (4, 0, col)));
         } else {
-            let count = self.fit(self.theme().left(), Shape::Square.size().0 + 20.0) + 4;
             for (row, shelf) in self.music.shelves.iter().enumerate().skip(self.music.scroll.saturating_sub(1)).take(4)
             {
+                let count = self.fit(self.theme().left(), shelf.cover_size() + 20.0) + 4;
                 let first = shelf.scroll.saturating_sub(2);
                 places.extend((first..first + count).map(|col| (1, row, col)));
             }
