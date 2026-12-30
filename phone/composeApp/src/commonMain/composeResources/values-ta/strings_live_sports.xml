@@ -1,0 +1,21 @@
+<resources>
+    <string name="live_sport_american_football">அமெரிக்கக் கால்பந்து</string>
+    <string name="live_sport_football">கால்பந்து</string>
+    <string name="live_sport_basketball">கூடைப்பந்து</string>
+    <string name="live_sport_tennis">டென்னிஸ்</string>
+    <string name="live_sport_motorsport">மோட்டார் பந்தயம்</string>
+    <string name="live_sport_baseball">பேஸ்பால்</string>
+    <string name="live_sport_ice_hockey">ஐஸ் ஹாக்கி</string>
+    <string name="live_sport_cricket">கிரிக்கெட்</string>
+    <string name="live_sport_rugby">ரக்பி</string>
+    <string name="live_sport_golf">கோல்ஃப்</string>
+    <string name="live_sport_fighting">குத்துச்சண்டை மற்றும் MMA</string>
+    <string name="live_sport_cycling">சைக்கிள் பந்தயம்</string>
+    <string name="live_sport_athletics">தடகளம்</string>
+    <string name="live_sport_handball">கைப்பந்தாட்டம்</string>
+    <string name="live_sport_volleyball">வாலிபால்</string>
+    <string name="live_sport_winter">குளிர்கால விளையாட்டுகள்</string>
+    <string name="live_sport_horse_racing">குதிரைப் பந்தயம்</string>
+    <string name="live_sport_darts">டார்ட்ஸ் மற்றும் ஸ்னூக்கர்</string>
+    <string name="live_sport_other">மேலும் விளையாட்டுகள்</string>
+</resources>

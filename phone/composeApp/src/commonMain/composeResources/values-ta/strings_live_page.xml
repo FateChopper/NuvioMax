@@ -1,0 +1,19 @@
+<resources>
+    <string name="live_tv_all_channels">எல்லா சேனல்களும்</string>
+    <string name="live_tv_every_group">எல்லா குழுக்களும்</string>
+    <string name="live_tv_guide">நிகழ்ச்சி அட்டவணை</string>
+    <string name="live_tv_reminders">நினைவூட்டல்கள்</string>
+    <string name="live_tv_everywhere">எல்லா இடங்களும்</string>
+    <string name="live_tv_country">நாடு</string>
+    <string name="live_tv_name_or_number">பெயர் அல்லது எண்</string>
+    <string name="live_tv_live_count">இப்போது நேரலை: %1$d</string>
+    <string name="live_tv_later">பிறகு</string>
+    <string name="live_tv_later_today">இன்று பிறகு</string>
+    <string name="live_tv_find_group">குழுவைத் தேடு</string>
+    <string name="live_tv_no_reminders">நினைவூட்டலுக்கு ஒரு சேனலை அழுத்திப் பிடித்து மணியைத் தட்டவும்.</string>
+    <string name="live_tv_no_guide">உங்கள் பட்டியல்களில் அடுத்த சில மணிநேரங்களுக்கு அட்டவணை இல்லை.</string>
+    <string name="live_tv_channel_number">சேனல் %1$s</string>
+    <string name="live_tv_yours_add">உங்கள் சேனல்களில் சேர்</string>
+    <string name="live_tv_yours_remove">உங்கள் சேனல்களிலிருந்து அகற்று</string>
+    <string name="live_tv_beside">அருகருகே பார்</string>
+</resources>

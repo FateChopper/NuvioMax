@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="personal_popular_on">Popolari su %1$s</string>
+    <string name="personal_popular_movies">Film popolari</string>
+    <string name="personal_popular_series">Serie popolari</string>
+    <string name="settings_addon_catalogs">Cataloghi dei componenti aggiuntivi</string>
+    <string name="settings_addon_catalogs_description">Le loro righe e raccolte nella Home. La ricerca li usa comunque</string>
+    <string name="personal_because">Perché hai visto %1$s</string>
+    <string name="personal_watchlist">Dalla tua lista</string>
+    <string name="personal_genre">%1$s per te</string>
+    <string name="personal_trending">Di tendenza questa settimana</string>
+    <string name="personal_country">Popolari in %1$s</string>
+    <string name="personal_top_rated">I più votati</string>
+    <string name="personal_home_empty">Questa pagina si riempie da sola non appena hai un componente aggiuntivo con cataloghi o la tua chiave TMDB gratuita.</string>
+    <string name="licenses_justwatch_body">TMDB riceve da JustWatch i dati su dove film e serie sono in streaming.</string>
+</resources>

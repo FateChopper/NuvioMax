@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_resume_name">দেখা চালিয়ে যান</string>
+    <string name="widget_resume_description">আপনার পরের পর্ব আর চলচ্চিত্র, এক ট্যাপেই</string>
+    <string name="widget_resume_empty">আপনি যা দেখা শুরু করবেন তা এখানে দেখা যাবে</string>
+</resources>

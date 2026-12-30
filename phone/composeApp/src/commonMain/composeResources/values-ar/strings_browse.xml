@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="browse_as_theme">حسب السمة</string>
+    <string name="browse_grid">شبكة</string>
+    <string name="browse_shelves">رفوف</string>
+    <string name="browse_more">المزيد</string>
+</resources>

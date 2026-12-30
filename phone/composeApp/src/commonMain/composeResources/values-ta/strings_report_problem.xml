@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="report_problem_title">சிக்கலைப் புகாரளி</string>
+    <string name="report_problem_description">நீங்கள் நிரப்ப GitHub இல் ஒரு படிவத்தைத் திறக்கும்.</string>
+    <string name="report_problem_notice">புகாரை அனைவரும் படிக்கலாம், உங்களுக்கு GitHub கணக்கு தேவை. அனுப்பும் முன் எல்லாவற்றையும் மாற்றலாம்.</string>
+    <string name="report_problem_add_crash">செயலிழப்பு அறிக்கையைச் சேர்</string>
+    <string name="report_problem_open">படிவத்தைத் திற</string>
+</resources>

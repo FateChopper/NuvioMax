@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="report_problem_title">সমস্যা জানান</string>
+    <string name="report_problem_description">GitHub-এ একটি ফর্ম খোলে, যা আপনি পূরণ করবেন।</string>
+    <string name="report_problem_notice">প্রতিবেদনটি সবাই পড়তে পারে, আর আপনার একটি GitHub অ্যাকাউন্ট লাগবে। পাঠানোর আগে আপনি সবকিছু বদলাতে পারেন।</string>
+    <string name="report_problem_add_crash">ক্র্যাশ রিপোর্ট যোগ করুন</string>
+    <string name="report_problem_open">ফর্ম খুলুন</string>
+</resources>

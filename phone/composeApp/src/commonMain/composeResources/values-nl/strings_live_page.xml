@@ -1,0 +1,19 @@
+<resources>
+    <string name="live_tv_all_channels">Alle zenders</string>
+    <string name="live_tv_every_group">Alle groepen</string>
+    <string name="live_tv_guide">Gids</string>
+    <string name="live_tv_reminders">Herinneringen</string>
+    <string name="live_tv_everywhere">Overal</string>
+    <string name="live_tv_country">Land</string>
+    <string name="live_tv_name_or_number">Naam of nummer</string>
+    <string name="live_tv_live_count">Nu live: %1$d</string>
+    <string name="live_tv_later">Later</string>
+    <string name="live_tv_later_today">Later vandaag</string>
+    <string name="live_tv_find_group">Groep zoeken</string>
+    <string name="live_tv_no_reminders">Houd een zender ingedrukt en tik op een bel om een herinnering te krijgen.</string>
+    <string name="live_tv_no_guide">Je afspeellijsten hebben geen gids voor de komende uren.</string>
+    <string name="live_tv_channel_number">Zender %1$s</string>
+    <string name="live_tv_yours_add">Toevoegen aan je zenders</string>
+    <string name="live_tv_yours_remove">Verwijderen uit je zenders</string>
+    <string name="live_tv_beside">Naast elkaar bekijken</string>
+</resources>

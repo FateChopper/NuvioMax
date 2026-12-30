@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="profile_position">প্রোফাইল %1$d, মোট %2$d</string>
+    <string name="profile_locked_with_pin">PIN দিয়ে লক করা</string>
+    <string name="settings_advanced_ask_who">কে দেখছেন জিজ্ঞাসা করুন</string>
+    <string name="settings_advanced_ask_who_description">মাত্র একটি প্রোফাইল থাকলেও শুরুতে প্রোফাইল পৃষ্ঠা দেখায়।</string>
+</resources>

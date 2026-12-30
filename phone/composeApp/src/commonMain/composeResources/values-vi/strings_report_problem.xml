@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="report_problem_title">Báo cáo sự cố</string>
+    <string name="report_problem_description">Mở một biểu mẫu trên GitHub để bạn điền.</string>
+    <string name="report_problem_notice">Mọi người đều có thể đọc báo cáo, và bạn cần có tài khoản GitHub. Bạn có thể thay đổi mọi thứ trước khi gửi.</string>
+    <string name="report_problem_add_crash">Thêm báo cáo lỗi</string>
+    <string name="report_problem_open">Mở biểu mẫu</string>
+</resources>

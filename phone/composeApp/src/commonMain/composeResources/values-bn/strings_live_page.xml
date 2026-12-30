@@ -1,0 +1,19 @@
+<resources>
+    <string name="live_tv_all_channels">সব চ্যানেল</string>
+    <string name="live_tv_every_group">সব গ্রুপ</string>
+    <string name="live_tv_guide">অনুষ্ঠানসূচি</string>
+    <string name="live_tv_reminders">রিমাইন্ডার</string>
+    <string name="live_tv_everywhere">সব জায়গা</string>
+    <string name="live_tv_country">দেশ</string>
+    <string name="live_tv_name_or_number">নাম বা নম্বর</string>
+    <string name="live_tv_live_count">এখন লাইভ: %1$d</string>
+    <string name="live_tv_later">পরে</string>
+    <string name="live_tv_later_today">আজ পরে</string>
+    <string name="live_tv_find_group">গ্রুপ খুঁজুন</string>
+    <string name="live_tv_no_reminders">রিমাইন্ডার পেতে একটি চ্যানেল ধরে রেখে ঘণ্টায় ট্যাপ করুন।</string>
+    <string name="live_tv_no_guide">আপনার প্লেলিস্টে আগামী কয়েক ঘণ্টার অনুষ্ঠানসূচি নেই।</string>
+    <string name="live_tv_channel_number">চ্যানেল %1$s</string>
+    <string name="live_tv_yours_add">আপনার চ্যানেলে যোগ করুন</string>
+    <string name="live_tv_yours_remove">আপনার চ্যানেল থেকে সরান</string>
+    <string name="live_tv_beside">পাশাপাশি দেখুন</string>
+</resources>

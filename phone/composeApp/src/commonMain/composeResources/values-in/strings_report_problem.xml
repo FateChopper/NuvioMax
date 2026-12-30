@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="report_problem_title">Laporkan masalah</string>
+    <string name="report_problem_description">Membuka formulir di GitHub untuk Anda isi.</string>
+    <string name="report_problem_notice">Semua orang dapat membaca laporan ini, dan Anda memerlukan akun GitHub. Anda dapat mengubah semuanya sebelum mengirimnya.</string>
+    <string name="report_problem_add_crash">Tambahkan laporan kerusakan</string>
+    <string name="report_problem_open">Buka formulir</string>
+</resources>

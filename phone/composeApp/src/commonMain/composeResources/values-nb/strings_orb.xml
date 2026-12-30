@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="profile_position">Profil %1$d av %2$d</string>
+    <string name="profile_locked_with_pin">Låst med PIN-kode</string>
+    <string name="settings_advanced_ask_who">Spør hvem som ser på</string>
+    <string name="settings_advanced_ask_who_description">Viser profilsiden ved oppstart, selv med bare én profil.</string>
+</resources>
