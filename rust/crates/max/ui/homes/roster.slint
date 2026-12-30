@@ -1,0 +1,207 @@
+// The Home with the viewer's own titles in a list at the left, a large preview with two smaller ones beside it, and a row
+// of wide pictures per shelf: on a TV, and the pieces of both systems. `src/home/roster.rs` moves through it.
+import { Ui, Look, Card } from "../state.slint";
+import { Spring, Arriving, Feel, Touch } from "../motion.slint";
+import { Ink, Label, Tap, Empty, Pill } from "../widgets.slint";
+import { Named } from "parts.slint";
+import { Tile } from "tile.slint";
+
+// One title of the list: a round picture, its name, and how far it is.
+export component RosterRow inherits Rectangle {
+    in property <Card> card;
+    in property <int> at;
+    // Every size of the drawing times this.
+    in property <float> k: 1;
+    // Only the picture.
+    in property <bool> thin;
+    // The page around it scrolls by itself.
+    in property <bool> on-page;
+    out property <bool> hovered: tap.has-hover;
+    // Its title is the one in the large preview.
+    private property <bool> previewed: !root.focused && Ui.tiles.length > 0 && Ui.shelves[0].cards[0].id == root.card.id;
+    private property <length> room: root.width - (76 + 10) * root.k * Ui.u;
+    // Only the chosen one shows a long name whole, on two lines, and stands a little higher for it.
+    private property <bool> tall: root.focused && !root.thin && name.preferred-width > root.room;
+    private property <bool> focused: !Ui.dock-focused && Ui.zone == 45 && Ui.col == root.at && (Ui.tv || Ui.by-keys);
+    private property <brush> ground: root.focused ? Ink.focus : Ink.veil(tap.has-hover ? 0.08 : root.previewed ? 0.06 : 0);
+    height: 64 * root.k * Ui.u;
+    border-radius: 12 * root.k * Ui.u;
+    background: root.tall ? transparent : root.ground;
+    animate background { duration: Feel.glow; }
+    transform-scale: tap.squash;
+    accessible-role: button;
+    accessible-label: root.card.title;
+    accessible-action-default => { Ui.click(45, Ui.shelf, root.at); }
+    name := Text { visible: false; text: root.card.title; font-size: 18 * root.k * Ui.u; font-weight: 700; font-family: Look.font-bold; }
+    whole := Text { visible: false; text: Ui.say(root.card.caption); font-size: 17 * root.k * Ui.u; font-family: Look.font; }
+    if root.tall: Rectangle { y: -8 * root.k * Ui.u; height: parent.height - 2 * self.y; border-radius: 12 * root.k * Ui.u; background: root.ground; }
+    Rectangle {
+        x: root.thin ? (parent.width - self.width) / 2 : 16 * root.k * Ui.u;
+        width: 48 * root.k * Ui.u;
+        height: self.width;
+        border-radius: self.width / 2;
+        background: Ink.veil(0.12);
+        if !root.card.has-art: Label { text: root.card.letter; font-size: 20 * root.k * Ui.u; font-weight: 700; color: root.focused ? Ink.ink : Ink.text; }
+        Image {
+            width: root.card.live ? 74% : 100%;
+            height: self.width;
+            source: root.card.art;
+            image-fit: root.card.live ? contain : fill;
+            opacity: root.card.has-art ? 1 : 0;
+            animate opacity { duration: Ui.fade / 2; }
+        }
+    }
+    if !root.thin: VerticalLayout {
+        x: 76 * root.k * Ui.u;
+        width: root.room;
+        alignment: center;
+        Label {
+            max-height: (root.tall ? 46 : 24) * root.k * Ui.u;
+            text: root.card.title;
+            font-size: 18 * root.k * Ui.u;
+            font-weight: 700;
+            wrap: root.tall ? word-wrap : no-wrap;
+            color: root.focused ? Ink.ink : Ink.text;
+        }
+        Label { text: whole.preferred-width > root.room && root.card.brief != "" ? Ui.say(root.card.brief) : whole.text; font-size: 17 * root.k * Ui.u; color: root.focused ? Ink.ink.with-alpha(0.85) : Ink.soft; }
+    }
+    if !root.on-page: Tap { zone: 45; at-row: Ui.shelf; at-col: root.at; }
+    tap := Touch {
+        visible: root.on-page;
+        mouse-cursor: pointer;
+        changed has-hover => { Ui.pointer(); }
+        clicked => { self.sink(); Ui.click(45, Ui.shelf, root.at); }
+        scroll-event(e) => { reject }
+    }
+}
+
+// The large preview with its name below it, and two beside it. All three are as wide as they are high on a screen.
+export component Previews inherits Rectangle {
+    in property <length> gap;
+    in property <float> k: 1;
+    private property <length> small-h: (self.width - root.gap * 25 / 9) * 3 / 16;
+    private property <length> large-h: 2 * root.small-h + root.gap;
+    private property <length> large-w: root.large-h * 16 / 9;
+    private property <Card> first: Ui.shelves[0].cards[0];
+    height: root.large-h + 72 * root.k * Ui.u;
+    for slot[c] in Ui.tiles: Tile {
+        x: c == 0 ? 0px : root.large-w + root.gap;
+        y: slot.y * (root.small-h + root.gap);
+        width: c == 0 ? root.large-w : root.width - root.large-w - root.gap;
+        height: c == 0 ? root.large-h : root.small-h;
+        card: Ui.shelves[0].cards[c];
+        at-row: 0;
+        at-col: c;
+        wide: slot.w;
+        bare: c == 0;
+        note: c == 0 ? "" : self.card.caption;
+    }
+    HorizontalLayout {
+        x: 0;
+        y: root.large-h + 14 * root.k * Ui.u;
+        width: root.width;
+        height: 42 * root.k * Ui.u;
+        spacing: 24 * root.k * Ui.u;
+        alignment: start;
+        Label { max-width: root.width * 0.6; text: root.first.title; font-size: 28 * root.k * Ui.u; font-weight: 700; vertical-alignment: center; }
+        Label { text: Ui.say(root.first.caption); font-size: 18 * root.k * Ui.u; color: Ink.soft; vertical-alignment: center; }
+    }
+}
+
+export component RosterHome inherits Arriving {
+    private property <length> edge: Look.listed ? 302 * Ui.u : 72 * Ui.u;
+    private property <length> wide: Ui.win-w - root.edge - 64 * Ui.u;
+    private property <int> columns: Look.listed ? 3 : 4;
+    private property <length> gap: 17 * Ui.u;
+    private property <length> card-w: (root.wide - (root.columns - 1) * root.gap) / root.columns;
+    private property <length> card-h: root.card-w * 9 / 16;
+    private property <length> line: root.card-h + 68 * Ui.u;
+    // Without a title there is no wall, and the shelves begin at the top.
+    private property <bool> walled: Ui.tiles.length > 0;
+    private property <length> wall: root.walled ? (2 * (root.wide - root.gap * 25 / 9) * 3 / 16 + root.gap + 64 * Ui.u) : root.line;
+    pure function top(row: int) -> length { row == 0 ? 0px : root.wall + (row - 1) * root.line }
+    slide := Spring { target: root.top(Ui.shelf) / Ui.u; }
+    init => { Ui.tiles-fit(root.columns); }
+    changed columns => { Ui.tiles-fit(root.columns); }
+    Rectangle {
+        // The ring of the first cards stands a little above them.
+        property <length> above: 8 * Ui.u;
+        x: 0;
+        y: 100 * Ui.u - self.above;
+        width: Ui.win-w;
+        height: Ui.win-h - self.y;
+        clip: true;
+        if root.walled && slide.value * Ui.u < root.wall: Previews {
+            x: root.edge;
+            y: parent.above - slide.value * Ui.u;
+            width: root.wide;
+            gap: root.gap;
+            k: 8 / 9;
+        }
+        for shelf[r] in Ui.shelves: Rectangle {
+            property <length> top: root.top(r) - slide.value * Ui.u + parent.above;
+            x: 0;
+            y: self.top;
+            width: 100%;
+            height: root.line;
+            // Only what can be seen is built.
+            if (r > 0 || !root.walled) && self.top > -root.line && self.top < Ui.win-h - 100 * Ui.u: Rectangle {
+                along := Spring { target: shelf.scroll; }
+                Label { x: root.edge; y: 0; width: root.wide; text: Named.shelf(shelf.name, shelf.kind); font-size: 20 * Ui.u; font-weight: 700; }
+                for card[c] in shelf.cards: Rectangle {
+                    property <float> place: c - along.value;
+                    x: root.edge + self.place * (root.card-w + root.gap);
+                    y: 38 * Ui.u;
+                    width: root.card-w;
+                    height: root.card-h;
+                    // What goes to the left is gone before it reaches the list.
+                    property <float> fade: max(0, min(1, 1 + self.place * 3));
+                    if self.fade > 0 && self.x < Ui.win-w: Tile { width: 100%; height: 100%; card: card; fade: parent.fade; at-row: r; at-col: c; }
+                }
+            }
+        }
+    }
+    if Look.listed: Rectangle {
+        private property <float> k: 8 / 9;
+        private property <length> head: 88 * Ui.u;
+        private property <length> step: 64 * Ui.u;
+        private property <int> fits: max(1, floor((self.height - self.head - 28 * Ui.u) / self.step));
+        private property <int> at: Ui.zone == 45 ? Ui.col : -1;
+        private property <int> first;
+        function show() {
+            if (self.at >= 0) { self.first = max(min(self.first, self.at), self.at - self.fits + 1); }
+        }
+        init => { self.show(); }
+        changed at => { self.show(); }
+        x: 0;
+        y: 0;
+        width: 274 * Ui.u;
+        height: Ui.win-h;
+        background: Look.surface;
+        clip: true;
+        down := Spring { target: parent.first; }
+        Label { x: 64 * Ui.u; y: 40 * Ui.u; width: parent.width - self.x - 14 * Ui.u; text: Ui.say("Your titles"); font-size: 20 * Ui.u; font-weight: 700; }
+        for card[c] in Ui.roster: Rectangle {
+            property <float> place: c - down.value;
+            x: 50 * Ui.u;
+            y: parent.head + self.place * parent.step - 5 * Ui.u;
+            width: 210 * Ui.u;
+            height: 57 * Ui.u;
+            // One that isn't there as a whole is gone.
+            opacity: max(0, min(1, 1 + self.place * 3, (parent.fits - self.place) * 3));
+            if self.opacity > 0: RosterRow { width: 100%; k: 8 / 9; card: card; at: c; }
+        }
+    }
+    if Ui.notice-headline != "": Empty {
+        x: root.edge;
+        y: max(Look.heading * Ui.u, (root.height - self.height) / 2);
+        width: root.wide;
+        size: 1.2;
+        tall: true;
+        button: true;
+        icon: @image-url("../icons/addons.svg");
+        headline: Ui.notice-headline;
+        note: Ui.notice;
+        Pill { x: (parent.width - self.width) / 2; y: parent.height - 92 * Ui.u; text: "Open Add-ons"; icon: @image-url("../icons/plus.svg"); focused: !Ui.dock-focused; }
+    }
+}

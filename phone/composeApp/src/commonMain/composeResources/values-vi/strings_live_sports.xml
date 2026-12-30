@@ -1,0 +1,21 @@
+<resources>
+    <string name="live_sport_american_football">Bóng bầu dục Mỹ</string>
+    <string name="live_sport_football">Bóng đá</string>
+    <string name="live_sport_basketball">Bóng rổ</string>
+    <string name="live_sport_tennis">Quần vợt</string>
+    <string name="live_sport_motorsport">Đua xe</string>
+    <string name="live_sport_baseball">Bóng chày</string>
+    <string name="live_sport_ice_hockey">Khúc côn cầu trên băng</string>
+    <string name="live_sport_cricket">Cricket</string>
+    <string name="live_sport_rugby">Bóng bầu dục rugby</string>
+    <string name="live_sport_golf">Golf</string>
+    <string name="live_sport_fighting">Quyền Anh và MMA</string>
+    <string name="live_sport_cycling">Đua xe đạp</string>
+    <string name="live_sport_athletics">Điền kinh</string>
+    <string name="live_sport_handball">Bóng ném</string>
+    <string name="live_sport_volleyball">Bóng chuyền</string>
+    <string name="live_sport_winter">Thể thao mùa đông</string>
+    <string name="live_sport_horse_racing">Đua ngựa</string>
+    <string name="live_sport_darts">Phi tiêu và bi-a snooker</string>
+    <string name="live_sport_other">Môn khác</string>
+</resources>

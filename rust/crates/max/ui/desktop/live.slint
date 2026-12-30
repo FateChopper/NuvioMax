@@ -1,0 +1,291 @@
+import { Ui, Look, TrackRow } from "../state.slint";
+import { Icons } from "../icons.slint";
+import { Ink, Label, Sign, Empty } from "../widgets.slint";
+import { GuideGrid, GuideStory } from "../guide.slint";
+import { Arriving, Feel } from "../motion.slint";
+import { Desk, Page, Button, Click, DeskCard, Shelf2 } from "parts.slint";
+
+// A topic or a group, with how many channels it has.
+component DeskTile inherits Rectangle {
+    in property <TrackRow> way;
+    in property <image> icon;
+    in property <int> zone;
+    in property <int> at-row;
+    in property <int> at-col;
+    private property <bool> focused: Ui.by-keys && !Ui.dock-focused && Ui.zone == root.zone && Ui.row == root.at-row && Ui.col == root.at-col;
+    private property <color> ink: root.focused ? Ink.ink : Ink.text;
+    height: 52 * Ui.u;
+    border-radius: min(16, Look.button-corner, max(4, Look.card-corner)) * Ui.u;
+    background: root.focused ? Ink.focus : Look.light ? (tap.has-hover ? #ffffff : #ffffffb8) : Ink.veil(tap.has-hover ? 0.18 : 0.09);
+    border-width: max(1px, 1 * Ui.u);
+    border-color: Ink.veil(0.14);
+    animate background { duration: Feel.glow; }
+    transform-scale: tap.squash;
+    accessible-role: button;
+    accessible-label: Ui.say(root.way.title);
+    accessible-action-default => { Ui.click(root.zone, root.at-row, root.at-col); }
+    if root.icon.width > 0: Sign { x: 14 * Ui.u; width: 20 * Ui.u; icon: root.icon; lit: root.focused; }
+    VerticalLayout {
+        x: (root.icon.width > 0 ? 44 : 16) * Ui.u;
+        width: root.width - self.x - 10 * Ui.u;
+        height: 100%;
+        alignment: center;
+        Label { text: Ui.say(root.way.title); font-size: 14.5 * Ui.u; font-weight: 600; color: root.ink; }
+        Label { text: root.way.value; font-size: 12.5 * Ui.u; color: root.ink.with-alpha(0.74); }
+    }
+    tap := Click { width: root.width / self.squash; height: root.height / self.squash; here: root.focused; zone: root.zone; at-row: root.at-row; at-col: root.at-col; }
+}
+
+// The viewer's channels, the ways in and what is on now.
+component DeskFront inherits Rectangle {
+    private property <length> wide: root.width - Desk.left - Desk.right;
+    private property <length> card-w: (root.own ? 206 : 250) * Ui.u;
+    private property <length> art-h: root.card-w * 9 / 16;
+    private property <length> row-h: 42 * Ui.u + root.art-h + 62 * Ui.u;
+    private property <bool> own: Ui.live-own.length > 0;
+    private property <length> gap: 10 * Ui.u;
+    // In a narrow window the ways in take two or three lines.
+    private property <int> room: floor((root.wide + root.gap) / (150 * Ui.u + root.gap));
+    private property <int> beside: root.room >= Ui.live-ways.length ? max(2, Ui.live-ways.length) : max(2, min(root.room, ceil(Ui.live-ways.length / 2)));
+    private property <length> own-y: Desk.top + 136 * Ui.u;
+    private property <length> ways-y: root.own-y + (root.own ? root.row-h + 6 * Ui.u : 0px);
+    private property <length> on-y: root.ways-y + ceil(Ui.live-ways.length / root.beside) * 62 * Ui.u + 22 * Ui.u;
+    Page {
+        content-height: root.on-y + (Ui.live-on.length > 0 ? root.row-h : 0px) + (root.own ? 20 : 50) * Ui.u;
+        // What the arrows are on.
+        property <int> part: !Ui.by-keys || Ui.dock-focused ? -1 : Ui.zone == 1 ? Ui.row : Ui.zone == 0 ? 2 : -1;
+        changed part => {
+            if (self.part == 0) { self.aim = 0; }
+            else if (self.part == 1) { self.reveal(root.on-y, root.on-y + root.row-h); }
+            else if (self.part == 2) { self.reveal(root.ways-y, root.on-y); }
+        }
+        VerticalLayout {
+            property <string> now: Ui.channel-known ? Ui.channel.now : "";
+            x: Desk.left;
+            y: Desk.top + 12 * Ui.u;
+            width: root.wide - 70 * Ui.u;
+            height: self.preferred-height;
+            alignment: start;
+            spacing: 2 * Ui.u;
+            Label { text: parent.now != "" ? Ui.channel.name : Ui.say("Live TV"); font-size: 16 * Ui.u; font-weight: 600; }
+            Label { text: parent.now != "" ? parent.now : Ui.channel.name; font-size: 38 * Ui.u; font-weight: 700; letter-spacing: -0.9 * Ui.u; }
+            Label { text: Ui.say(Ui.channel-time); font-size: 15 * Ui.u; color: Ink.soft; }
+        }
+        if root.own: Shelf2 {
+            y: root.own-y;
+            width: root.width;
+            name: "Your channels";
+            cards: Ui.live-own;
+            card-w: root.card-w;
+            art-h: root.art-h;
+            playable: false;
+            first: Ui.live-own-scroll;
+            zone: 1;
+            at-row: 0;
+        }
+        for way[i] in Ui.live-ways: DeskTile {
+            property <length> each: min(240 * Ui.u, (root.wide - (root.beside - 1) * root.gap) / root.beside);
+            x: Desk.left + mod(i, root.beside) * (self.each + root.gap);
+            y: root.ways-y + floor(i / root.beside) * 62 * Ui.u;
+            width: self.each;
+            way: way;
+            icon: Icons.of-topic(way.title);
+            zone: 0;
+            at-col: i;
+        }
+        if Ui.live-on.length > 0: Shelf2 {
+            y: root.on-y;
+            width: root.width;
+            name: "On now";
+            kind: Ui.live-country;
+            cards: Ui.live-on;
+            card-w: root.card-w;
+            art-h: root.art-h;
+            playable: false;
+            first: Ui.live-on-scroll;
+            zone: 1;
+            at-row: 1;
+        }
+        if !root.own && Ui.live-on.length > 0: Label {
+            x: Desk.left;
+            y: root.on-y + root.row-h + 8 * Ui.u;
+            width: root.wide;
+            text: Ui.say("Right-click a channel to add it to your channels.");
+            font-size: 15 * Ui.u;
+            color: Ink.soft;
+        }
+    }
+}
+
+// The channels of a list or of a search, or the groups.
+component DeskList inherits Rectangle {
+    private property <bool> found: Ui.live-page == 4;
+    private property <bool> lettered: Ui.live-letters.length > 1;
+    private property <length> wide: root.width - Desk.left - Desk.right - (root.lettered ? 26 * Ui.u : 0px);
+    private property <length> gap: 18 * Ui.u;
+    private property <int> columns: max(2, floor((root.wide + root.gap) / (196 * Ui.u + root.gap)));
+    private property <length> card-w: (root.wide - (root.columns - 1) * root.gap) / root.columns;
+    private property <length> art-h: root.card-w * 9 / 16;
+    private property <length> step: root.art-h + 66 * Ui.u;
+    private property <int> tiles: root.found ? 8 : max(1, floor((root.wide + root.gap) / (230 * Ui.u + root.gap)));
+    private property <length> tile-w: root.found ? 200 * Ui.u : (root.wide - (root.tiles - 1) * root.gap) / root.tiles;
+    private property <length> top: Desk.top + 72 * Ui.u;
+    private property <length> groups-h: Ui.live-groups.length == 0 ? 0px : root.found ? 70 * Ui.u : ceil(Ui.live-groups.length / root.tiles) * 62 * Ui.u;
+    private property <length> cards-y: root.top + root.groups-h;
+    init => { Ui.live-columns = root.columns; Ui.live-group-columns = root.tiles; }
+    changed columns => { Ui.live-columns = root.columns; }
+    changed tiles => { Ui.live-group-columns = root.tiles; }
+    page := Page {
+        content-height: root.cards-y + ceil(Ui.live-cards.length / root.columns) * root.step + 30 * Ui.u;
+        property <int> line-at: Ui.by-keys && !Ui.dock-focused && Ui.zone == 1 ? Ui.row : -1;
+        property <int> group-at: Ui.by-keys && !Ui.dock-focused && Ui.zone == 2 ? Ui.row : -1;
+        changed line-at => { if (self.line-at == 0) { self.aim = 0; } else if (self.line-at > 0) { self.reveal(root.cards-y + self.line-at * root.step, root.cards-y + (self.line-at + 1) * root.step); } }
+        changed group-at => { if (self.group-at == 0) { self.aim = 0; } else if (self.group-at > 0) { self.reveal(root.top + self.group-at * 62 * Ui.u, root.top + (self.group-at + 1) * 62 * Ui.u); } }
+        property <string> what: Ui.live-page + Ui.live-title + Ui.live-query;
+        property <int> jumps: Ui.live-jumps;
+        // A new page begins at its top, and one that is come back to where the watched channel is.
+        function place() { self.aim = Ui.live-scroll > 0 ? (root.cards-y + Ui.live-scroll * root.step - Desk.top - 20 * Ui.u) / 1px : 0; }
+        init => { self.place(); }
+        changed what => { self.to-top(); self.place(); }
+        changed jumps => { self.place(); }
+        Label {
+            x: Desk.left;
+            y: Desk.top + 10 * Ui.u;
+            width: root.wide - 200 * Ui.u;
+            height: 44 * Ui.u;
+            text: Ui.say(Ui.live-title);
+            font-size: 32 * Ui.u;
+            font-weight: 700;
+            letter-spacing: -0.7 * Ui.u;
+            vertical-alignment: center;
+        }
+        for group[i] in Ui.live-groups: DeskTile {
+            x: Desk.left + (root.found ? i : mod(i, root.tiles)) * (root.tile-w + root.gap);
+            y: root.top + (root.found ? 0 : floor(i / root.tiles)) * 62 * Ui.u;
+            width: root.tile-w;
+            visible: !root.found || self.x + self.width < root.width - 8 * Ui.u;
+            way: group;
+            zone: 2;
+            at-row: root.found ? 0 : floor(i / root.tiles);
+            at-col: root.found ? i : mod(i, root.tiles);
+        }
+        if Ui.live-page != 3 && Ui.live-cards.length > 0: lines := Rectangle {
+            // The same few lines go round, whatever the number of channels.
+            property <int> slots: ceil(root.height / root.step) + 3;
+            property <int> first: floor((page.offset - root.cards-y) / root.step) - 1;
+            x: 0;
+            y: root.cards-y;
+            width: root.width;
+            height: 1px;
+            for k in lines.slots: Rectangle {
+                property <int> line: k + lines.slots * ceil((lines.first - k) / lines.slots);
+                x: Desk.left;
+                y: self.line * root.step;
+                width: root.wide;
+                height: root.step;
+                visible: self.line >= 0 && self.line * root.columns < Ui.live-cards.length;
+                for c in root.columns: DeskCard {
+                    property <int> at: parent.line * root.columns + c;
+                    property <string> of: self.card.id;
+                    x: c * (root.card-w + root.gap);
+                    y: 0;
+                    width: root.card-w;
+                    art-h: root.art-h;
+                    visible: self.at >= 0 && self.at < Ui.live-cards.length;
+                    playable: false;
+                    card: Ui.live-cards[self.at];
+                    zone: 1;
+                    at-row: parent.line;
+                    at-col: c;
+                    changed at => { Ui.seen(1, parent.line, c); }
+                    changed of => { Ui.seen(1, parent.line, c); }
+                }
+            }
+        }
+        if root.found && Ui.live-cards.length == 0 && Ui.live-groups.length == 0 && Ui.live-query != "": Label {
+            x: Desk.left;
+            y: root.cards-y + 8 * Ui.u;
+            width: root.wide;
+            text: Ui.say("No channel with that name, number or group.");
+            font-size: 17 * Ui.u;
+            color: Ink.soft;
+            wrap: word-wrap;
+        }
+    }
+    // The first letters of the names, to go down a long list at once.
+    if root.lettered: Rectangle {
+        property <length> each: min(22 * Ui.u, (root.height - root.top - 30 * Ui.u - Desk.foot) / Ui.live-letters.length);
+        x: root.width - 44 * Ui.u;
+        y: root.top;
+        width: 26 * Ui.u;
+        height: Ui.live-letters.length * self.each;
+        for letter[i] in Ui.live-letters: Rectangle {
+            property <bool> focused: Ui.by-keys && !Ui.dock-focused && Ui.zone == 4 && Ui.row == i;
+            y: i * parent.each;
+            width: parent.width;
+            height: parent.each;
+            border-radius: self.height / 2;
+            background: self.focused ? Ink.focus : Ink.veil(over.has-hover ? 0.18 : 0);
+            Label { text: letter; font-size: min(12.5 * Ui.u, parent.height * 0.8); font-weight: 600; color: parent.focused ? Ink.ink : Ink.soft; }
+            over := Click { here: parent.focused; zone: 4; at-row: i; }
+        }
+    }
+}
+
+// Live TV for a mouse and a keyboard. The field at the top of the window searches in all channels.
+export component DeskLive inherits Arriving {
+    init => { Desk.offset = 0; }
+    private property <bool> guide: Ui.guide-open && Ui.live-headline == "";
+    if root.guide: GuideStory {
+        x: Desk.left;
+        y: Desk.top + 8 * Ui.u;
+        width: root.width - self.x - Desk.right - 150 * Ui.u;
+        height: 100 * Ui.u;
+        size: 27;
+    }
+    if root.guide: GuideGrid {
+        x: Desk.left;
+        y: Desk.top + 118 * Ui.u;
+        width: root.width - self.x - Desk.right;
+        height: root.height - self.y - 14 * Ui.u;
+        active: true;
+        side: (Desk.slim ? 176 : 204) * Ui.u;
+        line: 54 * Ui.u;
+        letters: 14;
+        minute: 6 * Ui.u;
+    }
+    if !root.guide && Ui.live-page == 0 && Ui.live-headline == "": DeskFront { }
+    if !root.guide && Ui.live-page != 0 && Ui.live-headline == "": DeskList { }
+    HorizontalLayout {
+        x: root.width - self.preferred-width - Desk.right;
+        y: Desk.top + 12 * Ui.u - (root.guide ? 0px : Desk.offset * 1px);
+        width: self.preferred-width;
+        height: 40 * Ui.u;
+        spacing: 8 * Ui.u;
+        if root.guide && Ui.guide-from > 0: Button { text: "Now"; quiet: true; zone: 7; }
+        if !root.guide && (Ui.live-page == 1 || Ui.live-page == 2): Button { text: "Every group"; icon: @image-url("../icons/down.svg"); ring: Ui.by-keys && !Ui.dock-focused && Ui.zone == 5 && Ui.col == 0; zone: 5; at-col: 0; }
+        dots := Button {
+            icon: @image-url("../icons/more.svg");
+            ring: Ui.by-keys && !Ui.dock-focused && Ui.zone == 5 && Ui.col == 2;
+            zone: 5;
+            at-col: 2;
+            changed lit => {
+                if (self.lit) {
+                    Ui.live-more-x = (self.absolute-position.x + self.width) / Ui.u - 268;
+                    Ui.live-more-y = (self.absolute-position.y + self.height) / Ui.u + 8;
+                }
+            }
+        }
+    }
+    if Ui.live-headline != "": Empty {
+        x: Desk.left;
+        y: Desk.top + 66 * Ui.u;
+        width: root.width - self.x - Desk.right;
+        tall: true;
+        button: Ui.live-button;
+        icon: @image-url("../icons/live.svg");
+        headline: Ui.live-headline;
+        note: Ui.live-note;
+        if Ui.live-button: Button { x: (parent.width - self.width) / 2; y: parent.height - 78 * Ui.u; text: "Add a playlist"; icon: @image-url("../icons/plus.svg"); primary: true; ring: Ui.by-keys && Ui.zone == 3; zone: 3; }
+    }
+}

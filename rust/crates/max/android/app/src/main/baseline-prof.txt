@@ -1,0 +1,5 @@
+# What Android compiles ahead of time, so that the first film also opens quickly on a slow TV.
+HSPLcom/nuviomax/tv/**->**(**)**
+HSPLandroidx/media3/**->**(**)**
+Lcom/nuviomax/tv/**;
+Landroidx/media3/**;

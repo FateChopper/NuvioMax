@@ -1,0 +1,58 @@
+import { Ui, Viewer } from "state.slint";
+import { Orb, Corner } from "orb.slint";
+
+// How things move when a page opens out of an orb or out of the logo. Everything comes from the time since it began.
+export global Moves {
+    public pure function part(x: float) -> float { return max(0, min(1, x)); }
+    public pure function mix(from: float, to: float, share: float) -> float { return from + (to - from) * share; }
+    // Where a weight on a spring is after `t` seconds, on its way from 0 to 1. Below a damping of 1 it goes a little
+    // too far, which gives the orbs some life.
+    public pure function spring(t: float, speed: float, damping: float) -> float {
+        return t <= 0 ? 0 : root.swing(t, speed * damping, speed * sqrt(1 - damping * damping));
+    }
+    pure function swing(t: float, slows: float, swings: float) -> float {
+        return 1 - exp(-slows * t) * (cos(swings * t * 1rad) + slows / swings * sin(swings * t * 1rad));
+    }
+    public pure function smooth(x: float) -> float { return x * x * (3 - 2 * x); }
+}
+
+// A page with a round window in it that grows until the page is gone: one very thick ring.
+export component Lens inherits Rectangle {
+    // Where it starts and how large, from the middle to the edge, and how far it is open.
+    in property <length> from-x;
+    in property <length> from-y;
+    in property <length> from-size;
+    in property <float> share;
+    // The colours of the page around it. 100 % is 1.7 times the window's longer side away from the middle.
+    in property <brush> page <=> self.border-color;
+    private property <float> far: sqrt(Ui.win-w / 1px * (Ui.win-w / 1px) + Ui.win-h / 1px * (Ui.win-h / 1px)) * 0.56;
+    x: Moves.mix(root.from-x / 1px, Ui.win-w / 2px, root.share) * 1px - self.width / 2;
+    y: Moves.mix(root.from-y / 1px, Ui.win-h / 2px, root.share) * 1px - self.height / 2;
+    width: max(Ui.win-w, Ui.win-h) * 2.4;
+    height: self.width;
+    border-radius: self.width / 2;
+    border-width: self.width / 2 - Moves.mix(root.from-size / 1px, root.far, root.share) * 1px;
+}
+
+// Somebody's orb on its way to its corner. There it is made of what suits the theme.
+export component Flight inherits Rectangle {
+    in property <Viewer> of;
+    in property <length> from-x;
+    in property <length> from-y;
+    in property <length> from-size;
+    // Seconds since it left.
+    in property <float> since;
+    // How fast, and how soon it rests.
+    in property <float> speed: 13;
+    in property <float> damping: 0.9;
+    private property <float> way: Moves.spring(root.since, root.speed, root.damping);
+    private property <float> turns: Moves.part((root.since - 0.18) / 0.2);
+    x: Moves.mix(root.from-x / 1px, Corner.x / 1px, root.way) * 1px - self.width / 2;
+    y: Moves.mix(root.from-y / 1px, Corner.y / 1px, root.way) * 1px - self.height / 2;
+    width: root.from-size;
+    height: self.width;
+    opacity: Moves.part(root.since / 0.08);
+    transform-scale: Moves.mix(1, Corner.size / root.from-size, root.way);
+    Orb { width: 100%; of: root.of; opacity: 1 - Moves.part(2 * root.turns - 1); }
+    Orb { width: 100%; of: root.of; small: true; opacity: Moves.part(2 * root.turns); }
+}

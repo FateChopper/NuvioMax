@@ -1,0 +1,142 @@
+// The Home where the chosen title fills the screen, on a TV: small squares of one shelf at the top, the title's words and
+// buttons, and the start of the next shelf at the bottom. `src/home/spotlight.rs` moves through it.
+import { Ui, Look, Card, Shelf } from "../state.slint";
+import { Spring, Arriving, Feel, Watched } from "../motion.slint";
+import { Ink, Label, Empty, Pill, Spot } from "../widgets.slint";
+import { HeroText } from "../home.slint";
+import { Named, NextCards, CardTouch } from "parts.slint";
+
+// One title in the row. `share` says how much it is the chosen one, from 0 to 1.
+component Square inherits Rectangle {
+    in property <Card> card;
+    in property <int> at-row;
+    in property <int> at-col;
+    in property <float> share;
+    in property <float> fade: 1;
+    in property <bool> focused;
+    in property <length> small;
+    private property <length> corner: Look.poster-corner * Ui.u * (root.width / root.small) * 0.9;
+    init => { if (!Ui.tv) { Ui.seen(0, root.at-row, root.at-col); } }
+    accessible-role: button;
+    accessible-label: root.card.tile ? Ui.say(root.card.title) : root.card.title;
+    accessible-action-default => { Ui.click(0, root.at-row, root.at-col); }
+    border-radius: root.corner;
+    background: Look.surface.with-alpha(root.card.has-art ? 0 : 0.9 * root.fade);
+    private property <float> shown: root.card.has-art ? 1 : 0;
+    animate shown { duration: Ui.fade / 2; }
+    Spot { on: root.focused && root.share > 0.5; width: 100%; height: 100%; }
+    if !root.card.has-art: Image { width: parent.width * 0.4; height: self.width; source: @image-url("../icons/film.svg"); colorize: Ink.soft; opacity: root.fade; }
+    Image { width: 100%; height: 100%; source: root.card.art; image-fit: fill; opacity: root.shown * root.fade; }
+    if root.card.progress > 0: Watched {
+        x: 8 * Ui.u;
+        y: parent.height - 10 * Ui.u;
+        width: parent.width - 16 * Ui.u;
+        height: 4 * Ui.u;
+        progress: root.card.progress;
+        of: root.card.id;
+        fade: root.fade;
+        ink: #ffffff;
+    }
+    Rectangle {
+        x: -6 * Ui.u;
+        y: -6 * Ui.u;
+        width: parent.width + 12 * Ui.u;
+        height: parent.height + 12 * Ui.u;
+        border-radius: root.corner + 6 * Ui.u;
+        border-width: 3 * Ui.u;
+        border-color: Ink.ring;
+        // It stays, but fainter, while the buttons have the focus.
+        opacity: root.share * (root.focused ? 1 : 0.4) * root.fade;
+    }
+}
+
+// The squares of the open shelf. The chosen one is larger and has its name beside it, so those after it stand further right.
+export component Squares inherits Rectangle {
+    in property <Shelf> shelf;
+    in property <int> at-row;
+    in property <length> left;
+    // Every size of the drawing times this.
+    in property <float> k: 1;
+    private property <length> small: 92 * root.k * Ui.u;
+    private property <length> large: 128 * root.k * Ui.u;
+    private property <length> step: 108 * root.k * Ui.u;
+    private property <length> name-x: root.large + 24 * root.k * Ui.u;
+    private property <length> name-w: 212 * root.k * Ui.u;
+    // What the chosen one takes more than the others.
+    private property <length> extra: root.name-x + root.name-w + 16 * root.k * Ui.u - root.step;
+    private property <bool> focused: !Ui.dock-focused && Ui.zone == 0;
+    height: root.large;
+    // On a TV the chosen one always stands at the left.
+    slide := Spring { target: Ui.tv ? Ui.col : root.shelf.scroll; }
+    chosen := Spring { target: Ui.col; }
+    for card[c] in root.shelf.cards: Rectangle {
+        property <float> share: max(0, 1 - abs(c - chosen.value));
+        property <float> place: c - slide.value;
+        x: root.left + self.place * root.step + max(0, min(1, c - chosen.value)) * root.extra;
+        y: 0;
+        width: root.small + (root.large - root.small) * self.share;
+        height: self.width;
+        // What has passed the left edge fades out.
+        property <float> fade: max(0, min(1, 1 + self.place * 1.5));
+        if self.x < Ui.win-w && self.fade > 0 && c < root.shelf.scroll + 16: Square {
+            card: card;
+            at-row: root.at-row;
+            at-col: c;
+            share: parent.share;
+            fade: parent.fade;
+            focused: root.focused;
+            small: root.small;
+        }
+        if self.share > 0.5: Rectangle {
+            x: root.name-x;
+            width: root.name-w;
+            height: 100%;
+            property <float> there: (parent.share * 2 - 1) * parent.fade;
+            // It grows upwards into a second line, so that nothing moves sideways.
+            name := Label { x: 0; y: parent.height - self.height; width: 100%; height: min(66 * Ui.u, self.preferred-height); text: card.tile ? Ui.say(card.title) : card.title; font-size: 22 * Ui.u; font-weight: 700; wrap: word-wrap; opacity: parent.there; }
+            Label { x: 0; y: name.y - self.height; width: 100%; text: Named.shelf(root.shelf.name, root.shelf.kind); font-size: 17 * Ui.u; color: Ink.soft; opacity: parent.there; }
+        }
+        // The place of the name belongs to the chosen one, so that it stays chosen when the others move together again.
+        if self.place > -0.5: CardTouch { x: 0; y: 0; width: c == Ui.col ? root.name-x + root.name-w : parent.width; height: 100%; zone: 0; at-row: root.at-row; at-col: c; }
+    }
+}
+
+export component SpotlightHome inherits Arriving {
+    private property <length> edge: Look.left * Ui.u;
+    // The menu has to be read on any picture.
+    Rectangle { x: 0; y: 0; width: Ui.win-w; height: 124 * Ui.u; background: @linear-gradient(180deg, Look.background.with-alpha(0.65), Look.background.with-alpha(0)); }
+    for shelf[r] in Ui.shelves: Rectangle {
+        x: 0;
+        y: 100 * Ui.u;
+        width: 100%;
+        height: 114 * Ui.u;
+        // Only the open one is built.
+        if r == Ui.shelf: Arriving { lift: 24 * Ui.u; Squares { width: 100%; shelf: shelf; at-row: r; left: root.edge; k: 8 / 9; } }
+    }
+    if Ui.shelves.length > 0: HeroText { x: root.edge; bottom: Ui.win-h - 204 * Ui.u; title-size: 58; overview-lines: 2; }
+    if Ui.shelves.length > 0: HorizontalLayout {
+        x: root.edge;
+        y: Ui.win-h - 186 * Ui.u;
+        height: 48 * Ui.u;
+        spacing: 13 * Ui.u;
+        alignment: start;
+        Pill { height: 48 * Ui.u; text: Ui.first-button; icon: Ui.first-button == "Open" ? @image-url("../icons/library.svg") : @image-url("../icons/play.svg"); primary: true; focused: !Ui.dock-focused && Ui.zone == 40; zone: 40; at-row: Ui.shelf; at-col: Ui.col; }
+        if Ui.more-buttons: Pill { height: 48 * Ui.u; icon: Ui.is-saved ? @image-url("../icons/check.svg") : @image-url("../icons/plus.svg"); focused: !Ui.dock-focused && Ui.zone == 41; zone: 41; at-row: Ui.shelf; at-col: Ui.col; accessible-label: Ui.say(Ui.is-saved ? "Saved" : "Save"); }
+        if Ui.more-buttons: Pill { height: 48 * Ui.u; icon: @image-url("../icons/more.svg"); focused: !Ui.dock-focused && Ui.zone == 42; zone: 42; at-row: Ui.shelf; at-col: Ui.col; accessible-label: Ui.say("More"); }
+        Label { text: Ui.hero-fits ? Ui.say(Ui.button-note) : ""; font-size: 17 * Ui.u; font-weight: 600; color: Ink.soft; vertical-alignment: center; }
+    }
+    if Ui.next-cards.length > 0: Label { x: root.edge; y: Ui.win-h - 118 * Ui.u; width: Ui.win-w - 2 * root.edge; text: Named.shelf(Ui.shelves[Ui.shelf + 1].name, Ui.shelves[Ui.shelf + 1].kind); font-size: 22 * Ui.u; font-weight: 700; }
+    if Ui.next-cards.length > 0: NextCards { x: 0; y: Ui.win-h - 80 * Ui.u; width: 100%; left: root.edge; card-w: 238 * Ui.u; }
+    if Ui.notice-headline != "": Empty {
+        x: root.edge;
+        y: max(Look.heading * Ui.u, (root.height - self.height) / 2);
+        width: Ui.win-w - 2 * self.x;
+        size: 1.2;
+        tall: true;
+        button: true;
+        icon: @image-url("../icons/addons.svg");
+        headline: Ui.notice-headline;
+        note: Ui.notice;
+        Pill { x: (parent.width - self.width) / 2; y: parent.height - 92 * Ui.u; text: "Open Add-ons"; icon: @image-url("../icons/plus.svg"); focused: !Ui.dock-focused; }
+    }
+}

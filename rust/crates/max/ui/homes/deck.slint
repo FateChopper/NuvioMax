@@ -1,0 +1,82 @@
+// A deck of large cards: the chosen title in front, and the two that come next behind it. Left and right turn them.
+// Only the front card has its picture in full size.
+import { Ui, Look, Card } from "../state.slint";
+import { Spring, Feel } from "../motion.slint";
+import { Ink } from "../widgets.slint";
+import { HeroText } from "../home.slint";
+import { CardTouch } from "parts.slint";
+import { Board } from "board.slint";
+
+export component Deck inherits Rectangle {
+    // How much of each card behind the front one can be seen, and how much lower it is at both ends.
+    in property <length> step;
+    in property <length> lower;
+    in property <bool> on-page;
+    in property <float> title-size: 50;
+    in property <int> overview-lines: 2;
+    in property <length> pad: 36 * Ui.u;
+    // Where the words end, above the buttons.
+    in property <length> words: 84 * Ui.u;
+    out property <bool> focused: !Ui.dock-focused && Ui.zone == 0 && Ui.shelf == 0 && (Ui.tv || Ui.by-keys);
+    // The words and the large picture are there once the card has come to the front.
+    out property <float> there: max(0, 1 - abs(turn.value - Ui.col) * 2.5);
+    // The last title's words go at once, and the new ones come when they are known.
+    out property <float> told: Ui.hero-fits && root.there > 0.6 ? 1 : 0;
+    animate told { duration: 120ms; }
+    private property <int> at: floor(turn.value + 0.001);
+    private property <int> shelf: Ui.shelf;
+    turn := Spring { target: Ui.col; }
+    // Another shelf is another deck.
+    changed shelf => { turn.jump(Ui.col); }
+    // From the last one to the front, so that the front one covers the others.
+    for i in 5: one := Rectangle {
+        property <int> c: root.at + 3 - i;
+        property <float> depth: self.c - turn.value;
+        property <Card> card: Ui.opened[self.c];
+        visible: self.c >= 0 && self.c < Ui.opened.length && self.depth < 3 && self.depth > -1;
+        // The one that leaves stays solid until most of it is gone.
+        opacity: self.depth < 0 ? max(0, min(1, (1 + self.depth) * 2.5)) : min(1, 3 - self.depth);
+        x: self.depth < 0 ? self.depth * root.width * 0.7 : self.depth * root.step;
+        y: max(0, self.depth) * root.lower;
+        width: root.width;
+        height: root.height - 2 * self.y;
+        border-radius: Look.card-corner * Ui.u;
+        clip: true;
+        background: Look.surface;
+        // Cut to the card before that is cut round, or as much would be drawn aside as the picture is large.
+        Rectangle {
+            clip: true;
+            Image {
+                width: 100%;
+                height: max(parent.height, self.width * 9 / 16);
+                y: (parent.height - self.height) * 0.3;
+                source: one.card.art;
+                image-fit: cover;
+                opacity: one.card.has-art ? 1 : 0;
+                animate opacity { duration: Ui.fade / 2; }
+            }
+        }
+        // Darker the further back.
+        Rectangle { background: #000000; opacity: min(0.36, max(0, parent.depth) * 0.17); }
+        Rectangle { border-radius: parent.border-radius; border-width: max(1px, 1 * Ui.u); border-color: #ffffff1a; }
+        if one.depth > 0.5: TouchArea {
+            mouse-cursor: pointer;
+            clicked => { Ui.click(44, Ui.shelf, one.c); }
+        }
+    }
+    CardTouch { on-page: root.on-page; zone: 0; at-row: Ui.shelf; at-col: Ui.col; }
+    Board { width: 100%; height: 100%; fits: Ui.scene-fits && root.there > 0.99; opacity: root.there; }
+    HeroText { x: root.pad; width: min(580 * Ui.u, root.width - 2 * root.pad); story: root.width * 0.58 - self.x; bottom: root.height - root.words; title-size: root.title-size; overview-lines: root.overview-lines; note: Ui.button-note; fade: root.told; }
+    @children
+    Rectangle {
+        x: -6 * Ui.u;
+        y: -6 * Ui.u;
+        width: parent.width + 12 * Ui.u;
+        height: parent.height + 12 * Ui.u;
+        border-radius: (Look.card-corner + 6) * Ui.u;
+        border-width: 4 * Ui.u;
+        border-color: Ink.ring;
+        opacity: root.focused ? 1 : 0;
+        animate opacity { duration: Feel.glow; }
+    }
+}

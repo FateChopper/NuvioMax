@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="profile_position">%1$d. profil, összesen %2$d</string>
+    <string name="profile_locked_with_pin">PIN-kóddal zárolva</string>
+    <string name="settings_advanced_ask_who">Kérdezze meg, ki néz</string>
+    <string name="settings_advanced_ask_who_description">Indításkor megjeleníti a profiloldalt, akkor is, ha csak egy profil van.</string>
+</resources>

@@ -1,0 +1,105 @@
+import { Ui, Look, Opens } from "state.slint";
+import { Label, Pill } from "widgets.slint";
+import { Moves, Lens, Flight } from "lens.slint";
+
+// The light behind the logo while the app loads. It goes when the app is ready.
+export component Glow inherits Rectangle {
+    // Seconds since it is.
+    in property <float> since;
+    x: (Ui.win-w - self.width) / 2;
+    y: (Ui.win-h - self.height) / 2;
+    width: max(Ui.win-w, Ui.win-h) * 0.95;
+    height: self.width;
+    background: @radial-gradient(circle, #5a7dff 0%, #6b3bf0aa 18.4%, #c23a8a33 33.9%, #c23a8a00 48.1%);
+    visible: self.opacity > 0;
+    opacity: Ui.mark-light * (1 - Moves.part(root.since / 0.5)) * (1 + 0.12 * Ui.mark-breath);
+}
+
+// The app opens: its logo waits on the page, and then gives its place to the people or opens like a lens into Home.
+export component Opening inherits Rectangle {
+    private property <bool> waits: Ui.start == Opens.waits;
+    // Seconds since the logo began to go.
+    private property <float> since: root.waits ? 0 : 0.9;
+    animate since { duration: 900ms; }
+    private property <float> light: Ui.mark-lit ? (Look.light ? 0.16 : 0.5) : 0;
+    animate light { duration: 600ms; }
+    changed light => { Ui.mark-light = root.light; }
+    private property <float> time: Ui.mark-lives ? 3600 : 0;
+    animate time { duration: 3600s; }
+    changed time => { Ui.mark-time = root.time; }
+    private property <bool> lens: Ui.start == Opens.lens;
+    private property <length> line: max(17 * Ui.u, 30 * Ui.mark-px);
+    private property <length> below: Ui.win-h / 2 + 0.78 * Ui.mark-size;
+    // The page's colour with some of the light on it, as `Glow` shows it.
+    pure function lit(light: color, share: float) -> color {
+        return light.mix(Ui.who-page, share * Ui.mark-light * (1 - Moves.part(root.since / 0.5)));
+    }
+    opacity: Ui.start == Opens.fades ? 1 - Moves.part(root.since / 0.25) : 1;
+    if root.waits || Ui.start == Opens.fades: Rectangle {
+        background: Ui.who-page;
+        if root.waits: TouchArea { scroll-event(e) => { accept } }
+        Glow { since: root.since; }
+    }
+    if root.lens: Lens {
+        from-x: Ui.win-w / 2;
+        from-y: Ui.win-h / 2;
+        from-size: 0.36 * Ui.mark-size;
+        share: Moves.smooth(Moves.part(root.since / 0.75));
+        page: @radial-gradient(circle, root.lit(#5a7dff, 1) 0%, root.lit(#6b3bf0, 0.667) 7.3%, root.lit(#c23a8a, 0.2) 13.4%, Ui.who-page 19%, Ui.who-page 100%);
+    }
+    if root.lens && Ui.viewers.length > 0: Flight {
+        of: Ui.me;
+        from-x: Ui.win-w / 2;
+        from-y: Ui.win-h / 2;
+        from-size: 0.8 * Ui.mark-size;
+        since: root.since;
+        speed: 10;
+        damping: 0.88;
+    }
+    Image {
+        source: @image-url("icons/logo.png");
+        y: (Ui.win-h - self.height) / 2;
+        width: Ui.mark-size;
+        height: self.width;
+        image-fit: contain;
+        visible: self.opacity > 0;
+        opacity: root.lens ? 1 - Moves.part(root.since / 0.07) : Ui.start == Opens.people ? 1 - Moves.part((root.since - 0.02) / 0.16) : 1;
+        transform-scale: Ui.mark-scale * (root.lens ? Moves.mix(1, 0.8, Moves.part(root.since / 0.24)) : Ui.start == Opens.people ? Moves.mix(1, 0.55, Moves.part(root.since / 0.24)) : 1);
+    }
+    // What there is to say when it takes long.
+    Rectangle {
+        property <bool> asked: root.waits && (Ui.start-slow || Ui.start-offline);
+        y: root.below;
+        height: 6 * root.line;
+        visible: self.opacity > 0;
+        opacity: self.asked ? 1 : 0;
+        animate opacity { duration: Ui.reduce-motion ? 0ms : self.asked ? 350ms : 150ms; }
+        VerticalLayout {
+            alignment: start;
+            spacing: 0.35 * root.line;
+            Label {
+                horizontal-alignment: center;
+                text: Ui.say(Ui.start-offline ? "You're offline" : "Still opening");
+                font-size: root.line;
+                font-weight: 600;
+            }
+            if Ui.start-offline && Ui.start-films: Label {
+                horizontal-alignment: center;
+                text: Ui.say("Your downloads still play");
+                font-size: max(17 * Ui.u, 0.8 * root.line);
+                opacity: 0.7;
+            }
+            if Ui.start-offline: HorizontalLayout {
+                padding-top: 0.9 * root.line;
+                alignment: center;
+                spacing: 16 * Ui.u;
+                for text[i] in Ui.start-films ? ["Open downloads", "Try again"] : ["Try again"]: Pill {
+                    text: text;
+                    focused: (Ui.tv || Ui.by-keys) && Ui.col == i;
+                    primary: i == 0;
+                    at-col: i;
+                }
+            }
+        }
+    }
+}

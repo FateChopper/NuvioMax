@@ -1,0 +1,87 @@
+// The Home that is a wall of tiles, on a computer: four, six or eight columns, as the window has room. The page scrolls.
+import { Ui, Look } from "../../state.slint";
+import { Arriving } from "../../motion.slint";
+import { Empty } from "../../widgets.slint";
+import { Tile, Ground } from "../../homes/tile.slint";
+import { Desk, Page, Shelf2, Button } from "../parts.slint";
+
+export component DeskMosaicHome inherits Arriving {
+    private property <length> gap: 8 * Ui.u;
+    private property <int> columns: root.width < 1100 * Ui.u ? 4 : root.width < 1700 * Ui.u ? 6 : 8;
+    private property <length> cell: (root.width - Desk.left - Desk.right - (root.columns - 1) * root.gap) / root.columns;
+    private property <length> tall: root.cell * 0.914;
+    private property <length> wall-y: Desk.top + 28 * Ui.u;
+    // Without a title there is no wall, and the shelves begin at the top.
+    private property <bool> walled: Ui.tiles.length > 0;
+    private property <length> wall: root.walled ? (root.columns == 4 ? 4 : 3) * (root.tall + root.gap) + 20 * Ui.u : root.line;
+    private property <length> line: root.tall + 70 * Ui.u;
+    pure function top(row: int) -> length { root.wall-y + (row == 0 ? 0px : root.wall + (row - 1) * root.line) }
+    init => { Ui.veil = 0; Ui.topped(false); Ui.tiles-fit(root.columns); }
+    changed columns => { Ui.tiles-fit(root.columns); }
+    Ground { }
+    page := Page {
+        content-height: root.top(max(1, Ui.shelves.length)) + 24 * Ui.u;
+        margin-bottom: 24 * Ui.u;
+        // The keys bring the chosen tile into view.
+        property <int> held: Ui.by-keys && !Ui.dock-focused ? Ui.row * 100 + Ui.col : -1;
+        // Whoever comes back to the page finds the tile again without a glide.
+        init => { self.show(); self.settle(); }
+        changed held => { self.show(); }
+        function show() {
+            if (self.held >= 100 || (self.held >= 0 && !root.walled)) {
+                self.reveal(root.top(Ui.row), root.top(Ui.row) + root.line);
+            } else if (self.held >= 0 && self.held < Ui.tiles.length) {
+                self.reveal(Ui.tiles[self.held].y == 0 ? 0px : root.wall-y + Ui.tiles[self.held].y * (root.tall + root.gap), root.wall-y + (Ui.tiles[self.held].y + Ui.tiles[self.held].h) * (root.tall + root.gap));
+            }
+        }
+        if root.walled && page.offset < root.wall-y + root.wall: Rectangle {
+            x: 0;
+            y: root.wall-y;
+            width: root.width;
+            height: root.wall;
+            for slot[c] in Ui.tiles: Tile {
+                x: Desk.left + slot.x * (root.cell + root.gap);
+                y: slot.y * (root.tall + root.gap);
+                width: slot.w * (root.cell + root.gap) - root.gap;
+                height: slot.h * (root.tall + root.gap) - root.gap;
+                card: Ui.shelves[0].cards[c];
+                at-row: 0;
+                at-col: c;
+                wide: slot.w;
+                large: c == 0;
+            }
+        }
+        for shelf[r] in Ui.shelves: Rectangle {
+            property <length> top: root.top(r);
+            x: 0;
+            y: self.top;
+            width: root.width;
+            height: root.line;
+            if (r > 0 || !root.walled) && self.top - page.offset < root.height + 200 * Ui.u && self.top + self.height - page.offset > -200 * Ui.u: Shelf2 {
+                y: 0;
+                width: parent.width;
+                name: shelf.name;
+                kind: shelf.kind;
+                cards: shelf.cards;
+                card-w: root.cell;
+                art-h: root.tall;
+                gap: root.gap;
+                captioned: false;
+                tiles: true;
+                zone: 0;
+                at-row: r;
+            }
+        }
+        if Ui.notice-headline != "": Empty {
+            x: Desk.left;
+            y: max(Desk.top, (root.height - self.height) / 2);
+            width: root.width - Desk.left - Desk.right;
+            tall: true;
+            button: true;
+            icon: @image-url("../../icons/addons.svg");
+            headline: Ui.notice-headline;
+            note: Ui.notice;
+            Button { y: parent.height - 78 * Ui.u; x: (parent.width - self.width) / 2; text: "Open Add-ons"; icon: @image-url("../../icons/plus.svg"); primary: true; ring: Ui.by-keys && !Ui.dock-focused; zone: 9; }
+        }
+    }
+}

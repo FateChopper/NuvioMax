@@ -1,0 +1,117 @@
+// The Home of a video shop, on a computer: the tape on the counter with its words, and shelves of boxes below. The page
+// scrolls, and the arrows at the ends of a shelf move its boxes.
+import { Ui, Look } from "../../state.slint";
+import { Arriving } from "../../motion.slint";
+import { Label, Empty } from "../../widgets.slint";
+import { Tape, TapeWords, Board } from "../../homes/tapes.slint";
+import { Desk, Page, Shelf2, Button } from "../parts.slint";
+
+export component DeskTapesHome inherits Arriving {
+    private property <length> wide: root.width - Desk.left - Desk.right;
+    private property <length> gap: 17 * Ui.u;
+    // As many boxes as fill the shelf and are about as large as in the drawing.
+    private property <int> across: max(5, round((root.wide + root.gap) / (145 * Ui.u)));
+    private property <length> box-w: (root.wide - (root.across - 1) * root.gap) / root.across;
+    private property <length> box-h: root.box-w * 1.5;
+    private property <bool> walled: Ui.tiles.length > 0;
+    private property <int> first: root.walled ? 1 : 0;
+    private property <length> tape-y: Desk.top + 40 * Ui.u;
+    private property <length> tape-h: 320 * Ui.u;
+    private property <length> words-x: Desk.left + root.tape-h * 0.681 + 44 * Ui.u;
+    private property <length> first-y: root.walled ? root.tape-y + root.tape-h + 34 * Ui.u : root.tape-y;
+    private property <length> line: root.box-h + 108 * Ui.u;
+    pure function top(row: int) -> length { root.first-y + (row - root.first) * root.line }
+    init => { Ui.veil = 0; Ui.topped(false); Ui.tiles-fit(1); }
+    page := Page {
+        content-height: root.top(max(root.first, Ui.shelves.length - 1)) + root.line + 16 * Ui.u;
+        margin-bottom: 16 * Ui.u;
+        margin-top: 76 * Ui.u;
+        // The keys bring the chosen box into view.
+        property <int> held: Ui.by-keys && !Ui.dock-focused ? Ui.row * 100 + Ui.col : -1;
+        // Whoever comes back to the page finds the box again without a glide.
+        init => { self.show(); self.settle(); }
+        changed held => { self.show(); }
+        // Another size of the window moves every shelf, and the chosen box stays in view.
+        property <length> across: root.width;
+        property <length> down: root.height;
+        changed across => { self.stay(); }
+        changed down => { self.stay(); }
+        function stay() { if (self.held >= 0) { self.show(); self.settle(); } }
+        function show() {
+            if (self.held >= root.first * 100) {
+                self.reveal(root.top(Ui.row), root.top(Ui.row) + root.line);
+            } else if (self.held >= 0) {
+                self.reveal(0px, root.tape-y + root.tape-h);
+            }
+        }
+        if root.walled && page.offset < root.first-y: Rectangle {
+            x: 0;
+            y: root.tape-y;
+            width: root.width;
+            height: root.tape-h;
+            Tape { x: Desk.left; width: root.tape-h * 0.681; height: 100%; }
+            // They are gone before they reach the menu.
+            TapeWords { opacity: clamp(1.3 - page.offset / (90 * Ui.u), 0, 1); x: root.words-x; y: 6 * Ui.u; width: root.width - Desk.right - self.x; height: parent.height - 78 * Ui.u; size: root.wide < 1000 * Ui.u ? 48 : 64; }
+            HorizontalLayout {
+                x: root.words-x;
+                y: parent.height - self.height;
+                height: 48 * Ui.u;
+                spacing: 14 * Ui.u;
+                alignment: start;
+                Button { height: 48 * Ui.u; text: Ui.first-button; icon: Ui.first-button == "Open" ? @image-url("../../icons/library.svg") : @image-url("../../icons/play.svg"); primary: true; ring: Ui.by-keys && !Ui.dock-focused && Ui.zone == 40; zone: 40; at-row: 0; at-col: 0; }
+                if Ui.more-buttons: Button { height: 48 * Ui.u; icon: Ui.is-saved ? @image-url("../../icons/check.svg") : @image-url("../../icons/plus.svg"); ring: Ui.by-keys && !Ui.dock-focused && Ui.zone == 41; zone: 41; at-row: 0; at-col: 0; accessible-label: Ui.say(Ui.is-saved ? "Saved" : "Save"); }
+                if Ui.more-buttons: Button {
+                    property <float> right: (self.absolute-position.x + self.width) / Ui.u;
+                    property <float> top: self.absolute-position.y / Ui.u;
+                    function tell() { Ui.more-x = self.right; Ui.more-y = self.top; }
+                    init => { self.tell(); }
+                    changed right => { self.tell(); }
+                    changed top => { self.tell(); }
+                    height: 48 * Ui.u;
+                    icon: @image-url("../../icons/more.svg");
+                    ring: Ui.by-keys && !Ui.dock-focused && Ui.zone == 42;
+                    zone: 42;
+                    at-row: 0;
+                    at-col: 0;
+                    accessible-label: Ui.say("More");
+                }
+                Label { text: Ui.say(Ui.button-note); font-size: 17 * Ui.u; font-weight: 600; vertical-alignment: center; }
+            }
+        }
+        for shelf[r] in Ui.shelves: Rectangle {
+            property <length> top: root.top(r);
+            x: 0;
+            y: self.top;
+            width: root.width;
+            height: root.line;
+            if r >= root.first && self.top - page.offset < root.height + 200 * Ui.u && self.top + self.height - page.offset > -200 * Ui.u: Rectangle {
+                Board { x: Desk.left - 16 * Ui.u; y: 42 * Ui.u + root.box-h; width: root.wide + 32 * Ui.u; }
+                Shelf2 {
+                    y: 0;
+                    width: parent.width;
+                    name: shelf.name;
+                    kind: shelf.kind;
+                    cards: shelf.cards;
+                    card-w: root.box-w;
+                    art-h: root.box-h;
+                    gap: root.gap;
+                    boxed: true;
+                    named: true;
+                    zone: 0;
+                    at-row: r;
+                }
+            }
+        }
+        if Ui.notice-headline != "": Empty {
+            x: Desk.left;
+            y: max(Desk.top, (root.height - self.height) / 2);
+            width: root.wide;
+            tall: true;
+            button: true;
+            icon: @image-url("../../icons/addons.svg");
+            headline: Ui.notice-headline;
+            note: Ui.notice;
+            Button { y: parent.height - 78 * Ui.u; x: (parent.width - self.width) / 2; text: "Open Add-ons"; icon: @image-url("../../icons/plus.svg"); primary: true; ring: Ui.by-keys && !Ui.dock-focused; zone: 9; }
+        }
+    }
+}

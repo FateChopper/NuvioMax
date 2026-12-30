@@ -1,0 +1,101 @@
+// The Home that greets who is watching, on a TV: the last title largest, round tiles for Live TV and the library beside it,
+// and below them posters with round corners and with round ends in turn. `src/home/mosaic.rs` moves through it.
+import { Ui, Look, Card } from "../state.slint";
+import { Spring, Arriving } from "../motion.slint";
+import { Label, Empty, Pill } from "../widgets.slint";
+import { Named, NextName } from "parts.slint";
+import { Tile } from "tile.slint";
+
+// The four tiles below the greeting. In a narrow window three of them lie below the large one.
+export component GreetingWall inherits Rectangle {
+    in property <bool> low;
+    private property <length> gap: self.width * (root.low ? 0.018 : 0.0129);
+    private property <length> cell: root.low ? (self.width - 3 * root.gap) / 4 : self.width * 0.1783;
+    private property <length> big-w: root.low ? self.width : self.width - 2 * (root.cell + root.gap);
+    out property <length> big-h: root.big-w * 0.4643;
+    private property <length> tall: root.low ? root.cell * 0.77 : (root.big-h - root.gap) / 2;
+    height: root.low ? root.big-h + root.gap + root.tall : root.big-h;
+    for slot[c] in Ui.tiles: Tile {
+        // It is as round as the pictures are cut.
+        private property <length> round: c == 0 ? root.big-w * 36 / 672 : (2 * root.cell + root.gap) * 36 / 402;
+        x: c == 0 ? 0px : (root.low ? 0px : root.big-w + root.gap) + (slot.x - (root.low ? 0 : 2)) * (root.cell + root.gap);
+        y: c == 0 ? 0px : (root.low ? root.big-h + root.gap : 0px) + (slot.y - (root.low ? 2 : 0)) * (root.tall + root.gap);
+        width: c == 0 ? root.big-w : slot.w * (root.cell + root.gap) - root.gap;
+        height: c == 0 ? root.big-h : root.tall;
+        card: Ui.shelves[0].cards[c];
+        at-row: 0;
+        at-col: c;
+        wide: slot.w;
+        large: c == 0;
+        corner: self.round;
+        // The library's tile has a corner of its own.
+        first-corner: c == 2 ? min(self.width, self.height) * 0.72 : self.round;
+    }
+}
+
+// A poster. Every other one has round ends.
+export component SoftPoster inherits Tile {
+    arch: mod(self.at-col, 2) == 1;
+    corner: self.arch ? self.width / 2 : self.width * 25 / 166;
+    quiet: true;
+}
+
+export component GreetingHome inherits Arriving {
+    private property <length> edge: Look.left * Ui.u;
+    private property <length> wide: Ui.win-w - root.edge - 64 * Ui.u;
+    private property <length> gap: 18 * Ui.u;
+    private property <length> cell: (root.wide - 5 * root.gap) / 6;
+    private property <length> tall: root.cell * 1.229;
+    private property <bool> walled: Ui.tiles.length > 0;
+    private property <length> wall-y: 100 * Ui.u;
+    private property <length> first-y: root.walled ? 438 * Ui.u : root.wall-y;
+    private property <int> first: root.walled ? 1 : 0;
+    private property <length> line: root.tall + 80 * Ui.u;
+    pure function top(row: int) -> length { root.first-y + (row - root.first) * root.line }
+    // The first shelf is in sight below the wall. From the next one on the chosen shelf stands at the top.
+    slide := Spring { target: Ui.shelf <= root.first ? 0 : (root.top(Ui.shelf) - 40 * Ui.u) / Ui.u; }
+    init => { Ui.tiles-fit(4); }
+    Rectangle {
+        y: -slide.value * Ui.u;
+        width: Ui.win-w;
+        height: Ui.win-h;
+        if slide.value * Ui.u < root.first-y: Rectangle {
+            Label { x: root.edge; y: 34 * Ui.u; width: root.wide; text: Ui.greeting; font-size: 36 * Ui.u; font-weight: 800; }
+            if root.walled: GreetingWall { x: root.edge; y: root.wall-y; width: root.wide; }
+        }
+        for shelf[r] in Ui.shelves: Rectangle {
+            property <length> at: root.top(r) - slide.value * Ui.u;
+            x: 0;
+            y: root.top(r);
+            width: 100%;
+            height: root.line;
+            // Only what can be seen is built.
+            if r >= root.first && self.at > -root.line && self.at < Ui.win-h: Rectangle {
+                along := Spring { target: shelf.scroll; }
+                Label { x: root.edge; y: 0; width: root.wide; text: Named.shelf(shelf.name, shelf.kind); font-size: 22 * Ui.u; font-weight: 800; }
+                if r == root.first && Ui.shelf <= root.first && r + 1 < Ui.shelves.length: NextName { after: r; x: root.edge + root.wide - self.width; y: 0; width: self.preferred-width; height: 30 * Ui.u; }
+                for card[c] in shelf.cards: Rectangle {
+                    x: root.edge + (c - along.value) * (root.cell + root.gap);
+                    y: 38 * Ui.u;
+                    width: root.cell;
+                    height: root.tall;
+                    // What has passed the left edge fades out beside the menu.
+                    property <float> fade: max(0, min(1, 1 + (c - along.value) * 1.5));
+                    if self.fade > 0 && self.x < Ui.win-w && c < shelf.scroll + 9: SoftPoster { width: 100%; height: 100%; card: card; fade: parent.fade; at-row: r; at-col: c; }
+                }
+            }
+        }
+    }
+    if Ui.notice-headline != "": Empty {
+        x: root.edge;
+        y: max(Look.heading * Ui.u, (root.height - self.height) / 2);
+        width: root.wide;
+        size: 1.2;
+        tall: true;
+        button: true;
+        icon: @image-url("../icons/addons.svg");
+        headline: Ui.notice-headline;
+        note: Ui.notice;
+        Pill { x: (parent.width - self.width) / 2; y: parent.height - 92 * Ui.u; text: "Open Add-ons"; icon: @image-url("../icons/plus.svg"); focused: !Ui.dock-focused; }
+    }
+}

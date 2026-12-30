@@ -1,0 +1,17 @@
+// A paper ticket with a notch at each end, as in a video shop.
+export component Ticket inherits Path {
+    in property <brush> ink;
+    private property <float> w: root.width / 1px;
+    private property <float> h: root.height / 1px;
+    private property <float> notch: root.h * 0.12;
+    viewbox-width: root.w;
+    viewbox-height: root.h;
+    fill: root.ink;
+    MoveTo { x: 0; y: 0; }
+    LineTo { x: root.w; y: 0; }
+    LineTo { x: root.w - root.notch; y: root.h / 2; }
+    LineTo { x: root.w; y: root.h; }
+    LineTo { x: 0; y: root.h; }
+    LineTo { x: root.notch; y: root.h / 2; }
+    Close { }
+}

@@ -1,0 +1,242 @@
+// The Home with one title to a page: on a TV, and the pieces of both systems. `src/home/pager.rs` moves through it.
+import { Ui, Look, Card } from "../state.slint";
+import { Spring, Arriving, Feel, Watched } from "../motion.slint";
+import { Ink, Label, Empty, Pill, Tap } from "../widgets.slint";
+import { Named, CardTouch } from "parts.slint";
+
+// The pages of the open shelf, one below the other. The chosen one stands in the place of this element, and the others wait
+// above and below the screen.
+export component Pages inherits Rectangle {
+    // Every size of the drawing times this.
+    in property <float> k: 1;
+    in property <bool> ringed;
+    private property <length> corner: Look.card-corner * root.k * Ui.u;
+    slide := Spring { target: Ui.col; speed: 13; }
+    for page[c] in Ui.opened: Rectangle {
+        property <float> place: c - slide.value;
+        property <Card> card: Ui.shelves[Ui.shelf].cards[c];
+        // Until more is known of the title, its story is what the list said.
+        property <string> story: c == Ui.col && Ui.hero-fits && Ui.hero.overview != "" ? Ui.hero.overview : page.caption;
+        y: self.place * (root.height + 100 * root.k * Ui.u);
+        width: root.width;
+        height: root.height;
+        if self.place > -1 && self.place < 1: Rectangle {
+            border-radius: root.corner;
+            clip: true;
+            background: Look.surface;
+            if !page.has-art: Image { width: 64 * root.k * Ui.u; height: self.width; source: @image-url("../icons/film.svg"); colorize: Ink.soft; }
+            Image { width: 100%; height: 100%; source: page.art; image-fit: cover; opacity: page.has-art ? 1 : 0; animate opacity { duration: Ui.fade / 2; } }
+            // A poster has words of its own at its foot, which must not show through these.
+            Rectangle { y: parent.height * 0.42; height: parent.height - self.y; background: @linear-gradient(180deg, #00000000 0%, #000000c0 46%, #000000ee 72%, #000000f5 100%); }
+            VerticalLayout {
+                x: 32 * root.k * Ui.u;
+                width: parent.width - 2 * self.x;
+                height: parent.height;
+                padding-bottom: (card.progress > 0 ? 48 : 34) * root.k * Ui.u;
+                alignment: end;
+                spacing: 8 * root.k * Ui.u;
+                Label {
+                    text: card.tile ? Ui.say(card.title) : card.title;
+                    font-size: (card.title.character-count > 22 ? 34 : 44) * root.k * Ui.u;
+                    font-weight: 700;
+                    letter-spacing: -0.6 * root.k * Ui.u;
+                    wrap: word-wrap;
+                    min-height: 0px;
+                    max-height: 96 * root.k * Ui.u;
+                    color: #ffffff;
+                }
+                if c == Ui.col && Ui.button-note != "": Label { text: Ui.say(Ui.button-note); font-size: 18 * root.k * Ui.u; font-weight: 600; color: #ffffff; }
+                if story != "" && story != " ": Label { text: story; font-size: 18 * root.k * Ui.u; wrap: word-wrap; min-height: 0px; max-height: 52 * root.k * Ui.u; color: #ffffffd8; }
+            }
+            if card.progress > 0: Watched {
+                x: 32 * root.k * Ui.u;
+                y: parent.height - 32 * root.k * Ui.u;
+                width: parent.width - 2 * self.x;
+                height: 5 * root.k * Ui.u;
+                progress: card.progress;
+                of: card.id;
+                ink: Look.bar;
+                rest: #ffffff40;
+            }
+        }
+    }
+    Rectangle {
+        x: -6 * Ui.u;
+        y: -6 * Ui.u;
+        width: parent.width + 12 * Ui.u;
+        height: parent.height + 12 * Ui.u;
+        border-radius: root.corner + 6 * Ui.u;
+        border-width: 3 * Ui.u;
+        border-color: Ink.text;
+        opacity: root.ringed ? 1 : 0;
+        animate opacity { duration: Feel.glow; }
+    }
+    // It stays while the pages move, so that none that passes under the mouse is taken for the chosen one.
+    CardTouch { zone: 0; at-row: Ui.shelf; at-col: Ui.col; }
+}
+
+// A round button with its name below it.
+component PageButton inherits Rectangle {
+    in property <float> k;
+    in property <string> name;
+    in property <image> icon;
+    in property <bool> primary;
+    in property <int> zone;
+    private property <bool> focused: !Ui.dock-focused && Ui.zone == root.zone && (Ui.tv || Ui.by-keys);
+    width: 68 * root.k * Ui.u;
+    height: self.width;
+    accessible-role: button;
+    accessible-label: Ui.say(root.name);
+    accessible-action-default => { Ui.click(root.zone, Ui.shelf, Ui.col); }
+    Rectangle {
+        x: -6 * root.k * Ui.u;
+        y: self.x;
+        width: 80 * root.k * Ui.u;
+        height: self.width;
+        border-radius: self.width / 2;
+        border-width: 4 * root.k * Ui.u;
+        border-color: Ink.text;
+        opacity: root.focused ? 1 : 0;
+        animate opacity { duration: Feel.glow; }
+    }
+    Rectangle {
+        border-radius: self.width / 2;
+        background: root.primary ? Ink.focus : Ink.veil(tap.has-hover ? 0.24 : 0.13);
+        animate background { duration: Feel.glow; }
+        transform-scale: tap.squash;
+        Image { width: 28 * root.k * Ui.u; height: self.width; source: root.icon; colorize: root.primary ? Ink.ink : Ink.text; }
+    }
+    full := Label { visible: false; text: Ui.say(root.name); font-size: 17 * root.k * Ui.u; font-weight: 700; }
+    Label {
+        x: (parent.width - self.width) / 2;
+        y: 73 * root.k * Ui.u;
+        // As much as there is between the page and what comes next.
+        width: 120 * root.k * Ui.u;
+        horizontal-alignment: center;
+        text: full.text;
+        font-size: full.font-size * max(0.8, min(1, self.width / max(1px, full.preferred-width)));
+        font-weight: 700;
+    }
+    tap := Tap { zone: root.zone; at-row: Ui.shelf; at-col: Ui.col; }
+}
+
+export component PageButtons inherits Rectangle {
+    in property <float> k: 1;
+    private property <length> step: 108 * root.k * Ui.u;
+    width: 68 * root.k * Ui.u;
+    height: 4 * root.step;
+    PageButton { y: 0; k: root.k; zone: 40; name: Ui.first-button; icon: Ui.first-button == "Open" ? @image-url("../icons/library.svg") : @image-url("../icons/play.svg"); primary: true; }
+    if Ui.more-buttons: PageButton { y: root.step; k: root.k; zone: 41; name: Ui.is-saved ? "Saved" : "Save"; icon: Ui.is-saved ? @image-url("../icons/check.svg") : @image-url("../icons/plus.svg"); }
+    if Ui.more-buttons: PageButton { y: 2 * root.step; k: root.k; zone: 46; name: "Details"; icon: @image-url("../icons/info.svg"); }
+    if Ui.more-buttons: PageButton {
+        property <float> right: (self.absolute-position.x + self.width) / Ui.u;
+        property <float> top: self.absolute-position.y / Ui.u;
+        function tell() { Ui.more-x = self.right; Ui.more-y = self.top; }
+        init => { self.tell(); }
+        changed right => { self.tell(); }
+        changed top => { self.tell(); }
+        y: 3 * root.step;
+        k: root.k;
+        zone: 42;
+        name: "More";
+        icon: @image-url("../icons/more.svg");
+    }
+}
+
+// The column at the right: the name of the open list, the title that comes next, and the name of the next list.
+export component NextPage inherits Rectangle {
+    in property <float> k: 1;
+    in property <string> hint;
+    private property <Card> card: Ui.next-cards[0];
+    private property <int> after: mod(Ui.shelf + 1, max(1, Ui.shelves.length));
+    private property <bool> on-title: !Ui.dock-focused && Ui.zone == 3 && (Ui.tv || Ui.by-keys);
+    private property <bool> on-list: !Ui.dock-focused && Ui.zone == 43 && (Ui.tv || Ui.by-keys);
+    // In a low window the picture gives way.
+    private property <length> poster-h: max(90 * root.k * Ui.u, min(267 * root.k * Ui.u, root.height - 330 * root.k * Ui.u));
+    private property <length> poster-y: list.height + 44 * root.k * Ui.u;
+    private property <length> name-y: root.poster-y + root.poster-h + 14 * root.k * Ui.u;
+    private property <length> next-y: root.name-y + 78 * root.k * Ui.u;
+    list := Label { x: 0; y: 0; width: 100%; height: min(self.preferred-height, 46 * root.k * Ui.u); wrap: word-wrap; text: Named.shelf(Ui.shelves[Ui.shelf].name, Ui.shelves[Ui.shelf].kind); font-size: 17 * root.k * Ui.u; color: Ink.soft; }
+    Label { x: 0; y: list.height + 12 * root.k * Ui.u; width: 100%; text: Ui.say("Up next"); font-size: 19 * root.k * Ui.u; font-weight: 700; }
+    poster := Rectangle {
+        x: 0;
+        y: root.poster-y;
+        width: root.poster-h * 2 / 3;
+        height: root.poster-h;
+        border-radius: Look.card-corner * root.k * Ui.u;
+        clip: true;
+        background: Look.surface;
+        if !root.card.has-art: Image { width: parent.width * 0.3; height: self.width; source: @image-url("../icons/film.svg"); colorize: Ink.soft; }
+        Image { width: 100%; height: 100%; source: root.card.art; image-fit: cover; opacity: root.card.has-art ? 1 : 0; animate opacity { duration: Ui.fade / 2; } }
+    }
+    Rectangle {
+        x: -6 * root.k * Ui.u;
+        y: poster.y + self.x;
+        width: poster.width - 2 * self.x;
+        height: poster.height - 2 * self.x;
+        border-radius: poster.border-radius - self.x;
+        border-width: 4 * root.k * Ui.u;
+        border-color: root.on-title ? Ink.text : Ink.veil(touch.has-hover ? 0.5 : 0);
+        animate border-color { duration: Feel.glow; }
+    }
+    Label { x: 0; y: root.name-y; width: 100%; height: min(self.preferred-height, 52 * root.k * Ui.u); wrap: word-wrap; text: root.card.tile ? Ui.say(root.card.title) : root.card.title; font-size: 19 * root.k * Ui.u; font-weight: 700; }
+    touch := CardTouch { x: 0; y: poster.y; width: 100%; height: root.next-y - poster.y - 10 * root.k * Ui.u; zone: 3; at-row: Ui.shelf; at-col: Ui.col; }
+    if Ui.shelves.length > 1: Rectangle {
+        x: -14 * root.k * Ui.u;
+        y: root.next-y;
+        width: parent.width - 2 * self.x;
+        height: 24 * root.k * Ui.u + words.preferred-height;
+        border-radius: 14 * root.k * Ui.u;
+        background: root.on-list ? Ink.focus : Ink.veil(tap.has-hover ? 0.2 : 0.1);
+        animate background { duration: Feel.glow; }
+        transform-scale: tap.squash;
+        accessible-role: button;
+        accessible-label: Ui.say("Next list");
+        accessible-action-default => { Ui.click(43, Ui.shelf, Ui.col); }
+        words := VerticalLayout {
+            x: 14 * root.k * Ui.u;
+            width: root.width;
+            alignment: center;
+            Label { text: Ui.say("Next list"); font-size: 17 * root.k * Ui.u; color: root.on-list ? Ink.ink.with-alpha(0.8) : Ink.soft; }
+            Label { min-height: 0px; max-height: 48 * root.k * Ui.u; wrap: word-wrap; text: Named.shelf(Ui.shelves[root.after].name, Ui.shelves[root.after].kind); font-size: 18 * root.k * Ui.u; font-weight: 700; color: root.on-list ? Ink.ink : Ink.text; }
+        }
+        tap := Tap { zone: 43; at-row: Ui.shelf; at-col: Ui.col; }
+    }
+    if root.height - root.next-y > 150 * root.k * Ui.u: Label { x: 0; y: root.height - self.height; width: 100%; height: min(self.preferred-height, 44 * root.k * Ui.u); wrap: word-wrap; text: Ui.say(root.hint); font-size: 17 * root.k * Ui.u; color: Ink.soft; }
+}
+
+export component PagerHome inherits Arriving {
+    private property <float> k: 8 / 9;
+    private property <length> top: 43 * Ui.u;
+    private property <length> tall: Ui.win-h - 2 * root.top;
+    for shelf[r] in Ui.shelves: Rectangle {
+        x: 364 * Ui.u;
+        y: root.top;
+        width: 551 * Ui.u;
+        height: root.tall;
+        // Only the open one is built.
+        if r == Ui.shelf: Arriving { lift: 40 * Ui.u; Pages { width: 100%; height: 100%; k: root.k; ringed: !Ui.dock-focused && Ui.zone == 0; } }
+    }
+    if Ui.shelves.length > 0: PageButtons { x: 944 * Ui.u; y: root.top + root.tall - 391 * Ui.u; k: root.k; }
+    if Ui.next-cards.length > 0: NextPage {
+        x: 1058 * Ui.u;
+        y: root.top + 8 * Ui.u;
+        width: 158 * Ui.u;
+        height: root.tall - 16 * Ui.u;
+        k: root.k;
+        // Among the buttons, down goes to the next button.
+        hint: Ui.zone == 0 && !Ui.dock-focused ? "Down: the next one" : "";
+    }
+    if Ui.notice-headline != "": Empty {
+        x: 364 * Ui.u;
+        y: max(Look.heading * Ui.u, (root.height - self.height) / 2);
+        width: Ui.win-w - self.x - 72 * Ui.u;
+        size: 1.2;
+        tall: true;
+        button: true;
+        icon: @image-url("../icons/addons.svg");
+        headline: Ui.notice-headline;
+        note: Ui.notice;
+        Pill { x: (parent.width - self.width) / 2; y: parent.height - 92 * Ui.u; text: "Open Add-ons"; icon: @image-url("../icons/plus.svg"); focused: !Ui.dock-focused; }
+    }
+}

@@ -1,0 +1,1862 @@
+Home	ہوم
+Search	تلاش
+Live TV	لائیو ٹی وی
+Music	موسیقی
+Library	لائبریری
+Downloads	ڈاؤن لوڈز
+Add-ons	ایڈ آنز
+Settings	ترتیبات
+Sign in	سائن ان
+Sign out	سائن آؤٹ
+Friends	دوست
+Account	اکاؤنٹ
+Look	ظاہری شکل
+Playback	پلے بیک
+Streams	ذرائع
+Sound and subtitles	آواز اور سب ٹائٹلز
+Services	خدمات
+Privacy	رازداری
+About	تعارف
+Back	واپس
+Close	بند کریں
+Cancel	منسوخ
+Clear	صاف کریں
+Add	شامل کریں
+Open	کھولیں
+Save	محفوظ کریں
+Saved	محفوظ ہے
+Delete	حذف کریں
+Remove	ہٹائیں
+Send	بھیجیں
+Join	شامل ہوں
+Leave	چھوڑیں
+Later	بعد میں
+Now	ابھی
+New	نیا
+More	مزید
+On	آن
+Off	آف
+None	کوئی نہیں
+Searching…	تلاش جاری ہے…
+Waiting…	انتظار…
+One moment…	ایک لمحہ…
+Try again	دوبارہ کوشش کریں
+Press again	دوبارہ دبائیں
+Films	فلمیں
+Series	سیریز
+films	فلمیں
+series	سیریز
+Episodes	اقساط
+Genres	اصناف
+Popular	مقبول
+Recent	حالیہ
+All	سب
+See all	سب دیکھیں
+Details	تفصیلات
+Play	چلائیں
+Play {}	{} چلائیں
+Resume {} from {}	{} کو {} سے جاری رکھیں
+Resume from {}	{} سے جاری رکھیں
+Start over	شروع سے
+Trailer	ٹریلر
+Watched	دیکھا ہوا
+Mark watched	دیکھا ہوا نشان لگائیں
+Watch together	ساتھ دیکھیں
+Surprise me	مجھے حیران کریں
+Shuffle episodes	بے ترتیب اقساط
+Where was I?	میں کہاں تھا؟
+Download	ڈاؤن لوڈ کریں
+Download season	سیزن ڈاؤن لوڈ کریں
+Downloaded	ڈاؤن لوڈ شدہ
+Downloading	ڈاؤن لوڈ ہو رہا ہے
+Season {}	سیزن {}
+Specials	خصوصی اقساط
+Cast	اداکار
+Directed by	ہدایت کار
+Written by	مصنف
+Released	ریلیز
+Country	ملک
+For parents	والدین کے لیے
+Continue	جاری رکھیں
+Up next	اگلا
+New and coming up	نیا اور جلد آنے والا
+Next: {}	اگلا: {}
+Next episode	اگلی قسط
+Yes, play {}	ہاں، {} چلائیں
+No, stop here	نہیں، یہیں رکیں
+Are you still watching?	کیا آپ اب بھی دیکھ رہے ہیں؟
+Search channels	چینل تلاش کریں
+Search music	موسیقی تلاش کریں
+Results for "{}"	“{}” کے نتائج
+There is nothing in this list	یہ فہرست خالی ہے
+This list couldn't be loaded. Check your connection and try again.	فہرست لوڈ نہیں ہو سکی۔ اپنا کنکشن دیکھیں اور دوبارہ کوشش کریں۔
+No history yet. What you finish shows here, day by day.	ابھی کوئی تاریخ نہیں۔ جو آپ مکمل کریں گے وہ یہاں دن بہ دن دکھے گا۔
+Nothing saved yet. Open a title and choose Save to keep it here.	ابھی کچھ محفوظ نہیں۔ کوئی عنوان کھولیں اور اسے یہاں رکھنے کے لیے محفوظ کریں چنیں۔
+Nothing watched yet. Titles you start show here, so you can go back to them.	ابھی کچھ نہیں دیکھا۔ جو عنوان آپ شروع کریں گے وہ یہاں دکھیں گے تاکہ آپ واپس آ سکیں۔
+Today	آج
+Yesterday	کل (گزشتہ)
+Tomorrow	کل (آئندہ)
+Days in a row	مسلسل دن
+Watched each month	ہر مہینے دیکھا گیا
+{} episodes	{} اقساط
+{} left	{} باقی
+{} min	{} منٹ
+{} h {} min	{} گھنٹے {} منٹ
+Remove from Continue watching	دیکھنا جاری رکھیں سے ہٹائیں
+Save to library	لائبریری میں محفوظ کریں
+Saved to your library	آپ کی لائبریری میں محفوظ
+Removed from your library	آپ کی لائبریری سے ہٹا دیا گیا
+Add to favourites	پسندیدہ میں شامل کریں
+In your favourites	آپ کے پسندیدہ میں
+Marked as watched	دیکھا ہوا نشان لگ گیا
+Not watched any more	اب دیکھا ہوا نشان نہیں
+Choose a stream	ذریعہ چنیں
+Best match	بہترین انتخاب
+All add-ons	تمام ایڈ آنز
+Any quality	کوئی بھی معیار
+Best first	بہترین پہلے
+Download instead	اس کے بجائے ڈاؤن لوڈ کریں
+Play instead	اس کے بجائے چلائیں
+Type to search {} streams	{} ذرائع میں تلاش کے لیے لکھیں
+No stream fits. Choose another quality, or clear the search.	کوئی ذریعہ موزوں نہیں۔ دوسرا معیار چنیں یا تلاش صاف کریں۔
+Your add-ons have no streams for this.	آپ کے ایڈ آنز کے پاس اس کے لیے ذرائع نہیں ہیں۔
+None of your add-ons bring streams. Add one that does in Add-ons.	آپ کا کوئی ایڈ آن ذرائع نہیں دیتا۔ ایڈ آنز میں ایسا شامل کریں جو دیتا ہو۔
+That stream stopped working. Trying the next one…	وہ ذریعہ کام کرنا چھوڑ گیا۔ اگلا آزمایا جا رہا ہے…
+Paused	رکا ہوا
+Pause	روکیں
+Audio	آڈیو
+Subtitles	سب ٹائٹلز
+Speed	رفتار
+Volume	والیوم
+Chapters	ابواب
+Chapter {}	باب {}
+Full screen	پوری اسکرین
+Leave full screen	پوری اسکرین سے نکلیں
+Small window	چھوٹی ونڈو
+Other streams	دیگر ذرائع
+Another stream	دوسرا ذریعہ
+Channels	چینلز
+Next channel	اگلا چینل
+Picture, sound and more	تصویر، آواز اور مزید
+Sleep timer	سلیپ ٹائمر
+Picture	تصویر
+Fit	موزوں
+Fill the screen	اسکرین بھریں
+Stretch	پھیلائیں
+Smooth motion	ہموار حرکت
+Subtitles at the top	سب ٹائٹلز اوپر
+Subtitle size	سب ٹائٹل کا سائز
+Subtitle colour	سب ٹائٹل کا رنگ
+Subtitle background	سب ٹائٹل کا پس منظر
+Subtitle position	سب ٹائٹل کی جگہ
+At the bottom	نیچے
+{}% higher	{}% اوپر
+Subtitle delay	سب ٹائٹل کی تاخیر
+Audio delay	آواز کی تاخیر
+Volume normalization	والیوم برابر رکھنا
+Night mode	نائٹ موڈ
+About this video	اس ویڈیو کے بارے میں
+Open in another player	دوسرے پلیئر میں کھولیں
+Keys	کلیدیں
+Skip intro	انٹرو چھوڑیں
+Skip recap	خلاصہ چھوڑیں
+In {} minutes	{} منٹ میں
+When this ends	جب یہ ختم ہو
+Ends at {}	{} پر ختم ہوگا
+Translate to	اس میں ترجمہ کریں
+Another language	دوسری زبان
+Volume {}%	والیوم {}%
+Sound off	آواز بند
+Sound on	آواز آن
+Live	لائیو
+Guide	گائیڈ
+Side by side	ساتھ ساتھ
+Add a playlist	پلے لسٹ شامل کریں
+This playlist has no guide for this channel.	اس پلے لسٹ میں اس چینل کی گائیڈ نہیں ہے۔
+You will be reminded	آپ کو یاد دلایا جائے گا
+Playing live TV	لائیو ٹی وی چل رہا ہے
+Songs	گانے
+Albums	البم
+Artists	فنکار
+Podcasts	پوڈکاسٹ
+Audiobooks	آڈیو بکس
+Radio	ریڈیو
+Stations	اسٹیشن
+Your music	آپ کی موسیقی
+Videos & live	ویڈیوز اور لائیو
+On this device	اس ڈیوائس پر
+In your cloud	آپ کے کلاؤڈ میں
+Free songs	مفت گانے
+Concerts	کنسرٹ
+Recently	حال ہی میں
+1 song	1 گانا
+{} songs	{} گانے
+Queue	قطار
+Shuffle	شفل
+Repeat	دہرائیں
+Lyrics	بول
+No lyrics for this song	اس گانے کے بول نہیں ہیں
+Previous	پچھلا
+Next	اگلا
+Play next	اس کے بعد چلائیں
+Add to the queue	قطار میں شامل کریں
+Add to a playlist	پلے لسٹ میں شامل کریں
+A new playlist	نئی پلے لسٹ
+Remove from the queue	قطار سے ہٹائیں
+Remove the download	ڈاؤن لوڈ ہٹائیں
+Stop the download	ڈاؤن لوڈ روکیں
+Stop playing	چلانا بند کریں
+Ready to hear offline	آف لائن سننے کے لیے تیار
+Open in your browser	اپنے براؤزر میں کھولیں
+Open in browser	براؤزر میں کھولیں
+Search songs, artists, podcasts, books and stations.	گانے، فنکار، پوڈکاسٹ، کتابیں اور اسٹیشن تلاش کریں۔
+Nothing here yet. Add songs from their menu.	ابھی یہاں کچھ نہیں۔ گانے ان کے مینو سے شامل کریں۔
+There is nothing to play here.	یہاں چلانے کے لیے کچھ نہیں۔
+Nothing downloaded yet	ابھی کچھ ڈاؤن لوڈ نہیں
+Open a film or a series and choose Download. It stays on this computer, to watch without a connection.	کوئی فلم یا سیریز کھولیں اور ڈاؤن لوڈ کریں چنیں۔ یہ اسی کمپیوٹر پر رہے گی، بغیر کنکشن دیکھنے کے لیے۔
+Open a film or a series and choose Download. It stays on this device, to watch without a connection.	کوئی فلم یا سیریز کھولیں اور ڈاؤن لوڈ کریں چنیں۔ یہ اسی ڈیوائس پر رہے گی، بغیر کنکشن دیکھنے کے لیے۔
+No add-ons yet	ابھی کوئی ایڈ آن نہیں
+They bring the catalogs, details and streams, and you choose which ones to use.	یہ کیٹلاگ، تفصیلات اور ذرائع لاتے ہیں، اور آپ چنتے ہیں کہ کون سے استعمال ہوں۔
+Paste an add-on or TV playlist link	ایڈ آن یا ٹی وی پلے لسٹ کا لنک پیسٹ کریں
+Add-on or TV playlist link	ایڈ آن یا ٹی وی پلے لسٹ کا لنک
+Sign in to a server	سرور میں سائن ان کریں
+Add them from your phone	انہیں اپنے فون سے شامل کریں
+Or use your phone	یا اپنا فون استعمال کریں
+Welcome to NUVIO MAX	NUVIO MAX میں خوش آمدید
+Films and series from the add-ons you choose. How would you like to start?	آپ کے چنے ہوئے ایڈ آنز سے فلمیں اور سیریز۔ آپ کیسے شروع کرنا چاہیں گے؟
+Start with catalogs	کیٹلاگ سے شروع کریں
+Add my own add-ons	میرے اپنے ایڈ آنز شامل کریں
+Sign in to Nuvio	Nuvio میں سائن ان کریں
+Who	کون
+is watching?	دیکھ رہا ہے؟
+Welcome	خوش آمدید
+Not now	ابھی نہیں
+Everyone has their own library and progress.	ہر ایک کی اپنی لائبریری اور پیش رفت ہے۔
+Themes	تھیمز
+Theme	تھیم
+In use	استعمال میں
+Your own theme	آپ کی اپنی تھیم
+Colours, letters, navigation and Home	رنگ، حروف، نیویگیشن اور ہوم
+Living background	زندہ پس منظر
+The theme's moving wallpaper behind the screens	اسکرینوں کے پیچھے تھیم کا متحرک وال پیپر
+Silent previews	خاموش جھلکیاں
+After a moment a title's trailer moves behind it. It comes from YouTube	ایک لمحے بعد عنوان کے پیچھے ٹریلر چلتا ہے۔ یہ YouTube سے آتا ہے
+Resting screen	آرام کی اسکرین
+Large art and a clock when nobody touches the app for a while	بڑی تصاویر اور گھڑی جب کچھ دیر کوئی ایپ کو نہ چھوئے
+Reduce motion	حرکت کم کریں
+Change screens without sliding or zooming	سلائیڈ یا زوم کے بغیر اسکرین بدلیں
+Interface sounds	انٹرفیس کی آوازیں
+A quiet tap as you move and choose. Silent while something plays	حرکت اور انتخاب پر ہلکی سی ٹِک۔ کچھ چلنے کے دوران خاموش
+Clock	گھڑی
+Shows the time beside the navigation	نیویگیشن کے ساتھ وقت دکھاتی ہے
+App language	ایپ کی زبان
+Menus, buttons and settings	مینو، بٹن اور ترتیبات
+Like this device	اس ڈیوائس کی طرح
+Ray tracing	رے ٹریسنگ
+Glass bends and mirrors what is around it, and posters cast shadows and show in the page	شیشہ اپنے ارد گرد کو موڑتا اور منعکس کرتا ہے، اور پوسٹر سایہ ڈالتے اور صفحے میں جھلکتے ہیں
+Global illumination	عمومی روشنی
+Posters light the page and each other	پوسٹر صفحے کو اور ایک دوسرے کو روشن کرتے ہیں
+Loading animation	لوڈنگ اینیمیشن
+NUVIO logo	NUVIO لوگو
+What moves while a video loads	ویڈیو لوڈ ہونے کے دوران کیا حرکت کرے
+Size of everything	ہر چیز کا سائز
+Also Ctrl and + or -	Ctrl کے ساتھ + یا - بھی
+Also F11	F11 بھی
+Immersive	مکمل محویت
+No window frame, and menus fade away while you only look	ونڈو کا فریم نہیں، اور جب آپ صرف دیکھ رہے ہوں تو مینو غائب ہو جاتے ہیں
+The menu fades away while you only look	جب آپ صرف دیکھ رہے ہوں تو مینو غائب ہو جاتا ہے
+Ratings on posters	پوسٹروں پر درجہ بندی
+The IMDb score in the corner	کونے میں IMDb اسکور
+Rows made for you	آپ کے لیے بنائی گئی قطاریں
+From what you watched and saved. They change every day	آپ کے دیکھے اور محفوظ کیے ہوئے سے۔ ہر روز بدلتی ہیں
+Posters that tell more	زیادہ بتانے والے پوسٹر
+Row on Home	ہوم پر قطار
+Play the best match	بہترین انتخاب چلائیں
+Start the first stream in the list without asking	پوچھے بغیر فہرست کا پہلا ذریعہ شروع کرتا ہے
+Try another stream	دوسرا ذریعہ آزمائیں
+When the one it chose doesn't start or breaks off, go on with the next best	اگر چنا ہوا شروع نہ ہو یا رک جائے تو اگلے بہترین سے جاری رکھیں
+Play the next episode	اگلی قسط چلائیں
+Continue when an episode ends	قسط ختم ہونے پر جاری رکھیں
+Ask if you are still watching	پوچھیں کہ آپ اب بھی دیکھ رہے ہیں
+After three episodes without a button pressed	بٹن دبائے بغیر تین اقساط کے بعد
+Suggest a film	فلم تجویز کریں
+A similar one you haven't seen, during the credits, or after the film	ایک ملتی جلتی فلم جو آپ نے نہیں دیکھی، کریڈٹس کے دوران یا فلم کے بعد
+Skip intros by themselves	انٹرو خودکار چھوڑیں
+Off shows a button instead	آف ہونے پر بٹن دکھاتا ہے
+Look up intros and credits	انٹرو اور کریڈٹس تلاش کریں
+Asks IntroDB and AniSkip which part to skip	IntroDB اور AniSkip سے پوچھتا ہے کہ کون سا حصہ چھوڑنا ہے
+Skip forward and back	آگے اور پیچھے جانا
+What the arrow keys jump	تیر کی کلیدیں کتنا آگے جاتی ہیں
+{} seconds	{} سیکنڈ
+Counts as watched	دیکھا ہوا شمار ہوگا
+How much of a video has to be seen	ویڈیو کا کتنا حصہ دیکھنا ضروری ہے
+AI upscaling	AI سے تصویر بہتر کرنا
+Sharpens video below your screen's resolution. Max is the finest and uses the most power	آپ کی اسکرین کی ریزولوشن سے کم ویڈیو کو واضح کرتا ہے۔ زیادہ سے زیادہ سب سے عمدہ ہے اور سب سے زیادہ طاقت لیتا ہے
+Sharpness	وضاحت
+Automatic	خودکار
+Finest picture	بہترین تصویر
+Sharper edges and smoother skies, as far as the graphics card keeps up	زیادہ واضح کنارے اور ہموار آسمان، جہاں تک گرافکس کارڈ ساتھ دے
+Match colours to the screen	رنگ اسکرین کے مطابق کریں
+Suits films and the app to what your screen can show	فلموں اور ایپ کو آپ کی اسکرین کی صلاحیت کے مطابق کرتا ہے
+Films glide evenly, or get new pictures between their frames	فلمیں یکساں چلتی ہیں، یا ان کے فریموں کے درمیان نئی تصاویر آتی ہیں
+Pause scene	وقفے کا منظر
+A paused film shows its title, its story and when it ends	رکی ہوئی فلم اپنا عنوان، کہانی اور ختم ہونے کا وقت دکھاتی ہے
+Who is on screen	اسکرین پر کون ہے
+Names the actors in a paused picture, or the voices of a drawn film. Faces are only compared on this device	رکی ہوئی تصویر میں موجود اداکاروں یا اینیمیٹڈ فلم کی آوازوں کے نام بتاتا ہے۔ چہروں کا موازنہ صرف اسی آلے پر ہوتا ہے
+Belongs to the pause scene, which is off	یہ وقفے کے منظر کا حصہ ہے، جو بند ہے
+On screen	اسکرین پر
+Voices	آوازیں
+Original voices	اصل آوازیں
+Preferred quality	ترجیحی معیار
+Streams above it go lower in the list	اس سے اوپر کے ذرائع فہرست میں نیچے آتے ہیں
+Best available	دستیاب بہترین
+Up to {}	{} تک
+Largest stream	سب سے بڑا ذریعہ
+Bigger ones are left out	اس سے بڑے چھوڑ دیے جاتے ہیں
+Any size	کوئی بھی سائز
+Fit streams to your connection	ذرائع اپنے کنکشن کے مطابق کریں
+Prefers ones that play without waiting, once it has seen how fast yours come in	وہ ذرائع ترجیح پاتے ہیں جو انتظار کے بغیر چلیں، جب معلوم ہو کہ آپ کے کتنے تیز ہیں
+Biggest first	سب سے بڑے پہلے
+Sort by file size instead of by the best match	بہترین انتخاب کے بجائے فائل سائز سے ترتیب دیں
+Hide cinema recordings	سنیما کی ریکارڈنگ چھپائیں
+Leaves out CAM, TS and similar early copies	CAM، TS اور ایسی ابتدائی کاپیاں چھوڑ دیتا ہے
+Torrents	ٹورنٹ
+Other people sharing a torrent can see your IP address	ٹورنٹ شیئر کرنے والے دوسرے لوگ آپ کا IP پتہ دیکھ سکتے ہیں
+Audio language	آڈیو کی زبان
+Used when a video has it	جب ویڈیو میں ہو تو استعمال ہوتی ہے
+Original	اصل
+Second audio language	دوسری آڈیو زبان
+When the first is missing	جب پہلی موجود نہ ہو
+Brings films and channels to about the same loudness while they play	چلنے کے دوران فلموں اور چینلوں کا والیوم تقریباً برابر رکھتا ہے
+Makes quiet voices louder and loud scenes quieter	دھیمی آوازیں اونچی اور شور والے مناظر دھیمے کرتا ہے
+Surround for a receiver	ریسیور کے لیے سراؤنڈ
+Loudest volume	زیادہ سے زیادہ والیوم
+Above 100% is louder than the video itself	100% سے اوپر خود ویڈیو سے اونچا ہے
+Turned on when a video has them, or when they can be translated	جب ویڈیو میں ہوں یا ترجمہ ہو سکے تو آن ہو جاتے ہیں
+Second subtitle language	دوسری سب ٹائٹل زبان
+A second language at the same time, for learning one or watching with someone	ایک ساتھ دوسری زبان، سیکھنے یا کسی کے ساتھ دیکھنے کے لیے
+Subtitles after going back	پیچھے جانے کے بعد سب ٹائٹلز
+If you skip back to hear a line again, it is shown too, until you are where you were	اگر آپ جملہ دوبارہ سننے پیچھے جائیں تو وہ لکھا بھی دکھے گا، جب تک آپ اپنی جگہ واپس نہ آ جائیں
+Translate missing subtitles	غائب سب ٹائٹلز کا ترجمہ کریں
+AI on this device writes them in your language. It loads 15 to 80 MB (240 for Greek) once for a language	اس ڈیوائس پر AI انہیں آپ کی زبان میں لکھتا ہے۔ ہر زبان کے لیے ایک بار 15 سے 80 MB (یونانی کے لیے 240) لوڈ کرتا ہے
+Subtitles in step with the speech	سب ٹائٹلز کو آواز کے مطابق کریں
+AI on this device listens, and moves an add-on's subtitles that come early or late	اس ڈیوائس پر AI سنتا ہے اور ایڈ آنز کے جلدی یا دیر والے سب ٹائٹلز کو درست کرتا ہے
+A dark box behind the words	الفاظ کے پیچھے گہرا خانہ
+Your own free key adds cast photos, studios, decades and franchises	آپ کی اپنی مفت کلید اداکاروں کی تصاویر، اسٹوڈیو، دہائیاں اور فلمی سلسلے شامل کرتی ہے
+Your own free key adds what critics and other sites say	آپ کی اپنی مفت کلید ناقدین اور دوسری سائٹوں کی رائے شامل کرتی ہے
+Your own account there makes torrents start at once	وہاں آپ کے اپنے اکاؤنٹ سے ٹورنٹ فوراً شروع ہوتے ہیں
+Add key	کلید شامل کریں
+Keeps what you watch, and brings your watchlist and history	آپ کا دیکھا ہوا یاد رکھتا ہے، اور آپ کی فہرست اور تاریخ لاتا ہے
+Profile	پروفائل
+Who is watching	کون دیکھ رہا ہے
+Sync now	ابھی ہم آہنگ کریں
+It also happens by itself	یہ خود بھی ہوتا ہے
+Keeps your library, add-ons and progress the same on every device	ہر ڈیوائس پر لائبریری، ایڈ آنز اور پیش رفت ایک جیسی رکھتا ہے
+See what they watch, and invite them to watch together	دیکھیں وہ کیا دیکھ رہے ہیں، اور انہیں ساتھ دیکھنے کی دعوت دیں
+The same video at the same time as others, each on their own device	دوسروں کے ساتھ ایک ہی لمحے میں وہی ویڈیو، ہر ایک اپنی ڈیوائس پر
+What is only on this device stays here	جو صرف اس ڈیوائس پر ہے وہ یہیں رہتا ہے
+Save a backup	بیک اپ محفوظ کریں
+Your settings, library and history in one file. It holds no sign-ins or keys	آپ کی ترتیبات، لائبریری اور تاریخ ایک فائل میں۔ اس میں سائن ان یا کلیدیں نہیں
+Bring back a backup	بیک اپ واپس لائیں
+Adds to what is here, and replaces the settings	یہاں موجود میں شامل کرتا ہے اور ترتیبات بدل دیتا ہے
+Private viewing	نجی طور پر دیکھنا
+Nothing you play now is remembered	ابھی آپ جو چلائیں وہ یاد نہیں رکھا جاتا
+Clear watch history	دیکھنے کی تاریخ صاف کریں
+Removes Continue Watching and episode progress	دیکھنا جاری رکھیں اور اقساط کی پیش رفت ہٹاتا ہے
+Clear searches	تلاشیں صاف کریں
+Clear saved pictures	محفوظ تصاویر صاف کریں
+Empty	خالی
+Version {}	ورژن {}
+Updates	اپ ڈیٹس
+Tell me about new versions	نئے ورژن بتائیں
+Source code	سورس کوڈ
+Made with	ان سے بنایا گیا
+White	سفید
+Yellow	پیلا
+Green	سبز
+Grey	سرمئی
+Join with a code	کوڈ سے شامل ہوں
+Your code	آپ کا کوڈ
+Invite friends	دوستوں کو بلائیں
+Connecting…	منسلک ہو رہا ہے…
+{} online	{} آن لائن
+Drama	ڈراما
+Comedy	مزاحیہ
+Thriller	سنسنی خیز
+Action	ایکشن
+Adventure	مہم جوئی
+Animation	اینیمیشن
+Crime	جرم
+Documentary	دستاویزی
+Family	خاندانی
+Fantasy	فینٹسی
+History	تاریخ
+Horror	ہارر
+Mystery	پراسرار
+Romance	رومانوی
+Sci-Fi	سائنس فکشن
+War	جنگ
+Western	ویسٹرن
+Continue watching	دیکھنا جاری رکھیں
+Popular films	مقبول فلمیں
+Popular series	مقبول سیریز
+Popular in your catalogs	آپ کے کیٹلاگ میں مقبول
+Trending now	ابھی رجحان میں
+New films	نئی فلمیں
+Highest rated	سب سے زیادہ درجہ
+Something to start with	شروع کرنے کے لیے کچھ
+Something to take along	ساتھ لے جانے کے لیے کچھ
+More like this	اس جیسی مزید
+In the mood for	اس کا موڈ
+Calendar	کیلنڈر
+Pick for me	میرے لیے چنیں
+Nothing saved yet	ابھی کچھ محفوظ نہیں
+Open a title and choose Save to keep it here.	کوئی عنوان کھولیں اور اسے یہاں رکھنے کے لیے محفوظ کریں چنیں۔
+Bring your own channels	اپنے چینل لائیں
+NUVIO MAX comes without any. Add an M3U link from your provider or a free list, and its channels and guide show here.	NUVIO MAX میں کوئی چینل نہیں آتا۔ اپنے فراہم کنندہ کا M3U لنک یا مفت فہرست شامل کریں، چینل اور گائیڈ یہاں دکھیں گے۔
+Max	زیادہ سے زیادہ
+High	زیادہ
+Medium	درمیانہ
+Low	کم
+Suits the theme	تھیم کے مطابق
+Glass	شیشہ
+Corners	کونے
+Letters	حروف
+Navigation	نیویگیشن
+Background	پس منظر
+Main colour	مرکزی رنگ
+Second colour	دوسرا رنگ
+Links in the backup	بیک اپ میں لنکس
+Free songs from their artists	فنکاروں کی طرف سے مفت گانے
+Free albums from small labels	چھوٹے لیبلز کے مفت البم
+Concerts recorded live	لائیو ریکارڈ کیے گئے کنسرٹ
+Albums by this artist	اس فنکار کے البم
+Posters	پوسٹر
+Check again	دوبارہ دیکھیں
+This is the newest version	یہ تازہ ترین ورژن ہے
+Open page	صفحہ کھولیں
+Scan this on the same Wi-Fi to paste links, sign in to Jellyfin, Emby, Plex or a TV provider, or keep a backup.	لنک پیسٹ کرنے، Jellyfin، Emby، Plex یا ٹی وی فراہم کنندہ میں سائن ان کرنے، یا بیک اپ رکھنے کے لیے اسی Wi-Fi پر اسکین کریں۔
+Standard	معیاری
+Speak	بولیں
+Stop	رکیں
+Whole screen	پوری اسکرین پر
+Forward	آگے
+In 1 minute	1 منٹ میں
+Yes, play the next episode	ہاں، اگلی قسط چلائیں
+Good night	شب بخیر
+Load again	دوبارہ لوڈ کریں
+This TV can't play this kind of sound	یہ ٹی وی اس قسم کی آواز نہیں چلا سکتا
+This TV can't play this many at once	یہ ٹی وی ایک ساتھ اتنے نہیں چلا سکتا
+This channel doesn't play now	یہ چینل ابھی نہیں چل رہا
+Press OK to try again	دوبارہ کوشش کے لیے OK دبائیں
+{} seconds back	{} سیکنڈ پیچھے
+{} seconds on	{} سیکنڈ آگے
+New code	نیا کوڈ
+Your library, add-ons, progress, service keys and Live TV will be the same as on your phone.	آپ کی لائبریری، ایڈ آنز، پیش رفت، کلیدیں اور لائیو ٹی وی آپ کے فون جیسے ہوں گے۔
+Scan this with your phone, or open {} and type	اسے اپنے فون سے اسکین کریں، یا {} کھولیں اور لکھیں
+This screen moves on by itself once you agree there.	وہاں منظوری دیتے ہی یہ اسکرین خود آگے بڑھے گی۔
+Awards	اعزازات
+Look up a word	لفظ تلاش کریں
+Meaning	معنی
+Look up	تلاش کریں
+The dictionary doesn't have this word	لغت میں یہ لفظ نہیں ہے
+No subtitles were shown yet	ابھی کوئی سب ٹائٹل نہیں آیا
+The dictionary can't be reached	لغت تک رسائی نہیں ہو سکی
+Play on a TV	ٹی وی پر چلائیں
+Play on this computer	اس کمپیوٹر پر چلائیں
+Looking for TVs…	ٹی وی تلاش ہو رہے ہیں…
+On the same Wi-Fi, with Google Cast	اسی Wi-Fi پر، Google Cast کے ساتھ
+Playing on {}	{} پر چل رہا ہے
+{} can't be reached. It plays here again	{} تک رسائی نہیں۔ دوبارہ یہاں چل رہا ہے
+The TV can't play this file. Another stream may work	ٹی وی یہ فائل نہیں چلا سکتا۔ شاید کوئی اور ذریعہ چلے
+Stopped on {}	{} پر رک گیا
+Downloading the AI: {}%	AI ڈاؤن لوڈ ہو رہا ہے: {}%
+There isn't enough free space on this computer. The AI needs about 4 GB.	اس کمپیوٹر پر کافی خالی جگہ نہیں ہے۔ AI کو تقریباً 4 GB چاہیے۔
+The download didn't finish. Check your connection and try again.	ڈاؤن لوڈ مکمل نہیں ہوا۔ اپنا کنکشن دیکھیں اور دوبارہ کوشش کریں۔
+Plugins	پلگ انز
+Add plugins	پلگ انز شامل کریں
+Paste the link of a plugin repository in Add-ons, or send it there	پلگ ان ریپوزیٹری کا لنک ایڈ آنز میں پیسٹ کریں، یا وہاں بھیجیں
+Open Add-ons	ایڈ آنز کھولیں
+Use plugins	پلگ انز استعمال کریں
+Small programs by others that look for streams. Add only those of people you trust	دوسروں کے بنائے چھوٹے پروگرام جو ذرائع ڈھونڈتے ہیں۔ صرف قابلِ اعتماد لوگوں کے شامل کریں
+One entry for each repository	ہر ریپوزیٹری کے لیے ایک اندراج
+The list of streams then names the repository instead of each plugin	پھر ذرائع کی فہرست ہر پلگ ان کے بجائے ریپوزیٹری کا نام دکھاتی ہے
+Choose	چنیں
+Use this plugin	یہ پلگ ان استعمال کریں
+Its repository has paused it	اس کی ریپوزیٹری نے اسے روک رکھا ہے
+Try it	اسے آزمائیں
+Try	آزمائیں
+Looks for streams of a well-known title	ایک مشہور عنوان کے ذرائع ڈھونڈتا ہے
+Looking…	تلاش جاری ہے…
+Found nothing	کچھ نہیں ملا
+1 stream	1 ذریعہ
+{} streams	{} ذرائع
+It failed	ناکام رہا
+Added {}. Its plugins are in Settings under Plugins	{} شامل ہو گیا۔ اس کے پلگ انز ترتیبات میں پلگ انز کے تحت ہیں
+{} of {} plugins on	{} آن، کل {} پلگ انز
+Not loaded	لوڈ نہیں ہوا
+Press again to remove these plugins	یہ پلگ انز ہٹانے کے لیے دوبارہ دبائیں
+This link has no plugins any more	اس لنک پر اب کوئی پلگ ان نہیں
+The repository has no name	ریپوزیٹری کا کوئی نام نہیں
+The repository has no plugins	ریپوزیٹری میں کوئی پلگ ان نہیں
+None of its plugins could be loaded	اس کا کوئی پلگ ان لوڈ نہیں ہو سکا
+It took longer than a minute	ایک منٹ سے زیادہ لگ گیا
+Catalogs	کیٹلاگ
+TV playlist	ٹی وی پلے لسٹ
+It didn't answer. It is tried again later.	جواب نہیں ملا۔ بعد میں دوبارہ کوشش ہوگی۔
+Frames	فریم
+Colours	رنگ
+Video format	ویڈیو فارمیٹ
+Sound format	آواز کا فارمیٹ
+Sound channels	آواز کے چینلز
+Loaded ahead	پہلے سے لوڈ شدہ
+Frames left out	چھوٹے ہوئے فریم
+Ends at	ختم ہونے کا وقت
+Dictionary	لغت
+Say a film, a series or a name	کوئی فلم، سیریز یا نام بولیں
+{} left, ends at {} if you continue now	{} باقی، ابھی جاری رکھیں تو {} پر ختم ہوگا
+It took too long.	اس میں بہت وقت لگا۔
+Translated by AI	AI کا ترجمہ
+There is nothing here to translate	یہاں ترجمے کے لیے کچھ نہیں
+No {} subtitles. {}	کوئی سب ٹائٹل نہیں: {}۔ {}
+Getting {} subtitles ready: {}%	سب ٹائٹلز تیار ہو رہے ہیں ({}): {}%
+{} subtitles, translated by AI	سب ٹائٹلز ({})، AI کا ترجمہ
+OK opens one large. Hold OK for more	OK ایک کو بڑا کھولتا ہے۔ مزید کے لیے OK دبائے رکھیں
+Syncing…	ہم آہنگ ہو رہا ہے…
+Not synced yet	ابھی تک ہم آہنگ نہیں
+Synced just now	ابھی ہم آہنگ ہوا
+Synced {} minutes ago	{} منٹ پہلے ہم آہنگ ہوا
+Nuvio account	Nuvio اکاؤنٹ
+Your account	آپ کا اکاؤنٹ
+Watching now	ابھی دیکھ رہے ہیں
+Getting a code…	کوڈ لیا جا رہا ہے…
+PIN for {}	{} کا PIN
+Signed out	سائن آؤٹ ہو گیا
+Everything is up to date	سب کچھ تازہ ترین ہے
+Checking the link…	لنک جانچا جا رہا ہے…
+Not added. {}	شامل نہیں ہوا۔ {}
+Updated {}	{} اپ ڈیٹ ہو گیا
+Added {}	{} شامل ہو گیا
+Added {} channels from {}	{} چینلز شامل ہوئے، ذریعہ: {}
+Press again to remove this add-on	یہ ایڈ آن ہٹانے کے لیے دوبارہ دبائیں
+Press again to remove this playlist	یہ فہرست ہٹانے کے لیے دوبارہ دبائیں
+Added {}. It is on under Music	{} شامل ہو گیا۔ یہ موسیقی میں فعال ہے
+Starting…	شروع ہو رہا ہے…
+The backup is saved	بیک اپ محفوظ ہو گیا
+Nothing found for “{}”	“{}” کے لیے کچھ نہیں ملا
+No new episodes yet	ابھی کوئی نئی قسط نہیں
+Save or watch a series, and its next episodes show here with their days.	کوئی سیریز محفوظ کریں یا دیکھیں، اس کی اگلی اقساط اپنے دنوں کے ساتھ یہاں آئیں گی۔
+No history yet	ابھی کوئی سابقہ ریکارڈ نہیں
+Titles you start show here, so you can go back to them.	جو آپ شروع کریں وہ یہاں آتا ہے تاکہ آپ واپس آ سکیں۔
+What you finish shows here, day by day.	جو آپ مکمل کریں وہ دن بہ دن یہاں آتا ہے۔
+Nothing watched yet	ابھی کچھ نہیں دیکھا
+All channels	تمام چینلز
+Favourites	پسندیدہ
+{} didn't load. {}	{} لوڈ نہیں ہوا۔ {}
+TV playlist with {} channels	{} چینلز والی ٹی وی فہرست
+No channel has that name	اس نام کا کوئی چینل نہیں
+Added to your favourite channels	آپ کے پسندیدہ چینلز میں شامل ہو گیا
+Removed from your favourite channels	آپ کے پسندیدہ چینلز سے ہٹا دیا گیا
+This video is gone	یہ ویڈیو اب موجود نہیں
+Your cloud is empty. Streams that aren't ready can be saved to it.	آپ کا کلاؤڈ خالی ہے۔ جو ذرائع تیار نہیں وہ اس میں محفوظ ہو سکتے ہیں۔
+Getting the video…	ویڈیو لی جا رہی ہے…
+Saved to {}. Follow it in your library, under Cloud	{} میں محفوظ ہو گیا۔ اسے اپنی لائبریری میں کلاؤڈ کے تحت دیکھیں
+Trending	مقبول
+Trending films	مقبول فلمیں
+Trending series	مقبول سیریز
+New series	نئی سیریز
+Coming soon	جلد آ رہا ہے
+Best of the year	سال کی بہترین
+Christmas	کرسمس
+Christmas films	کرسمس کی فلمیں
+Christmas with the family	خاندانی کرسمس
+Snowed in together	برف میں ایک ساتھ
+Christmas classics	کرسمس کے کلاسک
+For everyone on the sofa	صوفے پر سب کے لیے
+By the fire	آتش دان کے پاس
+A little magic	تھوڑا سا جادو
+Love stories	محبت کی کہانیاں
+Romantic comedies	رومانوی کامیڈی
+Big feelings	بڑے جذبات
+Old romances	پرانے رومانس
+Great dramas	بڑے ڈرامے
+True stories	سچی کہانیاں
+Documentaries	دستاویزی فلمیں
+Summer	گرمیاں
+Explosions	دھماکے
+To the stars	ستاروں کی طرف
+For the whole family	پورے خاندان کے لیے
+Summer laughs	گرمیوں کی ہنسی
+Halloween films	ہالووین کی فلمیں
+Pure horror	خالص خوف
+Spooky, not scary	پراسرار، ڈراؤنی نہیں
+Dark mysteries	تاریک راز
+Old monsters	پرانے عفریت
+In the mood	موڈ:
+Feeling good	خوشگوار
+Edge of your seat	سانس روک دینے والی
+Mind-bending	دماغ گھما دینے والی
+Date night	دو کے لیے رات
+A good scare	مزے کا ڈر
+Epic journeys	عظیم سفر
+A good cry	خوب رونا
+Through	سفر
+the decades	دہائیوں کا
+Classics	کلاسک
+Studios	اسٹوڈیوز
+and networks	اور نیٹ ورکس
+Franchises	فلمی سلسلے
+Action & Adventure	ایکشن اور مہم جوئی
+Science Fiction	سائنس فکشن
+Sci-Fi & Fantasy	سائنس فکشن اور فینٹسی
+War & Politics	جنگ اور سیاست
+{} can't be reached	{} سے رابطہ نہیں ہو سکا
+{} doesn't accept your key, or your plan there has ended	{} آپ کی کلید قبول نہیں کرتا، یا وہاں آپ کا پلان ختم ہو گیا ہے
+{} doesn't have this one ready. Choose another stream	{} کے پاس یہ تیار نہیں۔ کوئی اور ذریعہ چنیں
+Watch	دیکھیں
+Side by side with others	دوسروں کے ساتھ
+Watch it large	بڑا دیکھیں
+Take it away	نکالیں
+In your library	آپ کی لائبریری میں
+Watched up to here	یہاں تک دیکھا
+The file was moved or deleted	فائل منتقل یا حذف ہو گئی ہے
+Torrents are off. You can turn them on in Settings.	ٹورنٹ بند ہیں۔ آپ انہیں ترتیبات میں آن کر سکتے ہیں۔
+This stream can't be downloaded. Choose another one.	یہ ذریعہ ڈاؤن لوڈ نہیں ہو سکتا۔ کوئی اور چنیں۔
+{} is ready to watch offline	{} آف لائن دیکھنے کے لیے تیار ہے
+{} couldn't be downloaded	{} ڈاؤن لوڈ نہیں ہو سکا
+Every episode of this season is in your downloads	اس سیزن کی ہر قسط آپ کے ڈاؤن لوڈز میں ہے
+Looking for {} episodes…	{} اقساط تلاش ہو رہی ہیں…
+The season is in your downloads	سیزن آپ کے ڈاؤن لوڈز میں ہے
+Kept in {}	{} میں محفوظ
+Waiting	انتظار میں
+Paused, {}	رکا ہوا، {}
+Press again to delete this download	یہ ڈاؤن لوڈ حذف کرنے کے لیے دوبارہ دبائیں
+The server can't be reached	سرور سے رابطہ نہیں ہو سکا
+There isn't enough free space	خالی جگہ کافی نہیں
+The connection broke off	رابطہ ٹوٹ گیا
+Nobody has that code	یہ کوڈ کسی کے پاس نہیں
+You're already friends	آپ پہلے سے دوست ہیں
+That didn't work. Try again	یہ نہیں ہو سکا۔ دوبارہ کوشش کریں
+just now	ابھی ابھی
+{} min ago	{} منٹ پہلے
+{} h ago	{} گھنٹے پہلے
+{} d ago	{} دن پہلے
+Watching {}	{} دیکھ رہے ہیں
+Finished {}, {}	{} مکمل کیا، {}
+Watched {}, {}	{} دیکھا، {}
+Nothing shared yet	ابھی کچھ شیئر نہیں ہوا
+Not sharing	شیئر نہیں کر رہے
+{} and {} more	{} اور {} مزید
+Watching this too	یہ بھی یہی دیکھ رہے ہیں
+Online	آن لائن
+You've watched together	آپ نے مل کر دیکھا ہے
+Your playlists bring no guide	آپ کی فہرستوں میں گائیڈ نہیں
+Press to be reminded	یاد دہانی کے لیے دبائیں
+The guide doesn't tell what is on	گائیڈ میں نہیں لکھا کہ کیا چل رہا ہے
+You will be told when {} starts, while NUVIO MAX is open	جب تک NUVIO MAX کھلا ہے، {} شروع ہونے پر آپ کو بتایا جائے گا
+The reminder is gone	یاد دہانی ہٹا دی گئی
+{} starts now on {}	{} ابھی {} پر شروع ہو رہا ہے
+and coming up	اور آگے کیا ہے
+Bring your own films and series	اپنی فلمیں اور سیریز لائیں
+Add-ons fill this page with their catalogs. Add your first one, and everything it knows shows here.	ایڈ آنز اس صفحے کو اپنے کیٹلاگز سے بھرتے ہیں۔ پہلا شامل کریں، جو کچھ وہ جانتا ہے یہاں آ جائے گا۔
+Your add-ons sent no catalogs. Check your connection, or add one that has catalogs.	آپ کے ایڈ آنز نے کوئی کیٹلاگ نہیں بھیجا۔ اپنا رابطہ جانچیں یا کیٹلاگ والا ایڈ آن شامل کریں۔
+Open it to see every film and series inside.	اس میں موجود تمام فلمیں اور سیریز دیکھنے کے لیے اسے کھولیں۔
+Connect this computer to a network first	پہلے اس کمپیوٹر کو نیٹ ورک سے جوڑیں
+Channel {}	چینل {}
+Playlist	فہرست
+Your own	آپ کا اپنا
+Colours, letters and shapes that you choose	آپ کے چنے ہوئے رنگ، حروف اور شکلیں
+The saved pictures are gone	محفوظ تصاویر مٹا دی گئیں
+{} key, easier from a phone in Add-ons	{} کی کلید، فون سے ایڈ آنز میں آسان ہے
+Your {} API key	آپ کی {} API کلید
+Pictures a second, from 30 to 500	فی سیکنڈ تصاویر، 30 سے 500 تک
+Checking the key…	کلید جانچی جا رہی ہے…
+{} is on. Torrents now play through it	{} فعال ہے۔ ٹورنٹ اب اس کے ذریعے چلتے ہیں
+MDBList is on. Title pages now show more ratings	MDBList فعال ہے۔ صفحات پر اب زیادہ ریٹنگز ہیں
+TMDB is on. Home has more collections now	TMDB فعال ہے۔ ہوم میں اب زیادہ مجموعے ہیں
+Critics	ناقدین
+Audience	ناظرین
+Even pace	یکساں رفتار
+Your own: {}	اپنا: {}
+{} a second	{} فی سیکنڈ
+Electronic	الیکٹرانک
+Classical	کلاسیکی
+More by {}	{} کا مزید
+Remove from this playlist	اس فہرست سے ہٹائیں
+Forget where I was	میری جگہ بھول جائیں
+Delete this playlist	یہ فہرست حذف کریں
+At the end of this one	اس کے اختتام پر
+The music stops in {} minutes	موسیقی {} منٹ میں رک جائے گی
+Plays next	اس کے بعد چلے گا
+Added to the queue	قطار میں شامل ہو گیا
+Added to {}	{} میں شامل ہو گیا
+Saved to your music	آپ کی موسیقی میں محفوظ ہو گیا
+Removed from your music	آپ کی موسیقی سے ہٹا دیا گیا
+This can't be kept offline	یہ آف لائن نہیں رکھا جا سکتا
+Downloading it	ڈاؤن لوڈ ہو رہا ہے
+Downloading them	سب ڈاؤن لوڈ ہو رہے ہیں
+Removed from this device	اس آلے سے ہٹا دیا گیا
+from their artists	خود فنکاروں کی طرف سے
+Free albums	مفت البمز
+from small labels	چھوٹے لیبلز سے
+recorded live	براہ راست ریکارڈ شدہ
+Free books	مفت کتابیں
+read by volunteers	رضاکاروں کی آواز میں
+Top albums	سرفہرست البمز
+albums	البمز
+videos and channels	ویڈیوز اور چینلز
+Hold OK on a song or an album to save it here.	کسی گانے یا البم کو یہاں محفوظ کرنے کے لیے اس پر OK دبائے رکھیں۔
+Right-click a song or an album to save it here.	کسی گانے یا البم کو یہاں محفوظ کرنے کے لیے اس پر رائٹ کلک کریں۔
+The lists couldn't be loaded. Check your connection and try again.	فہرستیں لوڈ نہیں ہو سکیں۔ اپنا رابطہ جانچیں اور دوبارہ کوشش کریں۔
+from {}	{} سے
+on the sites	سائٹس پر
+Nobody answers. Check your connection and try again	کوئی جواب نہیں۔ اپنا رابطہ جانچیں اور دوبارہ کوشش کریں
+Remove download	ڈاؤن لوڈ ہٹائیں
+Stop download	ڈاؤن لوڈ روکیں
+Album	البم
+Artist	فنکار
+Podcast	پوڈکاسٹ
+Audiobook	آڈیو بک
+Press again to delete this playlist	یہ فہرست حذف کرنے کے لیے دوبارہ دبائیں
+Getting it ready…	تیار ہو رہا ہے…
+There is nothing to play here	یہاں چلانے کے لیے کچھ نہیں
+End of song	گانے کے اختتام پر
+My playlist {}	میری فہرست {}
+Sign in again to go on	جاری رکھنے کے لیے دوبارہ سائن ان کریں
+That PIN is wrong	یہ PIN غلط ہے
+Playing in {}	{} میں چل رہا ہے
+Black	سیاہ
+Night	رات
+Ink blue	روشنائی نیلا
+Deep sea	گہرا سمندر
+Forest	جنگل
+Olive	زیتونی
+Coffee	کافی
+Wine	عنابی
+Plum	آلوچہ
+Slate	سلیٹی
+Snow	برف
+Cream	کریم
+Blush	ہلکا گلابی
+Mint	پودینہ
+Sky	آسمان
+Lilac	بنفشی
+Cyan	سیان
+Blue	نیلا
+Purple	جامنی
+Magenta	قرمزی
+Pink	گلابی
+Red	سرخ
+Coral	مرجانی
+Orange	نارنجی
+Lime	لیموں
+Teal	سبزی مائل نیلا
+Narrow	تنگ
+Modern	جدید
+Slight	ہلکا
+Round	گول
+Dock at the side	پہلو میں ڈاک
+Bar at the side	پہلو میں پٹی
+Tabs on top	اوپر ٹیبز
+Capsule on top	اوپر کیپسول
+In a frame	فریم میں
+Small	چھوٹا
+Wide pictures	چوڑی تصاویر
+Squares	مربع
+No add-on has this title's episodes.	کسی ایڈ آن کے پاس اس عنوان کی اقساط نہیں۔
+The trailer opens in YouTube	ٹریلر YouTube میں کھلتا ہے
+Space or K	اسپیس یا K
+Back and forward	پیچھے اور آگے
+Left and Right	بائیں اور دائیں
+10 seconds back and forward	10 سیکنڈ پیچھے اور آگے
+J and L	J اور L
+Picture by picture	تصویر بہ تصویر
+Comma and full stop	کوما اور نقطہ
+Episodes or channels	اقساط یا چینلز
+These keys	یہ کلیدیں
+Special	خصوصی
+pressed play	نے چلایا
+went to {}	{} پر گئے
+Someone	کوئی
+The party is over	پارٹی ختم ہو گئی
+Only the host pauses and seeks now	اب صرف میزبان روکتا اور آگے پیچھے کرتا ہے
+Everyone can pause and seek	سب روک اور آگے پیچھے کر سکتے ہیں
+{} joined	{} شامل ہو گئے
+Loading	لوڈ ہو رہا ہے
+A little behind	تھوڑا پیچھے
+Looking around	جائزہ لے رہے ہیں
+Host	میزبان
+{} (you)	{} (آپ)
+Waiting for {}	{} کا انتظار ہے
+Only the host pauses and seeks	صرف میزبان روکتا اور آگے پیچھے کرتا ہے
+Sign in to your Nuvio account first	پہلے اپنے Nuvio اکاؤنٹ میں سائن ان کریں
+No party has that code	اس کوڈ کی کوئی پارٹی نہیں
+{} invites you to watch {}	{} آپ کو {} دیکھنے کی دعوت دیتے ہیں
+An invite	دعوت
+A request	درخواست
+Their code	دوست کا کوڈ
+Your friends key	آپ کی دوستوں والی کلید
+The same friends as in the phone app.	وہی دوست جو فون ایپ میں ہیں۔
+Request sent. You're friends once they accept	درخواست بھیج دی گئی۔ قبول ہونے پر آپ دوست بن جائیں گے
+Invite copied	دعوت نقل ہو گئی
+Friends key copied	دوستوں والی کلید نقل ہو گئی
+You have a new code	آپ کا نیا کوڈ ہے
+Invited	دعوت دے دی گئی
+Invites to watch together	ساتھ دیکھنے کی دعوتیں
+Invites you to watch {}	آپ کو {} دیکھنے کی دعوت دیتے ہیں
+Answer	جواب دیں
+Friend requests	دوستی کی درخواستیں
+Wants to be friends	آپ کے دوست بننا چاہتے ہیں
+Request sent	درخواست بھیج دی گئی
+No friends yet. Send someone your code to get started.	ابھی کوئی دوست نہیں۔ شروع کرنے کے لیے کسی کو اپنا کوڈ بھیجیں۔
+Add a friend	دوست شامل کریں
+With their code, or by showing them yours	ان کے کوڈ سے، یا اپنا کوڈ دکھا کر
+Sharing and privacy	شیئرنگ اور رازداری
+Share what I watch	جو میں دیکھتا ہوں شیئر کریں
+What friends see	دوست کیا دیکھتے ہیں
+Take away what they shouldn't	جو انہیں نظر نہ آنا چاہیے وہ نکالیں
+Keeps the same friends on another device	دوسرے آلے پر وہی دوست رکھتا ہے
+Friends key	دوستوں والی کلید
+Show	دکھائیں
+Delete friends profile	دوستوں کا پروفائل حذف کریں
+Removes you and everything you shared	آپ کو اور آپ کی شیئر کی ہوئی ہر چیز ہٹاتا ہے
+Blocked	مسدود
+Unblock	غیر مسدود کریں
+Friends need a Nuvio account	دوستوں کے لیے Nuvio اکاؤنٹ ضروری ہے
+Use this key	یہ کلید استعمال کریں
+Brings your friends to this device	آپ کے دوست اس آلے پر لاتا ہے
+Start	شروع
+If you have friends in the phone app already	اگر فون ایپ میں آپ کے دوست پہلے سے ہیں
+Get started	شروع کریں
+Friends see your profile's name and picture	دوست آپ کے پروفائل کا نام اور تصویر دیکھتے ہیں
+I have a friends key	میرے پاس دوستوں والی کلید ہے
+Type it	اسے لکھیں
+Block	مسدود کریں
+They can't see you, add you or invite you, and aren't told	آپ کو دیکھ، شامل یا مدعو نہیں کر سکیں گے، اور انہیں بتایا نہیں جائے گا
+Remove friend	دوست ہٹائیں
+You no longer see what the other watches	اب آپ ایک دوسرے کا دیکھا ہوا نہیں دیکھیں گے
+Accept	قبول کریں
+Decline	رد کریں
+They aren't told	انہیں بتایا نہیں جائے گا
+Watch it at the same time, each on their own device	ایک ہی وقت پر، ہر ایک اپنے آلے پر دیکھیں
+Send a request	درخواست بھیجیں
+You're friends once they accept	قبول ہونے پر آپ دوست بن جائیں گے
+Copy my invite	میری دعوت نقل کریں
+A message with your code, to send to someone	آپ کے کوڈ والا پیغام، کسی کو بھیجنے کے لیے
+Copy	نقل کریں
+Change	تبدیل کریں
+Get a new code	نیا کوڈ لیں
+Your old code and its links stop working	آپ کا پرانا کوڈ اور اس کے لنکس کام کرنا چھوڑ دیں گے
+Whoever has it can use your friends profile. Use it only on your own devices.	جس کے پاس یہ ہو وہ آپ کا دوستوں والا پروفائل استعمال کر سکتا ہے۔ اسے صرف اپنے آلات پر استعمال کریں۔
+Copy friends key	دوستوں والی کلید نقل کریں
+Nothing yet. A title appears here after you play it for two minutes.	ابھی کچھ نہیں۔ دو منٹ چلنے کے بعد عنوان یہاں آتا ہے۔
+Invite to the party	پارٹی میں بلائیں
+None of your friends can be invited to this one.	اس میں آپ کے کسی دوست کو مدعو نہیں کیا جا سکتا۔
+Invite	دعوت دیں
+See what your friends are watching, get ideas from it, and invite them to watch together. They can use the phone app, a TV or a computer.	دیکھیں آپ کے دوست کیا دیکھ رہے ہیں، اس سے خیال لیں اور انہیں ساتھ دیکھنے کی دعوت دیں۔ وہ فون ایپ، ٹی وی یا کمپیوٹر استعمال کر سکتے ہیں۔
+Live TV, files and home servers are never shared.	لائیو ٹی وی، فائلیں اور گھریلو سرور کبھی شیئر نہیں ہوتے۔
+Watch with friends	دوستوں کے ساتھ دیکھیں
+{} doesn't share anything yet.	{} ابھی کچھ شیئر نہیں کرتے۔
+What {} watches	{} کیا دیکھتے ہیں
+Ideas appear here when friends share what they watch.	جب دوست اپنا دیکھا ہوا شیئر کریں تو یہاں تجاویز آتی ہیں۔
+Because friends watch	کیونکہ دوست دیکھ رہے ہیں
+Because	کیونکہ آپ نے
+you watched {}	{} دیکھا
+for you	آپ کے لیے
+Highest	سب سے زیادہ ریٹنگ
+this week	اس ہفتے
+right now	اسی وقت
+in {}	{} میں
+From	آپ کی
+your watchlist	فہرست سے
+Anything	کوئی بھی
+Under 100 minutes	100 منٹ سے کم
+Only what I saved	صرف جو میں نے محفوظ کیا
+Show everything	سب دکھائیں
+Something else	کچھ اور
+The only title that suits	واحد موزوں عنوان
+One of {} titles that suit	{} موزوں عنوانات میں سے ایک
+Nothing suits	کچھ موزوں نہیں
+None of the titles you saved or that Home shows are like this. Take away a wish, or add more add-ons.	آپ کے محفوظ کردہ یا ہوم کے عنوانات میں ایسا کوئی نہیں۔ ایک خواہش ہٹائیں یا مزید ایڈ آنز شامل کریں۔
+Try next: {}	اگلا آزمائیں: {}
+This channel	یہ چینل
+This stream	یہ ذریعہ
+{} didn't play. {}	{} نہیں چلا۔ {}
+The video can't be read.	ویڈیو پڑھی نہیں جا سکتی۔
+The sound of this video can't be played here.	اس ویڈیو کی آواز یہاں نہیں چل سکتی۔
+Waiting for the host to go on	میزبان کے جاری رکھنے کا انتظار ہے
+Not while you watch together	ساتھ دیکھتے ہوئے نہیں
+No stream found for the next episode	اگلی قسط کے لیے کوئی ذریعہ نہیں ملا
+Download {}	{} ڈاؤن لوڈ کریں
+Not ready. Save it to your cloud	تیار نہیں۔ اسے اپنے کلاؤڈ میں محفوظ کریں
+Torrent, {} sharing	ٹورنٹ، {} شیئر کر رہے ہیں
+Ready	تیار
+Opens in your browser	آپ کے براؤزر میں کھلتا ہے
+May stop to load	لوڈ ہونے کے لیے رک سکتا ہے
+This is a torrent, so others can see your IP address. Press again to allow torrents.	یہ ٹورنٹ ہے، اس لیے دوسرے آپ کا IP پتا دیکھ سکتے ہیں۔ ٹورنٹ کی اجازت کے لیے دوبارہ دبائیں۔
+Added to your downloads	آپ کے ڈاؤن لوڈز میں شامل ہو گیا
+Most shared first	سب سے زیادہ شیئر شدہ پہلے
+{} weeks	{} ہفتے
+{} months	{} مہینے
+{} years	{} سال
+You last watched {} ago and stopped {} minutes into {}.	آپ نے اسے آخری بار {} پہلے دیکھا، {} منٹ پر روکا، کل {}۔
+You last watched {} ago.	آپ نے اسے آخری بار {} پہلے دیکھا۔
+This screen shows HDR and Dolby Vision, so streams with them come first	یہ اسکرین HDR اور Dolby Vision دکھاتی ہے، اس لیے وہ ذرائع پہلے آتے ہیں
+This screen shows HDR, so streams with it come first	یہ اسکرین HDR دکھاتی ہے، اس لیے وہ ذرائع پہلے آتے ہیں
+This TV shows no HDR, so streams made without it come first	یہ ٹی وی HDR نہیں دکھاتا، اس لیے HDR کے بغیر ذرائع پہلے آتے ہیں
+Your screen shows standard colours. Films and the app are matched to it	آپ کی اسکرین معیاری رنگ دکھاتی ہے۔ فلمیں اور ایپ اس کے مطابق ہیں
+Your screen shows wide colour (P3). Films and the app are matched to it	آپ کی اسکرین وسیع رنگ (P3) دکھاتی ہے۔ فلمیں اور ایپ اس کے مطابق ہیں
+Another	دیگر
+Sync	ہم آہنگی
+Keys in the account	اکاؤنٹ میں کلیدیں
+TMDB, MDBList, debrid and Live TV logins, for all your devices. Nuvio could read them	آپ کے تمام آلات کے لیے TMDB، MDBList، debrid اور لائیو ٹی وی کے لاگ ان۔ Nuvio انہیں پڑھ سکتا ہے
+Light ones turn the letters dark	ہلکے رنگ حروف کو گہرا کر دیتے ہیں
+Fades into	اس میں ڈھلتا ہے
+Towards the bottom	نیچے کی طرف
+Buttons, bars and what you have chosen	بٹن، پٹیاں اور آپ کا انتخاب
+The lights behind the screens	اسکرینوں کے پیچھے کی روشنیاں
+Of covers, buttons and panels	سرورق، بٹنوں اور پینلز کی
+Top of Home	ہوم کا اوپری حصہ
+The picture of the title you are on	جس عنوان پر آپ ہیں اس کی تصویر
+Rows of Home	ہوم کی قطاریں
+Panels let the background through	پینلز میں سے پس منظر نظر آتا ہے
+Big numbers	بڑے نمبر
+On the first row of Home	ہوم کی پہلی قطار پر
+From BTTTR, with scores, genres and what is new or trending on them	BTTTR سے، ریٹنگز، اصناف اور نئی یا مقبول چیزوں کے ساتھ
+AMD FSR brings out fine detail. Automatic is the strongest when AI upscaling is on Max	AMD FSR باریک تفصیل ابھارتا ہے۔ جب AI اپ اسکیلنگ زیادہ سے زیادہ پر ہو تو خودکار سب سے مضبوط ہے
+Your streams came in at {} Mbit/s lately	حال ہی میں آپ کے ذرائع {} Mbit/s پر آئے
+The TV takes on the film's own pace. It may turn black for a moment	ٹی وی فلم کی رفتار اپناتا ہے۔ یہ لمحے بھر کو سیاہ ہو سکتا ہے
+Films glide evenly on screens whose pace doesn't fit theirs	مختلف رفتار والی اسکرینوں پر فلمیں یکساں چلتی ہیں
+New pictures between the frames. This screen shows {} a second, so it gets those	فریموں کے درمیان نئی تصاویر۔ یہ اسکرین فی سیکنڈ {} دکھاتی ہے، اس لیے اتنی ہی ملتی ہیں
+New pictures between the frames, as many as the TV keeps up with	فریموں کے درمیان نئی تصاویر، جتنی ٹی وی سنبھال سکے
+New pictures between the frames, as many as the graphics card keeps up with	فریموں کے درمیان نئی تصاویر، جتنی گرافکس کارڈ سنبھال سکے
+Your own frame rate	آپ کا اپنا فریم ریٹ
+For smooth motion. Any number from 30 to 500	ہموار حرکت کے لیے۔ 30 سے 500 تک کوئی بھی عدد
+Sends Dolby and DTS untouched, and other surround as Dolby Digital. Set the volume on the receiver	Dolby اور DTS کو جوں کا توں، اور دوسرے سراؤنڈ کو Dolby Digital کے طور پر بھیجتا ہے۔ آواز ریسیور پر سیٹ کریں
+Keeps what you watch. Free key at {}	جو آپ دیکھیں یاد رکھتا ہے۔ مفت کلید: {}
+Sign out of {}	{} سے سائن آؤٹ کریں
+What came from there stays on this device	جو وہاں سے آیا وہ اس آلے پر رہتا ہے
+Add-ons and TV playlists too. Links can hold a key, so keep such a file to yourself	ایڈ آنز اور ٹی وی فہرستیں بھی۔ لنکس میں کلید ہو سکتی ہے، اس لیے فائل اپنے پاس رکھیں
+Backup	بیک اپ
+Your phone keeps it. Scan the code in Add-ons and choose Backup there	آپ کا فون اسے رکھتا ہے۔ ایڈ آنز میں کوڈ اسکین کریں اور وہاں بیک اپ چنیں
+Forgets what you searched for	جو آپ نے تلاش کیا بھول جاتا ہے
+They are loaded again when needed	ضرورت پڑنے پر دوبارہ لوڈ ہوتی ہیں
+For Android TV, Linux, Windows and Mac	Android TV، Linux، Windows اور Mac کے لیے
+Version	ورژن
+Asks the NUVIO MAX website after the start	شروع ہونے کے بعد NUVIO MAX کی ویب سائٹ سے پوچھتا ہے
+Free software under the GPL 3.0, built on Nuvio	GPL 3.0 کے تحت آزاد سافٹ ویئر، Nuvio پر بنایا گیا
+{} and fonts under the Open Font License	{} اور Open Font License کے تحت فونٹس
+News	خبریں
+Gaming	گیمنگ
+Sports	کھیل
+Nature	فطرت
+Travel	سفر
+Children	بچے
+Talk	گفتگو
+Trains	ٹرینیں
+Football	فٹ بال
+Cooking	کھانا پکانا
+Open the site	سائٹ کھولیں
+Everything	سب کچھ
+{} live	{} لائیو
+Live now	ابھی لائیو
+on YouTube	YouTube پر
+on Twitch	Twitch پر
+Open this page	یہ صفحہ کھولیں
+Search for “{}”	“{}” تلاش کریں
+Opening {} in your browser	{} آپ کے براؤزر میں کھل رہا ہے
+Subtitles moved by {} s to fit the speech	بول سے ملانے کے لیے سب ٹائٹلز {} سیکنڈ سرکائے گئے
+Created by	تخلیق کار
+Studio	اسٹوڈیو
+One moment	ایک لمحہ
+Go on	جاری رکھیں
+Start a party with this	اس کے ساتھ پارٹی شروع کریں
+Only I pause and seek	صرف میں روکوں اور آگے پیچھے کروں
+Bring everyone to this video	سب کو اس ویڈیو پر لائیں
+Leave the party	پارٹی چھوڑیں
+Nobody else yet	ابھی کوئی اور نہیں
+With {} more	{} مزید کے ساتھ
+Change to {}	{} پر جائیں
+End for everyone	سب کے لیے ختم کریں
+Watch the same thing at the same time as others, each on their own device. It needs a Nuvio account.	دوسروں کے ساتھ ایک ہی وقت پر ایک ہی چیز دیکھیں، ہر ایک اپنے آلے پر۔ اس کے لیے Nuvio اکاؤنٹ چاہیے۔
+Watch the same thing at the same time as others, each on their own device.	دوسروں کے ساتھ ایک ہی وقت پر ایک ہی چیز دیکھیں، ہر ایک اپنے آلے پر۔
+A code has six letters. You find it in the other app.	کوڈ میں چھ حروف ہوتے ہیں۔ یہ دوسری ایپ میں ملے گا۔
+Press again to end the party for everyone	سب کے لیے پارٹی ختم کرنے کو دوبارہ دبائیں
+Joining…	شامل ہو رہے ہیں…
+Now sign in to {} in Settings, under Services	اب ترتیبات میں خدمات کے تحت {} میں سائن ان کریں
+What you watch here is kept there, and your watchlist and history come here.	جو آپ یہاں دیکھیں وہ وہاں محفوظ رہتا ہے، اور آپ کی فہرست اور سابقہ ریکارڈ یہاں آتے ہیں۔
+Sign in to {}	{} میں سائن ان کریں
+Signed in to {}. Getting your watchlist and history…	{} میں سائن ان ہو گیا۔ آپ کی فہرست اور ریکارڈ لیا جا رہا ہے…
+Signed out of {}	{} سے سائن آؤٹ ہو گیا
+Looks on the NUVIO MAX website	NUVIO MAX کی ویب سائٹ دیکھتا ہے
+Check now	ابھی جانچیں
+Looking on the NUVIO MAX website…	NUVIO MAX کی ویب سائٹ دیکھی جا رہی ہے…
+A new version is ready	نیا ورژن تیار ہے
+Get {}	{} لیں
+Loading version {}	ورژن {} لوڈ ہو رہا ہے
+The website can't be reached	ویب سائٹ سے رابطہ نہیں ہو سکا
+The new version is there. Start the app again.	نیا ورژن آ گیا ہے۔ ایپ دوبارہ شروع کریں۔
+NUVIO MAX {} is out. Get it in Settings, under About.	NUVIO MAX {} آ گیا ہے۔ اسے ترتیبات میں تعارف کے تحت لیں۔
+Four channels fit side by side. Take one away first	ساتھ ساتھ چار چینلز کی جگہ ہے۔ پہلے ایک نکالیں
+in your catalogs	آپ کے کیٹلاگز میں
+to explore	دریافت کے لیے
+Something	کچھ
+to start with	شروعات کے لیے
+to take along	ساتھ لے جانے کے لیے
+seconds back	سیکنڈ پیچھے
+seconds on	سیکنڈ آگے
+Large window	بڑی ونڈو
+Playing on	یہاں چل رہا ہے
+Minimize	چھوٹا کریں
+Maximize	بڑا کریں
+by this artist	اس فنکار سے
+like this	اس جیسا
+More buttons	مزید بٹن
+Type to search	تلاش کے لیے لکھیں
+Each one changes the colours, letters, navigation and Home. They are our own looks, not made by the services they are named after.	ہر ایک رنگ، حروف، نیویگیشن اور ہوم بدلتا ہے۔ یہ ہمارے اپنے ہیں، ان خدمات کے بنائے ہوئے نہیں جن کے نام پر ہیں۔
+Eight letters	آٹھ حروف
+They type it in their app, or scan it with a phone.	دوست اسے اپنی ایپ میں لکھتا ہے، یا فون سے اسکین کرتا ہے۔
+No add-ons yet. Add-ons bring the catalogs, details and streams, and you choose which ones to use.	ابھی کوئی ایڈ آن نہیں۔ ایڈ آنز کیٹلاگز، تفصیلات اور ذرائع لاتے ہیں، اور آپ چنتے ہیں کہ کون سے استعمال کرنے ہیں۔
+Add one	ایک شامل کریں
+On the same Wi-Fi, scan this to paste links, sign in to Jellyfin, Emby, Plex or a TV provider, or keep a backup.	اسی Wi-Fi پر اسے اسکین کریں تاکہ لنکس پیسٹ کریں، Jellyfin، Emby، Plex یا ٹی وی فراہم کنندہ میں سائن ان کریں، یا بیک اپ رکھیں۔
+Scan this with your phone, or open	اسے اپنے فون سے اسکین کریں، یا کھولیں
+and type	اور لکھیں
+Your library, add-ons, progress and profiles from your phone, kept in step.	آپ کے فون کی لائبریری، ایڈ آنز، پیش رفت اور پروفائلز، ہمیشہ یکساں۔
+Adds Cinemeta, Stremio's own free add-on, for posters, details and lists. It has no streams.	پوسٹرز، تفصیلات اور فہرستوں کے لیے Stremio کا مفت ایڈ آن Cinemeta شامل کرتا ہے۔ اس میں کوئی ذرائع نہیں۔
+Paste a link here, or scan a code and paste it on your phone.	لنک یہاں پیسٹ کریں، یا کوڈ اسکین کر کے اپنے فون پر پیسٹ کریں۔
+Shuffle is on	شفل فعال ہے
+Repeats all	سب کچھ دہراتا ہے
+Repeats this song	یہ گانا دہراتا ہے
+Stops: {}	رکے گا: {}
+Full view	مکمل منظر
+Sound	آواز
+Whoever started it sees the six letters.	جس نے شروع کیا اسے چھ حروف نظر آتے ہیں۔
+Six letters	چھ حروف
+Or start one	یا خود شروع کریں
+Open a film or an episode and choose Watch together. The others join with the code, on a phone, a TV or a computer.	کوئی فلم یا قسط کھولیں اور ساتھ دیکھیں چنیں۔ دوسرے فون، ٹی وی یا کمپیوٹر پر کوڈ سے شامل ہوتے ہیں۔
+Everyone plays from their own add-ons. Pausing and seeking happen for all, and the party waits for whoever still loads.	ہر ایک اپنے ایڈ آنز سے چلاتا ہے۔ روکنا اور آگے پیچھے کرنا سب پر لاگو ہوتا ہے، اور پارٹی لوڈ کرنے والوں کا انتظار کرتی ہے۔
+Scan it with a phone, or type the code under Watch together in another app.	اسے فون سے اسکین کریں، یا کسی اور ایپ میں ساتھ دیکھیں کے تحت کوڈ لکھیں۔
+Here	یہاں
+Chat	چیٹ
+Nobody has said anything yet.	ابھی کسی نے کچھ نہیں کہا۔
+Say something	کچھ کہیں
+Click to try again	دوبارہ کوشش کے لیے کلک کریں
+{} wins and {} nominations	{} انعامات اور {} نامزدگیاں
+Your streams	آپ کے ذرائع
+Use Usenet	Usenet استعمال کریں
+Finds releases at your own indexers and plays them from your own news servers	آپ کے اپنے انڈیکسرز پر ریلیز ڈھونڈتا ہے اور آپ کے اپنے نیوز سرورز سے چلاتا ہے
+Add a news server	نیوز سرور شامل کریں
+Your Usenet provider tells you its address, name and password	آپ کا Usenet فراہم کنندہ پتا، نام اور پاس ورڈ دیتا ہے
+Add an indexer	انڈیکسر شامل کریں
+Your page there shows its link and your key	وہاں آپ کا صفحہ لنک اور آپ کی کلید دکھاتا ہے
+New news server	نیا نیوز سرور
+News server	نیوز سرور
+New indexer	نیا انڈیکسر
+Indexer	انڈیکسر
+Not finished	نامکمل
+Use it	استعمال کریں
+Address	پتا
+Such as {}	مثلاً {}
+User name	صارف نام
+Password	پاس ورڈ
+It stays on this device	یہ اسی آلے پر رہتا ہے
+Port	پورٹ
+Mostly 563 with encryption and 119 without	عموماً انکرپشن کے ساتھ 563 اور بغیر 119
+Encryption	انکرپشن
+Without it others can see your password	اس کے بغیر دوسرے آپ کا پاس ورڈ دیکھ سکتے ہیں
+Connections	کنکشنز
+No more than your provider allows	جتنے آپ کا فراہم کنندہ اجازت دے اس سے زیادہ نہیں
+Only as a backup	صرف متبادل کے طور پر
+It gives what the others don't have	وہ دیتا ہے جو دوسروں کے پاس نہیں
+Link	لنک
+Key	کلید
+Test it	آزمائیں
+Signs in once	ایک بار سائن ان کرتا ہے
+Test	آزمائش
+Remove it	ہٹائیں
+It works	کام کر رہا ہے
+{} days old	{} دن پرانا
+{} years old	{} سال پرانا
+Parts of this release are gone. Choose another one	اس ریلیز کے کچھ حصے غائب ہیں۔ کوئی اور چنیں
+English	انگریزی
+Afrikaans	افریقی
+Albanian	البانی
+Arabic	عربی
+Azerbaijani	آذربائیجانی
+Basque	باسکی
+Belarusian	بیلاروسی
+Bengali	بنگلہ
+Bosnian	بوسنیائی
+Bulgarian	بلغاری
+Catalan	کیٹالان
+Chinese	چینی
+Chinese, traditional	روایتی چینی
+Croatian	کراتی
+Czech	چیک
+Danish	ڈینش
+Dutch	ڈچ
+Estonian	اسٹونین
+Filipino	فلیپینو
+Finnish	فینیش
+French	فرانسیسی
+Galician	گالیشیائی
+German	جرمن
+Greek	یونانی
+Gujarati	گجراتی
+Hebrew	عبرانی
+Hindi	ہندی
+Hungarian	ہنگیرین
+Icelandic	آئس لینڈک
+Indonesian	انڈونیثیائی
+Italian	اطالوی
+Japanese	جاپانی
+Kannada	کنّاڈا
+Korean	کوریائی
+Latvian	لیٹوین
+Lithuanian	لیتھوینین
+Malay	مالے
+Malayalam	ملیالم
+Marathi	مراٹھی
+Norwegian	نارویجین
+Persian	فارسی
+Polish	پولش
+Portuguese	پُرتگالی
+Romanian	رومینین
+Russian	روسی
+Serbian	سربین
+Slovak	سلوواک
+Slovenian	سلووینیائی
+Spanish	ہسپانوی
+Swedish	سویڈش
+Tamil	تمل
+Telugu	تیلگو
+Thai	تھائی
+Turkish	ترکی
+Ukrainian	یوکرینیائی
+Urdu	اردو
+Uyghur	یوئگہر
+Vietnamese	ویتنامی
+the Emirates	متحدہ عرب امارات
+Argentina	ارجنٹینا
+Austria	آسٹریا
+Australia	آسٹریلیا
+Belgium	بیلجیم
+Bulgaria	بلغاریہ
+Brazil	برازیل
+Canada	کینیڈا
+Switzerland	سوئٹزر لینڈ
+Chile	چلی
+Colombia	کولمبیا
+Cyprus	قبرص
+Czechia	چیکیا
+Germany	جرمنی
+Denmark	ڈنمارک
+Estonia	اسٹونیا
+Egypt	مصر
+Spain	ہسپانیہ
+Finland	فن لینڈ
+France	فرانس
+the UK	برطانیہ
+Greece	یونان
+Hong Kong	ہانگ کانگ
+Croatia	کروشیا
+Hungary	ہنگری
+Indonesia	انڈونیشیا
+Ireland	آئرلینڈ
+Israel	اسرائیل
+India	بھارت
+Iceland	آئس لینڈ
+Italy	اٹلی
+Japan	جاپان
+South Korea	جنوبی کوریا
+Lithuania	لیتھونیا
+Luxembourg	لکسمبرگ
+Latvia	لٹویا
+Malta	مالٹا
+Mexico	میکسیکو
+Malaysia	ملائشیا
+the Netherlands	نیدر لینڈز
+Norway	ناروے
+New Zealand	نیوزی لینڈ
+Peru	پیرو
+the Philippines	فلپائن
+Poland	پولینڈ
+Portugal	پرتگال
+Romania	رومانیہ
+Serbia	سربیا
+Saudi Arabia	سعودی عرب
+Sweden	سویڈن
+Singapore	سنگاپور
+Slovenia	سلووینیا
+Slovakia	سلوواکیہ
+Thailand	تھائی لینڈ
+Turkey	ترکیہ
+Taiwan	تائیوان
+Ukraine	یوکرین
+the US	ریاست ہائے متحدہ امریکہ
+Vietnam	ویتنام
+South Africa	جنوبی افریقہ
+Jan	جنوری
+Feb	فروری
+Mar	مارچ
+Apr	اپریل
+May	مئی
+Jun	جون
+Jul	جولائی
+Aug	اگست
+Sep	ستمبر
+Oct	اکتوبر
+Nov	نومبر
+Dec	دسمبر
+Monday	پیر
+Tuesday	منگل
+Wednesday	بدھ
+Thursday	جمعرات
+Friday	جمعہ
+Saturday	ہفتہ
+Sunday	اتوار
+{} Jan {}	{1} جنوری، {2}
+{} Jan	{} جنوری
+{} Feb {}	{1} فروری، {2}
+{} Feb	{} فروری
+{} Mar {}	{1} مارچ، {2}
+{} Mar	{} مارچ
+{} Apr {}	{1} اپریل، {2}
+{} Apr	{} اپریل
+{} May {}	{1} مئی، {2}
+{} May	{} مئی
+{} Jun {}	{1} جون، {2}
+{} Jun	{} جون
+{} Jul {}	{1} جولائی، {2}
+{} Jul	{} جولائی
+{} Aug {}	{1} اگست، {2}
+{} Aug	{} اگست
+{} Sep {}	{1} ستمبر، {2}
+{} Sep	{} ستمبر
+{} Oct {}	{1} اکتوبر، {2}
+{} Oct	{} اکتوبر
+{} Nov {}	{1} نومبر، {2}
+{} Nov	{} نومبر
+{} Dec {}	{1} دسمبر، {2}
+{} Dec	{} دسمبر
+{} to {}	{} – {}
+{} of {}	{} / {}
+Soft	نرم
+Plain	سادہ
+All films	تمام فلمیں
+All series	تمام سیریز
+Code {}	کوڈ {}
+OK opens one large. Hold OK to take it away	OK ایک کو بڑا کھولتا ہے۔ ہٹانے کے لیے OK دبائے رکھیں
+AI for smooth motion	ہموار حرکت کے لیے AI
+Cleaner edges around what moves. Downloads 10 MB once, and needs a strong device	حرکت کرنے والی چیزوں کے گرد زیادہ صاف کنارے۔ ایک بار 10 MB ڈاؤن لوڈ ہوتا ہے اور طاقتور ڈیوائس چاہیے
+Advanced: AI upscaling model	ایڈوانسڈ: اے آئی اپ اسکیلنگ ماڈل
+Automatic takes the best one that keeps up. Any other is always used, even if the video stutters	خودکار وہ بہترین ماڈل لیتا ہے جو ساتھ دے سکے۔ کوئی اور ماڈل ہمیشہ استعمال ہوتا ہے، چاہے ویڈیو اٹکے
+Signed in	سائن ان ہو گیا
+Synced a minute ago	ایک منٹ پہلے ہم آہنگ ہوا
+Account and sync	اکاؤنٹ اور ہم آہنگی
+Has a PIN	PIN لگا ہوا ہے
+That code is too old now.	اس کوڈ کی میعاد ختم ہو چکی ہے۔
+Hello {}. Getting your things…	خوش آمدید {}۔ آپ کی چیزیں لائی جا رہی ہیں…
+Signing out…	سائن آؤٹ ہو رہا ہے…
+Can't change the profile without the Nuvio server. Try again later	Nuvio سرور کے بغیر پروفائل نہیں بدل سکتا۔ بعد میں کوشش کریں
+Open plex.tv/link, sign in and type {}. Your servers then come by themselves.	plex.tv/link کھولیں، سائن ان کریں اور {} لکھیں۔ آپ کے سرور خود آ جائیں گے۔
+Android didn't take the new version	Android نے نیا ورژن قبول نہیں کیا
+This TV has no app that can open that page	اس ٹی وی میں وہ صفحہ کھولنے والی کوئی ایپ نہیں
+This TV can't listen	یہ ٹی وی سن نہیں سکتا
+None of your add-ons can search. Add one that can in Add-ons.	آپ کا کوئی ایڈ آن تلاش نہیں کر سکتا۔ ایڈ آنز میں ایسا شامل کریں جو کر سکے۔
+That isn't a NUVIO MAX backup	یہ NUVIO MAX کا بیک اپ نہیں ہے
+That backup is from a newer version of the app	یہ بیک اپ ایپ کے نئے ورژن کا ہے
+That backup is damaged	یہ بیک اپ خراب ہے
+A backup from the phone app only brings add-on links, and this one has none	فون ایپ کا بیک اپ صرف ایڈ آنز کے لنک لاتا ہے، اور اس میں کوئی نہیں
+Your backup is back in place	آپ کا بیک اپ بحال ہو گیا
+The backup couldn't be written there	بیک اپ وہاں محفوظ نہیں ہو سکا
+No new episodes yet. Save or watch a series, and its next episodes show here with their days.	ابھی کوئی نئی قسط نہیں۔ کوئی سیریز محفوظ کریں یا دیکھیں، اس کی اگلی اقساط اپنے دنوں کے ساتھ یہاں آئیں گی۔
+Bring your own channels. NUVIO MAX comes without any. Add an M3U link from your provider or a free list, and its channels and guide show here.	اپنے چینل خود لائیں۔ NUVIO MAX میں کوئی چینل شامل نہیں۔ اپنے فراہم کنندہ کا M3U لنک یا کوئی مفت فہرست شامل کریں، چینل اور گائیڈ یہاں آ جائیں گے۔
+This file is gone	یہ فائل اب موجود نہیں
+Add your {} account in Settings to play this	اسے چلانے کے لیے ترتیبات میں اپنا {} اکاؤنٹ شامل کریں
+Add a debrid account in Settings first	پہلے ترتیبات میں debrid اکاؤنٹ شامل کریں
+This one is still on its way	یہ ابھی راستے میں ہے
+There is no video in this one	اس میں کوئی ویڈیو نہیں
+That isn't a whole {} key	یہ {} کی پوری کلید نہیں ہے
+This torrent doesn't have the episode	اس ٹورنٹ میں یہ قسط نہیں ہے
+This torrent has no video	اس ٹورنٹ میں کوئی ویڈیو نہیں
+Size {}%	سائز {}%
+This kind of stream can't be downloaded. Choose another one.	اس قسم کا ذریعہ ڈاؤن لوڈ نہیں ہو سکتا۔ کوئی اور چنیں۔
+One episode has no stream that can be downloaded	ایک قسط کا کوئی ڈاؤن لوڈ ہونے والا ذریعہ نہیں
+The link ran out. Open the title and choose a stream again.	لنک کی میعاد ختم ہو گئی۔ عنوان کھولیں اور دوبارہ ذریعہ چنیں۔
+The folder for downloads can't be written to	ڈاؤن لوڈز کے فولڈر میں لکھا نہیں جا سکتا
+The server answered {}	سرور کا جواب: {}
+The friends service can't be reached	دوستوں کی سروس تک رسائی نہیں
+That's your own code	یہ آپ کا اپنا کوڈ ہے
+That friends list is full	وہ دوستوں کی فہرست بھر چکی ہے
+Too many tries. Wait a while and try again	بہت زیادہ کوششیں۔ کچھ دیر رک کر دوبارہ کوشش کریں
+Your friends profile no longer exists	آپ کی دوستوں والی پروفائل اب موجود نہیں
+Bring your own films and series. Add-ons fill this page with their catalogs. Add your first one, and everything it knows shows here.	اپنی فلمیں اور سیریز خود لائیں۔ ایڈ آنز اس صفحے کو اپنے کیٹلاگز سے بھرتے ہیں۔ پہلا شامل کریں، جو کچھ وہ جانتا ہے یہاں آ جائے گا۔
+Everything in this list, and its genres.	اس فہرست کی ہر چیز، اور اس کی اصناف۔
+It is too large	یہ بہت بڑا ہے
+The file can't be opened	فائل نہیں کھل سکتی
+There are no channels in it	اس میں کوئی چینل نہیں
+Glass ring	شیشے کا حلقہ
+Film reel	فلم کی ریل
+Thin line	باریک لکیر
+It has to be a number from 30 to 500	یہ 30 سے 500 تک کا نمبر ہونا چاہیے
+That key is in use already	یہ کلید پہلے سے استعمال میں ہے
+The key is gone	کلید اب موجود نہیں
+Adding the catalogs…	کیٹلاگز شامل ہو رہے ہیں…
+The video player (libmpv) can't be opened	ویڈیو پلیئر (libmpv) نہیں کھل سکتا
+The video player can't start	ویڈیو پلیئر شروع نہیں ہو سکتا
+Video can't be drawn here: {}	ویڈیو یہاں نہیں دکھائی جا سکتی: {}
+The part begins here. Press R where it ends	حصہ یہاں سے شروع ہوتا ہے۔ جہاں ختم ہو وہاں R دبائیں
+Playing this part again and again. Press R to go on	یہ حصہ بار بار چل رہا ہے۔ آگے بڑھنے کے لیے R دبائیں
+Even pace, as the graphics card is too slow for more	یکساں رفتار، کیونکہ گرافکس کارڈ مزید کے لیے سست ہے
+Even pace, as the screen shows no more	یکساں رفتار، کیونکہ اسکرین اس سے زیادہ نہیں دکھاتی
+Decoded by	ڈی کوڈ کرنے والا
+The graphics card	گرافکس کارڈ
+The processor	پروسیسر
+Video data	ویڈیو ڈیٹا
+It can't be decoded here.	یہ یہاں ڈی کوڈ نہیں ہو سکتا۔
+The add-on can't be reached	ایڈ آن تک رسائی نہیں
+The add-on answered {}	ایڈ آن کا جواب: {}
+The add-on's answer can't be read	ایڈ آن کا جواب پڑھا نہیں جا سکتا
+The add-on isn't ready	ایڈ آن تیار نہیں
+That link isn't an add-on	یہ لنک ایڈ آن نہیں ہے
+This list is gone	یہ فہرست اب موجود نہیں
+This song is locked	یہ گانا مقفل ہے
+The add-on doesn't have this song	ایڈ آن کے پاس یہ گانا نہیں
+Try again later	بعد میں دوبارہ کوشش کریں
+This address can't be played	یہ پتہ نہیں چل سکتا
+This device has no sound output that works	اس آلے میں آواز کا کوئی کام کرتا آؤٹ پٹ نہیں
+This one can't be loaded now	یہ ابھی لوڈ نہیں ہو سکتا
+The Nuvio server can't be reached	Nuvio سرور تک رسائی نہیں
+The Nuvio server refused: {}	Nuvio سرور نے انکار کیا: {}
+Too many tries. Wait {} seconds	بہت زیادہ کوششیں۔ {} سیکنڈ انتظار کریں
+There is no other player	کوئی اور پلیئر نہیں
+Play a part again and again	ایک حصہ بار بار چلائیں
+The host took you out of the party	میزبان نے آپ کو پارٹی سے نکال دیا
+Not connected	منسلک نہیں
+Connecting to the party…	پارٹی سے جڑ رہے ہیں…
+That message wasn't sent	وہ پیغام نہیں بھیجا گیا
+That party is full	وہ پارٹی بھر چکی ہے
+The host took you out of that party	میزبان نے آپ کو اس پارٹی سے نکال دیا
+That party is over	وہ پارٹی ختم ہو چکی ہے
+Too many tries. Wait a minute	بہت زیادہ کوششیں۔ ایک منٹ انتظار کریں
+Watching together is switched off on the server	سرور پر ساتھ دیکھنا بند ہے
+In the phone app it's under Friends, as Copy friends key.	فون ایپ میں یہ دوستوں کے تحت ہے، دوستوں والی کلید نقل کریں کے نام سے۔
+A friends key has 64 letters and numbers	دوستوں والی کلید میں 64 حروف اور ہندسے ہوتے ہیں
+A friend code has eight letters	دوست کوڈ میں آٹھ حروف ہوتے ہیں
+That friends key isn't right	یہ دوستوں والی کلید درست نہیں
+Press again to stop. What you shared is deleted	روکنے کے لیے دوبارہ دبائیں۔ جو آپ نے شیئر کیا وہ حذف ہو جائے گا
+They can't be invited right now	ابھی انہیں دعوت نہیں دی جا سکتی
+Your friends profile is deleted	آپ کی دوستوں والی پروفائل حذف ہو گئی
+Films and series you play, and when you're online	آپ کی چلائی ہوئی فلمیں اور سیریز، اور آپ کب آن لائن ہیں
+There isn't enough free space for this video	اس ویڈیو کے لیے کافی خالی جگہ نہیں
+This stream is copy-protected and can't be downloaded. Choose another one.	یہ ذریعہ نقل سے محفوظ ہے اور ڈاؤن لوڈ نہیں ہو سکتا۔ کوئی اور چنیں۔
+This is still being broadcast, so it can't be downloaded.	یہ ابھی نشر ہو رہا ہے، اس لیے ڈاؤن لوڈ نہیں ہو سکتا۔
+The add-on sent an address that can't be played	ایڈ آن نے ایسا پتہ بھیجا جو نہیں چل سکتا
+It broke off several times.	یہ کئی بار ٹوٹا۔
+Its picture can't be shown.	اس کی تصویر نہیں دکھائی جا سکتی۔
+The stream stopped before the end. Another one may work	ذریعہ ختم ہونے سے پہلے رک گیا۔ شاید کوئی اور چل جائے
+Getting the file…	فائل لائی جا رہی ہے…
+Enter a link first	پہلے لنک درج کریں
+This plugin was removed	یہ پلگ ان ہٹا دیا گیا
+Check the server's address	سرور کا پتہ چیک کریں
+Enter the user name and the password	صارف نام اور پاس ورڈ درج کریں
+Check the MAC address. It looks like 00:1A:79:12:34:56	MAC پتہ چیک کریں۔ یہ 00:1A:79:12:34:56 جیسا ہوتا ہے
+The provider sent no channels	فراہم کنندہ نے کوئی چینل نہیں بھیجا
+The provider gave no address for this channel	فراہم کنندہ نے اس چینل کا پتہ نہیں دیا
+The provider refused this login	فراہم کنندہ نے یہ لاگ ان مسترد کر دیا
+The provider's list is too large	فراہم کنندہ کی فہرست بہت بڑی ہے
+The server's answer isn't a list of channels	سرور کا جواب چینلز کی فہرست نہیں ہے
+This isn't an Xtream server	یہ Xtream سرور نہیں ہے
+The provider doesn't know this user name or password	فراہم کنندہ یہ صارف نام یا پاس ورڈ نہیں جانتا
+The portal doesn't know this box	پورٹل اس باکس کو نہیں جانتا
+The portal doesn't answer	پورٹل جواب نہیں دیتا
+Largest first	بڑے پہلے
+Smallest first	چھوٹے پہلے
+You last watched {} ago and stopped a minute into {}.	آپ نے آخری بار {} پہلے دیکھا اور {} میں ایک منٹ بعد رکے۔
+Screen colours	اسکرین کے رنگ
+This screen shows Dolby Vision, so streams with it come first	یہ اسکرین Dolby Vision دکھاتی ہے، اس لیے ایسے ذرائع پہلے آتے ہیں
+Your screen shows wide colour (Adobe RGB). Films and the app are matched to it	آپ کی اسکرین وسیع رنگ دکھاتی ہے (Adobe RGB)۔ فلمیں اور ایپ اسی کے مطابق ڈھلتی ہیں
+Your screen shows wide colour (Rec. 2020). Films and the app are matched to it	آپ کی اسکرین وسیع رنگ دکھاتی ہے (Rec. 2020)۔ فلمیں اور ایپ اسی کے مطابق ڈھلتی ہیں
+Your {} server	آپ کا {} سرور
+The server doesn't accept this sign-in any more	سرور اب یہ سائن ان قبول نہیں کرتا
+The server's answer can't be read	سرور کا جواب پڑھا نہیں جا سکتا
+This server was removed	یہ سرور ہٹا دیا گیا
+Enter the server's address and your user name	سرور کا پتہ اور اپنا صارف نام درج کریں
+No Jellyfin or Emby server answers at that address	اس پتے پر کوئی Jellyfin یا Emby سرور جواب نہیں دیتا
+Media server	میڈیا سرور
+The user name or the password is wrong	صارف نام یا پاس ورڈ غلط ہے
+The server didn't let you in	سرور نے آپ کو اندر نہیں آنے دیا
+There are no films or series on this server	اس سرور پر کوئی فلم یا سیریز نہیں
+Plex didn't answer	Plex نے جواب نہیں دیا
+The Plex code ran out	Plex کوڈ کی میعاد ختم ہو گئی
+No Plex server of this account answers from here	اس اکاؤنٹ کا کوئی Plex سرور یہاں سے جواب نہیں دیتا
+In a party	پارٹی میں
+Up to {} GB	زیادہ سے زیادہ {} GB
+Keeps what you watch. Free key at developer.trakt.tv/apps	جو آپ دیکھتے ہیں یاد رکھتا ہے۔ مفت کلید: developer.trakt.tv/apps
+Keeps what you watch. Free key at simkl.com/settings/developer	جو آپ دیکھتے ہیں یاد رکھتا ہے۔ مفت کلید: simkl.com/settings/developer
+This device isn't on a network	یہ آلہ کسی نیٹ ورک پر نہیں
+Paste the key first.	پہلے کلید چسپاں کریں۔
+Too many wrong codes. Close and reopen Add-ons on your TV or computer.	بہت زیادہ غلط کوڈ۔ اپنے ٹی وی یا کمپیوٹر پر ایڈ آنز بند کر کے دوبارہ کھولیں۔
+That code doesn't match the one on the screen.	یہ کوڈ اسکرین والے کوڈ سے نہیں ملتا۔
+This TV can't open that page	یہ ٹی وی وہ صفحہ نہیں کھول سکتا
+Windows shows these pages with Microsoft Edge WebView2, which is missing here. Open the page in your browser instead.	Windows یہ صفحات Microsoft Edge WebView2 سے دکھاتا ہے جو یہاں نہیں ہے۔ صفحہ اپنے براؤزر میں کھولیں۔
+The page doesn't open here. Open it in your browser instead.	صفحہ یہاں نہیں کھلتا۔ اسے اپنے براؤزر میں کھولیں۔
+Open a video or a channel to save it	محفوظ کرنے کے لیے کوئی ویڈیو یا چینل کھولیں
+Enter an add-on link first	پہلے ایڈ آن کا لنک درج کریں
+The add-on's list can't be read	ایڈ آن کی فہرست پڑھی نہیں جا سکتی
+The add-on's streams can't be read	ایڈ آن کے ذرائع پڑھے نہیں جا سکتے
+There is nothing here to translate to {}	یہاں {} میں ترجمہ کرنے کو کچھ نہیں
+A TMDB key has only letters and numbers. Use the one called API Key, not the longer token	TMDB کلید میں صرف حروف اور ہندسے ہوتے ہیں۔ API Key نام والی استعمال کریں، لمبا ٹوکن نہیں
+Start with {}	{} سے شروع کریں
+Only I pause and seek: {}	صرف میں روکتا اور آگے پیچھے کرتا ہوں: {}
+The party now watches {}	پارٹی اب {} دیکھ رہی ہے
+Nobody is sharing this torrent right now	ابھی کوئی یہ ٹورنٹ شیئر نہیں کر رہا
+The torrent has no files	ٹورنٹ میں کوئی فائل نہیں
+The torrent stopped: {}	ٹورنٹ رک گیا: {}
+Trakt client ID	Trakt کی client ID
+Simkl client ID	Simkl کی client ID
+That is too short for a client ID	یہ client ID کے لیے بہت چھوٹا ہے
+That is too short for a client secret	یہ client secret کے لیے بہت چھوٹا ہے
+Sign in to {} again	{} میں دوبارہ سائن ان کریں
+That isn't a trailer of YouTube	یہ YouTube کا ٹریلر نہیں ہے
+The app is still starting	ایپ ابھی شروع ہو رہی ہے
+The language of the subtitles isn't known	سب ٹائٹلز کی زبان معلوم نہیں
+The subtitle file can't be read	سب ٹائٹل فائل پڑھی نہیں جا سکتی
+The translation files can't be downloaded	ترجمے کی فائلیں ڈاؤن لوڈ نہیں ہو سکتیں
+The website doesn't have the new version yet	ویب سائٹ پر ابھی نیا ورژن نہیں
+The new version can't be saved here	نیا ورژن یہاں محفوظ نہیں ہو سکتا
+The installer doesn't start	انسٹالر شروع نہیں ہوتا
+The new version can't take this one's place	نیا ورژن اس کی جگہ نہیں لے سکتا
+The website doesn't answer	ویب سائٹ جواب نہیں دیتی
+New today	آج نیا
+This version comes without the Usenet engine	اس ورژن میں Usenet انجن شامل نہیں
+Look for the streams again	ذرائع دوبارہ تلاش کریں
+That isn't the link of an indexer	یہ کسی انڈیکسر کا لنک نہیں
+That isn't the address of a news server	یہ کسی نیوز سرور کا پتہ نہیں
+It has to be a number from 1 to 65535	یہ 1 سے 65535 تک کا نمبر ہونا چاہیے
+It has to be a number from 1 to 100	یہ 1 سے 100 تک کا نمبر ہونا چاہیے
+Such as news.example.com	مثلاً news.example.com
+Such as https://indexer.example	مثلاً https://indexer.example
+Not side by side any more	اب ساتھ ساتھ نہیں
+Choose channels for it first	پہلے اس کے لیے چینل چنیں
+This computer can't show it here	یہ کمپیوٹر اسے یہاں نہیں دکھا سکتا
+Adding 1 add-on from your phone's backup…	آپ کے فون کے بیک اپ سے 1 ایڈ آن شامل ہو رہا ہے…
+Adding {} add-ons from your phone's backup…	آپ کے فون کے بیک اپ سے {} ایڈ آنز شامل ہو رہے ہیں…
+Filled in to {} per second	فی سیکنڈ {} تک مکمل کیا گیا
+Filled in to {} per second, as many as the graphics card can draw	فی سیکنڈ {} تک مکمل کیا گیا، جتنے گرافکس کارڈ بنا سکتا ہے
+Watching	دیکھ رہے ہیں
+Say “Ready”	”تیار“ کہیں
+Say “One moment”	”ایک لمحہ“ کہیں
+Say “Go on”	”جاری رکھیں“ کہیں
+Say “Ha ha”	”Ha ha“ کہیں
+Say “Wow”	”Wow“ کہیں
+This station stopped	یہ اسٹیشن رک گیا
+The greatest films	عظیم ترین فلمیں
+The greatest series	عظیم ترین سیریز
+Hidden gems	چھپے ہوئے جواہر
+Old masterpieces	پرانے شاہکار
+Animated wonders	اینیمیشن کے عجائب
+Documentaries to remember	یادگار دستاویزی فلمیں
+The perfect heist	بہترین ڈکیتی
+Time travel	وقت کا سفر
+Superheroes	سپر ہیرو
+Spies and secrets	جاسوس اور راز
+On the trail of a killer	قاتل کے تعاقب میں
+Thinking machines	سوچنے والی مشینیں
+Dark futures	تاریک مستقبل
+Visitors from space	خلا سے آئے مہمان
+The dead walk	زندہ مردے
+Vampires	ویمپائر
+Against all odds	ہر مشکل کے خلاف
+Martial arts	مارشل آرٹس
+Whodunits	قاتل کون
+Musicals	میوزیکل
+From games to the screen	گیمز سے اسکرین تک
+On the road	سفر میں
+Korea	کوریا
+Britain	برطانیہ
+The Nordics	نورڈک ممالک
+China and Hong Kong	چین اور ہانگ کانگ
+Under 90 minutes	90 منٹ سے کم
+Half an hour	آدھا گھنٹہ
+A series in a weekend	ایک ویک اینڈ میں ایک سیریز
+The whole evening	پوری شام
+Anime series	اینیمے سیریز
+Anime films	اینیمے فلمیں
+Fights and powers	لڑائیاں اور طاقتیں
+Other worlds	دوسری دنیائیں
+Cyber futures	سائبر مستقبل
+Falling in love	محبت میں پڑنا
+Anime for a laugh	ہنسانے والی اینیمے
+Your channels	آپ کے چینلز
+Series and shows	سیریز اور پروگرام
+Kids	بچے
+From your country	آپ کے ملک سے
+On now	ابھی نشر ہو رہا ہے
+Open it to see every channel inside.	اندر کے تمام چینلز دیکھنے کے لیے کھولیں۔
+The best ever made	اب تک کے بہترین
+Stories about	کہانیاں
+How long do you have	آپ کے پاس کتنا وقت ہے
+Big stars	بڑے ستارے
+Great directors	عظیم ہدایت کار
+Around the world	دنیا بھر سے
+Part of these collections	ان مجموعوں کا حصہ
+Best rated	سب سے زیادہ ریٹنگ
+Newest	تازہ ترین
+Anime	اینیمے
+Titles, people or a description	عنوان، لوگ یا تفصیل
+All genres	تمام اصناف
+Any year	کوئی بھی سال
+Top rated	اعلیٰ ترین درجہ بندی
+Get the full AI	مکمل AI حاصل کریں
+The AI is looking…	AI تلاش کر رہا ہے…
+Full AI	مکمل AI
+Download 3.3 GB	3.3 GB ڈاؤن لوڈ کریں
+Remove it and free 3.3 GB	ہٹا کر 3.3 GB خالی کریں
+The full AI is ready	مکمل AI تیار ہے
+Nothing fits these filters	ان فلٹرز سے کچھ میل نہیں کھاتا
+Streaming services	اسٹریمنگ سروسز
+Family time	خاندان کا وقت
+Real life	حقیقی زندگی
+Sport on screen	اسکرین پر کھیل
+From page to screen	کتاب سے اسکرین تک
+Animated films	اینیمیٹڈ فلمیں
+Fairy tales	پریوں کی کہانیاں
+Witches and wizards	جادوگر اور جادوگرنیاں
+Dragons	ڈریگن
+Dinosaurs	ڈائنوسار
+Dogs and their people	کتے اور ان کے لوگ
+Cartoon series	کارٹون سیریز
+Wild nature	جنگلی فطرت
+True crime	سچے جرائم
+Music legends	موسیقی کے لیجنڈ
+Moments in history	تاریخ کے لمحات
+Champions	چیمپئن
+Good food	اچھا کھانا
+The universe	کائنات
+Fast cars	تیز گاڑیاں
+In the ring	رنگ کے اندر
+Basketball	باسکٹ بال
+Baseball	بیس بال
+American football	امریکی فٹ بال
+On the ice	برف پر
+Read the book first	پہلے کتاب پڑھیں
+It really happened	یہ واقعی ہوا تھا
+Out of the comics	کامکس سے
+Children's books	بچوں کی کتابیں
+Gangsters	گینگسٹر
+Behind bars	سلاخوں کے پیچھے
+In court	عدالت میں
+Haunted houses	آسیب زدہ گھر
+Pirates	بحری قزاق
+Samurai	سامورائی
+The Second World War	دوسری جنگِ عظیم
+Growing up	بڑا ہونا
+Popular on {}	{} پر مقبول
+Catalogs from add-ons	ایڈ آنز کے کیٹلاگ
+Their own rows and collections on Home. Search uses them either way	ہوم پر ان کی اپنی قطاریں اور مجموعے۔ تلاش انہیں ہر حال میں استعمال کرتی ہے
+This page fills itself once you have an add-on with catalogs or your own free TMDB key.	جیسے ہی آپ کے پاس کیٹلاگ والا ایڈ آن یا اپنی مفت TMDB کلید ہو، یہ صفحہ خود بھر جاتا ہے۔
+Bring your own films and series. This page fills itself once you have an add-on with catalogs or your own free TMDB key.	اپنی فلمیں اور سیریز لائیں۔ جیسے ہی آپ کے پاس کیٹلاگ والا ایڈ آن یا اپنی مفت TMDB کلید ہو، یہ صفحہ خود بھر جاتا ہے۔
+Get key	کلید حاصل کریں
+Scan this with your phone	اسے اپنے فون سے اسکین کریں
+Sign in there, and the page shows your key.	وہاں سائن ان کریں، صفحہ آپ کی کلید دکھائے گا۔
+Lossless	لاس لیس
+Free lossless albums	مفت لاس لیس البمز
+Albums and concerts	البمز اور کنسرٹ
+Not in your sources yet songs	گانے جو ابھی آپ کے ذرائع میں نہیں
+Not in your sources yet albums	البمز جو ابھی آپ کے ذرائع میں نہیں
+Not in your sources yet audiobooks	آڈیو کتابیں جو ابھی آپ کے ذرائع میں نہیں
+No free source has this, and it is not in your cloud, on this device or in your add-ons.	یہ کسی مفت ذریعے میں نہیں، نہ آپ کے کلاؤڈ، اس آلے یا ایڈ آنز میں ہے۔
+None of your sources has the dimmed songs, so they are left out.	مدھم گانے آپ کے کسی ذریعے میں نہیں، اس لیے انہیں چھوڑ دیا جاتا ہے۔
+None of your sources has these songs	یہ گانے آپ کے کسی ذریعے میں نہیں
+Prefer lossless music	لاس لیس موسیقی کو ترجیح دیں
+Plays and keeps the full-quality copy where there is one. It uses about four times the data and space	جہاں پورے معیار کی کاپی ہو وہی چلاتا اور رکھتا ہے۔ تقریباً چار گنا ڈیٹا اور جگہ لیتا ہے
+Only lossless music	صرف لاس لیس موسیقی
+Leaves everything else out of the free albums and the search in Music	مفت البمز اور موسیقی کی تلاش سے باقی سب نکال دیتا ہے
+Didn't open earlier	پہلے نہیں کھلا
+Keep next episodes	اگلی اقساط محفوظ رکھیں
+Keeping next episodes: {}	محفوظ اگلی اقساط: {}
+Its next episodes now download by themselves	اس کی اگلی اقساط اب خود بخود ڈاؤن لوڈ ہوں گی
+Its next episodes no longer download by themselves	اس کی اگلی اقساط اب خود بخود ڈاؤن لوڈ نہیں ہوں گی
+Delete kept episodes once watched	محفوظ اقساط دیکھنے کے بعد حذف کریں
+Only the ones that downloaded by themselves	صرف وہ جو خود بخود ڈاؤن لوڈ ہوئیں
+Streams on	دستیاب ہے
+TMDB gets its data about where films and series stream from JustWatch.	فلمیں اور سیریز کہاں سٹریم ہوتی ہیں، یہ معلومات TMDB کو JustWatch سے ملتی ہیں۔
+Player	پلیئر
+Other	دیگر
+Failed	ناکام
+Cloud	کلاؤڈ
+Saving…	محفوظ کیا جا رہا ہے…
+Biography	سوانح حیات
+Valentine's day	ویلنٹائن ڈے
+Awards season	ایوارڈز کا موسم
+Through the decades	دہائیوں کا
+Trending this week	اس ہفتے رجحان میں
+Video	ویڈیو
+Resume	جاری رکھیں
+Space	خلاء
+Liquid	مائع
+Tiles	ٹائلیں
+Bars	بار
+Orbit	مدار
+Rounded	گول
+Classic	کلاسک
+Graphite	گریفائٹ
+Violet	وائلٹ
+Gold	سنہری
+Square	مربع
+Playing	چل رہا ہے
+Done	مکمل
+Pop	پاپ
+Hip-hop	ہپ ہاپ
+Rock	راک
+House	ہاؤس
+Jazz	جاز
+Top songs	مقبول گانے
+Top podcasts	مقبول پوڈکاسٹ
+Recently played	حال ہی میں چلائے گئے
+Continue listening	سننا جاری رکھیں
+Trailers	ٹریلرز
+You	آپ
+Status	حالت
+Network	نیٹ ورک
+Director	ہدایت کار
+Mono	مونو
+Stereo	اسٹیریو
+Downmix	ڈاؤن مکس
+Motion	حرکت
+By AI	Ai کے ذریعے
+The second one, for what this TV can't decode	دوسرا، اُس کے لیے جو یہ ٹی وی ڈیکوڈ نہیں کر سکتا
+The second player doesn't run here.	دوسرا پلیئر یہاں نہیں چلتا۔
+Not available in 4K on this TV	اس ٹی وی پر 4k میں دستیاب نہیں
+The film has as many pictures already	فلم میں پہلے ہی اتنی تصویریں ہیں
+This TV can't fill in pictures here	یہ ٹی وی یہاں تصویریں شامل نہیں کر سکتا
+This TV has no other app that plays videos	اس ٹی وی پر ویڈیو چلانے والی کوئی اور ایپ نہیں
+This TV has no sound output that works	اس ٹی وی میں آواز کا کوئی کام کرنے والا آؤٹ پٹ نہیں
+Opening {}…	{} کھل رہا ہے…
+This TV has no web view, which these pages need.	اس ٹی وی میں ویب ویو نہیں، جو ان صفحات کو چاہیے۔
+Look for "Android System WebView" in its app store.	اس کے ایپ اسٹور میں "Android System WebView" تلاش کریں۔
+This TV has no browser for that link	اس ٹی وی میں اس لنک کے لیے کوئی براؤزر نہیں
+{} can't be reached.	{} تک رسائی نہیں ہو سکتی۔
+Check the connection and load it again.	کنکشن دیکھیں اور دوبارہ لوڈ کریں۔
+The AI model can't be drawn here	Ai ماڈل یہاں نہیں دکھایا جا سکتا
+The AI model needs a newer GPU	Ai ماڈل کو نیا gpu چاہیے
+The AI model is too slow here	Ai ماڈل یہاں بہت سست ہے
+TV playlist with 1 channel	1 چینل والی ٹی وی پلے لسٹ
+Real-Debrid couldn't read this torrent	Real-Debrid یہ ٹورینٹ نہیں پڑھ سکا
+Halloween nights	ہیلووین کی راتیں
+Christmas time	کرسمس کا وقت
+Summer blockbusters	گرمیوں کی بڑی فلمیں
+There is no such cover	ایسا کوئی کور نہیں
+{} stopped answering	{} نے جواب دینا بند کر دیا
+{} sent too much	{} نے بہت زیادہ بھیج دیا
+{} got too many requests. Try again in a minute	{} کو بہت زیادہ درخواستیں ملیں۔ ایک منٹ بعد دوبارہ کوشش کریں
+{} answered {}	{} کا جواب: {}
+{} sent no link	{} نے کوئی لنک نہیں بھیجا
+Real-Debrid didn't take this torrent	Real-Debrid نے یہ ٹورینٹ قبول نہیں کیا
+Video {}	ویڈیو {}
+{} episodes have no stream that can be downloaded	{} اقساط کی کوئی ڈاؤن لوڈ ہونے والی اسٹریم نہیں
+The server has another file now	سرور پر اب کوئی اور فائل ہے
+The server stopped sending	سرور نے بھیجنا بند کر دیا
+The stream comes in pieces	اسٹریم ٹکڑوں میں آتی ہے
+The finished file can't be put in its place	مکمل فائل اپنی جگہ نہیں رکھی جا سکتی
+{} and {}	{} اور {}
+best {}	بہترین: {}
+Del	مٹائیں
+Themed	تھیم کے مطابق
+Indigo	نیل
+MDBList doesn't know this key	MDBList یہ کلید نہیں جانتا
+MDBList couldn't be asked. {}	MDBList سے پوچھا نہیں جا سکا۔ {}
+Removed	ہٹا دیا گیا
+Nobody knows this list any more	اب یہ فہرست کوئی نہیں جانتا
+This podcast has no public feed	اس پوڈکاسٹ کی کوئی عوامی فیڈ نہیں
+“{}” couldn't be downloaded. {}	“{}” ڈاؤن لوڈ نہیں ہو سکا۔ {}
+Skipped: {}	چھوڑ دیا گیا: {}
+Top audiobooks	مقبول ترین آڈیو بکس
+Popular stations	مقبول اسٹیشن
+Saved songs	محفوظ گانے
+Saved albums	محفوظ البمز
+Free books read by volunteers	رضاکاروں کی پڑھی ہوئی مفت کتابیں
+Your podcasts	آپ کے پوڈکاسٹ
+Your books	آپ کی کتابیں
+Your stations	آپ کے اسٹیشن
+Your playlists	آپ کی پلے لسٹیں
+Your artists	آپ کے فنکار
+Your videos and channels	آپ کی ویڈیوز اور چینلز
+Look on the sites	سائٹس پر تلاش کریں
+This page	یہ صفحہ
+Live now on Twitch	Twitch پر ابھی براہِ راست
+Live now on YouTube	YouTube پر ابھی براہِ راست
+Watch on YouTube	YouTube پر دیکھیں
+Open a site	سائٹ کھولیں
+YouTube video	YouTube ویڈیو
+YouTube playlist	YouTube پلے لسٹ
+Just Chatting	Just Chatting
+The server sent something unknown	سرور نے کچھ نامعلوم بھیجا
+The server refused	سرور نے انکار کر دیا
+The server has no line for parties	سرور مل کر دیکھنے کی سہولت نہیں دیتا
+The server hung up	سرور نے رابطہ کاٹ دیا
+The server didn't let this device in	سرور نے اس ڈیوائس کو داخل نہیں ہونے دیا
+The server closed the channel	سرور نے چینل بند کر دیا
+The server went quiet	سرور خاموش ہو گیا
+{} invites you to watch {}. Join it under Friends	{} آپ کو {} دیکھنے کی دعوت دیتے ہیں۔ دوستوں کے حصے سے شامل ہوں
+Add me on NUVIO MAX. My friend code is {}: {}	مجھے nuvio max پر شامل کریں۔ میرا دوستی کوڈ {} ہے: {}
+{} only	صرف {}
+1 day old	1 دن پرانا
+Not a plugin	یہ پلگ اِن نہیں
+The network can't be used	نیٹ ورک استعمال نہیں ہو سکتا
+{} ended the sign-in. What you watched meanwhile waits here	{} نے سائن اِن ختم کر دیا۔ اس دوران آپ جو دیکھیں وہ یہاں منتظر رہے گا
+NUVIO MAX isn't answering. Try again.	Nuvio max جواب نہیں دے رہا۔ دوبارہ کوشش کریں۔
+The response is too large	جواب بہت بڑا ہے
+TMDB doesn't know this key	Tmdb یہ کلید نہیں جانتا
+TMDB couldn't be asked. {}	Tmdb سے پوچھا نہیں جا سکا۔ {}
+Ha ha	ہا ہا
+Wow	واہ
+Invite {}	{} کو دعوت دیں
+Say “{}”	“{}” کہیں
+{} doesn't know that key. Check it on their website	{} یہ کلید نہیں جانتا۔ اسے ان کی ویب سائٹ پر دیکھیں
+{} asks for a break. It goes on later	{} وقفہ مانگ رہا ہے۔ بعد میں جاری رہے گا
+{} answered with an error ({})	{} نے خرابی کے ساتھ جواب دیا ({})
+YouTube has no video for this trailer	YouTube پر اس ٹریلر کی ویڈیو نہیں
+The subtitle isn't on the web	سب ٹائٹل ویب پر نہیں ہے
+The translation files can't be read	ترجمے کی فائلیں نہیں پڑھی جا سکتیں
+There is no room for them	ان کے لیے جگہ نہیں
+The website's answer can't be read	ویب سائٹ کا جواب نہیں پڑھا جا سکتا
+The new version is larger than expected	نیا ورژن توقع سے بڑا ہے
+The new version isn't the file the website promised	نیا ورژن وہ فائل نہیں جس کا ویب سائٹ نے وعدہ کیا تھا
+This copy can't replace itself	یہ کاپی خود کو تبدیل نہیں کر سکتی
+The first buttons	پہلے بٹن
+64 letters and numbers	64 حروف اور ہندسے
+The model arrived damaged	ماڈل خراب حالت میں پہنچا
+Severe violence	شدید تشدد
+Moderate violence	درمیانہ تشدد
+Mild violence	ہلکا تشدد
+Severe language	بہت نازیبا زبان
+Moderate language	نازیبا زبان
+Mild language	قدرے نازیبا زبان
+Severe drugs	بہت زیادہ منشیات
+Moderate drugs	منشیات
+Mild drugs	تھوڑی منشیات
+Severe nudity	بہت زیادہ عریانی
+Moderate nudity	عریانی
+Mild nudity	تھوڑی عریانی
+Severe frightening scenes	بہت خوفناک مناظر
+Moderate frightening scenes	خوفناک مناظر
+Mild frightening scenes	قدرے خوفناک مناظر
+1970s	1970 کی دہائی
+1980s	1980 کی دہائی
+1990s	1990 کی دہائی
+2000s	2000 کی دہائی
+2010s	2010 کی دہائی
+2020s	2020 کی دہائی
+{} doesn't open	{} نہیں کھل رہا
+Collections	کلیکشنز
+{}, {} MB/s, {} left	{}، {} MB/s، باقی {}
+The list of stations can't be reached	اسٹیشنوں کی فہرست تک رسائی نہیں ہو رہی
+The add-on of this song is gone	اس گانے کا ایڈ آن اب موجود نہیں
+None of your sources has “{}”	آپ کے کسی ذریعے میں ”{}“ نہیں ہے
+The add-on of this list is gone	اس فہرست کا ایڈ آن اب موجود نہیں
+Nobody here can read this book to you. Add it to your cloud, or an add-on for audiobooks	یہاں کوئی آپ کو یہ کتاب نہیں سنا سکتا۔ اسے اپنے کلاؤڈ میں شامل کریں، یا آڈیو بکس کا کوئی ایڈ آن شامل کریں
+set the speed to {}×	نے رفتار {}× کر دی
+{} can't be translated to {}	{} کا {} میں ترجمہ نہیں ہو سکتا
+The website has no list of versions yet	ویب سائٹ پر ابھی ورژنز کی فہرست نہیں ہے
+This TV ran out of memory for the page.	اس صفحے کے لیے ٹی وی کی میموری ختم ہو گئی۔
+Load it again to go on.	جاری رکھنے کے لیے اسے دوبارہ لوڈ کریں۔
+This TV can't show its kind of picture.	یہ ٹی وی اس قسم کی تصویر نہیں دکھا سکتا۔
+Filled in by the AI, up to {} pictures a second	Ai سے مکمل کیا گیا، فی سیکنڈ {} تصاویر تک
+Filled in, up to {} pictures a second	مکمل کیا گیا، فی سیکنڈ {} تصاویر تک
+Not available for this kind of HDR on this TV	اس ٹی وی پر اس قسم کے hdr کے لیے دستیاب نہیں
+Torrent	ٹورنٹ
+It takes too long	اس میں بہت زیادہ وقت لگ رہا ہے
+Nobody was asked for this song	اس گانے کے لیے کسی ذریعے سے نہیں پوچھا گیا
+Not everybody answered	سب ذرائع نے جواب نہیں دیا
+Not added	شامل نہیں ہوا
+Report a problem	مسئلے کی اطلاع دیں
+Opens a form on GitHub that everybody can read	GitHub پر ایک فارم کھولتا ہے جسے سب پڑھ سکتے ہیں
+Show code	کوڈ دکھائیں
+Add the crash record	کریش کا ریکارڈ شامل کریں
+The app noted where it failed last time. You see it in the form before you send it	ایپ نے لکھ لیا کہ پچھلی بار کہاں ناکام ہوئی۔ بھیجنے سے پہلے آپ اسے فارم میں دیکھیں گے
+Everybody can read the report, and you need a GitHub account. You can change everything before you send it.	رپورٹ سب پڑھ سکتے ہیں، اور آپ کو GitHub اکاؤنٹ چاہیے۔ بھیجنے سے پہلے آپ سب کچھ بدل سکتے ہیں۔
+Who’s watching?	کون دیکھ رہا ہے؟
+Manage profiles	پروفائلز کا انتظام
+Ask who’s watching	پوچھیں کون دیکھ رہا ہے
+When the app opens, also with only one profile. With several it always asks	ایپ کھلنے پر، چاہے صرف ایک پروفائل ہو۔ کئی ہوں تو ہمیشہ پوچھتی ہے
+{}, profile {} of {}	{}، پروفائل {} از {}
+Still opening	ابھی کھل رہا ہے
+You're offline	آپ آف لائن ہیں
+Your downloads still play	آپ کے ڈاؤن لوڈز اب بھی چلیں گے
+Open downloads	ڈاؤن لوڈز کھولیں
+Add to side by side	ساتھ ساتھ میں شامل کریں
+Add to your channels	اپنے چینلز میں شامل کریں
+Added to your channels	آپ کے چینلز میں شامل ہو گیا
+Channels beginning with {}	{} سے شروع ہونے والے چینلز
+Every group	تمام گروپ
+Everywhere	ہر جگہ
+Hold OK on a channel to add it to your channels.	اپنے چینلز میں شامل کرنے کے لیے کسی چینل پر OK دبائے رکھیں۔
+No channel with that name, number or group.	اس نام، نمبر یا گروپ کا کوئی چینل نہیں۔
+Number, name or group	نمبر، نام یا گروپ
+Playlists	پلے لسٹس
+Press OK for {}, or keep typing.	{} کے لیے OK دبائیں، یا لکھتے رہیں۔
+Reminders	یاد دہانیاں
+Remove from side by side	ساتھ ساتھ سے ہٹائیں
+Remove from your channels	اپنے چینلز سے ہٹائیں
+Removed from your channels	آپ کے چینلز سے ہٹا دیا گیا
+Right-click a channel to add it to your channels.	اپنے چینلز میں شامل کرنے کے لیے کسی چینل پر دائیں کلک کریں۔
+Search, or type a number	تلاش کریں یا نمبر لکھیں
+TV guide	ٹی وی گائیڈ
+Watch side by side	ساتھ ساتھ دیکھیں
+{} min left, then {} at {}	{} منٹ باقی، پھر {}، {} بجے
+{} min left	{} منٹ باقی
+Country: {}	ملک: {}
+Added. Choose more, then “Watch side by side” behind the three dots	شامل ہو گیا۔ مزید چنیں، پھر تین نقطوں میں ”ساتھ ساتھ دیکھیں“ چنیں
+Added. “Watch side by side” behind the three dots shows them	شامل ہو گیا۔ تین نقطوں میں ”ساتھ ساتھ دیکھیں“ انہیں دکھاتا ہے
+Hold OK	OK دبائے رکھیں
+Soccer	فٹ بال
+Tennis	ٹینس
+Motorsport	موٹر اسپورٹس
+Ice hockey	آئس ہاکی
+Cricket	کرکٹ
+Rugby	رگبی
+Golf	گالف
+Boxing and MMA	باکسنگ اور ایم ایم اے
+Cycling	سائیکلنگ
+Athletics	ایتھلیٹکس
+Handball	ہینڈ بال
+Volleyball	والی بال
+Winter sports	سرمائی کھیل
+Horse racing	گھڑ دوڑ
+Darts and snooker	ڈارٹس اور اسنوکر
+More sports	مزید کھیل
+Later today	آج بعد میں
+My library	میری لائبریری
+{} titles	{} عنوانات
+{} channels	{} چینلز
+Good morning	صبح بخیر
+Good afternoon	سہ پہر بخیر
+Good evening	شام بخیر
+Your titles	آپ کے عنوانات
+Not started	شروع نہیں ہوا
+Next list	اگلی فہرست
+Down: the next one	نیچے: اگلا عنوان
+Scroll for the next one	اگلے کے لیے اسکرول کریں
+The original, in your colours	اصل انداز، آپ کے رنگوں میں
+Clear panes over northern lights	شمالی روشنیوں پر شفاف شیشے
+Your titles, gathered in a square	آپ کے عنوانات، ایک چوک میں جمع
+One row, big tiles, nothing else	ایک قطار، بڑی ٹائلیں، اور کچھ نہیں
+Lights off, volume up	روشنیاں بند، آواز اونچی
+Wide cards on midnight blue	گہرے نیلے پر چوڑے کارڈ
+A night sky full of stories	کہانیوں سے بھرا رات کا آسمان
+Your titles at the side, big previews beside them	آپ کے عنوانات ایک طرف، ساتھ بڑے پیش منظر
+One title fills the screen	ایک عنوان پوری اسکرین پر
+A wall of tiles, large and small	چھوٹی بڑی ٹائلوں کی دیوار
+One title at a time, filling the page	ایک وقت میں ایک عنوان، پورے صفحے پر
+Shortcuts first, covers after	پہلے شارٹ کٹ، پھر کور
+Friday night at the video shop	ویڈیو شاپ میں جمعے کی رات
+Bubbles afloat on living water	بہتے پانی پر تیرتے بلبلے
+The lights go down, the film comes up	روشنیاں مدھم، فلم شروع
+Playful shapes and a friendly hello	شوخ شکلیں اور دوستانہ سلام
+Tall strips that open up	لمبی پٹیاں جو کھل جاتی ہیں
+A deck of cards, fresh green	تازہ سبز کارڈوں کی گڈی
+Scroll, scroll, play	اسکرول، اسکرول، پلے
+Saved titles	محفوظ ہے

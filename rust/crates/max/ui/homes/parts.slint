@@ -1,0 +1,194 @@
+// The pieces that the Homes in this folder and in ui/desktop/homes share.
+import { Ui, Look, Card, Shelf } from "../state.slint";
+import { Spring, Touch, Feel } from "../motion.slint";
+import { Ink, Label, Tap } from "../widgets.slint";
+
+// The name of a shelf in one line. Another language says both of its words in its own order, or leaves out the second.
+export global Named {
+    public pure function shelf(name: string, kind: string) -> string {
+        kind == "" ? Ui.say(name)
+            : Ui.say(name + " " + kind) != name + " " + kind || Ui.tongue == "" ? Ui.say(name + " " + kind)
+            : Ui.say(kind) == kind ? Ui.say(name) : Ui.say(name) + " " + Ui.say(kind)
+    }
+}
+
+// The names of all shelves beside each other. The open one is large, and the one before it stays in sight.
+export component ShelfNames inherits Rectangle {
+    // How much of a letter is there: it fades over the last bit before the edge of the window.
+    pure function there(at: length) -> float { clamp(at / (48 * Ui.u), 0, 1) * clamp((Ui.win-w - at) / (48 * Ui.u), 0, 1) }
+    in property <bool> focused;
+    in property <float> size: 23;
+    // Where the name before the open one starts.
+    private property <length> before;
+    height: 44 * Ui.u;
+    slide := Spring { target: max(0, min(root.before, line.preferred-width - root.width + 72 * Ui.u) / 1px); }
+    line := HorizontalLayout {
+        x: -slide.value * 1px - 14 * Ui.u;
+        width: self.preferred-width;
+        spacing: 4 * Ui.u;
+        alignment: start;
+        for shelf[r] in Ui.shelves: Rectangle {
+            property <bool> on: r == Ui.shelf;
+            // Where the name stands in the window.
+            property <length> from: root.x + line.x + self.x + name.x;
+            property <color> ink: self.on && root.focused ? Ink.ink : self.on ? Ink.text : Ink.soft;
+            property <bool> cut: self.from < 48 * Ui.u || self.from + name.width > Ui.win-w - 48 * Ui.u;
+            // A share of the name's width, for a place in the window.
+            pure function part(at: length) -> float { clamp((at - self.from) / max(1px, name.width), 0, 1) }
+            pure function faded(part: float) -> color { self.ink.with-alpha(self.ink.alpha * root.there(self.from + part * name.width)) }
+            property <float> a: self.part(0px);
+            property <float> b: self.part(48 * Ui.u);
+            property <float> c: self.part(Ui.win-w - 48 * Ui.u);
+            property <float> d: self.part(Ui.win-w);
+            property <bool> leads: r == max(0, Ui.shelf - 1);
+            property <length> start: self.x;
+            function tell() { if (self.leads) { root.before = self.start; } }
+            init => { self.tell(); }
+            changed leads => { self.tell(); }
+            changed start => { self.tell(); }
+            width: name.preferred-width + 28 * Ui.u;
+            border-radius: min(self.height / 2, Look.button-corner * Ui.u);
+            background: self.on && root.focused ? Ink.focus : Ink.veil(tap.has-hover && !self.on ? 0.08 : 0);
+            animate background { duration: Feel.glow; }
+            transform-scale: tap.squash;
+            name := Label {
+                text: Named.shelf(shelf.name, shelf.kind);
+                font-size: (parent.on ? root.size : root.size * 0.78) * Ui.u;
+                font-weight: parent.on ? 700 : 400;
+                color: !parent.cut ? parent.ink : @linear-gradient(90deg, parent.faded(0) 0%, parent.faded(parent.a) parent.a * 100%, parent.faded(parent.b) parent.b * 100%, parent.faded(parent.c) parent.c * 100%, parent.faded(parent.d) parent.d * 100%, parent.faded(1) 100%);
+            }
+            tap := Tap { here: parent.on && root.focused; zone: 7; at-row: r; at-col: 0; }
+            accessible-role: tab;
+            accessible-label: name.text;
+            accessible-item-selected: self.on;
+            accessible-action-default => { Ui.click(7, r, 0); }
+        }
+    }
+}
+
+// What the chosen card is: its name at once, and its story when the focus rests on it.
+export component Chosen inherits Rectangle {
+    in property <Card> card;
+    in property <float> name-size;
+    in property <float> text-size;
+    in property <int> lines: 2;
+    in property <length> text-width;
+    private property <float> told: Ui.hero.overview == "" ? 0 : 1;
+    animate told { duration: Ui.reduce-motion || Ui.hero.overview == "" ? 0ms : 260ms; }
+    height: (root.name-size * 1.4 + 6 + root.lines * root.text-size * 1.6) * Ui.u;
+    HorizontalLayout {
+        y: 0;
+        width: 100%;
+        height: root.name-size * 1.4 * Ui.u;
+        spacing: 14 * Ui.u;
+        alignment: start;
+        Label {
+            max-width: root.width * 0.7;
+            text: root.card.tile ? Ui.say(root.card.title) : root.card.title;
+            font-size: root.name-size * Ui.u;
+            font-weight: 700;
+            color: Ink.accent;
+            vertical-alignment: center;
+        }
+        if root.card.caption != "": Label { text: Ui.say(root.card.caption); font-size: (root.text-size + 1) * Ui.u; color: Ink.soft; vertical-alignment: center; }
+    }
+    Label {
+        x: 0;
+        y: (root.name-size * 1.4 + 6) * Ui.u;
+        width: min(root.width, root.text-width);
+        height: root.lines * root.text-size * 1.6 * Ui.u;
+        text: Ui.hero.overview;
+        font-size: root.text-size * Ui.u;
+        color: Ink.soft;
+        wrap: word-wrap;
+        opacity: root.told;
+    }
+}
+
+// What a pointer does on a card: resting on it chooses it, a click opens it, the right button opens its menu, and the wheel
+// goes on to the page.
+export component CardTouch inherits Touch {
+    in property <int> zone;
+    in property <int> at-row;
+    in property <int> at-col;
+    // The wheel is for the page around it, which scrolls by itself.
+    in property <bool> on-page;
+    mouse-cursor: pointer;
+    changed has-hover => {
+        Ui.pointer();
+        if (self.has-hover) { Ui.hover(root.zone, root.at-row, root.at-col); }
+    }
+    clicked => {
+        root.sink();
+        Ui.click(root.zone, root.at-row, root.at-col);
+    }
+    pointer-event(e) => {
+        if (e.button == PointerEventButton.right && e.kind == PointerEventKind.down) {
+            Ui.context(root.zone, root.at-row, root.at-col, (self.absolute-position.x + self.mouse-x) / Ui.u, (self.absolute-position.y + self.mouse-y) / Ui.u);
+        }
+    }
+    scroll-event(e) => {
+        if (root.on-page) { return reject; }
+        Ui.wheel(e.delta-x / 1px, e.delta-y / 1px);
+        accept
+    }
+}
+
+// The start of the next shelf: wide cards with their names on them. A click opens the title.
+export component NextCards inherits Rectangle {
+    in property <length> left;
+    in property <length> card-w;
+    private property <length> card-h: root.card-w * 151 / 268;
+    private property <length> gap: 16 * Ui.u;
+    height: root.card-h;
+    for card[c] in Ui.next-cards: next := Rectangle {
+        x: root.left + c * (root.card-w + root.gap);
+        width: root.card-w;
+        property <length> corner: Look.poster-corner * Ui.u;
+        if self.x < Ui.win-w: Rectangle {
+            border-radius: next.corner;
+            background: Look.surface;
+            transform-scale: tap.squash;
+            Image { width: 100%; height: 100%; source: card.art; image-fit: fill; opacity: card.has-art ? 1 : 0; animate opacity { duration: Ui.fade / 2; } }
+            Rectangle {
+                y: parent.height * 0.4;
+                height: parent.height - self.y;
+                border-bottom-left-radius: next.corner;
+                border-bottom-right-radius: next.corner;
+                background: @linear-gradient(180deg, #00000000, #000000c0);
+            }
+            Label {
+                x: 14 * Ui.u;
+                y: parent.height - self.height - 10 * Ui.u;
+                width: parent.width - 28 * Ui.u;
+                text: card.tile ? Ui.say(card.title) : card.title;
+                font-size: 17 * Ui.u;
+                font-weight: 700;
+                color: #ffffff;
+            }
+            Rectangle {
+                border-radius: next.corner;
+                border-width: 2 * Ui.u;
+                border-color: Ink.ring.with-alpha(tap.has-hover ? 0.8 : 0);
+                animate border-color { duration: Feel.glow; }
+            }
+            tap := CardTouch { zone: 3; at-row: Ui.shelf + 1; at-col: c; }
+            accessible-role: button;
+            accessible-label: card.tile ? Ui.say(card.title) : card.title;
+            accessible-action-default => { Ui.click(3, Ui.shelf + 1, c); }
+        }
+    }
+}
+
+// The name of the shelf that comes next, so that one sees that there is more.
+export component NextName inherits HorizontalLayout {
+    in property <bool> strong;
+    in property <int> after: Ui.shelf;
+    in property <float> fade: 1;
+    private property <Shelf> next: Ui.shelves[root.after + 1];
+    private property <color> ink: Look.ink.with-alpha(root.strong ? 1 : 0.85);
+    visible: root.after + 1 < Ui.shelves.length;
+    spacing: 8 * Ui.u;
+    Label { text: Named.shelf(root.next.name, root.next.kind); font-size: 17 * Ui.u; font-weight: 500; color: root.ink; opacity: root.fade; vertical-alignment: center; }
+    VerticalLayout { alignment: center; Image { width: 18 * Ui.u; height: 18 * Ui.u; source: @image-url("../icons/down.svg"); colorize: root.ink; opacity: root.fade; } }
+}

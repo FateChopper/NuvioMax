@@ -1,0 +1,147 @@
+// The Home with the chosen title on a billboard above the shelves, on a TV. `src/home/billboard.rs` and
+// `src/home/stage.rs` move through it.
+import { Ui, Look, Card } from "../state.slint";
+import { Spring, Arriving, Feel } from "../motion.slint";
+import { Ink, Label, Empty, Pill } from "../widgets.slint";
+import { HeroText } from "../home.slint";
+import { Named, CardTouch, NextName } from "parts.slint";
+import { Tile, Number } from "tile.slint";
+import { Board } from "board.slint";
+import { Deck } from "deck.slint";
+
+// The way into a whole kind of titles: its name over a glow of its own colour.
+export component World inherits Rectangle {
+    in property <Card> card;
+    in property <int> at-row;
+    in property <int> at-col;
+    in property <float> fade: 1;
+    private property <[color]> glows: [#8fb8ff, #ffb36b, #b98cff, #7fe0c0, #ff9ccf];
+    private property <color> glow: root.glows[mod(root.at-col, 5)];
+    private property <bool> focused: !Ui.dock-focused && Ui.zone == 0 && Ui.row == root.at-row && Ui.col == root.at-col && (Ui.tv || Ui.by-keys);
+    private property <length> reach: root.width * 0.566;
+    private property <length> middle: root.width / 2;
+    private property <length> below: root.height * 1.2;
+    private property <length> corner: min(20, Look.card-corner) * Ui.u;
+    accessible-role: button;
+    accessible-label: Ui.say(root.card.title);
+    accessible-action-default => { Ui.click(0, root.at-row, root.at-col); }
+    Rectangle { border-radius: root.corner; background: Look.surface; opacity: root.fade; }
+    // It glows from below its lower edge.
+    Rectangle {
+        border-radius: root.corner;
+        border-width: max(1px, 1.3 * Ui.u);
+        border-color: #ffffff2e;
+        background: @radial-gradient(circle root.reach at root.middle root.below, root.glow.with-alpha(root.focused || touch.has-hover ? 0.85 : 0.6) 0%, root.glow.with-alpha(0) 100%);
+        opacity: root.fade;
+    }
+    Label {
+        width: parent.width - 20 * Ui.u;
+        text: Ui.say(root.card.title);
+        horizontal-alignment: center;
+        font-size: (Ui.tv ? 19 : 20) * Ui.u;
+        font-weight: 700;
+        opacity: root.fade;
+    }
+    touch := CardTouch { on-page: !Ui.tv; zone: 0; at-row: root.at-row; at-col: root.at-col; }
+    Rectangle {
+        x: -6 * Ui.u;
+        y: -6 * Ui.u;
+        width: parent.width + 12 * Ui.u;
+        height: parent.height + 12 * Ui.u;
+        border-radius: root.corner + 6 * Ui.u;
+        border-width: (root.focused ? 4 : 2) * Ui.u;
+        border-color: Ink.ring;
+        opacity: root.fade * (root.focused ? 1 : touch.has-hover ? 0.6 : 0);
+        animate opacity { duration: Feel.glow; }
+    }
+}
+
+// What can be done with the chosen title.
+component Choices inherits HorizontalLayout {
+    // OK does what the first one says.
+    in property <bool> lit;
+    in property <float> fade: 1;
+    height: 46 * Ui.u;
+    spacing: 11 * Ui.u;
+    alignment: start;
+    Pill { fade: root.fade; height: 46 * Ui.u; text: Ui.first-button; icon: Ui.first-button == "Open" ? @image-url("../icons/library.svg") : @image-url("../icons/play.svg"); primary: true; focused: !Ui.dock-focused && Ui.zone == 40; lit: root.lit; zone: 40; at-row: Ui.row; at-col: Ui.col; }
+    if Ui.more-buttons: Pill { fade: root.fade; height: 46 * Ui.u; text: Ui.is-saved ? "Saved" : "Save"; icon: Ui.is-saved ? @image-url("../icons/check.svg") : @image-url("../icons/plus.svg"); focused: !Ui.dock-focused && Ui.zone == 41; zone: 41; at-row: Ui.row; at-col: Ui.col; }
+    if Ui.more-buttons: Pill { fade: root.fade; height: 46 * Ui.u; icon: @image-url("../icons/more.svg"); focused: !Ui.dock-focused && Ui.zone == 42; zone: 42; at-row: Ui.row; at-col: Ui.col; accessible-label: Ui.say("More"); }
+}
+
+export component BillboardHome inherits Arriving {
+    private property <length> edge: Look.left * Ui.u;
+    private property <length> gap: (Look.deck ? 12.8 : 20) * Ui.u;
+    // Six cards of the shelf below a deck are as wide as the page.
+    private property <length> sixth: (Ui.win-w - root.edge - 64 * Ui.u + root.gap) / 6 - root.gap;
+    private property <length> shelves-y: Ui.win-h - Look.shelf-foot * Ui.u;
+    slide := Spring { target: Ui.shelf-scroll; }
+    if Look.deck && Ui.shelves.length > 0: Deck {
+        x: root.edge;
+        y: Look.board-top * Ui.u;
+        width: 924 * Ui.u;
+        height: root.shelves-y - self.y - 25 * Ui.u;
+        step: 186 * Ui.u;
+        lower: 23 * Ui.u;
+        Choices { x: 36 * Ui.u; y: parent.height - 68 * Ui.u; lit: parent.focused; fade: parent.told; }
+    }
+    if !Look.deck && Ui.shelves.length > 0: Board {
+        x: root.edge;
+        y: Look.board-top * Ui.u;
+        width: Ui.win-w - self.x - 64 * Ui.u;
+        height: root.shelves-y - self.y - 22 * Ui.u;
+        HeroText {
+            x: 36 * Ui.u;
+            width: 560 * Ui.u;
+            bottom: parent.height - 84 * Ui.u;
+            title-size: 50;
+            overview-lines: 2;
+            note: Ui.button-note;
+        }
+        Choices { x: 36 * Ui.u; y: parent.height - 68 * Ui.u; }
+    }
+    for shelf[r] in Ui.shelves: line := Rectangle {
+        property <float> top: shelf.y - slide.value;
+        property <bool> named: shelf.name != "";
+        // The worlds end where the billboard does.
+        property <length> place: Look.deck ? root.sixth : self.named ? (shelf.before + shelf.card-w) * Ui.u : (Ui.win-w - root.edge - 64 * Ui.u + root.gap) / 5 - root.gap;
+        property <length> step: self.place + root.gap;
+        x: 0;
+        y: root.shelves-y + self.top * Ui.u;
+        width: 100%;
+        height: (shelf.art-h + 46) * Ui.u;
+        // One that goes up is gone before it reaches the billboard.
+        property <float> fade: max(0, min(1, 1 + self.top / 30));
+        // Only what can be seen is built. The first shelf of a deck is the deck, also when it is the only one.
+        if self.top > -30 && self.y < Ui.win-h && !(Look.deck && r == 0): Rectangle {
+            along := Spring { target: shelf.scroll; }
+            if line.named: Label { x: root.edge; y: 0; width: Ui.win-w - 2 * root.edge; text: Named.shelf(shelf.name, shelf.kind); font-size: 22 * Ui.u; font-weight: 700; opacity: line.fade; }
+            // Nothing else shows that more follows, unless its name is in sight.
+            if line.named && r == max(Ui.shelf, Look.deck ? 1 : 0) && r + 1 < Ui.shelves.length && root.shelves-y + (Ui.shelves[r + 1].y - Ui.shelf-scroll) * Ui.u > Ui.win-h - 30 * Ui.u: NextName { fade: line.fade; after: r; x: Ui.win-w - 64 * Ui.u - self.width; y: 0; width: self.preferred-width; height: 30 * Ui.u; }
+            for card[c] in shelf.cards: Rectangle {
+                x: root.edge + (c - along.value) * line.step;
+                y: line.named ? 42 * Ui.u : 0px;
+                width: line.place;
+                height: Look.deck ? line.place * 0.914 : shelf.art-h * Ui.u;
+                // What has passed the left edge fades out beside the menu.
+                property <float> fade: line.fade * max(0, min(1, 1 + (c - along.value) * 1.5));
+                property <bool> near: self.fade > 0 && self.x > -self.width && self.x < Ui.win-w && c > shelf.scroll - 3 && c < shelf.scroll + 12;
+                if self.near && card.rank != "": Number { x: 0; width: shelf.before * Ui.u; height: 100%; rank: card.rank; fade: parent.fade; }
+                if self.near && line.named: Tile { x: shelf.before * Ui.u; width: line.place - self.x; height: 100%; card: card; fade: parent.fade; at-row: r; at-col: c; bare: shelf.art-h > shelf.card-w; }
+                if self.near && !line.named: World { fade: parent.fade; width: 100%; height: 100%; card: card; at-row: r; at-col: c; }
+            }
+        }
+    }
+    if Ui.notice-headline != "": Empty {
+        x: root.edge;
+        y: max(Look.heading * Ui.u, (root.height - self.height) / 2);
+        width: Ui.win-w - root.edge - 64 * Ui.u;
+        size: 1.2;
+        tall: true;
+        button: true;
+        icon: @image-url("../icons/addons.svg");
+        headline: Ui.notice-headline;
+        note: Ui.notice;
+        Pill { x: (parent.width - self.width) / 2; y: parent.height - 92 * Ui.u; text: "Open Add-ons"; icon: @image-url("../icons/plus.svg"); focused: !Ui.dock-focused; }
+    }
+}

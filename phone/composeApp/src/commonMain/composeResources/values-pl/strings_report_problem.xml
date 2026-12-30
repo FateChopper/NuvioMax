@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="report_problem_title">Zgłoś problem</string>
+    <string name="report_problem_description">Otwiera na GitHubie formularz do wypełnienia.</string>
+    <string name="report_problem_notice">Zgłoszenie może przeczytać każdy, a do wysłania potrzebne jest konto GitHub. Przed wysłaniem możesz wszystko zmienić.</string>
+    <string name="report_problem_add_crash">Dodaj raport o awarii</string>
+    <string name="report_problem_open">Otwórz formularz</string>
+</resources>

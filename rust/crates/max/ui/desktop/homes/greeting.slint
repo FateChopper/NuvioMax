@@ -1,0 +1,83 @@
+// The Home that greets who is watching, on a computer. In a narrow window the round tiles lie below the large one. The page
+// scrolls.
+import { Ui, Look } from "../../state.slint";
+import { Arriving } from "../../motion.slint";
+import { Label, Empty } from "../../widgets.slint";
+import { GreetingWall } from "../../homes/greeting.slint";
+import { Desk, Page, Shelf2, Button } from "../parts.slint";
+
+export component DeskGreetingHome inherits Arriving {
+    private property <length> wide: root.width - Desk.left - Desk.right;
+    private property <bool> low: root.width < 1100 * Ui.u;
+    private property <int> columns: root.low ? 4 : root.width < 1700 * Ui.u ? 6 : 8;
+    private property <length> gap: 20 * Ui.u;
+    private property <length> cell: (root.wide - (root.columns - 1) * root.gap) / root.columns;
+    private property <length> tall: root.cell * 1.229;
+    private property <bool> walled: Ui.tiles.length > 0;
+    private property <int> first: root.walled ? 1 : 0;
+    private property <length> wall-y: Desk.top + 80 * Ui.u;
+    private property <length> wall-h: root.low ? root.wide * 0.659 : root.wide * 0.287;
+    private property <length> first-y: root.wall-y + (root.walled ? root.wall-h + 34 * Ui.u : 0px);
+    private property <length> line: root.tall + 80 * Ui.u;
+    pure function top(row: int) -> length { root.first-y + (row - root.first) * root.line }
+    init => { Ui.veil = 0; Ui.topped(false); Ui.tiles-fit(root.low ? 3 : 4); }
+    changed low => { Ui.tiles-fit(root.low ? 3 : 4); }
+    page := Page {
+        content-height: root.top(max(1, Ui.shelves.length)) + 24 * Ui.u;
+        margin-bottom: 24 * Ui.u;
+        // The keys bring the chosen tile into view.
+        property <int> held: Ui.by-keys && !Ui.dock-focused ? Ui.row * 100 + Ui.col : -1;
+        // Whoever comes back to the page finds the tile again without a glide.
+        init => { self.show(); self.settle(); }
+        changed held => { self.show(); }
+        function show() {
+            if (self.held >= root.first * 100) {
+                self.reveal(root.top(Ui.row), root.top(Ui.row) + root.line);
+            } else if (self.held >= 0) {
+                self.reveal(0px, root.wall-y + root.wall-h);
+            }
+        }
+        if page.offset < root.first-y: Rectangle {
+            x: Desk.left;
+            y: 0;
+            width: root.wide;
+            height: root.first-y;
+            // It is gone before it reaches the field at the top.
+            Label { opacity: max(0, 1 - page.offset / (50 * Ui.u)); x: 0; y: Desk.top + 10 * Ui.u; width: parent.width; text: Ui.greeting; font-size: 40 * Ui.u; font-weight: 800; }
+            if root.walled: GreetingWall { x: 0; y: root.wall-y; width: root.wide; low: root.low; }
+        }
+        for shelf[r] in Ui.shelves: Rectangle {
+            property <length> top: root.top(r);
+            x: 0;
+            y: self.top;
+            width: root.width;
+            height: root.line;
+            if r >= root.first && self.top - page.offset < root.height + 200 * Ui.u && self.top + self.height - page.offset > -200 * Ui.u: Shelf2 {
+                y: 0;
+                width: parent.width;
+                name: shelf.name;
+                kind: shelf.kind;
+                cards: shelf.cards;
+                card-w: root.cell;
+                art-h: root.tall;
+                gap: root.gap;
+                captioned: false;
+                tiles: true;
+                soft: true;
+                zone: 0;
+                at-row: r;
+            }
+        }
+        if Ui.notice-headline != "": Empty {
+            x: Desk.left;
+            y: max(Desk.top, (root.height - self.height) / 2);
+            width: root.wide;
+            tall: true;
+            button: true;
+            icon: @image-url("../../icons/addons.svg");
+            headline: Ui.notice-headline;
+            note: Ui.notice;
+            Button { y: parent.height - 78 * Ui.u; x: (parent.width - self.width) / 2; text: "Open Add-ons"; icon: @image-url("../../icons/plus.svg"); primary: true; ring: Ui.by-keys && !Ui.dock-focused; zone: 9; }
+        }
+    }
+}

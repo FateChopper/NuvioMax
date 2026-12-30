@@ -1,0 +1,24 @@
+[workspace]
+resolver = "3"
+members = ["crates/core", "crates/bindings", "crates/max", "crates/translate", "crates/ask", "crates/plug", "crates/usenet", "crates/faces"]
+exclude = ["vendor"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "GPL-3.0-only"
+publish = false
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = true
+
+# Decoding pictures and drawing are far too slow unoptimized, even while developing.
+[profile.dev.package."*"]
+opt-level = 2
+debug = false
+
+# jni 0.22.5 with one change: a yes or no from Java is read as one byte. See `ByteAnswer` in its macros.rs.
+[patch.crates-io]
+jni = { path = "vendor/jni" }

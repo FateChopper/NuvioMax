@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="opening_still">Vẫn đang mở</string>
+    <string name="opening_offline">Bạn đang ngoại tuyến</string>
+    <string name="opening_downloads_play">Nội dung đã tải xuống vẫn phát được</string>
+    <string name="opening_open_downloads">Mở mục tải xuống</string>
+</resources>

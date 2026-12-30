@@ -1,0 +1,18 @@
+import { Ui } from "state.slint";
+import { Touch } from "motion.slint";
+
+// A place to press in the navigation.
+export component NavTap inherits Touch {
+    in property <int> index;
+    in property <string> name;
+    depth: 0.88;
+    here: Ui.dock-focused && Ui.dock-index == root.index;
+    mouse-cursor: pointer;
+    clicked => {
+        root.sink();
+        Ui.dock-click(root.index);
+    }
+    accessible-role: button;
+    accessible-label: Ui.say(root.name);
+    accessible-action-default => { Ui.dock-click(root.index); }
+}

@@ -1,0 +1,45 @@
+// The Home of tall strips, on a computer. The mouse opens a strip by resting on it, the wheel goes from shelf to shelf, and
+// Shift and the wheel move along the titles.
+import { Ui, Look } from "../../state.slint";
+import { Arriving } from "../../motion.slint";
+import { Label, Empty } from "../../widgets.slint";
+import { Named, NextCards } from "../../homes/parts.slint";
+import { Strips, Beams } from "../../homes/strips.slint";
+import { Desk, Button } from "../parts.slint";
+
+export component DeskStripsHome inherits Arriving {
+    private property <length> foot: Ui.win-h - Desk.foot;
+    private property <length> strips-y: Desk.top + 34 * Ui.u;
+    // The strips take what the next shelf leaves. In a low window that one goes down out of sight for them.
+    private property <length> tall: max(340 * Ui.u, min(700 * Ui.u, root.foot - root.strips-y - 236 * Ui.u));
+    private property <length> room: root.width - 2 * Desk.left;
+    // As many as leave the open one a good shape.
+    private property <int> count: root.width < 1100 * Ui.u ? 5 : 1 + max(4, floor((root.room - root.tall * 1.2) / (102 * Ui.u)));
+    init => { Desk.offset = 0; Ui.veil = 0; Ui.topped(false); Ui.tiles-fit(root.count); }
+    changed count => { Ui.tiles-fit(root.count); }
+    Beams { }
+    TouchArea {
+        changed has-hover => { Ui.pointer(); }
+        scroll-event(e) => { Ui.wheel(e.delta-x / 1px, e.delta-y / 1px); accept }
+    }
+    for shelf[r] in Ui.shelves: Rectangle {
+        x: 0;
+        y: root.strips-y;
+        width: 100%;
+        height: root.tall;
+        if r == Ui.shelf: Arriving { lift: 24 * Ui.u; Strips { width: 100%; height: 100%; shelf: shelf; at-row: r; left: Desk.left; right: Desk.left; count: root.count; } }
+    }
+    if Ui.next-cards.length > 0: Label { x: Desk.left; y: root.strips-y + root.tall + 28 * Ui.u; width: root.room; text: Named.shelf(Ui.shelves[Ui.shelf + 1].name, Ui.shelves[Ui.shelf + 1].kind); font-size: 22 * Ui.u; font-weight: 700; }
+    if Ui.next-cards.length > 0: NextCards { x: 0; y: root.strips-y + root.tall + 68 * Ui.u; width: 100%; left: Desk.left; card-w: 268 * Ui.u; }
+    if Ui.notice-headline != "": Empty {
+        x: Desk.left;
+        y: max(Desk.top, (root.height - self.height) / 2 - 40 * Ui.u);
+        width: root.width - Desk.left - Desk.right;
+        tall: true;
+        button: true;
+        icon: @image-url("../../icons/addons.svg");
+        headline: Ui.notice-headline;
+        note: Ui.notice;
+        Button { y: parent.height - 78 * Ui.u; x: (parent.width - self.width) / 2; text: "Open Add-ons"; icon: @image-url("../../icons/plus.svg"); primary: true; ring: Ui.by-keys && !Ui.dock-focused; zone: 9; }
+    }
+}

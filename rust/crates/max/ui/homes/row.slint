@@ -1,0 +1,83 @@
+// The Home that shows one shelf at a time, on a TV. The names of the shelves stand above it, and the round buttons of the
+// navigation below (navigation.slint). `src/home/row.rs` moves through it.
+import { Ui, Look, Card, Shelf } from "../state.slint";
+import { Spring, Arriving, Feel } from "../motion.slint";
+import { Ink, Label, CardRow, Empty, Pill } from "../widgets.slint";
+import { ShelfNames, Chosen } from "parts.slint";
+
+export component RowHome inherits Arriving {
+    private property <length> edge: 72 * Ui.u;
+    private property <Shelf> open: Ui.shelves[Ui.shelf];
+    // What is over in a window that is taller than a TV goes between the parts.
+    private property <length> spare: max(0px, Ui.win-h - 720 * Ui.u);
+    private property <length> cards-y: 152 * Ui.u + root.spare * 0.4;
+    if Ui.shelves.length > 0: ShelfNames {
+        x: root.edge;
+        y: root.cards-y - 58 * Ui.u;
+        width: Ui.win-w - self.x;
+        focused: Ui.zone == 7 && !Ui.dock-focused;
+        size: 23;
+    }
+    for shelf[r] in Ui.shelves: Rectangle {
+        x: 0;
+        y: root.cards-y;
+        width: 100%;
+        height: shelf.art-h * Ui.u;
+        // Only the open one is built.
+        if r == Ui.shelf: Arriving {
+            lift: 10 * Ui.u;
+            CardRow {
+                left: root.edge;
+                cards: shelf.cards;
+                card-w: shelf.card-w * Ui.u;
+                art-h: shelf.art-h * Ui.u;
+                captioned: false;
+                scroll: shelf.scroll;
+                active: !Ui.dock-focused;
+                zone: 0;
+                at-row: r;
+            }
+        }
+    }
+    if Ui.shelves.length > 0: Chosen {
+        x: root.edge;
+        y: root.cards-y + (root.open.art-h + 22) * Ui.u;
+        width: Ui.win-w - 2 * root.edge;
+        card: root.open.cards[Ui.col];
+        name-size: 30;
+        text-size: 17;
+        lines: 2;
+        text-width: 640 * Ui.u;
+    }
+    if Ui.shelves.length > 0: Rectangle {
+        x: root.edge - 18 * Ui.u;
+        y: Ui.win-h - 48 * Ui.u;
+        width: Ui.win-w - 2 * self.x;
+        height: 48 * Ui.u;
+        Rectangle { y: 0; height: max(1px, 1 * Ui.u); background: Ink.veil(0.16); }
+        HorizontalLayout {
+            x: parent.width - self.width - 18 * Ui.u;
+            y: 6 * Ui.u;
+            width: self.preferred-width;
+            height: 26 * Ui.u;
+            spacing: 7 * Ui.u;
+            Label { text: "OK"; font-size: 16 * Ui.u; font-weight: 700; }
+            Label { text: Ui.say("Open"); font-size: 16 * Ui.u; }
+            Rectangle { width: 14 * Ui.u; }
+            Label { text: Ui.say("Hold OK"); font-size: 16 * Ui.u; font-weight: 700; }
+            Label { text: Ui.say("More"); font-size: 16 * Ui.u; }
+        }
+    }
+    if Ui.notice-headline != "": Empty {
+        x: root.edge;
+        y: 110 * Ui.u;
+        width: Ui.win-w - 2 * self.x;
+        size: 1.2;
+        tall: true;
+        button: true;
+        icon: @image-url("../icons/addons.svg");
+        headline: Ui.notice-headline;
+        note: Ui.notice;
+        Pill { x: (parent.width - self.width) / 2; y: parent.height - 92 * Ui.u; text: "Open Add-ons"; icon: @image-url("../icons/plus.svg"); focused: !Ui.dock-focused; }
+    }
+}

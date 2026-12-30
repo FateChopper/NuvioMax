@@ -1,0 +1,740 @@
+import { Ui, Card, Layout, Nav, Top, ThemeRow } from "state.slint";
+
+// One of the viewer's titles in the shape a theme gives it.
+component SampleCard inherits Rectangle {
+    in property <ThemeRow> theme;
+    in property <image> art;
+    in property <bool> has-art;
+    in property <int> index;
+    clip: true;
+    background: mod(root.index, 2) == 0 ? root.theme.accent.mix(root.theme.surface, 0.45) : root.theme.accent-alt.mix(root.theme.surface, 0.55);
+    if root.has-art: Image { width: 100%; height: 100%; source: root.art; image-fit: cover; }
+}
+
+// Home as a picture and shelves below it.
+component ShelvesSample inherits Rectangle {
+    in property <ThemeRow> theme;
+    // Set from outside, `border-radius` would round the ground but not what is cut off at it.
+    in property <length> corner-cut;
+    border-radius: root.corner-cut;
+    // Every theme starts at another title.
+    in property <int> index;
+    private property <length> k: root.width / (Ui.tv ? 1280 : 1440);
+    private property <int> count: max(1, Ui.examples.length);
+    private property <Card> hero: Ui.example-wides[mod(root.index, root.count)];
+    private property <bool> side: root.theme.nav == Nav.dock || root.theme.nav == Nav.rail;
+    private property <bool> framed: root.theme.top == Top.framed;
+    private property <bool> low: root.theme.top == Top.compact;
+    private property <length> left: (root.side ? (Ui.tv ? 136 : 262) : 72) * root.k;
+    private property <length> shelf-y: (Ui.tv ? (root.low ? 330 : 410) : (root.low ? 400 : 500)) * root.k;
+    private property <length> card-h: (root.theme.wide ? 158 : root.theme.square ? 176 : 232) * root.k;
+    private property <length> card-w: root.theme.wide ? root.card-h * 16 / 9 : root.theme.square ? root.card-h : root.card-h * 2 / 3;
+    private property <length> corner: root.theme.corner > 60 ? root.card-h / 2 : root.theme.corner * 1.3 * root.k;
+    private property <brush> pane: root.theme.glass ? root.theme.surface.with-alpha(0.62) : root.theme.surface;
+    clip: true;
+    background: @linear-gradient(165deg, root.theme.background, root.theme.background-end);
+    // The art, up to the edges or in a frame.
+    Rectangle {
+        x: root.framed ? root.left : 0px;
+        y: (root.framed ? (root.side ? 40 : 96) : 0) * root.k;
+        width: root.width - self.x - (root.framed ? 40 * root.k : 0px);
+        height: root.shelf-y - self.y + (root.framed ? -56 : root.low ? -30 : 90) * root.k;
+        border-radius: root.framed ? min(30, root.theme.card-corner) * root.k : 0px;
+        // Another clip inside the rounded one would show its square corners.
+        clip: root.framed;
+        if root.hero.has-art: Image { width: 100%; height: 100%; source: root.hero.art; image-fit: cover; vertical-alignment: ImageVerticalAlignment.top; }
+        Rectangle { background: @linear-gradient(90deg, root.theme.background.with-alpha(0.92) 0%, root.theme.background.with-alpha(0.5) 38%, root.theme.background.with-alpha(0) 78%); }
+        // It reaches over the art's lower edge, which would show as a line.
+        if !root.framed: Rectangle { y: 0; height: parent.height + 2px; background: @linear-gradient(0deg, root.theme.background-end 0%, root.theme.background-end 4%, root.theme.background-end.with-alpha(0) 60%); }
+    }
+    // Its name, a line about it and the buttons.
+    Rectangle {
+        property <length> foot: root.shelf-y - (root.framed ? 90 : 40) * root.k;
+        x: root.left + (root.framed ? 34 * root.k : 0px);
+        y: 0;
+        width: root.width * 0.56;
+        height: root.height;
+        Text {
+            x: 0;
+            y: parent.foot - 104 * root.k - self.height;
+            width: 100%;
+            text: root.hero.title;
+            color: root.theme.ink;
+            font-family: root.theme.font;
+            font-size: (root.low ? 58 : 76) * root.k;
+            font-weight: 700;
+            overflow: elide;
+        }
+        Rectangle { x: 0; y: parent.foot - 88 * root.k; width: 380 * root.k; height: 13 * root.k; border-radius: self.height / 2; background: root.theme.ink.with-alpha(0.55); }
+        Rectangle {
+            x: 0;
+            y: parent.foot - self.height;
+            width: 132 * root.k;
+            height: 52 * root.k;
+            border-radius: min(self.height / 2, root.theme.button-corner * root.k);
+            background: root.theme.focus;
+            Path { width: 17 * root.k; height: 20 * root.k; viewbox-width: 10; viewbox-height: 12; commands: "M0 0 L10 6 L0 12 Z"; fill: root.theme.on-focus; }
+        }
+        Rectangle { x: 146 * root.k; y: parent.foot - self.height; width: 120 * root.k; height: 52 * root.k; border-radius: min(self.height / 2, root.theme.button-corner * root.k); background: root.theme.ink.with-alpha(0.2); }
+    }
+    // A row, and the start of the next.
+    Rectangle { x: root.left; y: root.shelf-y; width: 210 * root.k; height: 17 * root.k; border-radius: self.height / 2; background: root.theme.ink.with-alpha(0.9); }
+    for i in root.theme.wide ? 5 : 8: SampleCard {
+        x: root.left + i * (root.card-w + 20 * root.k);
+        y: root.shelf-y + 36 * root.k;
+        width: root.card-w;
+        height: root.card-h;
+        border-radius: root.corner;
+        theme: root.theme;
+        index: i;
+        property <Card> card: root.theme.wide ? Ui.example-wides[mod(root.index + 1 + i, root.count)] : Ui.examples[mod(root.index + 1 + i, root.count)];
+        art: self.card.art;
+        has-art: self.card.has-art;
+    }
+    if root.theme.ranks: Rectangle {
+        for i in root.theme.wide ? 4 : 6: Text {
+            x: root.left + i * (root.card-w + 20 * root.k) + 8 * root.k;
+            y: root.shelf-y + 36 * root.k + root.card-h - self.height * 0.92;
+            text: i + 1;
+            color: root.theme.ink;
+            font-family: root.theme.font;
+            font-size: 84 * root.k;
+            font-weight: 700;
+        }
+    }
+    if root.shelf-y + 36 * root.k + root.card-h < root.height - 60 * root.k: Rectangle {
+        x: root.left;
+        y: root.shelf-y + root.card-h + 76 * root.k;
+        width: 170 * root.k;
+        height: 17 * root.k;
+        border-radius: self.height / 2;
+        background: root.theme.ink.with-alpha(0.9);
+    }
+    // The way around: beside the page on a computer with its names, on a TV only with pictures.
+    if root.side: Rectangle {
+        property <bool> dock: root.theme.nav == Nav.dock;
+        property <length> step: (Ui.tv ? 64 : 52) * root.k;
+        x: (self.dock ? (Ui.tv ? 28 : 14) : 0) * root.k;
+        y: self.dock && !Ui.tv ? 14 * root.k : (root.height - self.height) / 2;
+        width: (Ui.tv ? 78 : self.dock ? 214 : 228) * root.k;
+        height: self.dock ? (Ui.tv ? 8 * self.step + 20 * root.k : root.height - 28 * root.k) : root.height;
+        border-radius: self.dock ? (Ui.tv ? self.width / 2 : min(28, root.theme.card-corner) * root.k) : 0px;
+        background: root.pane;
+        border-width: self.dock ? 1px : 0px;
+        border-color: root.theme.ink.with-alpha(0.3);
+        for i in 8: Rectangle {
+            x: 10 * root.k;
+            y: (Ui.tv ? (root.theme.nav == Nav.dock ? 10 : 104) : 92) * root.k + i * parent.step;
+            width: parent.width - 20 * root.k;
+            height: parent.step - 6 * root.k;
+            border-radius: Ui.tv && root.theme.nav == Nav.dock ? self.height / 2 : min(16, root.theme.button-corner) * root.k;
+            background: i == 0 ? (root.theme.glass ? root.theme.ink.with-alpha(0.26) : root.theme.accent.with-alpha(0.34)) : transparent;
+            Rectangle { x: Ui.tv ? (parent.width - self.width) / 2 : 14 * root.k; width: 22 * root.k; height: self.width; border-radius: self.width / 3; background: root.theme.ink.with-alpha(i == 0 ? 1 : 0.7); }
+            if !Ui.tv: Rectangle { x: 52 * root.k; width: (66 + mod(i * 29, 48)) * root.k; height: 12 * root.k; border-radius: self.height / 2; background: root.theme.ink.with-alpha(i == 0 ? 1 : 0.7); }
+        }
+    }
+    if !root.side: Rectangle {
+        property <bool> pill: root.theme.nav == Nav.capsule;
+        property <length> step: 108 * root.k;
+        x: self.pill && Ui.tv ? (root.width - self.width) / 2 : self.pill ? 56 * root.k : 72 * root.k;
+        y: 24 * root.k;
+        width: 7 * self.step + 12 * root.k;
+        height: 58 * root.k;
+        border-radius: self.height / 2;
+        background: self.pill ? root.pane : transparent;
+        for i in 7: Rectangle {
+            x: 6 * root.k + i * parent.step;
+            width: parent.step;
+            height: 46 * root.k;
+            border-radius: self.height / 2;
+            background: i == 0 && parent.pill ? root.theme.ink.with-alpha(0.26) : transparent;
+            Rectangle { width: (52 + mod(i * 17, 24)) * root.k; height: 12 * root.k; border-radius: self.height / 2; background: root.theme.ink.with-alpha(i == 0 ? 1 : 0.7); }
+            if i == 0 && !parent.pill: Rectangle { y: parent.height - 5 * root.k; width: 56 * root.k; height: 5 * root.k; border-radius: 2 * root.k; background: root.theme.accent; }
+        }
+    }
+}
+
+// Home as one shelf of large squares, with the navigation below.
+component RowSample inherits Rectangle {
+    in property <ThemeRow> theme;
+    // Set from outside, `border-radius` would round the ground but not what is cut off at it.
+    in property <length> corner-cut;
+    border-radius: root.corner-cut;
+    in property <int> index;
+    private property <length> k: root.width / (Ui.tv ? 1280 : 1440);
+    private property <int> count: max(1, Ui.examples.length);
+    private property <length> card: (Ui.tv ? 245 : 292) * root.k;
+    private property <length> cards-y: (Ui.tv ? 152 : 190) * root.k;
+    clip: true;
+    background: @linear-gradient(165deg, root.theme.background, root.theme.background-end);
+    Rectangle { x: 60 * root.k; y: 28 * root.k; width: 48 * root.k; height: self.width; border-radius: self.width / 2; background: root.theme.accent; }
+    // The names of the shelves.
+    for i in 5: Rectangle {
+        x: (72 + (i == 0 ? 0 : 60 + i * 176)) * root.k;
+        y: root.cards-y - 44 * root.k;
+        width: (i == 0 ? 210 : 104 + mod(i * 31, 40)) * root.k;
+        height: (i == 0 ? 19 : 14) * root.k;
+        border-radius: self.height / 2;
+        background: root.theme.ink.with-alpha(i == 0 ? 0.95 : 0.5);
+    }
+    for i in 5: SampleCard {
+        property <Card> title: Ui.examples[mod(root.index + 1 + i, root.count)];
+        x: 72 * root.k + i * (root.card + 20 * root.k);
+        y: root.cards-y;
+        width: root.card;
+        height: root.card;
+        border-radius: root.theme.corner * root.k;
+        theme: root.theme;
+        index: i;
+        art: self.title.art;
+        has-art: self.title.has-art;
+    }
+    Rectangle {
+        x: 72 * root.k - 7 * root.k;
+        y: root.cards-y - 7 * root.k;
+        width: root.card + 14 * root.k;
+        height: self.width;
+        border-radius: (root.theme.corner + 7) * root.k;
+        border-width: 5 * root.k;
+        border-color: root.theme.accent;
+    }
+    Text {
+        x: 72 * root.k;
+        y: root.cards-y + root.card + 24 * root.k;
+        width: root.width * 0.6;
+        text: Ui.examples[mod(root.index + 1, root.count)].title;
+        color: root.theme.accent;
+        font-family: root.theme.font;
+        font-size: 34 * root.k;
+        font-weight: 700;
+        overflow: elide;
+    }
+    Rectangle { x: 72 * root.k; y: root.cards-y + root.card + 84 * root.k; width: 520 * root.k; height: 13 * root.k; border-radius: self.height / 2; background: root.theme.ink.with-alpha(0.5); }
+    for i in 8: Rectangle {
+        x: root.width / 2 + (i * 82 - 317) * root.k;
+        y: root.height - 150 * root.k;
+        width: 60 * root.k;
+        height: self.width;
+        border-radius: self.width / 2;
+        background: root.theme.surface.mix(root.theme.ink, 0.92);
+        Rectangle { width: 24 * root.k; height: self.width; border-radius: 7 * root.k; background: i == 0 ? root.theme.accent : root.theme.ink.with-alpha(0.7); }
+    }
+}
+
+// Home as one title that fills the screen, with small squares above it and the next shelf below.
+component SpotlightSample inherits Rectangle {
+    in property <ThemeRow> theme;
+    in property <int> index;
+    in property <length> corner-cut;
+    border-radius: root.corner-cut;
+    private property <length> k: root.width / (Ui.tv ? 1280 : 1440);
+    // The drawing is for a window of 1440.
+    private property <length> d: Ui.tv ? root.k * 8 / 9 : root.k;
+    private property <length> left: 72 * root.k;
+    private property <int> count: max(1, Ui.examples.length);
+    private property <Card> hero: Ui.example-wides[mod(root.index, root.count)];
+    clip: true;
+    background: root.theme.background;
+    if root.hero.has-art: Image { width: 100%; height: 100%; source: root.hero.art; image-fit: cover; vertical-alignment: ImageVerticalAlignment.top; }
+    Rectangle { background: @linear-gradient(90deg, root.theme.background.with-alpha(0.9) 0%, root.theme.background.with-alpha(0.5) 34%, root.theme.background.with-alpha(0) 66%); }
+    Rectangle { y: 0; height: parent.height + 2px; background: @linear-gradient(0deg, root.theme.background 0%, root.theme.background.with-alpha(0.8) 24%, root.theme.background.with-alpha(0) 60%); }
+    for i in 7: Rectangle {
+        x: root.left + (i * 112 + (i == 0 ? 0 : 30)) * root.d;
+        y: 42 * root.k;
+        width: (52 + mod(i * 17, 24)) * root.d;
+        height: 12 * root.d;
+        border-radius: self.height / 2;
+        background: root.theme.ink.with-alpha(i == 0 ? 1 : 0.6);
+    }
+    for i in 8: SampleCard {
+        property <Card> title: Ui.examples[mod(root.index + i, root.count)];
+        x: root.left + (i == 0 ? 0 : 380 + (i - 1) * 108) * root.d;
+        y: 112 * root.d;
+        width: (i == 0 ? 128 : 92) * root.d;
+        height: self.width;
+        border-radius: root.theme.corner * root.d;
+        theme: root.theme;
+        index: i;
+        art: self.title.art;
+        has-art: self.title.has-art;
+    }
+    Rectangle { x: root.left - 8 * root.d; y: 104 * root.d; width: 144 * root.d; height: self.width; border-radius: 18 * root.d; border-width: 5 * root.d; border-color: root.theme.ink; }
+    Rectangle { x: root.left + 152 * root.d; y: 214 * root.d; width: 170 * root.d; height: 15 * root.d; border-radius: self.height / 2; background: root.theme.ink; }
+    Text {
+        x: root.left;
+        y: root.height - 420 * root.d;
+        width: root.width * 0.6;
+        text: root.hero.title;
+        color: root.theme.ink;
+        font-family: root.theme.font;
+        font-size: 76 * root.d;
+        font-weight: 700;
+        overflow: elide;
+    }
+    Rectangle { x: root.left; y: root.height - 308 * root.d; width: 420 * root.d; height: 13 * root.d; border-radius: self.height / 2; background: root.theme.ink.with-alpha(0.55); }
+    Rectangle {
+        x: root.left;
+        y: root.height - 268 * root.d;
+        width: 140 * root.d;
+        height: 52 * root.d;
+        border-radius: self.height / 2;
+        background: root.theme.focus;
+        Path { width: 17 * root.d; height: 20 * root.d; viewbox-width: 10; viewbox-height: 12; commands: "M0 0 L10 6 L0 12 Z"; fill: root.theme.on-focus; }
+    }
+    for i in 2: Rectangle { x: root.left + (154 + i * 66) * root.d; y: root.height - 268 * root.d; width: 52 * root.d; height: self.width; border-radius: self.width / 2; background: root.theme.ink.with-alpha(0.2); }
+    Rectangle { x: root.left; y: root.height - 176 * root.d; width: 190 * root.d; height: 17 * root.d; border-radius: self.height / 2; background: root.theme.ink.with-alpha(0.9); }
+    for i in 5: SampleCard {
+        property <Card> title: Ui.example-wides[mod(root.index + 1 + i, root.count)];
+        x: root.left + i * 284 * root.d;
+        y: root.height - 136 * root.d;
+        width: 268 * root.d;
+        height: 151 * root.d;
+        border-radius: root.theme.corner * root.d;
+        theme: root.theme;
+        index: i;
+        art: self.title.art;
+        has-art: self.title.has-art;
+    }
+}
+
+// Home as a greeting, four round tiles, and posters in two shapes.
+component GreetingSample inherits Rectangle {
+    in property <ThemeRow> theme;
+    in property <int> index;
+    in property <length> corner-cut;
+    border-radius: root.corner-cut;
+    private property <length> k: root.width / 1280;
+    private property <int> count: max(1, Ui.examples.length);
+    private property <Card> hero: Ui.example-wides[mod(root.index, root.count)];
+    private property <Card> second: Ui.example-wides[mod(root.index + 1, root.count)];
+    clip: true;
+    background: root.theme.background;
+    Rectangle { x: 26 * root.k; y: 26 * root.k; width: 44 * root.k; height: self.width; border-radius: self.width / 2; background: root.theme.accent; }
+    for i in 6: Rectangle {
+        x: 17 * root.k;
+        y: (110 + i * 84) * root.k;
+        width: 62 * root.k;
+        height: 38 * root.k;
+        border-radius: self.height / 2;
+        background: i == 0 ? root.theme.accent-alt : transparent;
+        Rectangle { width: 20 * root.k; height: self.width; border-radius: 6 * root.k; background: root.theme.ink.with-alpha(i == 0 ? 1 : 0.6); }
+    }
+    Rectangle { x: 128 * root.k; y: 44 * root.k; width: 330 * root.k; height: 30 * root.k; border-radius: self.height / 2; background: root.theme.ink; }
+    SampleCard {
+        x: 128 * root.k;
+        y: 100 * root.k;
+        width: 672 * root.k;
+        height: 312 * root.k;
+        border-radius: 36 * root.k;
+        theme: root.theme;
+        index: 0;
+        art: root.hero.art;
+        has-art: root.hero.has-art;
+        Rectangle { background: @linear-gradient(0deg, #000000cc 0%, #00000000 60%); }
+        Text {
+            x: 32 * root.k;
+            y: parent.height - 142 * root.k;
+            width: parent.width - 64 * root.k;
+            text: root.hero.title;
+            color: white;
+            font-family: root.theme.font;
+            font-size: 41 * root.k;
+            font-weight: 800;
+            overflow: elide;
+        }
+        Rectangle { x: 32 * root.k; y: parent.height - 68 * root.k; width: 150 * root.k; height: 42 * root.k; border-radius: self.height / 2; background: root.theme.accent-alt; }
+    }
+    Rectangle { x: 122 * root.k; y: 94 * root.k; width: 684 * root.k; height: 324 * root.k; border-radius: 42 * root.k; border-width: 4 * root.k; border-color: root.theme.accent; }
+    Rectangle { x: 814 * root.k; y: 100 * root.k; width: 194 * root.k; height: 149 * root.k; border-radius: 36 * root.k; background: root.theme.accent-alt; }
+    Rectangle { x: 1022 * root.k; y: 100 * root.k; width: 194 * root.k; height: 149 * root.k; border-radius: 36 * root.k; border-top-left-radius: 107 * root.k; background: root.theme.accent-alt.mix(root.theme.surface, 0.45); }
+    SampleCard { x: 814 * root.k; y: 263 * root.k; width: 402 * root.k; height: 149 * root.k; border-radius: 36 * root.k; theme: root.theme; index: 1; art: root.second.art; has-art: root.second.has-art; }
+    Rectangle { x: 128 * root.k; y: 442 * root.k; width: 190 * root.k; height: 18 * root.k; border-radius: self.height / 2; background: root.theme.ink.with-alpha(0.9); }
+    for i in 6: SampleCard {
+        private property <Card> title: Ui.examples[mod(root.index + i + 2, root.count)];
+        x: (128 + i * 184) * root.k;
+        y: 476 * root.k;
+        width: 166 * root.k;
+        height: 204 * root.k;
+        border-radius: mod(i, 2) == 1 ? self.width / 2 : 25 * root.k;
+        theme: root.theme;
+        index: i;
+        art: self.title.art;
+        has-art: self.title.has-art;
+    }
+}
+
+// Home as a grid of wide pictures below the names of the shelves.
+component FeedSample inherits Rectangle {
+    in property <ThemeRow> theme;
+    in property <int> index;
+    in property <length> corner-cut;
+    border-radius: root.corner-cut;
+    private property <length> k: root.width / 1280;
+    private property <int> count: max(1, Ui.examples.length);
+    clip: true;
+    background: root.theme.background;
+    Rectangle { x: 42 * root.k; y: 24 * root.k; width: 44 * root.k; height: self.width; border-radius: self.width / 2; background: root.theme.accent; }
+    for i in 6: Rectangle {
+        x: 18 * root.k;
+        y: (96 + i * 80) * root.k;
+        width: 92 * root.k;
+        height: 72 * root.k;
+        border-radius: 16 * root.k;
+        background: root.theme.ink.with-alpha(i == 0 ? 0.1 : 0);
+        Rectangle { y: 14 * root.k; width: 22 * root.k; height: self.width; border-radius: 6 * root.k; background: root.theme.ink.with-alpha(i == 0 ? 1 : 0.6); }
+        Rectangle { y: 48 * root.k; width: 46 * root.k; height: 8 * root.k; border-radius: self.height / 2; background: root.theme.ink.with-alpha(i == 0 ? 0.9 : 0.4); }
+    }
+    for i in 7: Rectangle {
+        x: (128 + i * 122) * root.k;
+        y: 34 * root.k;
+        width: 110 * root.k;
+        height: 41 * root.k;
+        border-radius: 11 * root.k;
+        background: root.theme.ink.with-alpha(i == 0 ? 1 : 0.12);
+    }
+    for i in 9: Rectangle {
+        private property <Card> title: Ui.example-wides[mod(root.index + i, root.count)];
+        x: (128 + mod(i, 3) * 369) * root.k;
+        y: (100 + floor(i / 3) * 281) * root.k;
+        width: 351 * root.k;
+        height: 260 * root.k;
+        SampleCard { x: 0; y: 0; width: 100%; height: 197 * root.k; border-radius: root.theme.corner * root.k; theme: root.theme; index: i; art: title.art; has-art: title.has-art; }
+        Rectangle { x: 0; y: 208 * root.k; width: 36 * root.k; height: self.width; border-radius: self.width / 2; background: mod(i, 3) == 0 ? #33518c : mod(i, 3) == 1 ? #6a3d8c : #8c5a33; }
+        Rectangle { x: 46 * root.k; y: 212 * root.k; width: (150 + mod(i * 37, 90)) * root.k; height: 12 * root.k; border-radius: self.height / 2; background: root.theme.ink.with-alpha(0.9); }
+        Rectangle { x: 46 * root.k; y: 232 * root.k; width: 100 * root.k; height: 9 * root.k; border-radius: self.height / 2; background: root.theme.ink.with-alpha(0.45); }
+    }
+    Rectangle { x: 122 * root.k; y: 94 * root.k; width: 363 * root.k; height: 209 * root.k; border-radius: (root.theme.corner + 6) * root.k; border-width: 4 * root.k; border-color: root.theme.ink; }
+}
+
+// Home with the viewer's own titles in a list at the left, and three previews beside it.
+component RosterSample inherits Rectangle {
+    in property <ThemeRow> theme;
+    in property <int> index;
+    in property <length> corner-cut;
+    border-radius: root.corner-cut;
+    private property <length> k: root.width / 1280;
+    private property <int> count: max(1, Ui.examples.length);
+    pure function title(at: int) -> Card { Ui.example-wides[mod(root.index + at, root.count)] }
+    clip: true;
+    background: root.theme.background;
+    Rectangle { x: 0; width: 274 * root.k; height: 100%; border-top-left-radius: root.corner-cut; border-bottom-left-radius: root.corner-cut; background: root.theme.surface; }
+    Rectangle { x: 64 * root.k; y: 46 * root.k; width: 104 * root.k; height: 15 * root.k; border-radius: self.height / 2; background: root.theme.ink; }
+    for i in 9: Rectangle {
+        x: 64 * root.k;
+        y: (92 + i * 64) * root.k;
+        height: 43 * root.k;
+        SampleCard { x: 0; width: 43 * root.k; height: self.width; border-radius: self.width / 2; theme: root.theme; index: i; art: root.title(i).art; has-art: root.title(i).has-art; }
+        Rectangle { x: 54 * root.k; y: 6 * root.k; width: (70 + mod(i * 37, 60)) * root.k; height: 12 * root.k; border-radius: self.height / 2; background: root.theme.ink.with-alpha(0.9); }
+        Rectangle { x: 54 * root.k; y: 26 * root.k; width: 62 * root.k; height: 9 * root.k; border-radius: self.height / 2; background: root.theme.ink.with-alpha(0.45); }
+    }
+    for i in 5: Rectangle {
+        x: (302 + i * 104) * root.k;
+        y: 23 * root.k;
+        width: 92 * root.k;
+        height: 46 * root.k;
+        border-radius: 20 * root.k;
+        border-width: i == 0 ? 2 * root.k : 0px;
+        border-color: root.theme.accent;
+        Rectangle { width: 52 * root.k; height: 11 * root.k; border-radius: self.height / 2; background: root.theme.ink.with-alpha(i == 0 ? 1 : 0.5); }
+    }
+    Rectangle { x: 1164 * root.k; y: 24 * root.k; width: 44 * root.k; height: self.width; border-radius: self.width / 2; background: root.theme.accent-alt; }
+    SampleCard { x: 302 * root.k; y: 100 * root.k; width: 608 * root.k; height: 342 * root.k; border-radius: root.theme.corner * root.k; theme: root.theme; index: 0; art: root.title(0).art; has-art: root.title(0).has-art; }
+    Rectangle { x: 296 * root.k; y: 94 * root.k; width: 620 * root.k; height: 354 * root.k; border-radius: (root.theme.corner + 6) * root.k; border-width: 4 * root.k; border-color: root.theme.accent; }
+    for i in 2: SampleCard { x: 927 * root.k; y: (100 + i * 180) * root.k; width: 289 * root.k; height: 162 * root.k; border-radius: root.theme.corner * root.k; theme: root.theme; index: i + 1; art: root.title(i + 1).art; has-art: root.title(i + 1).has-art; }
+    Rectangle { x: 302 * root.k; y: 464 * root.k; width: 250 * root.k; height: 18 * root.k; border-radius: self.height / 2; background: root.theme.ink.with-alpha(0.9); }
+    Rectangle { x: 302 * root.k; y: 512 * root.k; width: 130 * root.k; height: 14 * root.k; border-radius: self.height / 2; background: root.theme.ink.with-alpha(0.7); }
+    for i in 3: SampleCard { x: (302 + i * 310) * root.k; y: 545 * root.k; width: 293 * root.k; height: 165 * root.k; border-radius: root.theme.corner * root.k; theme: root.theme; index: i; art: root.title(i + 3).art; has-art: root.title(i + 3).has-art; }
+}
+
+// Home with one title to a page.
+component PagerSample inherits Rectangle {
+    in property <ThemeRow> theme;
+    in property <int> index;
+    in property <length> corner-cut;
+    border-radius: root.corner-cut;
+    private property <length> k: root.width / 1280;
+    private property <int> count: max(1, Ui.examples.length);
+    private property <Card> first: Ui.examples[mod(root.index, root.count)];
+    private property <Card> second: Ui.examples[mod(root.index + 1, root.count)];
+    clip: true;
+    background: root.theme.background;
+    Rectangle { x: 64 * root.k; y: 21 * root.k; width: 44 * root.k; height: self.width; border-radius: self.width / 2; background: root.theme.accent-alt; }
+    for i in 8: Rectangle {
+        x: 64 * root.k;
+        y: (152 + i * 55) * root.k;
+        height: 24 * root.k;
+        Rectangle { x: 0; width: 24 * root.k; border-radius: 6 * root.k; background: root.theme.ink.with-alpha(i == 0 ? 1 : 0.5); }
+        Rectangle { x: 40 * root.k; width: (64 + mod(i * 37, 50)) * root.k; height: 13 * root.k; border-radius: self.height / 2; background: root.theme.ink.with-alpha(i == 0 ? 1 : 0.5); }
+    }
+    SampleCard { x: 364 * root.k; y: 43 * root.k; width: 551 * root.k; height: root.height - 86 * root.k; border-radius: root.theme.card-corner * root.k; theme: root.theme; index: 0; art: root.first.art; has-art: root.first.has-art; }
+    for i in 4: Rectangle { x: 944 * root.k; y: root.height - (434 - i * 96) * root.k; width: 60 * root.k; height: self.width; border-radius: self.width / 2; background: i == 0 ? root.theme.accent : root.theme.ink.with-alpha(0.16); }
+    SampleCard { x: 1058 * root.k; y: 100 * root.k; width: 158 * root.k; height: 237 * root.k; border-radius: root.theme.card-corner * root.k; theme: root.theme; index: 1; art: root.second.art; has-art: root.second.has-art; }
+    Rectangle { x: 1058 * root.k; y: 356 * root.k; width: 120 * root.k; height: 14 * root.k; border-radius: self.height / 2; background: root.theme.ink.with-alpha(0.9); }
+    Rectangle { x: 1046 * root.k; y: 420 * root.k; width: 182 * root.k; height: 60 * root.k; border-radius: 12 * root.k; background: root.theme.ink.with-alpha(0.12); }
+}
+
+// Home as shortcuts beside a black menu, with rows of square covers and a bar below them.
+component ShortcutsSample inherits Rectangle {
+    in property <ThemeRow> theme;
+    in property <int> index;
+    in property <length> corner-cut;
+    border-radius: root.corner-cut;
+    private property <length> k: root.width / 1440;
+    private property <int> count: max(1, Ui.examples.length);
+    clip: true;
+    background: @linear-gradient(180deg, root.theme.accent.mix(root.theme.background, 0.36) 0%, root.theme.background 57%);
+    Rectangle { x: 0; width: 250 * root.k; background: #000000; }
+    Rectangle { x: 40 * root.k; y: 40 * root.k; width: 44 * root.k; height: self.width; border-radius: self.width / 2; background: root.theme.accent-alt; }
+    for i in 8: Rectangle {
+        x: 42 * root.k;
+        y: (126 + i * 56) * root.k;
+        height: 24 * root.k;
+        Rectangle { x: 0; width: 24 * root.k; border-radius: 6 * root.k; background: root.theme.ink.with-alpha(i == 0 ? 1 : 0.5); }
+        Rectangle { x: 42 * root.k; width: (64 + mod(i * 37, 50)) * root.k; height: 13 * root.k; border-radius: self.height / 2; background: root.theme.ink.with-alpha(i == 0 ? 1 : 0.5); }
+    }
+    Rectangle { x: 290 * root.k; y: 54 * root.k; width: 250 * root.k; height: 28 * root.k; border-radius: self.height / 2; background: root.theme.ink; }
+    for i in 8: Rectangle {
+        x: (290 + mod(i, 4) * 273) * root.k;
+        y: (116 + floor(i / 4) * 96) * root.k;
+        width: 257 * root.k;
+        height: 80 * root.k;
+        border-radius: 10 * root.k;
+        clip: true;
+        background: root.theme.ink.with-alpha(0.12);
+        SampleCard { x: 0; width: 80 * root.k; theme: root.theme; index: i; art: Ui.examples[mod(root.index + i, root.count)].art; has-art: Ui.examples[mod(root.index + i, root.count)].has-art; }
+        Rectangle { x: 96 * root.k; width: (84 + mod(i * 29, 50)) * root.k; height: 12 * root.k; border-radius: self.height / 2; background: root.theme.ink; }
+    }
+    for r in 2: Rectangle {
+        x: 290 * root.k;
+        y: (334 + r * 276) * root.k;
+        width: root.width - self.x;
+        height: 276 * root.k;
+        Rectangle { x: 0; y: 8 * root.k; width: (210 + r * 50) * root.k; height: 18 * root.k; border-radius: self.height / 2; background: root.theme.ink; }
+        for i in 6: SampleCard {
+            private property <Card> title: Ui.examples[mod(root.index + 3 + r * 6 + i, root.count)];
+            x: i * 183 * root.k;
+            y: 46 * root.k;
+            width: 161 * root.k;
+            height: self.width;
+            border-radius: 8 * root.k;
+            theme: root.theme;
+            index: i + r;
+            art: self.title.art;
+            has-art: self.title.has-art;
+        }
+    }
+    Rectangle {
+        x: 290 * root.k;
+        y: root.height - 96 * root.k;
+        width: 1078 * root.k;
+        height: 72 * root.k;
+        border-radius: 12 * root.k;
+        background: root.theme.accent.mix(root.theme.background, 0.45);
+        SampleCard { x: 10 * root.k; width: 52 * root.k; height: self.width; border-radius: 6 * root.k; theme: root.theme; index: 0; art: Ui.examples[mod(root.index, root.count)].art; has-art: Ui.examples[mod(root.index, root.count)].has-art; }
+        Rectangle { x: 78 * root.k; width: 150 * root.k; height: 13 * root.k; border-radius: self.height / 2; background: root.theme.ink; }
+        Rectangle { x: parent.width - 62 * root.k; width: 44 * root.k; height: self.width; border-radius: self.width / 2; background: #ffffff; }
+    }
+}
+
+// Home as a tape on the counter and boxes on yellow shelves.
+component TapesSample inherits Rectangle {
+    in property <ThemeRow> theme;
+    in property <int> index;
+    in property <length> corner-cut;
+    border-radius: root.corner-cut;
+    private property <length> k: root.width / 1440;
+    private property <int> count: max(1, Ui.examples.length);
+    private property <Card> tape: Ui.examples[mod(root.index, root.count)];
+    clip: true;
+    background: @linear-gradient(180deg, root.theme.background, root.theme.background-end);
+    for i in 6: Rectangle {
+        x: (i == 0 ? 72 : 90 + i * 112) * root.k;
+        y: 36 * root.k;
+        width: (i == 0 ? 93 : 66 + mod(i * 17, 24)) * root.k;
+        height: (i == 0 ? 46 : 13) * root.k;
+        border-radius: (i == 0 ? 3 : 7) * root.k;
+        background: i == 0 ? root.theme.accent : root.theme.ink.with-alpha(0.6);
+    }
+    Rectangle { x: root.width - 116 * root.k; y: 37 * root.k; width: 44 * root.k; height: self.width; border-radius: self.width / 2; background: root.theme.accent-alt; }
+    SampleCard { x: 72 * root.k; y: 110 * root.k; width: 227 * root.k; height: 334 * root.k; border-radius: 3 * root.k; theme: root.theme; index: root.index; art: root.tape.art; has-art: root.tape.has-art; }
+    Rectangle { x: 343 * root.k; y: 130 * root.k; width: 430 * root.k; height: 48 * root.k; border-radius: 6 * root.k; background: root.theme.ink; }
+    for i in 3: Rectangle { x: 343 * root.k; y: (212 + i * 34) * root.k; width: (i == 0 ? 220 : 610 - i * 60) * root.k; height: 14 * root.k; border-radius: self.height / 2; background: root.theme.ink.with-alpha(i == 0 ? 0.9 : 0.5); }
+    Rectangle { x: 343 * root.k; y: 392 * root.k; width: 152 * root.k; height: 52 * root.k; border-radius: 6 * root.k; background: root.theme.accent; }
+    Rectangle { x: 72 * root.k; y: 478 * root.k; width: 210 * root.k; height: 18 * root.k; border-radius: self.height / 2; background: root.theme.ink; }
+    for i in 9: SampleCard {
+        private property <Card> title: Ui.examples[mod(root.index + 1 + i, root.count)];
+        x: (76 + i * 145) * root.k;
+        y: 512 * root.k;
+        width: 128 * root.k;
+        height: 192 * root.k;
+        border-radius: 3 * root.k;
+        theme: root.theme;
+        index: i;
+        art: self.title.art;
+        has-art: self.title.has-art;
+    }
+    Rectangle { x: 56 * root.k; y: 704 * root.k; width: 1328 * root.k; height: 16 * root.k; border-radius: 2 * root.k; background: root.theme.accent; }
+}
+
+// Home as one wall of tiles.
+component MosaicSample inherits Rectangle {
+    in property <ThemeRow> theme;
+    in property <int> index;
+    in property <length> corner-cut;
+    border-radius: root.corner-cut;
+    private property <length> k: root.width / (Ui.tv ? 1280 : 1440);
+    private property <length> left: (Ui.tv ? 72 : 64) * root.k;
+    private property <length> gap: 8 * root.k;
+    private property <length> cell: (root.width - 2 * root.left - 5 * root.gap) / 6;
+    private property <length> tall: root.cell * 0.914;
+    private property <length> top: 104 * root.k;
+    private property <int> count: max(1, Ui.examples.length);
+    clip: true;
+    background: @linear-gradient(165deg, root.theme.background, root.theme.background-end);
+    Rectangle { x: root.left; y: 26 * root.k; width: 44 * root.k; height: self.width; border-radius: self.width / 2; background: root.theme.accent; }
+    for i in 6: Rectangle {
+        x: root.left + (100 + i * 96) * root.k;
+        y: 43 * root.k;
+        width: (48 + mod(i * 17, 24)) * root.k;
+        height: 11 * root.k;
+        border-radius: self.height / 2;
+        background: root.theme.ink.with-alpha(i == 0 ? 1 : 0.6);
+    }
+    for tile[i] in [
+        { col: 0, line: 0, across: 3, down: 2 }, { col: 3, line: 0, across: 2, down: 1 }, { col: 5, line: 0, across: 1, down: 1 },
+        { col: 3, line: 1, across: 1, down: 1 }, { col: 4, line: 1, across: 2, down: 1 },
+        { col: 0, line: 2, across: 1, down: 1 }, { col: 1, line: 2, across: 1, down: 1 }, { col: 2, line: 2, across: 2, down: 1 },
+        { col: 4, line: 2, across: 1, down: 1 }, { col: 5, line: 2, across: 1, down: 1 },
+        { col: 0, line: 3, across: 1, down: 1 }, { col: 1, line: 3, across: 1, down: 1 }, { col: 2, line: 3, across: 1, down: 1 },
+        { col: 3, line: 3, across: 1, down: 1 }, { col: 4, line: 3, across: 1, down: 1 }, { col: 5, line: 3, across: 1, down: 1 },
+    ]: SampleCard {
+        // Live TV and the library are plain tiles.
+        private property <bool> plain: i == 3 || i == 6;
+        private property <Card> title: tile.across > 1 ? Ui.example-wides[mod(root.index + i, root.count)] : Ui.examples[mod(root.index + i, root.count)];
+        x: root.left + tile.col * (root.cell + root.gap);
+        // The last line is the first shelf below the wall.
+        y: root.top + tile.line * (root.tall + root.gap) + (tile.line == 3 ? 54 * root.k : 0px);
+        width: tile.across * (root.cell + root.gap) - root.gap;
+        height: tile.down * (root.tall + root.gap) - root.gap;
+        border-radius: root.theme.corner * root.k;
+        theme: root.theme;
+        index: i;
+        art: self.title.art;
+        has-art: self.title.has-art && !self.plain;
+        if self.plain: Rectangle {
+            background: i == 3 ? (root.theme.background.to-hsv().value > 0.5 ? root.theme.accent : root.theme.accent-alt) : root.theme.surface;
+            Rectangle { x: 14 * root.k; y: 16 * root.k; width: 26 * root.k; height: 20 * root.k; border-radius: 5 * root.k; background: i == 3 ? white : root.theme.ink; }
+        }
+        if i == 0: Rectangle { background: @linear-gradient(0deg, #000000cc 0%, #00000000 60%); }
+        if i == 0: Text {
+            x: 24 * root.k;
+            y: parent.height - 122 * root.k;
+            width: parent.width - 48 * root.k;
+            text: parent.title.title;
+            color: white;
+            font-family: root.theme.font;
+            font-size: 40 * root.k;
+            font-weight: 700;
+            overflow: elide;
+        }
+        if i == 0: Rectangle { x: 24 * root.k; y: parent.height - 62 * root.k; width: 140 * root.k; height: 40 * root.k; border-radius: 4 * root.k; background: root.theme.accent; }
+    }
+    Rectangle {
+        x: root.left - 5 * root.k;
+        y: root.top - 5 * root.k;
+        width: 3 * root.cell + 2 * root.gap + 10 * root.k;
+        height: 2 * root.tall + root.gap + 10 * root.k;
+        border-radius: (root.theme.corner + 5) * root.k;
+        border-width: 4 * root.k;
+        border-color: root.theme.ink;
+    }
+    Rectangle { x: root.left; y: root.top + 3 * (root.tall + root.gap) + 20 * root.k; width: 170 * root.k; height: 16 * root.k; border-radius: self.height / 2; background: root.theme.ink.with-alpha(0.9); }
+}
+
+// Home as tall strips, one of them open.
+component StripsSample inherits Rectangle {
+    in property <ThemeRow> theme;
+    in property <int> index;
+    in property <length> corner-cut;
+    border-radius: root.corner-cut;
+    private property <length> k: root.width / (Ui.tv ? 1280 : 1440);
+    // The drawing is for a window of 1440.
+    private property <length> d: Ui.tv ? root.k * 8 / 9 : root.k;
+    private property <length> left: (Ui.tv ? 72 : 64) * root.k;
+    private property <length> closed: 90 * root.d;
+    private property <length> step: 102 * root.d;
+    private property <length> open: root.width - 2 * root.left - 7 * root.step;
+    private property <length> top: 116 * root.d;
+    private property <length> tall: root.height - 356 * root.d;
+    private property <int> count: max(1, Ui.examples.length);
+    clip: true;
+    background: root.theme.background;
+    Image { width: 100%; height: 100%; source: @image-url("icons/beams.png"); image-fit: fill; }
+    for i in 6: Rectangle {
+        x: root.left + (i * 108 + 20) * root.d;
+        y: 52 * root.d;
+        width: (52 + mod(i * 17, 24)) * root.d;
+        height: 12 * root.d;
+        border-radius: self.height / 2;
+        background: root.theme.ink.with-alpha(i == 0 ? 1 : 0.6);
+    }
+    Rectangle { x: root.left; y: 36 * root.d; width: 92 * root.d; height: 44 * root.d; border-radius: 14 * root.d; border-width: 2 * root.d; border-color: root.theme.accent; }
+    for i in 8: SampleCard {
+        property <Card> title: i == 2 ? Ui.example-wides[mod(root.index, root.count)] : Ui.examples[mod(root.index + 6 + i, root.count)];
+        x: root.left + i * root.step + (i > 2 ? root.open - root.closed : 0px);
+        y: root.top;
+        width: i == 2 ? root.open : root.closed;
+        height: root.tall;
+        border-radius: (i == 2 ? root.theme.card-corner : root.theme.corner) * root.d;
+        theme: root.theme;
+        index: i;
+        art: self.title.art;
+        has-art: self.title.has-art;
+        Rectangle { background: @linear-gradient(0deg, root.theme.background.with-alpha(0.9) 0%, root.theme.background.with-alpha(0) 70%); }
+        if i == 2: Text {
+            x: 30 * root.d;
+            y: parent.height - 172 * root.d;
+            width: parent.width - 60 * root.d;
+            text: parent.title.title;
+            color: white;
+            font-family: root.theme.font;
+            font-size: 48 * root.d;
+            font-weight: 700;
+            overflow: elide;
+        }
+        if i == 2: Rectangle { x: 30 * root.d; y: parent.height - 76 * root.d; width: 140 * root.d; height: 50 * root.d; border-radius: 14 * root.d; background: root.theme.accent; }
+        if i != 2: Rectangle { y: parent.height * 0.45; width: 14 * root.d; height: parent.height * 0.5; border-radius: self.width / 2; background: #ffffffd0; }
+    }
+    Rectangle { x: root.left + 2 * root.step - 5 * root.d; y: root.top - 5 * root.d; width: root.open + 10 * root.d; height: root.tall + 10 * root.d; border-radius: (root.theme.card-corner + 5) * root.d; border-width: 3 * root.d; border-color: root.theme.accent; }
+    Rectangle { x: root.left; y: root.top + root.tall + 34 * root.d; width: 190 * root.d; height: 17 * root.d; border-radius: self.height / 2; background: root.theme.ink.with-alpha(0.9); }
+    for i in 5: SampleCard {
+        property <Card> title: Ui.example-wides[mod(root.index + 1 + i, root.count)];
+        x: root.left + i * 284 * root.d;
+        y: root.top + root.tall + 72 * root.d;
+        width: 268 * root.d;
+        height: 151 * root.d;
+        border-radius: root.theme.corner * root.d;
+        theme: root.theme;
+        index: i;
+        art: self.title.art;
+        has-art: self.title.has-art;
+    }
+}
+
+// Home in a theme, small: this device's own layout with the viewer's titles in it.
+export component Sample inherits Rectangle {
+    in property <ThemeRow> theme;
+    // Every theme starts at another title.
+    in property <int> index;
+    if root.theme.layout == Layout.shelves || root.theme.layout == Layout.stage || root.theme.layout == Layout.panes || root.theme.layout == Layout.billboard: ShelvesSample { width: 100%; height: 100%; corner-cut: root.border-radius; theme: root.theme; index: root.index; }
+    if root.theme.layout == Layout.row: RowSample { width: 100%; height: 100%; corner-cut: root.border-radius; theme: root.theme; index: root.index; }
+    if root.theme.layout == Layout.spotlight: SpotlightSample { width: 100%; height: 100%; corner-cut: root.border-radius; theme: root.theme; index: root.index; }
+    if root.theme.greets: GreetingSample { width: 100%; height: 100%; corner-cut: root.border-radius; theme: root.theme; index: root.index; }
+    if root.theme.layout == Layout.mosaic && !root.theme.greets: MosaicSample { width: 100%; height: 100%; corner-cut: root.border-radius; theme: root.theme; index: root.index; }
+    if root.theme.layout == Layout.feed: FeedSample { width: 100%; height: 100%; corner-cut: root.border-radius; theme: root.theme; index: root.index; }
+    if root.theme.layout == Layout.roster: RosterSample { width: 100%; height: 100%; corner-cut: root.border-radius; theme: root.theme; index: root.index; }
+    if root.theme.layout == Layout.pager: PagerSample { width: 100%; height: 100%; corner-cut: root.border-radius; theme: root.theme; index: root.index; }
+    if root.theme.layout == Layout.shortcuts: ShortcutsSample { width: 100%; height: 100%; corner-cut: root.border-radius; theme: root.theme; index: root.index; }
+    if root.theme.layout == Layout.tapes: TapesSample { width: 100%; height: 100%; corner-cut: root.border-radius; theme: root.theme; index: root.index; }
+    if root.theme.layout == Layout.strips: StripsSample { width: 100%; height: 100%; corner-cut: root.border-radius; theme: root.theme; index: root.index; }
+}

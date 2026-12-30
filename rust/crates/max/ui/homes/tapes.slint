@@ -1,0 +1,186 @@
+// The Home of a video shop, on a TV, and the pieces of both systems: the last tape on the counter with its words, and boxes on
+// yellow shelves, where the chosen one is picked up a little and has a ticket with its name. `src/home/tapes.rs` moves through
+// it.
+import { Ui, Look, Card } from "../state.slint";
+import { Spring, Arriving, Feel } from "../motion.slint";
+import { Ink, Label, Empty, Pill } from "../widgets.slint";
+import { ScoreChip } from "../home.slint";
+import { Ticket } from "../ticket.slint";
+import { Named, NextName } from "parts.slint";
+import { Tile } from "tile.slint";
+
+// The board that boxes stand on.
+export component Board inherits Rectangle {
+    height: (Ui.tv ? 14 : 16) * Ui.u;
+    border-radius: 2 * Ui.u;
+    background: @linear-gradient(180deg, Look.accent, Look.accent.darker(0.38));
+}
+
+// A box on the board, whose lower edge is the picture's.
+export component Box inherits Rectangle {
+    in property <Card> card;
+    in property <length> art-h;
+    in property <int> at-row;
+    in property <int> at-col;
+    // From its left edge to the end of the shelf, which no ticket goes beyond.
+    in property <length> room;
+    in property <float> fade: 1;
+    private property <bool> chosen: tile.focused || tile.over;
+    private property <float> up: root.chosen ? 1 : 0;
+    animate up { duration: Ui.reduce-motion ? 0ms : 200ms; easing: cubic-bezier(0.2, 0.9, 0.25, 1); }
+    // Its thickness.
+    Rectangle { x: 4 * Ui.u; y: tile.y + 2 * Ui.u; width: 100%; height: root.art-h - 2 * Ui.u; border-radius: Look.poster-corner * Ui.u; background: #00000059; opacity: root.fade; }
+    tile := Tile { x: 0; y: -5 * Ui.u * root.up; width: 100%; height: root.art-h; card: root.card; at-row: root.at-row; at-col: root.at-col; bare: true; quiet: true; fade: root.fade; }
+    // A collection says its name on its picture.
+    if root.up > 0 && !root.card.tile: ticket := Rectangle {
+        private property <length> size: (Ui.tv ? 17 : 15) * Ui.u;
+        x: min(0px, root.room - self.width);
+        y: root.art-h + (Ui.tv ? 18 : 20) * Ui.u;
+        width: min(420 * Ui.u, words.preferred-width);
+        height: (Ui.tv ? 30 : 27) * Ui.u;
+        private property <float> fade: root.up * root.fade;
+        Ticket { width: 100%; height: 100%; ink: Ink.text; opacity: ticket.fade; }
+        words := HorizontalLayout {
+            padding-left: 14 * Ui.u;
+            padding-right: 14 * Ui.u;
+            spacing: 10 * Ui.u;
+            Label { text: root.card.id == "" ? Ui.say(root.card.title) : root.card.title; font-size: ticket.size; font-weight: 700; color: Look.background; opacity: ticket.fade; vertical-alignment: center; }
+            if root.card.caption != "": Label { min-width: self.preferred-width; text: Ui.say(root.card.caption); font-size: ticket.size; color: Look.background; opacity: ticket.fade; vertical-alignment: center; }
+        }
+    }
+}
+
+// The tape on the counter.
+export component Tape inherits Rectangle {
+    in property <float> fade: 1;
+    Rectangle { x: 8 * Ui.u; y: 8 * Ui.u; width: 100%; height: 100%; border-radius: Look.poster-corner * Ui.u; background: #00000040; opacity: root.fade; }
+    Tile { width: 100%; height: 100%; card: Ui.shelves[0].cards[0]; at-row: 0; at-col: 0; bare: true; fade: root.fade; }
+}
+
+// What the tape is about, from the top down. A long name takes room from the story.
+export component TapeWords inherits Rectangle {
+    in property <float> size;
+    in property <float> fade: 1;
+    private property <float> text-size: Ui.tv ? 17 : 18;
+    private property <length> left: root.height - name.height - facts.height - 2 * 10 * Ui.u;
+    private property <length> line: root.text-size * 1.45 * Ui.u;
+    name := Label {
+        x: 0;
+        y: 0;
+        width: 100%;
+        height: min(self.preferred-height, 2 * one.preferred-height);
+        text: Ui.hero.title;
+        font-size: one.font-size;
+        font-weight: 700;
+        wrap: word-wrap;
+        opacity: root.fade;
+    }
+    one := Label { visible: false; text: Ui.hero.title; font-size: root.size * (Ui.hero.title.character-count > 40 ? 0.7 : 1) * Ui.u; font-weight: 700; }
+    facts := HorizontalLayout {
+        x: 0;
+        y: name.height + 10 * Ui.u;
+        height: 28 * Ui.u;
+        spacing: 18 * Ui.u;
+        alignment: start;
+        for item in Ui.hero.meta: Label { text: Ui.say(item); font-size: (root.text-size + 1) * Ui.u; font-weight: 700; opacity: root.fade; vertical-alignment: center; }
+        if Ui.hero.scores.length > 0: ScoreChip { score: Ui.hero.scores[0]; fade: root.fade; }
+    }
+    if Ui.hero.overview != "" && root.left >= root.line: Label {
+        x: 0;
+        y: facts.y + facts.height + 10 * Ui.u;
+        width: min(parent.width, 640 * Ui.u);
+        height: min(self.preferred-height, min(4, floor(root.left / root.line)) * root.line);
+        text: Ui.hero.overview;
+        font-size: root.text-size * Ui.u;
+        color: Ink.soft;
+        wrap: word-wrap;
+        opacity: root.fade;
+    }
+}
+
+export component TapesHome inherits Arriving {
+    private property <length> edge: Look.left * Ui.u;
+    private property <length> wide: Ui.win-w - 2 * root.edge;
+    private property <length> gap: 15 * Ui.u;
+    private property <length> box-w: (root.wide - 8 * root.gap) / 9;
+    private property <length> box-h: root.box-w * 1.5;
+    private property <bool> walled: Ui.tiles.length > 0;
+    private property <int> first: root.walled ? 1 : 0;
+    private property <length> tape-y: 100 * Ui.u;
+    private property <length> tape-h: 290 * Ui.u;
+    private property <length> words-x: root.edge + root.tape-h * 0.681 + 39 * Ui.u;
+    private property <length> first-y: root.walled ? root.tape-y + root.tape-h + 26 * Ui.u : root.tape-y;
+    private property <length> line: root.box-h + 137 * Ui.u;
+    pure function top(row: int) -> length { root.first-y + (row - root.first) * root.line }
+    // The first shelf is in sight below the counter. From the next one on the chosen shelf stands at the top.
+    slide := Spring { target: Ui.shelf <= root.first ? 0 : (root.top(Ui.shelf) - 104 * Ui.u) / Ui.u; }
+    private property <length> gone: slide.value * Ui.u;
+    init => { Ui.tiles-fit(1); }
+    Rectangle {
+        y: -root.gone;
+        width: Ui.win-w;
+        height: Ui.win-h;
+        if root.walled && root.gone < root.first-y: Rectangle {
+            x: 0;
+            y: root.tape-y;
+            width: 100%;
+            height: root.tape-h;
+            // It is gone before it reaches the menu.
+            property <float> fade: max(0, 1 - root.gone / (120 * Ui.u));
+            visible: self.fade > 0;
+            Tape { x: root.edge; width: root.tape-h * 0.681; height: 100%; fade: parent.fade; }
+            TapeWords { fade: parent.fade; x: root.words-x; y: 4 * Ui.u; width: Ui.win-w - root.edge - self.x; height: parent.height - 72 * Ui.u; size: 57; }
+            HorizontalLayout {
+                x: root.words-x;
+                y: parent.height - self.height;
+                property <float> fade: parent.fade;
+                height: 48 * Ui.u;
+                spacing: 13 * Ui.u;
+                alignment: start;
+                Pill { fade: parent.fade; height: 48 * Ui.u; text: Ui.first-button; icon: Ui.first-button == "Open" ? @image-url("../icons/library.svg") : @image-url("../icons/play.svg"); primary: true; focused: !Ui.dock-focused && Ui.zone == 40; zone: 40; at-row: 0; at-col: 0; }
+                if Ui.more-buttons: Pill { fade: parent.fade; height: 48 * Ui.u; icon: Ui.is-saved ? @image-url("../icons/check.svg") : @image-url("../icons/plus.svg"); focused: !Ui.dock-focused && Ui.zone == 41; zone: 41; at-row: 0; at-col: 0; accessible-label: Ui.say(Ui.is-saved ? "Saved" : "Save"); }
+                if Ui.more-buttons: Pill { fade: parent.fade; height: 48 * Ui.u; icon: @image-url("../icons/more.svg"); focused: !Ui.dock-focused && Ui.zone == 42; zone: 42; at-row: 0; at-col: 0; accessible-label: Ui.say("More"); }
+                Label { text: Ui.say(Ui.button-note); font-size: 17 * Ui.u; font-weight: 600; opacity: parent.fade; vertical-alignment: center; }
+            }
+        }
+        for shelf[r] in Ui.shelves: Rectangle {
+            property <length> at: root.top(r) - root.gone;
+            x: 0;
+            y: root.top(r);
+            width: 100%;
+            height: root.line;
+            // A shelf fades out above the chosen one, so that nothing stays behind the menu.
+            property <float> fade: max(0, min(1, 1 + (self.at - 104 * Ui.u) / (root.line * 0.4)));
+            // Only what can be seen is built.
+            if r >= root.first && self.fade > 0 && self.at < Ui.win-h: line := Rectangle {
+                property <float> fade: parent.fade;
+                along := Spring { target: shelf.scroll; }
+                Label { x: root.edge; y: 0; width: root.wide; text: Named.shelf(shelf.name, shelf.kind); font-size: 22 * Ui.u; font-weight: 700; opacity: line.fade; }
+                if r == root.first && Ui.shelf <= root.first && r + 1 < Ui.shelves.length: NextName { fade: line.fade; after: r; x: root.edge + root.wide - self.width; y: 0; width: self.preferred-width; height: 30 * Ui.u; }
+                Board { x: root.edge - 14 * Ui.u; y: 43 * Ui.u + root.box-h; width: root.wide + 28 * Ui.u; opacity: line.fade; }
+                for card[c] in shelf.cards: Rectangle {
+                    property <float> place: c - along.value;
+                    x: root.edge + self.place * (root.box-w + root.gap);
+                    y: 43 * Ui.u;
+                    width: root.box-w;
+                    height: root.box-h + 52 * Ui.u;
+                    // The board ends where the page does, and so do the boxes on it.
+                    property <float> fade: line.fade * max(0, min(1, min(1 + self.place * 1.5, 1 + (8 - self.place) * 1.5)));
+                    if self.fade > 0 && c < shelf.scroll + 11: Box { fade: parent.fade; width: 100%; height: 100%; art-h: root.box-h; room: root.edge + root.wide - parent.x; card: card; at-row: r; at-col: c; }
+                }
+            }
+        }
+    }
+    if Ui.notice-headline != "": Empty {
+        x: root.edge;
+        y: max(Look.heading * Ui.u, (root.height - self.height) / 2);
+        width: root.wide;
+        size: 1.2;
+        tall: true;
+        button: true;
+        icon: @image-url("../icons/addons.svg");
+        headline: Ui.notice-headline;
+        note: Ui.notice;
+        Pill { x: (parent.width - self.width) / 2; y: parent.height - 92 * Ui.u; text: "Open Add-ons"; icon: @image-url("../icons/plus.svg"); focused: !Ui.dock-focused; }
+    }
+}

@@ -1,0 +1,73 @@
+// The Home that shows one shelf at a time, on a computer. A name opens its shelf, the wheel goes from one to the next, and
+// Shift and the wheel move along the titles.
+import { Ui, Look, Shelf } from "../../state.slint";
+import { Arriving } from "../../motion.slint";
+import { Ink, Empty } from "../../widgets.slint";
+import { ShelfNames, Chosen } from "../../homes/parts.slint";
+import { Desk, Shelf2, Button } from "../parts.slint";
+
+export component DeskRowHome inherits Arriving {
+    private property <Shelf> open: Ui.shelves[Ui.shelf];
+    // The height without the music that plays, the bar at the top, the names, and the round buttons.
+    private property <length> room: Ui.win-h - Desk.foot - Desk.top - 236 * Ui.u;
+    // The story of a title leaves first when the window is low.
+    private property <int> lines: root.room > 270 * Ui.u ? 2 : root.room > 220 * Ui.u ? 1 : 0;
+    private property <length> side: max(120 * Ui.u, min((Ui.win-w < 1100 * Ui.u ? 220 : root.room > 620 * Ui.u ? 340 : 292) * Ui.u, root.room - root.lines * 25 * Ui.u));
+    private property <length> spare: max(0px, root.room - root.lines * 25 * Ui.u - root.side);
+    private property <length> names-y: Desk.top + 10 * Ui.u + root.spare * 0.36;
+    init => { Desk.offset = 0; Ui.veil = 0; Ui.topped(false); }
+    TouchArea {
+        changed has-hover => { Ui.pointer(); }
+        scroll-event(e) => { Ui.wheel(0, e.delta-y / 1px); accept }
+    }
+    if Ui.shelves.length > 0: ShelfNames {
+        x: Desk.left;
+        y: root.names-y;
+        width: root.width - self.x;
+        focused: Ui.by-keys && Ui.zone == 7 && !Ui.dock-focused;
+        size: 25;
+    }
+    for shelf[r] in Ui.shelves: Rectangle {
+        x: 0;
+        y: root.names-y + 58 * Ui.u;
+        width: 100%;
+        height: root.side + 10 * Ui.u;
+        if r == Ui.shelf: Arriving {
+            lift: 10 * Ui.u;
+            Shelf2 {
+                y: 0;
+                width: 100%;
+                cards: shelf.cards;
+                card-w: root.side;
+                art-h: root.side;
+                gap: 20 * Ui.u;
+                captioned: false;
+                marked: Ui.col;
+                zone: 0;
+                at-row: r;
+                first: shelf.scroll;
+            }
+        }
+    }
+    if Ui.shelves.length > 0: Chosen {
+        x: Desk.left;
+        y: root.names-y + 58 * Ui.u + root.side + 18 * Ui.u;
+        width: root.width - Desk.left - Desk.right;
+        card: root.open.cards[Ui.col];
+        name-size: 28;
+        text-size: 17;
+        lines: root.lines;
+        text-width: 700 * Ui.u;
+    }
+    if Ui.notice-headline != "": Empty {
+        x: Desk.left;
+        y: max(Desk.top, (root.height - self.height) / 2 - 40 * Ui.u);
+        width: root.width - Desk.left - Desk.right;
+        tall: true;
+        button: true;
+        icon: @image-url("../../icons/addons.svg");
+        headline: Ui.notice-headline;
+        note: Ui.notice;
+        Button { y: parent.height - 78 * Ui.u; x: (parent.width - self.width) / 2; text: "Open Add-ons"; icon: @image-url("../../icons/plus.svg"); primary: true; ring: Ui.by-keys && !Ui.dock-focused; zone: 9; }
+    }
+}

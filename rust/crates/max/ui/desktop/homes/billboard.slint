@@ -1,0 +1,132 @@
+// The Home with the chosen title on a billboard above the shelves, on a computer. The mouse chooses by resting on a card,
+// the wheel goes from shelf to shelf, and Shift and the wheel move along the titles.
+import { Ui, Look } from "../../state.slint";
+import { Spring, Arriving } from "../../motion.slint";
+import { Empty } from "../../widgets.slint";
+import { HeroText } from "../../home.slint";
+import { World } from "../../homes/billboard.slint";
+import { Board } from "../../homes/board.slint";
+import { Deck } from "../../homes/deck.slint";
+import { Desk, Button, Shelf2 } from "../parts.slint";
+
+// What can be done with the chosen title.
+component DeskChoices inherits HorizontalLayout {
+    height: 48 * Ui.u;
+    spacing: 12 * Ui.u;
+    alignment: start;
+    Button { height: 48 * Ui.u; text: Ui.first-button; icon: Ui.first-button == "Open" ? @image-url("../../icons/library.svg") : @image-url("../../icons/play.svg"); primary: true; ring: Ui.by-keys && !Ui.dock-focused && Ui.zone == 40; zone: 40; at-row: Ui.row; at-col: Ui.col; }
+    if Ui.more-buttons: Button { height: 48 * Ui.u; text: Ui.is-saved ? "Saved" : "Save"; icon: Ui.is-saved ? @image-url("../../icons/check.svg") : @image-url("../../icons/plus.svg"); ring: Ui.by-keys && !Ui.dock-focused && Ui.zone == 41; zone: 41; at-row: Ui.row; at-col: Ui.col; }
+    if Ui.more-buttons: Button {
+        property <float> right: (self.absolute-position.x + self.width) / Ui.u;
+        property <float> top: self.absolute-position.y / Ui.u;
+        function tell() { Ui.more-x = self.right; Ui.more-y = self.top; }
+        init => { self.tell(); }
+        changed right => { self.tell(); }
+        changed top => { self.tell(); }
+        height: 48 * Ui.u;
+        icon: @image-url("../../icons/more.svg");
+        ring: Ui.by-keys && !Ui.dock-focused && Ui.zone == 42;
+        zone: 42;
+        at-row: Ui.row;
+        at-col: Ui.col;
+        accessible-label: Ui.say("More");
+    }
+}
+
+export component DeskBillboardHome inherits Arriving {
+    // Everything is a little larger than on a TV, which shows less.
+    private property <float> k: 9 / 8;
+    private property <length> wide: root.width - Desk.left - Desk.right;
+    private property <length> board-y: Desk.side ? 72 * Ui.u : Desk.top;
+    // A tall window shows more of the shelves.
+    private property <length> shelves-y: root.height - Desk.foot - max(Look.shelf-foot * root.k * Ui.u, root.height * 0.36);
+    private property <length> board-h: root.shelves-y - root.board-y - 26 * Ui.u;
+    private property <bool> low: root.board-h < 300 * Ui.u;
+    init => { Desk.offset = 0; Ui.veil = 0; Ui.topped(false); }
+    slide := Spring { target: Ui.shelf-scroll * root.k; }
+    TouchArea {
+        changed has-hover => { Ui.pointer(); }
+        scroll-event(e) => { Ui.wheel(e.delta-x / 1px, e.delta-y / 1px); accept }
+        if Look.deck && Ui.shelves.length > 0: Deck {
+            // Behind the front card a fifth of the next one can be seen, and the start of the one after it.
+            x: Desk.left;
+            y: root.board-y;
+            width: root.wide * 0.8;
+            height: root.board-h;
+            step: root.wide * 0.2;
+            lower: min(26 * Ui.u, root.board-h * 0.06);
+            on-page: true;
+            pad: 40 * Ui.u;
+            words: (root.low ? 76 : 92) * Ui.u;
+            title-size: root.low ? 38 : 56;
+            overview-lines: root.board-h < 250 * Ui.u ? 0 : root.low ? 1 : 2;
+            DeskChoices { x: 40 * Ui.u; y: parent.height - self.height - (root.low ? 16 : 26) * Ui.u; opacity: parent.told; }
+        }
+        if !Look.deck && Ui.shelves.length > 0: Board {
+            x: Desk.left;
+            y: root.board-y;
+            width: root.wide;
+            height: root.board-h;
+            HeroText {
+                x: 40 * Ui.u;
+                // The picture is bright from there on.
+                story: parent.width * 0.58 - self.x;
+                width: min(600 * Ui.u, parent.width - 2 * self.x);
+                bottom: parent.height - (root.low ? 76 : 92) * Ui.u;
+                title-size: root.low ? 38 : 60;
+                overview-lines: root.board-h < 250 * Ui.u ? 0 : root.low ? 1 : 2;
+                note: Ui.button-note;
+            }
+            DeskChoices { x: 40 * Ui.u; y: parent.height - self.height - (root.low ? 16 : 26) * Ui.u; }
+        }
+        for shelf[r] in Ui.shelves: Rectangle {
+            property <float> top: shelf.y * root.k - slide.value;
+            property <bool> named: shelf.name != "";
+            x: 0;
+            y: root.shelves-y + self.top * Ui.u;
+            width: 100%;
+            height: (shelf.art-h * root.k + 48) * Ui.u;
+            // One that goes up is gone before it reaches the billboard.
+            opacity: max(0, min(1, 1 + self.top / 30));
+            // The first shelf of a deck is the deck, also when it is the only one.
+            if self.top > -30 && self.y < root.height && self.named && !(Look.deck && r == 0): Shelf2 {
+                y: 0;
+                width: parent.width;
+                name: shelf.name;
+                kind: shelf.kind;
+                cards: shelf.cards;
+                card-w: shelf.card-w * root.k * Ui.u;
+                before: shelf.before * root.k * Ui.u;
+                art-h: shelf.art-h * root.k * Ui.u;
+                captioned: false;
+                tiles: true;
+                bare: shelf.art-h > shelf.card-w;
+                zone: 0;
+                at-row: r;
+            }
+            // The worlds share the whole width.
+            if self.top > -30 && self.y < root.height && !self.named: Rectangle {
+                for card[c] in shelf.cards: World {
+                    x: Desk.left + c * (self.width + 16 * Ui.u);
+                    y: 0;
+                    width: (root.wide - (shelf.cards.length - 1) * 16 * Ui.u) / shelf.cards.length;
+                    height: shelf.art-h * root.k * Ui.u;
+                    card: card;
+                    at-row: r;
+                    at-col: c;
+                }
+            }
+        }
+    }
+    if Ui.notice-headline != "": Empty {
+        x: Desk.left;
+        y: max(Desk.top, (root.height - self.height) / 2 - 40 * Ui.u);
+        width: root.wide;
+        tall: true;
+        button: true;
+        icon: @image-url("../../icons/addons.svg");
+        headline: Ui.notice-headline;
+        note: Ui.notice;
+        Button { y: parent.height - 78 * Ui.u; x: (parent.width - self.width) / 2; text: "Open Add-ons"; icon: @image-url("../../icons/plus.svg"); primary: true; ring: Ui.by-keys && !Ui.dock-focused; zone: 9; }
+    }
+}

@@ -1,0 +1,35 @@
+// The Home of tall strips, on a TV: one shelf of them with the chosen one open, and the start of the next shelf below.
+import { Ui, Look } from "../state.slint";
+import { Arriving } from "../motion.slint";
+import { Label, Empty, Pill } from "../widgets.slint";
+import { Named, NextCards } from "parts.slint";
+import { Strips, Beams } from "strips.slint";
+
+export component StripsHome inherits Arriving {
+    private property <length> edge: Look.left * Ui.u;
+    private property <int> count: 8;
+    init => { Ui.tiles-fit(root.count); }
+    Beams { x: 0; y: 0; }
+    for shelf[r] in Ui.shelves: Rectangle {
+        x: 0;
+        y: 103 * Ui.u;
+        width: 100%;
+        height: 391 * Ui.u;
+        // Only the open one is built.
+        if r == Ui.shelf: Arriving { lift: 24 * Ui.u; Strips { width: 100%; height: 100%; shelf: shelf; at-row: r; left: root.edge; right: root.edge; count: root.count; k: 8 / 9; } }
+    }
+    if Ui.next-cards.length > 0: Label { x: root.edge; y: Ui.win-h - 201 * Ui.u; width: Ui.win-w - 2 * root.edge; text: Named.shelf(Ui.shelves[Ui.shelf + 1].name, Ui.shelves[Ui.shelf + 1].kind); font-size: 22 * Ui.u; font-weight: 700; }
+    if Ui.next-cards.length > 0: NextCards { x: 0; y: Ui.win-h - 162 * Ui.u; width: 100%; left: root.edge; card-w: 216 * Ui.u; }
+    if Ui.notice-headline != "": Empty {
+        x: root.edge;
+        y: max(Look.heading * Ui.u, (root.height - self.height) / 2);
+        width: Ui.win-w - 2 * self.x;
+        size: 1.2;
+        tall: true;
+        button: true;
+        icon: @image-url("../icons/addons.svg");
+        headline: Ui.notice-headline;
+        note: Ui.notice;
+        Pill { x: (parent.width - self.width) / 2; y: parent.height - 92 * Ui.u; text: "Open Add-ons"; icon: @image-url("../icons/plus.svg"); focused: !Ui.dock-focused; }
+    }
+}

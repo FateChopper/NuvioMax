@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What a TV shows until the app's first frame, which is the same picture: `Opening` in ui/arrival.slint. A TV is 540 dp
+     high, so the logo is as large as there. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item><color android:color="?android:attr/colorBackground" /></item>
+    <item android:width="115dp" android:height="115dp" android:gravity="center" android:drawable="@drawable/start_mark" />
+</layer-list>

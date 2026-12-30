@@ -1,0 +1,82 @@
+import { Ui, Look, Layout, Nav, Viewer } from "state.slint";
+import { Ink, Label } from "widgets.slint";
+import { Desk } from "desktop/parts.slint";
+import { NavTap } from "navigation-tap.slint";
+import { Feel } from "motion.slint";
+
+// Somebody's orb: glass in their colour, with their letter or picture in it. Its pictures come from orb.rs, so that a
+// movement only moves them.
+export component Orb inherits Rectangle {
+    in property <Viewer> of;
+    in property <bool> small;
+    // How far it steps back behind the one in the light.
+    in property <float> dim;
+    private property <image> body: root.small ? root.of.small-body : root.of.body;
+    private property <image> shine: root.small ? root.of.small-shine : root.of.shine;
+    private property <bool> has-face: root.small ? root.of.has-small-face : root.of.has-face;
+    private property <bool> ticket: root.small && Look.ticket;
+    height: self.width;
+    private property <float> painted: root.body.width > 0 ? 1 : 0;
+    animate painted { duration: Ui.reduce-motion ? 0ms : 300ms; }
+    // Until it is painted, and for nobody.
+    if root.painted < 1: Rectangle {
+        border-radius: self.width / 2;
+        background: root.of.letter == "" ? #5b5f7a : root.of.tint;
+        border-width: max(1px, self.width * 0.012);
+        border-color: Look.light ? #00000033 : #ffffff33;
+        opacity: root.ticket ? 1 - root.painted : 1;
+    }
+    if root.body.width > 0: Image { width: 100%; height: 100%; source: root.body; image-fit: fill; opacity: root.painted; }
+    if root.has-face: Image { width: root.ticket ? 60% : 97%; height: self.width; source: root.small ? root.of.small-face : root.of.face; image-fit: fill; }
+    if !root.has-face && root.of.letter != "": Label { text: root.of.letter; font-size: root.width * 0.4; font-weight: 700; color: root.of.ink; }
+    if !root.has-face && root.of.letter == "": Image { width: 52%; height: 52%; source: @image-url("icons/user.svg"); colorize: #ffffff; }
+    if root.shine.width > 0: Image { width: 100%; height: 100%; source: root.shine; image-fit: fill; opacity: root.painted; }
+    if root.dim > 0: Rectangle { border-radius: self.width / 2; background: Ui.who-page; opacity: root.dim; }
+}
+
+// Where the orb of who is watching rests: before the navigation where a rail starts with it or their name stands
+// beside it, and else in the corner at the top right.
+export global Corner {
+    out property <length> size: 44 * Ui.u;
+    private property <bool> dock: Look.nav == Nav.dock;
+    private property <bool> rail: Look.nav == Nav.rail;
+    out property <length> x: Ui.tv
+        ? (!Look.orb-first ? Ui.win-w - 94 * Ui.u : root.rail ? (Look.panelled ? 62 : Look.spelled ? 86 : Look.labelled ? 64 : 48) * Ui.u : root.dock ? 62 * Ui.u : (Look.left + 22) * Ui.u)
+        : !Look.orb-first ? Ui.win-w - Desk.right - Desk.buttons - 30 * Ui.u
+        : !Desk.side ? Desk.left + Desk.mac + 22 * Ui.u
+        : Look.panelled && Look.spelled ? 64 * Ui.u
+        : Look.labelled ? 72 * Ui.u
+        : Desk.slim ? 12 * Ui.u + (Desk.bar - 16 * Ui.u) / 2 : 48 * Ui.u;
+    out property <bool> below: Ui.tv && Look.nav-below && Look.layout == Layout.panes;
+    out property <length> y: root.below ? Ui.win-h - 55.5 * Ui.u : Ui.tv ? (Look.nav == Nav.capsule ? 53 : Look.panelled ? 55 : 46) * Ui.u : Desk.side && Look.orb-first ? (Look.panelled && Look.spelled ? 62 : 48) * Ui.u : 38 * Ui.u;
+    // On a TV, where what stands at the top beside the orb and the clock has to end.
+    private property <length> clock: Ui.clock == "" || root.rail ? 0px : (Ui.clock.character-count > 5 ? 100 : 70) * Ui.u;
+    out property <length> free: Look.orb-first ? Ui.win-w - Look.left * Ui.u - root.clock
+        : root.x - 38 * Ui.u - (Look.nav == Nav.tabs || Look.layout == Layout.stage ? root.clock : 0px);
+}
+
+// The orb in the corner. Pressed, it opens everybody else's right there.
+export component CornerOrb inherits Rectangle {
+    private property <bool> focused: Ui.dock-focused && Ui.dock-index == 8;
+    x: Corner.x - self.width / 2;
+    y: Corner.y - self.height / 2;
+    width: Corner.size;
+    height: self.width;
+    // The menu brings its own.
+    visible: !Ui.orb-flies && Ui.menu-people.length == 0;
+    private property <float> lift: root.focused ? 1.12 : over.has-hover ? 1.05 : 1;
+    animate lift { duration: Ui.reduce-motion ? 0ms : Feel.back; easing: Feel.spring; }
+    transform-scale: root.lift * over.squash;
+    // The ring that sets it off from the theme's page, and shows the focus.
+    Rectangle {
+        width: parent.width + 8 * Ui.u;
+        height: (Look.ticket ? 0.74 : 1) * parent.width + 8 * Ui.u;
+        border-radius: Look.ticket ? 7 * Ui.u : self.width / 2;
+        // On a picture that fills the page it would only look like a thicker edge.
+        background: Look.light ? #ffffff : Look.glass && Look.layout != Layout.stage && Look.layout != Layout.panes ? Ink.veil(0.16) : transparent;
+        border-width: root.focused ? 2.5 * Ui.u : 0px;
+        border-color: Ink.ring;
+    }
+    Orb { width: 100%; of: Ui.me; small: true; }
+    over := NavTap { index: 8; name: Ui.profile == "" ? "Sign in" : Ui.profile; }
+}

@@ -1,0 +1,1862 @@
+Home	Domov
+Search	Iskanje
+Live TV	TV v živo
+Music	Glasba
+Library	Knjižnica
+Downloads	Prenosi
+Add-ons	Dodatki
+Settings	Nastavitve
+Sign in	Prijava
+Sign out	Odjava
+Friends	Prijatelji
+Account	Račun
+Look	Videz
+Playback	Predvajanje
+Streams	Viri
+Sound and subtitles	Zvok in podnapisi
+Services	Storitve
+Privacy	Zasebnost
+About	O aplikaciji
+Back	Nazaj
+Close	Zapri
+Cancel	Prekliči
+Clear	Počisti
+Add	Dodaj
+Open	Odpri
+Save	Shrani
+Saved	Shranjeno
+Delete	Izbriši
+Remove	Odstrani
+Send	Pošlji
+Join	Pridruži se
+Leave	Zapusti
+Later	Pozneje
+Now	Zdaj
+New	Novo
+More	Več
+On	Vklopljeno
+Off	Izklopljeno
+None	Brez
+Searching…	Iskanje…
+Waiting…	Čakanje…
+One moment…	Trenutek…
+Try again	Poskusi znova
+Press again	Pritisnite znova
+Films	Filmi
+Series	Serije
+films	filmi
+series	serije
+Episodes	Epizode
+Genres	Žanri
+Popular	Priljubljeno
+Recent	Nedavno
+All	Vse
+See all	Pokaži vse
+Details	Podrobnosti
+Play	Predvajaj
+Play {}	Predvajaj {}
+Resume {} from {}	Nadaljuj {} od {}
+Resume from {}	Nadaljuj od {}
+Start over	Od začetka
+Trailer	Napovednik
+Watched	Ogledano
+Mark watched	Označi kot ogledano
+Watch together	Glejte skupaj
+Surprise me	Preseneti me
+Shuffle episodes	Naključne epizode
+Where was I?	Kje sem ostal?
+Download	Prenesi
+Download season	Prenesi sezono
+Downloaded	Preneseno
+Downloading	Prenašanje
+Season {}	{}. sezona
+Specials	Posebne epizode
+Cast	Igralci
+Directed by	Režija
+Written by	Scenarij
+Released	Premiera
+Country	Država
+For parents	Za starše
+Continue	Nadaljuj
+Up next	Sledi
+New and coming up	Novo in kmalu
+Next: {}	Naslednje: {}
+Next episode	Naslednja epizoda
+Yes, play {}	Da, predvajaj {}
+No, stop here	Ne, ustavi tukaj
+Are you still watching?	Ali še gledate?
+Search channels	Išči kanale
+Search music	Išči glasbo
+Results for "{}"	Rezultati za »{}«
+There is nothing in this list	Ta seznam je prazen
+This list couldn't be loaded. Check your connection and try again.	Seznama ni bilo mogoče naložiti. Preverite povezavo in poskusite znova.
+No history yet. What you finish shows here, day by day.	Zgodovine še ni. Kar pogledate do konca, se pokaže tukaj, dan za dnem.
+Nothing saved yet. Open a title and choose Save to keep it here.	Nič še ni shranjeno. Odprite naslov in izberite Shrani, da ostane tukaj.
+Nothing watched yet. Titles you start show here, so you can go back to them.	Nič še ni ogledano. Začeti naslovi se pokažejo tukaj, da se lahko vrnete k njim.
+Today	Danes
+Yesterday	Včeraj
+Tomorrow	Jutri
+Days in a row	Dni zapored
+Watched each month	Ogledano po mesecih
+{} episodes	Epizode: {}
+{} left	Še {}
+{} min	{} min
+{} h {} min	{} h {} min
+Remove from Continue watching	Odstrani iz Nadaljuj z ogledom
+Save to library	Shrani v knjižnico
+Saved to your library	Shranjeno v vaši knjižnici
+Removed from your library	Odstranjeno iz vaše knjižnice
+Add to favourites	Dodaj med priljubljene
+In your favourites	Med vašimi priljubljenimi
+Marked as watched	Označeno kot ogledano
+Not watched any more	Ni več označeno kot ogledano
+Choose a stream	Izberite vir
+Best match	Najboljša izbira
+All add-ons	Vsi dodatki
+Any quality	Katera koli kakovost
+Best first	Najprej najboljši
+Download instead	Raje prenesi
+Play instead	Raje predvajaj
+Type to search {} streams	Tipkajte za iskanje po virih ({})
+No stream fits. Choose another quality, or clear the search.	Noben vir ne ustreza. Izberite drugo kakovost ali počistite iskanje.
+Your add-ons have no streams for this.	Vaši dodatki za to nimajo virov.
+None of your add-ons bring streams. Add one that does in Add-ons.	Noben vaš dodatek ne ponuja virov. Dodajte takega v Dodatkih.
+That stream stopped working. Trying the next one…	Ta vir je prenehal delovati. Poskuša se naslednji…
+Paused	Zaustavljeno
+Pause	Premor
+Audio	Zvok
+Subtitles	Podnapisi
+Speed	Hitrost
+Volume	Glasnost
+Chapters	Poglavja
+Chapter {}	Poglavje {}
+Full screen	Celozaslonsko
+Leave full screen	Zapusti celozaslonski način
+Small window	Majhno okno
+Other streams	Drugi viri
+Another stream	Drug vir
+Channels	Kanali
+Next channel	Naslednji kanal
+Picture, sound and more	Slika, zvok in več
+Sleep timer	Časovnik za spanje
+Picture	Slika
+Fit	Prilagodi
+Fill the screen	Zapolni zaslon
+Stretch	Raztegni
+Smooth motion	Gladko gibanje
+Subtitles at the top	Podnapisi na vrhu
+Subtitle size	Velikost podnapisov
+Subtitle colour	Barva podnapisov
+Subtitle background	Ozadje podnapisov
+Subtitle position	Položaj podnapisov
+At the bottom	Na dnu
+{}% higher	{} % višje
+Subtitle delay	Zamik podnapisov
+Audio delay	Zamik zvoka
+Volume normalization	Izenačevanje glasnosti
+Night mode	Nočni način
+About this video	O tem videu
+Open in another player	Odpri v drugem predvajalniku
+Keys	Tipke
+Skip intro	Preskoči uvod
+Skip recap	Preskoči povzetek
+In {} minutes	Čez {} min
+When this ends	Ko se to konča
+Ends at {}	Konča se ob {}
+Translate to	Prevedi v
+Another language	Drug jezik
+Volume {}%	Glasnost {} %
+Sound off	Zvok izklopljen
+Sound on	Zvok vklopljen
+Live	V živo
+Guide	Spored
+Side by side	Drug ob drugem
+Add a playlist	Dodaj seznam
+This playlist has no guide for this channel.	Ta seznam nima sporeda za ta kanal.
+You will be reminded	Prejeli boste opomnik
+Playing live TV	Predvaja se TV v živo
+Songs	Skladbe
+Albums	Albumi
+Artists	Izvajalci
+Podcasts	Podkasti
+Audiobooks	Zvočne knjige
+Radio	Radio
+Stations	Postaje
+Your music	Vaša glasba
+Videos & live	Videi in prenosi v živo
+On this device	V tej napravi
+In your cloud	V vašem oblaku
+Free songs	Brezplačne skladbe
+Concerts	Koncerti
+Recently	Nedavno
+1 song	1 skladba
+{} songs	Skladbe: {}
+Queue	Čakalna vrsta
+Shuffle	Naključno
+Repeat	Ponavljaj
+Lyrics	Besedilo
+No lyrics for this song	Za to skladbo ni besedila
+Previous	Prejšnja
+Next	Naslednja
+Play next	Predvajaj kot naslednje
+Add to the queue	Dodaj v čakalno vrsto
+Add to a playlist	Dodaj na seznam predvajanja
+A new playlist	Nov seznam predvajanja
+Remove from the queue	Odstrani iz čakalne vrste
+Remove the download	Odstrani prenos
+Stop the download	Ustavi prenos
+Stop playing	Ustavi predvajanje
+Ready to hear offline	Pripravljeno za poslušanje brez povezave
+Open in your browser	Odpri v brskalniku
+Open in browser	Odpri v brskalniku
+Search songs, artists, podcasts, books and stations.	Iščite skladbe, izvajalce, podkaste, knjige in postaje.
+Nothing here yet. Add songs from their menu.	Tukaj še ni ničesar. Dodajte skladbe iz njihovega menija.
+There is nothing to play here.	Tukaj ni ničesar za predvajanje.
+Nothing downloaded yet	Nič še ni preneseno
+Open a film or a series and choose Download. It stays on this computer, to watch without a connection.	Odprite film ali serijo in izberite Prenesi. Ostane v tem računalniku za ogled brez povezave.
+Open a film or a series and choose Download. It stays on this device, to watch without a connection.	Odprite film ali serijo in izberite Prenesi. Ostane v tej napravi za ogled brez povezave.
+No add-ons yet	Dodatkov še ni
+They bring the catalogs, details and streams, and you choose which ones to use.	Prinašajo kataloge, podrobnosti in vire, vi pa izberete, katere uporabiti.
+Paste an add-on or TV playlist link	Prilepite povezavo dodatka ali TV-seznama
+Add-on or TV playlist link	Povezava dodatka ali TV-seznama
+Sign in to a server	Prijava v strežnik
+Add them from your phone	Dodajte jih s telefona
+Or use your phone	Ali uporabite telefon
+Welcome to NUVIO MAX	Dobrodošli v NUVIO MAX
+Films and series from the add-ons you choose. How would you like to start?	Filmi in serije iz dodatkov, ki jih izberete. Kako želite začeti?
+Start with catalogs	Začni s katalogi
+Add my own add-ons	Dodaj svoje dodatke
+Sign in to Nuvio	Prijava v Nuvio
+Who	Kdo
+is watching?	gleda?
+Welcome	Dobrodošli
+Not now	Ne zdaj
+Everyone has their own library and progress.	Vsak ima svojo knjižnico in napredek.
+Themes	Teme
+Theme	Tema
+In use	V uporabi
+Your own theme	Vaša lastna tema
+Colours, letters, navigation and Home	Barve, črke, navigacija in Domov
+Living background	Živo ozadje
+The theme's moving wallpaper behind the screens	Premikajoče se ozadje teme za zasloni
+Silent previews	Tihi predogledi
+After a moment a title's trailer moves behind it. It comes from YouTube	Čez trenutek se za naslovom zavrti napovednik. Prihaja z YouTuba
+Resting screen	Zaslon mirovanja
+Large art and a clock when nobody touches the app for a while	Velike slike in ura, ko se aplikacije nekaj časa nihče ne dotakne
+Reduce motion	Manj gibanja
+Change screens without sliding or zooming	Menjava zaslonov brez drsenja in povečave
+Interface sounds	Zvoki vmesnika
+A quiet tap as you move and choose. Silent while something plays	Tih dotik ob premiku in izbiri. Med predvajanjem so utišani
+Clock	Ura
+Shows the time beside the navigation	Pokaže čas ob navigaciji
+App language	Jezik aplikacije
+Menus, buttons and settings	Meniji, gumbi in nastavitve
+Like this device	Kot ta naprava
+Ray tracing	Sledenje žarkom
+Glass bends and mirrors what is around it, and posters cast shadows and show in the page	Steklo lomi in zrcali okolico, plakati pa mečejo sence in se zrcalijo na strani
+Global illumination	Globalna osvetlitev
+Posters light the page and each other	Plakati osvetljujejo stran in drug drugega
+Loading animation	Animacija nalaganja
+NUVIO logo	Logotip NUVIO
+What moves while a video loads	Kaj se premika, medtem ko se video nalaga
+Size of everything	Velikost vsega
+Also Ctrl and + or -	Tudi Ctrl in + ali -
+Also F11	Tudi F11
+Immersive	Poglobljeni način
+No window frame, and menus fade away while you only look	Brez okvirja okna, meniji pa izginejo, ko samo gledate
+The menu fades away while you only look	Meni izgine, ko samo gledate
+Ratings on posters	Ocene na plakatih
+The IMDb score in the corner	Ocena IMDb v kotu
+Rows made for you	Vrstice, narejene za vas
+From what you watched and saved. They change every day	Iz tega, kar ste gledali in shranili. Spreminjajo se vsak dan
+Posters that tell more	Plakati, ki povedo več
+Row on Home	Vrstica na Domov
+Play the best match	Predvajaj najboljšo izbiro
+Start the first stream in the list without asking	Zažene prvi vir na seznamu brez vprašanja
+Try another stream	Poskusi drug vir
+When the one it chose doesn't start or breaks off, go on with the next best	Ko se izbrani ne zažene ali prekine, nadaljuje z naslednjim najboljšim
+Play the next episode	Predvajaj naslednjo epizodo
+Continue when an episode ends	Nadaljuje, ko se epizoda konča
+Ask if you are still watching	Vprašaj, ali še gledate
+After three episodes without a button pressed	Po treh epizodah brez pritiska na gumb
+Suggest a film	Predlagaj film
+A similar one you haven't seen, during the credits, or after the film	Podobnega, ki ga še niste videli, med odjavno špico ali po filmu
+Skip intros by themselves	Samodejno preskoči uvode
+Off shows a button instead	Izklopljeno namesto tega pokaže gumb
+Look up intros and credits	Poišči uvode in odjavne špice
+Asks IntroDB and AniSkip which part to skip	Vpraša IntroDB in AniSkip, kateri del preskočiti
+Skip forward and back	Skok naprej in nazaj
+What the arrow keys jump	Koliko skočijo smerne tipke
+{} seconds	{} s
+Counts as watched	Šteje kot ogledano
+How much of a video has to be seen	Koliko videa je treba videti
+AI upscaling	Povečava z UI
+Sharpens video below your screen's resolution. Max is the finest and uses the most power	Izostri video pod ločljivostjo vašega zaslona. Največ je najbolj natančno in porabi največ
+Sharpness	Ostrina
+Automatic	Samodejno
+Finest picture	Najfinejša slika
+Sharper edges and smoother skies, as far as the graphics card keeps up	Ostrejši robovi in bolj gladko nebo, dokler grafična kartica zmore
+Match colours to the screen	Uskladi barve z zaslonom
+Suits films and the app to what your screen can show	Prilagodi filme in aplikacijo temu, kar vaš zaslon zmore
+Films glide evenly, or get new pictures between their frames	Filmi tečejo enakomerno ali dobijo nove slike med sličicami
+Pause scene	Prizor ob premoru
+A paused film shows its title, its story and when it ends	Zaustavljen film pokaže naslov, zgodbo in kdaj se konča
+Who is on screen	Kdo je na zaslonu
+Names the actors in a paused picture, or the voices of a drawn film. Faces are only compared on this device	Poimenuje igralce v ustavljeni sliki ali glasove risanega filma. Obrazi se primerjajo samo v tej napravi
+Belongs to the pause scene, which is off	Sodi k prizoru ob premoru, ki je izklopljen
+On screen	Na zaslonu
+Voices	Glasovi
+Original voices	Izvirni glasovi
+Preferred quality	Želena kakovost
+Streams above it go lower in the list	Viri nad njo se spustijo na seznamu
+Best available	Najboljša na voljo
+Up to {}	Do {}
+Largest stream	Največji vir
+Bigger ones are left out	Večji so izpuščeni
+Any size	Katera koli velikost
+Fit streams to your connection	Uskladi vire s povezavo
+Prefers ones that play without waiting, once it has seen how fast yours come in	Prednost imajo tisti, ki predvajajo brez čakanja, ko je znana hitrost vaših
+Biggest first	Najprej največji
+Sort by file size instead of by the best match	Razvrsti po velikosti datoteke namesto po najboljši izbiri
+Hide cinema recordings	Skrij posnetke iz kina
+Leaves out CAM, TS and similar early copies	Izpusti CAM, TS in podobne zgodnje kopije
+Torrents	Torrenti
+Other people sharing a torrent can see your IP address	Drugi, ki delijo torrent, lahko vidijo vaš naslov IP
+Audio language	Jezik zvoka
+Used when a video has it	Uporabi se, ko ga video ima
+Original	Izvirni
+Second audio language	Drugi jezik zvoka
+When the first is missing	Ko prvi manjka
+Brings films and channels to about the same loudness while they play	Izenači glasnost filmov in kanalov med predvajanjem
+Makes quiet voices louder and loud scenes quieter	Okrepi tihe glasove in stiša glasne prizore
+Surround for a receiver	Prostorski zvok za sprejemnik
+Loudest volume	Največja glasnost
+Above 100% is louder than the video itself	Nad 100 % je glasneje od samega videa
+Turned on when a video has them, or when they can be translated	Vklopijo se, ko jih video ima ali ko jih je mogoče prevesti
+Second subtitle language	Drugi jezik podnapisov
+A second language at the same time, for learning one or watching with someone	Drugi jezik hkrati, za učenje ali skupno gledanje
+Subtitles after going back	Podnapisi po skoku nazaj
+If you skip back to hear a line again, it is shown too, until you are where you were	Če skočite nazaj, da znova slišite stavek, se tudi prikaže, dokler niste tam, kjer ste bili
+Translate missing subtitles	Prevedi manjkajoče podnapise
+AI on this device writes them in your language. It loads 15 to 80 MB (240 for Greek) once for a language	UI v tej napravi jih napiše v vašem jeziku. Enkrat prenese 15 do 80 MB (240 za grščino) na jezik
+Subtitles in step with the speech	Uskladi podnapise z govorom
+AI on this device listens, and moves an add-on's subtitles that come early or late	UI v tej napravi posluša in premakne podnapise dodatkov, ki prehitevajo ali zamujajo
+A dark box behind the words	Temno polje za besedami
+Your own free key adds cast photos, studios, decades and franchises	Vaš brezplačni ključ doda fotografije igralcev, studie, desetletja in filmske serije
+Your own free key adds what critics and other sites say	Vaš brezplačni ključ doda mnenja kritikov in drugih strani
+Your own account there makes torrents start at once	Z vašim računom tam se torrenti začnejo takoj
+Add key	Dodaj ključ
+Keeps what you watch, and brings your watchlist and history	Zapomni si, kaj gledate, in prinese vaš seznam in zgodovino
+Profile	Profil
+Who is watching	Kdo gleda
+Sync now	Sinhroniziraj zdaj
+It also happens by itself	Zgodi se tudi samo
+Keeps your library, add-ons and progress the same on every device	Ohranja knjižnico, dodatke in napredek enake v vseh napravah
+See what they watch, and invite them to watch together	Poglejte, kaj gledajo, in jih povabite k skupnemu gledanju
+The same video at the same time as others, each on their own device	Isti video v istem trenutku, vsak v svoji napravi
+What is only on this device stays here	Kar je samo v tej napravi, ostane tukaj
+Save a backup	Shrani varnostno kopijo
+Your settings, library and history in one file. It holds no sign-ins or keys	Nastavitve, knjižnica in zgodovina v eni datoteki. Ne vsebuje prijav ali ključev
+Bring back a backup	Obnovi varnostno kopijo
+Adds to what is here, and replaces the settings	Doda k temu, kar je tukaj, in zamenja nastavitve
+Private viewing	Zasebno gledanje
+Nothing you play now is remembered	Nič, kar zdaj predvajate, se ne zapomni
+Clear watch history	Počisti zgodovino ogledov
+Removes Continue Watching and episode progress	Odstrani Nadaljuj z ogledom in napredek epizod
+Clear searches	Počisti iskanja
+Clear saved pictures	Počisti shranjene slike
+Empty	Prazno
+Version {}	Različica {}
+Updates	Posodobitve
+Tell me about new versions	Obvesti me o novih različicah
+Source code	Izvorna koda
+Made with	Narejeno z
+White	Bela
+Yellow	Rumena
+Green	Zelena
+Grey	Siva
+Join with a code	Pridruži se s kodo
+Your code	Vaša koda
+Invite friends	Povabi prijatelje
+Connecting…	Povezovanje…
+{} online	{} na spletu
+Drama	Drama
+Comedy	Komedija
+Thriller	Triler
+Action	Akcija
+Adventure	Pustolovski
+Animation	Animirani
+Crime	Kriminalka
+Documentary	Dokumentarni
+Family	Družinski
+Fantasy	Fantazijski
+History	Zgodovinski
+Horror	Grozljivka
+Mystery	Skrivnost
+Romance	Romantični
+Sci-Fi	Znanstvena fantastika
+War	Vojni
+Western	Vestern
+Continue watching	Nadaljuj z ogledom
+Popular films	Priljubljeni filmi
+Popular series	Priljubljene serije
+Popular in your catalogs	Priljubljeno v vaših katalogih
+Trending now	Zdaj v trendu
+New films	Novi filmi
+Highest rated	Najbolje ocenjeno
+Something to start with	Nekaj za začetek
+Something to take along	Nekaj za na pot
+More like this	Podobno
+In the mood for	Razpoloženi za
+Calendar	Koledar
+Pick for me	Izberi zame
+Nothing saved yet	Nič še ni shranjeno
+Open a title and choose Save to keep it here.	Odprite naslov in izberite Shrani, da ostane tukaj.
+Bring your own channels	Prinesite svoje kanale
+NUVIO MAX comes without any. Add an M3U link from your provider or a free list, and its channels and guide show here.	NUVIO MAX nima svojih. Dodajte povezavo M3U svojega ponudnika ali brezplačen seznam, pa se kanali in spored pokažejo tukaj.
+Max	Največ
+High	Visoko
+Medium	Srednje
+Low	Nizko
+Suits the theme	Po temi
+Glass	Steklo
+Corners	Koti
+Letters	Črke
+Navigation	Navigacija
+Background	Ozadje
+Main colour	Glavna barva
+Second colour	Druga barva
+Links in the backup	Povezave v varnostni kopiji
+Free songs from their artists	Brezplačne skladbe od njihovih izvajalcev
+Free albums from small labels	Brezplačni albumi majhnih založb
+Concerts recorded live	Koncerti, posneti v živo
+Albums by this artist	Albumi tega izvajalca
+Posters	Plakati
+Check again	Preveri znova
+This is the newest version	To je najnovejša različica
+Open page	Odpri stran
+Scan this on the same Wi-Fi to paste links, sign in to Jellyfin, Emby, Plex or a TV provider, or keep a backup.	Optično preberite v istem omrežju Wi-Fi, da prilepite povezave, se prijavite v Jellyfin, Emby, Plex ali k ponudniku TV ali shranite varnostno kopijo.
+Standard	Standardno
+Speak	Govori
+Stop	Ustavi
+Whole screen	Cel zaslon
+Forward	Naprej
+In 1 minute	Čez 1 minuto
+Yes, play the next episode	Da, predvajaj naslednjo epizodo
+Good night	Lahko noč
+Load again	Naloži znova
+This TV can't play this kind of sound	Ta televizor ne more predvajati te vrste zvoka
+This TV can't play this many at once	Ta televizor ne more predvajati toliko hkrati
+This channel doesn't play now	Ta kanal trenutno ne deluje
+Press OK to try again	Pritisnite OK za nov poskus
+{} seconds back	{} s nazaj
+{} seconds on	{} s naprej
+New code	Nova koda
+Your library, add-ons, progress, service keys and Live TV will be the same as on your phone.	Knjižnica, dodatki, napredek, ključi in TV v živo bodo enaki kot v telefonu.
+Scan this with your phone, or open {} and type	Optično preberite s telefonom ali odprite {} in vpišite
+This screen moves on by itself once you agree there.	Ta zaslon nadaljuje sam, ko tam potrdite.
+Awards	Nagrade
+Look up a word	Poišči besedo
+Meaning	Pomen
+Look up	Poišči
+The dictionary doesn't have this word	Slovar nima te besede
+No subtitles were shown yet	Podnapisi se še niso prikazali
+The dictionary can't be reached	Slovar ni dosegljiv
+Play on a TV	Predvajaj na televizorju
+Play on this computer	Predvajaj na tem računalniku
+Looking for TVs…	Iskanje televizorjev…
+On the same Wi-Fi, with Google Cast	V istem omrežju Wi-Fi, z Google Cast
+Playing on {}	Predvaja se na {}
+{} can't be reached. It plays here again	{} ni dosegljiv. Spet se predvaja tukaj
+The TV can't play this file. Another stream may work	Televizor ne more predvajati te datoteke. Drug vir morda deluje
+Stopped on {}	Ustavljeno na {}
+Downloading the AI: {}%	Prenašanje AI: {} %
+There isn't enough free space on this computer. The AI needs about 4 GB.	Na tem računalniku ni dovolj prostora. AI potrebuje približno 4 GB.
+The download didn't finish. Check your connection and try again.	Prenos se ni končal. Preverite povezavo in poskusite znova.
+Plugins	Vtičniki
+Add plugins	Dodaj vtičnike
+Paste the link of a plugin repository in Add-ons, or send it there	Prilepite povezavo repozitorija vtičnikov v Dodatke ali jo pošljite tja
+Open Add-ons	Odpri Dodatke
+Use plugins	Uporabi vtičnike
+Small programs by others that look for streams. Add only those of people you trust	Majhni programi drugih, ki iščejo vire. Dodajte le tiste od ljudi, ki jim zaupate
+One entry for each repository	En vnos na repozitorij
+The list of streams then names the repository instead of each plugin	Seznam virov nato navaja repozitorij namesto posameznih vtičnikov
+Choose	Izberi
+Use this plugin	Uporabi ta vtičnik
+Its repository has paused it	Njegov repozitorij ga je začasno ustavil
+Try it	Preizkusi ga
+Try	Preizkusi
+Looks for streams of a well-known title	Išče vire znanega naslova
+Looking…	Iskanje…
+Found nothing	Nič ni bilo najdeno
+1 stream	1 vir
+{} streams	Viri: {}
+It failed	Ni uspelo
+Added {}. Its plugins are in Settings under Plugins	Dodano: {}. Vtičniki so v Nastavitvah pod Vtičniki
+{} of {} plugins on	Vklopljeni vtičniki: {} od {}
+Not loaded	Ni naloženo
+Press again to remove these plugins	Pritisnite znova, da odstranite te vtičnike
+This link has no plugins any more	Na tej povezavi ni več vtičnikov
+The repository has no name	Repozitorij nima imena
+The repository has no plugins	Repozitorij nima vtičnikov
+None of its plugins could be loaded	Nobenega od njegovih vtičnikov ni bilo mogoče naložiti
+It took longer than a minute	Trajalo je dlje kot minuto
+Catalogs	Katalogi
+TV playlist	TV-seznam
+It didn't answer. It is tried again later.	Ni odgovora. Pozneje bo nov poskus.
+Frames	Sličice
+Colours	Barve
+Video format	Oblika videa
+Sound format	Oblika zvoka
+Sound channels	Zvočni kanali
+Loaded ahead	Naloženo vnaprej
+Frames left out	Izpuščene sličice
+Ends at	Konča se ob
+Dictionary	Slovar
+Say a film, a series or a name	Povejte film, serijo ali ime
+{} left, ends at {} if you continue now	Še {}, konec ob {}, če nadaljujete zdaj
+It took too long.	Trajalo je predolgo.
+Translated by AI	Prevedla UI
+There is nothing here to translate	Tukaj ni ničesar za prevod
+No {} subtitles. {}	Brez podnapisov: {}. {}
+Getting {} subtitles ready: {}%	Pripravljam podnapise ({}): {} %
+{} subtitles, translated by AI	Podnapisi ({}), prevedla UI
+OK opens one large. Hold OK for more	OK odpre enega na velikem. Držite OK za več
+Syncing…	Sinhroniziram …
+Not synced yet	Še ni sinhronizirano
+Synced just now	Pravkar sinhronizirano
+Synced {} minutes ago	Sinhronizirano pred {} min
+Nuvio account	Račun Nuvio
+Your account	Vaš račun
+Watching now	Zdaj gleda
+Getting a code…	Pridobivam kodo …
+PIN for {}	PIN za {}
+Signed out	Odjavljeno
+Everything is up to date	Vse je posodobljeno
+Checking the link…	Preverjam povezavo …
+Not added. {}	Ni dodano. {}
+Updated {}	Posodobljeno: {}
+Added {}	Dodano: {}
+Added {} channels from {}	Dodani kanali: {}, vir: {}
+Press again to remove this add-on	Pritisnite znova, da odstranite ta dodatek
+Press again to remove this playlist	Pritisnite znova, da odstranite ta seznam
+Added {}. It is on under Music	Dodano: {}. Vklopljeno je v razdelku Glasba
+Starting…	Zaganjam …
+The backup is saved	Varnostna kopija je shranjena
+Nothing found for “{}”	Za »{}« ni najdenega ničesar
+No new episodes yet	Novih epizod še ni
+Save or watch a series, and its next episodes show here with their days.	Shranite ali glejte serijo, pa se bodo njene naslednje epizode pokazale tukaj s svojimi dnevi.
+No history yet	Zgodovine še ni
+Titles you start show here, so you can go back to them.	Kar začnete, se pokaže tukaj, da se lahko vrnete.
+What you finish shows here, day by day.	Kar končate, se pokaže tukaj, dan za dnem.
+Nothing watched yet	Nič še ni ogledano
+All channels	Vsi kanali
+Favourites	Priljubljeni
+{} didn't load. {}	{} se ni naložil. {}
+TV playlist with {} channels	Seznam TV, kanali: {}
+No channel has that name	Noben kanal nima tega imena
+Added to your favourite channels	Dodano med priljubljene kanale
+Removed from your favourite channels	Odstranjeno iz priljubljenih kanalov
+This video is gone	Tega videa ni več
+Your cloud is empty. Streams that aren't ready can be saved to it.	Vaš oblak je prazen. Vanj lahko shranite vire, ki še niso pripravljeni.
+Getting the video…	Pridobivam video …
+Saved to {}. Follow it in your library, under Cloud	Shranjeno v {}. Spremljajte v knjižnici pod Oblak
+Trending	Priljubljeno zdaj
+Trending films	Priljubljeni filmi
+Trending series	Priljubljene serije
+New series	Nove serije
+Coming soon	Kmalu
+Best of the year	Najboljše v letu
+Christmas	Božič
+Christmas films	Božični filmi
+Christmas with the family	Družinski božič
+Snowed in together	Skupaj v snegu
+Christmas classics	Božične klasike
+For everyone on the sofa	Za vse na kavču
+By the fire	Ob kaminu
+A little magic	Malo čarovnije
+Love stories	Ljubezenske zgodbe
+Romantic comedies	Romantične komedije
+Big feelings	Velika čustva
+Old romances	Stare romance
+Great dramas	Velike drame
+True stories	Resnične zgodbe
+Documentaries	Dokumentarci
+Summer	Poletje
+Explosions	Eksplozije
+To the stars	Do zvezd
+For the whole family	Za vso družino
+Summer laughs	Poletni smeh
+Halloween films	Filmi za noč čarovnic
+Pure horror	Čista groza
+Spooky, not scary	Srhljivo, ne strašno
+Dark mysteries	Temne skrivnosti
+Old monsters	Stare pošasti
+In the mood	Razpoloženje za
+Feeling good	Dobra volja
+Edge of your seat	Na robu sedeža
+Mind-bending	Miselni orehi
+Date night	Večer v dvoje
+A good scare	Pošteno se ustrašiti
+Epic journeys	Epska potovanja
+A good cry	Za jok
+Through	Skozi
+the decades	desetletja
+Classics	Klasike
+Studios	Studii
+and networks	in mreže
+Franchises	Filmske serije
+Action & Adventure	Akcija in pustolovščina
+Science Fiction	Znanstvena fantastika
+Sci-Fi & Fantasy	Znanstvena fantastika in fantazija
+War & Politics	Vojna in politika
+{} can't be reached	{} ni dosegljiv
+{} doesn't accept your key, or your plan there has ended	{} ne sprejme vašega ključa ali pa je vaš paket tam potekel
+{} doesn't have this one ready. Choose another stream	{} tega nima pripravljenega. Izberite drug vir
+Watch	Glej
+Side by side with others	Ob drugih
+Watch it large	Glej na velikem
+Take it away	Odvzemi
+In your library	V vaši knjižnici
+Watched up to here	Ogledano do sem
+The file was moved or deleted	Datoteka je bila premaknjena ali izbrisana
+Torrents are off. You can turn them on in Settings.	Torrenti so izklopljeni. Vklopite jih v Nastavitvah.
+This stream can't be downloaded. Choose another one.	Tega vira ni mogoče prenesti. Izberite drugega.
+{} is ready to watch offline	{}: pripravljeno za ogled brez povezave
+{} couldn't be downloaded	Prenos ni uspel: {}
+Every episode of this season is in your downloads	Vse epizode te sezone so med prenosi
+Looking for {} episodes…	Iščem epizode ({}) …
+The season is in your downloads	Sezona je med prenosi
+Kept in {}	Hranjeno v {}
+Waiting	Čaka
+Paused, {}	Zaustavljeno, {}
+Press again to delete this download	Pritisnite znova, da izbrišete ta prenos
+The server can't be reached	Strežnik ni dosegljiv
+There isn't enough free space	Ni dovolj prostora
+The connection broke off	Povezava se je prekinila
+Nobody has that code	Nihče nima te kode
+You're already friends	Že sta prijatelja
+That didn't work. Try again	Ni uspelo. Poskusite znova
+just now	pravkar
+{} min ago	pred {} min
+{} h ago	pred {} h
+{} d ago	pred {} d
+Watching {}	Gleda {}
+Finished {}, {}	Do konca: {}, {}
+Watched {}, {}	Ogledano: {}, {}
+Nothing shared yet	Nič še ni deljeno
+Not sharing	Ne deli
+{} and {} more	{} in še {}
+Watching this too	Tudi to gleda
+Online	Na spletu
+You've watched together	Gledali ste skupaj
+Your playlists bring no guide	Vaši seznami nimajo sporeda
+Press to be reminded	Pritisnite za opomnik
+The guide doesn't tell what is on	Spored ne pove, kaj je na sporedu
+You will be told when {} starts, while NUVIO MAX is open	Obveščeni boste, ko se začne {}, dokler je NUVIO MAX odprt
+The reminder is gone	Opomnik je odstranjen
+{} starts now on {}	{} se začenja zdaj na {}
+and coming up	in kar prihaja
+Bring your own films and series	Prinesite svoje filme in serije
+Add-ons fill this page with their catalogs. Add your first one, and everything it knows shows here.	Dodatki napolnijo to stran s svojimi katalogi. Dodajte prvega in vse, kar pozna, se bo pokazalo tukaj.
+Your add-ons sent no catalogs. Check your connection, or add one that has catalogs.	Vaši dodatki niso poslali katalogov. Preverite povezavo ali dodajte takega, ki jih ima.
+Open it to see every film and series inside.	Odprite jo, da vidite vse filme in serije v njej.
+Connect this computer to a network first	Najprej povežite ta računalnik v omrežje
+Channel {}	Kanal {}
+Playlist	Seznam
+Your own	Svoj
+Colours, letters and shapes that you choose	Barve, črke in oblike po vaši izbiri
+The saved pictures are gone	Shranjene slike so izbrisane
+{} key, easier from a phone in Add-ons	Ključ {}, lažje s telefona v Dodatkih
+Your {} API key	Vaš API-ključ {}
+Pictures a second, from 30 to 500	Slike na sekundo, od 30 do 500
+Checking the key…	Preverjam ključ …
+{} is on. Torrents now play through it	{} je vklopljen. Torrenti gredo zdaj prek njega
+MDBList is on. Title pages now show more ratings	MDBList je vklopljen. Strani naslovov zdaj kažejo več ocen
+TMDB is on. Home has more collections now	TMDB je vklopljen. Domov ima zdaj več zbirk
+Critics	Kritiki
+Audience	Gledalci
+Even pace	Enakomerno
+Your own: {}	Svoje: {}
+{} a second	{} na sekundo
+Electronic	Elektronska
+Classical	Klasična
+More by {}	Več od {}
+Remove from this playlist	Odstrani s tega seznama
+Forget where I was	Pozabi, kje sem ostal
+Delete this playlist	Izbriši ta seznam
+At the end of this one	Na koncu tega
+The music stops in {} minutes	Glasba se ustavi čez {} min
+Plays next	Predvaja se naslednje
+Added to the queue	Dodano v vrsto
+Added to {}	Dodano v {}
+Saved to your music	Shranjeno v vašo glasbo
+Removed from your music	Odstranjeno iz vaše glasbe
+This can't be kept offline	Tega ni mogoče obdržati brez povezave
+Downloading it	Prenašam
+Downloading them	Prenašam vse
+Removed from this device	Odstranjeno s te naprave
+from their artists	od samih izvajalcev
+Free albums	Brezplačni albumi
+from small labels	od malih založb
+recorded live	posneto v živo
+Free books	Brezplačne knjige
+read by volunteers	berejo prostovoljci
+Top albums	Najboljši albumi
+albums	albumi
+videos and channels	videi in kanali
+Hold OK on a song or an album to save it here.	Držite OK na skladbi ali albumu, da ga shranite sem.
+Right-click a song or an album to save it here.	Z desno tipko kliknite skladbo ali album, da ga shranite sem.
+The lists couldn't be loaded. Check your connection and try again.	Seznamov ni bilo mogoče naložiti. Preverite povezavo in poskusite znova.
+from {}	iz {}
+on the sites	na spletnih mestih
+Nobody answers. Check your connection and try again	Nihče ne odgovori. Preverite povezavo in poskusite znova
+Remove download	Odstrani prenos
+Stop download	Ustavi prenos
+Album	Album
+Artist	Izvajalec
+Podcast	Podkast
+Audiobook	Zvočna knjiga
+Press again to delete this playlist	Pritisnite znova, da izbrišete ta seznam
+Getting it ready…	Pripravljam …
+There is nothing to play here	Tukaj ni ničesar za predvajanje
+End of song	Konec skladbe
+My playlist {}	Moj seznam {}
+Sign in again to go on	Za nadaljevanje se znova prijavite
+That PIN is wrong	Ta PIN je napačen
+Playing in {}	Predvaja se v {}
+Black	Črna
+Night	Noč
+Ink blue	Črnilno modra
+Deep sea	Globoko morje
+Forest	Gozd
+Olive	Olivna
+Coffee	Kava
+Wine	Vino
+Plum	Sliva
+Slate	Skrilavec
+Snow	Sneg
+Cream	Kremna
+Blush	Bledo rožnata
+Mint	Meta
+Sky	Nebo
+Lilac	Lila
+Cyan	Cian
+Blue	Modra
+Purple	Vijolična
+Magenta	Magenta
+Pink	Rožnata
+Red	Rdeča
+Coral	Koralna
+Orange	Oranžna
+Lime	Limetna
+Teal	Modrozelena
+Narrow	Ozko
+Modern	Sodobno
+Slight	Rahlo
+Round	Okroglo
+Dock at the side	Dok ob strani
+Bar at the side	Vrstica ob strani
+Tabs on top	Zavihki zgoraj
+Capsule on top	Kapsula zgoraj
+In a frame	V okvirju
+Small	Majhno
+Wide pictures	Široke slike
+Squares	Kvadrati
+No add-on has this title's episodes.	Noben dodatek nima epizod tega naslova.
+The trailer opens in YouTube	Napovednik se odpre v YouTubu
+Space or K	Preslednica ali K
+Back and forward	Nazaj in naprej
+Left and Right	Levo in desno
+10 seconds back and forward	10 sekund nazaj in naprej
+J and L	J in L
+Picture by picture	Sliko za sliko
+Comma and full stop	Vejica in pika
+Episodes or channels	Epizode ali kanali
+These keys	Te tipke
+Special	Posebna
+pressed play	sproži predvajanje
+went to {}	gre na {}
+Someone	Nekdo
+The party is over	Zabave je konec
+Only the host pauses and seeks now	Zdaj ustavlja in previja le gostitelj
+Everyone can pause and seek	Vsi lahko ustavljajo in previjajo
+{} joined	{} se pridružuje
+Loading	Nalaganje
+A little behind	Malo zadaj
+Looking around	Se razgleduje
+Host	Gostitelj
+{} (you)	{} (vi)
+Waiting for {}	Čakamo na {}
+Only the host pauses and seeks	Ustavlja in previja le gostitelj
+Sign in to your Nuvio account first	Najprej se prijavite v račun Nuvio
+No party has that code	Nobena zabava nima te kode
+{} invites you to watch {}	{} vas vabi na ogled: {}
+An invite	Vabilo
+A request	Prošnja
+Their code	Prijateljeva koda
+Your friends key	Vaš ključ prijateljev
+The same friends as in the phone app.	Isti prijatelji kot v aplikaciji na telefonu.
+Request sent. You're friends once they accept	Prošnja poslana. Prijatelja bosta, ko bo sprejeta
+Invite copied	Vabilo kopirano
+Friends key copied	Ključ prijateljev kopiran
+You have a new code	Imate novo kodo
+Invited	Povabljeno
+Invites to watch together	Vabila k skupnemu gledanju
+Invites you to watch {}	Vabi vas na ogled: {}
+Answer	Odgovori
+Friend requests	Prošnje za prijateljstvo
+Wants to be friends	Želi biti prijatelj
+Request sent	Prošnja poslana
+No friends yet. Send someone your code to get started.	Prijateljev še ni. Za začetek nekomu pošljite svojo kodo.
+Add a friend	Dodaj prijatelja
+With their code, or by showing them yours	Z njegovo kodo ali tako, da pokažete svojo
+Sharing and privacy	Deljenje in zasebnost
+Share what I watch	Deli, kar gledam
+What friends see	Kaj vidijo prijatelji
+Take away what they shouldn't	Odvzemite, česar ne smejo videti
+Keeps the same friends on another device	Ohrani iste prijatelje na drugi napravi
+Friends key	Ključ prijateljev
+Show	Pokaži
+Delete friends profile	Izbriši profil prijateljev
+Removes you and everything you shared	Odstrani vas in vse, kar ste delili
+Blocked	Blokirani
+Unblock	Odblokiraj
+Friends need a Nuvio account	Za prijatelje je potreben račun Nuvio
+Use this key	Uporabi ta ključ
+Brings your friends to this device	Prenese vaše prijatelje na to napravo
+Start	Začni
+If you have friends in the phone app already	Če že imate prijatelje v aplikaciji na telefonu
+Get started	Začnite
+Friends see your profile's name and picture	Prijatelji vidijo ime in sliko vašega profila
+I have a friends key	Imam ključ prijateljev
+Type it	Vnesi ga
+Block	Blokiraj
+They can't see you, add you or invite you, and aren't told	Ne more vas videti, dodati ali povabiti in o tem ni obveščen
+Remove friend	Odstrani prijatelja
+You no longer see what the other watches	Ne vidita več, kaj gleda drugi
+Accept	Sprejmi
+Decline	Zavrni
+They aren't told	O tem ni obveščen
+Watch it at the same time, each on their own device	Gledanje ob istem času, vsak na svoji napravi
+Send a request	Pošlji prošnjo
+You're friends once they accept	Prijatelja bosta, ko bo sprejeta
+Copy my invite	Kopiraj moje vabilo
+A message with your code, to send to someone	Sporočilo z vašo kodo, ki ga pošljete nekomu
+Copy	Kopiraj
+Change	Spremeni
+Get a new code	Pridobi novo kodo
+Your old code and its links stop working	Stara koda in njene povezave nehajo delovati
+Whoever has it can use your friends profile. Use it only on your own devices.	Kdor ga ima, lahko uporablja vaš profil prijateljev. Uporabljajte ga le na svojih napravah.
+Copy friends key	Kopiraj ključ prijateljev
+Nothing yet. A title appears here after you play it for two minutes.	Zaenkrat nič. Naslov se pokaže tukaj po dveh minutah predvajanja.
+Invite to the party	Povabi na zabavo
+None of your friends can be invited to this one.	Nikogar od prijateljev ni mogoče povabiti na to.
+Invite	Povabi
+See what your friends are watching, get ideas from it, and invite them to watch together. They can use the phone app, a TV or a computer.	Poglejte, kaj gledajo prijatelji, dobite zamisli in jih povabite k skupnemu gledanju. Uporabijo lahko aplikacijo na telefonu, televizor ali računalnik.
+Live TV, files and home servers are never shared.	TV v živo, datoteke in domači strežniki se nikoli ne delijo.
+Watch with friends	Glej s prijatelji
+{} doesn't share anything yet.	{} še ničesar ne deli.
+What {} watches	Kaj gleda {}
+Ideas appear here when friends share what they watch.	Zamisli se pokažejo tukaj, ko prijatelji delijo, kar gledajo.
+Because friends watch	Ker prijatelji gledajo
+Because	Ker poznate
+you watched {}	{}
+for you	za vas
+Highest	Najbolje ocenjeno
+this week	ta teden
+right now	prav zdaj
+in {}	{}
+From	Z
+your watchlist	vašega seznama
+Anything	Karkoli
+Under 100 minutes	Do 100 minut
+Only what I saved	Samo kar imam shranjeno
+Show everything	Pokaži vse
+Something else	Nekaj drugega
+The only title that suits	Edini ustrezen naslov
+One of {} titles that suit	Eden od {} ustreznih naslovov
+Nothing suits	Nič ne ustreza
+None of the titles you saved or that Home shows are like this. Take away a wish, or add more add-ons.	Noben od shranjenih naslovov ali tistih na Domov ni tak. Odvzemite željo ali dodajte več dodatkov.
+Try next: {}	Poskusi naslednje: {}
+This channel	Ta kanal
+This stream	Ta vir
+{} didn't play. {}	{} se ni predvajal. {}
+The video can't be read.	Videa ni mogoče prebrati.
+The sound of this video can't be played here.	Zvoka tega videa tukaj ni mogoče predvajati.
+Waiting for the host to go on	Čakamo, da gostitelj nadaljuje
+Not while you watch together	Ne med skupnim gledanjem
+No stream found for the next episode	Za naslednjo epizodo ni najdenega vira
+Download {}	Prenesi {}
+Not ready. Save it to your cloud	Ni pripravljeno. Shranite v svoj oblak
+Torrent, {} sharing	Torrent, deli jih {}
+Ready	Pripravljeno
+Opens in your browser	Odpre se v brskalniku
+May stop to load	Lahko se ustavlja zaradi nalaganja
+This is a torrent, so others can see your IP address. Press again to allow torrents.	To je torrent, zato lahko drugi vidijo vaš naslov IP. Pritisnite znova, da dovolite torrente.
+Added to your downloads	Dodano med prenose
+Most shared first	Najprej najbolj deljeno
+{} weeks	{} tedni
+{} months	{} meseci
+{} years	{} leti
+You last watched {} ago and stopped {} minutes into {}.	Nazadnje ogledano pred {}, ustavljeno po {} min: {}.
+You last watched {} ago.	Nazadnje ogledano pred {}.
+This screen shows HDR and Dolby Vision, so streams with them come first	Ta zaslon podpira HDR in Dolby Vision, zato so taki viri prvi
+This screen shows HDR, so streams with it come first	Ta zaslon podpira HDR, zato so taki viri prvi
+This TV shows no HDR, so streams made without it come first	Ta televizor ne podpira HDR, zato so viri brez HDR prvi
+Your screen shows standard colours. Films and the app are matched to it	Vaš zaslon kaže običajne barve. Filmi in aplikacija so mu prilagojeni
+Your screen shows wide colour (P3). Films and the app are matched to it	Vaš zaslon kaže širok razpon barv (P3). Filmi in aplikacija so mu prilagojeni
+Another	Drugo
+Sync	Sinhronizacija
+Keys in the account	Ključi v računu
+TMDB, MDBList, debrid and Live TV logins, for all your devices. Nuvio could read them	Prijave za TMDB, MDBList, debrid in TV v živo za vse vaše naprave. Nuvio bi jih lahko prebral
+Light ones turn the letters dark	Svetle potemnijo črke
+Fades into	Prehaja v
+Towards the bottom	Proti dnu
+Buttons, bars and what you have chosen	Gumbi, vrstice in kar je izbrano
+The lights behind the screens	Luči za zasloni
+Of covers, buttons and panels	Ovitkov, gumbov in plošč
+Top of Home	Vrh Domov
+The picture of the title you are on	Slika naslova, na katerem ste
+Rows of Home	Vrstice na Domov
+Panels let the background through	Plošče prepuščajo ozadje
+Big numbers	Velike številke
+On the first row of Home	V prvi vrstici na Domov
+From BTTTR, with scores, genres and what is new or trending on them	Iz BTTTR, z ocenami, zvrstmi in tem, kar je novo ali priljubljeno
+AMD FSR brings out fine detail. Automatic is the strongest when AI upscaling is on Max	AMD FSR poudari drobne podrobnosti. Samodejno je najmočnejše, ko je povečava z UI na Največ
+Your streams came in at {} Mbit/s lately	Vaši viri so nazadnje prihajali s hitrostjo {} Mbit/s
+The TV takes on the film's own pace. It may turn black for a moment	Televizor prevzame ritem filma. Za hip lahko počrni
+Films glide evenly on screens whose pace doesn't fit theirs	Filmi tečejo enakomerno na zaslonih z drugačnim ritmom
+New pictures between the frames. This screen shows {} a second, so it gets those	Nove slike med sličicami. Ta zaslon jih kaže {} na sekundo, zato jih toliko tudi dobi
+New pictures between the frames, as many as the TV keeps up with	Nove slike med sličicami, kolikor jih televizor zmore
+New pictures between the frames, as many as the graphics card keeps up with	Nove slike med sličicami, kolikor jih grafična kartica zmore
+Your own frame rate	Lastno število sličic
+For smooth motion. Any number from 30 to 500	Za tekoče gibanje. Katerokoli število od 30 do 500
+Sends Dolby and DTS untouched, and other surround as Dolby Digital. Set the volume on the receiver	Pošlje Dolby in DTS nespremenjena, drug prostorski zvok pa kot Dolby Digital. Glasnost nastavite na sprejemniku
+Keeps what you watch. Free key at {}	Zapomni si, kaj gledate. Brezplačen ključ na {}
+Sign out of {}	Odjava iz {}
+What came from there stays on this device	Kar je prišlo od tam, ostane na tej napravi
+Add-ons and TV playlists too. Links can hold a key, so keep such a file to yourself	Tudi dodatki in seznami TV. Povezave lahko vsebujejo ključ, zato datoteko obdržite zase
+Backup	Varnostna kopija
+Your phone keeps it. Scan the code in Add-ons and choose Backup there	Hrani jo vaš telefon. Skenirajte kodo v Dodatkih in tam izberite Varnostna kopija
+Forgets what you searched for	Pozabi, kaj ste iskali
+They are loaded again when needed	Po potrebi se znova naložijo
+For Android TV, Linux, Windows and Mac	Za Android TV, Linux, Windows in Mac
+Version	Različica
+Asks the NUVIO MAX website after the start	Po zagonu vpraša spletno mesto NUVIO MAX
+Free software under the GPL 3.0, built on Nuvio	Prosto programje pod GPL 3.0, zgrajeno na Nuviu
+{} and fonts under the Open Font License	{} in pisave pod Open Font License
+News	Novice
+Gaming	Igre
+Sports	Šport
+Nature	Narava
+Travel	Potovanja
+Children	Za otroke
+Talk	Pogovori
+Trains	Vlaki
+Football	Nogomet
+Cooking	Kuhanje
+Open the site	Odpri spletno mesto
+Everything	Vse
+{} live	{} v živo
+Live now	Zdaj v živo
+on YouTube	na YouTubu
+on Twitch	na Twitchu
+Open this page	Odpri to stran
+Search for “{}”	Išči »{}«
+Opening {} in your browser	Odpiram {} v brskalniku
+Subtitles moved by {} s to fit the speech	Podnapisi premaknjeni za {} s, da se ujemajo z govorom
+Created by	Ustvarili
+Studio	Studio
+One moment	Trenutek
+Go on	Nadaljuj
+Start a party with this	Začni zabavo s tem
+Only I pause and seek	Ustavljam in previjam le jaz
+Bring everyone to this video	Pripelji vse k temu videu
+Leave the party	Zapusti zabavo
+Nobody else yet	Nikogar drugega še ni
+With {} more	In še {}
+Change to {}	Preklopi na {}
+End for everyone	Končaj za vse
+Watch the same thing at the same time as others, each on their own device. It needs a Nuvio account.	Glejte isto ob istem času, vsak na svoji napravi. Potreben je račun Nuvio.
+Watch the same thing at the same time as others, each on their own device.	Glejte isto ob istem času, vsak na svoji napravi.
+A code has six letters. You find it in the other app.	Koda ima šest črk. Najdete jo v drugi aplikaciji.
+Press again to end the party for everyone	Pritisnite znova, da končate zabavo za vse
+Joining…	Pridružujem se …
+Now sign in to {} in Settings, under Services	Zdaj se prijavite v {} v Nastavitvah, pod Storitve
+What you watch here is kept there, and your watchlist and history come here.	Kar gledate tukaj, se hrani tam, vaš seznam in zgodovina pa prideta sem.
+Sign in to {}	Prijava v {}
+Signed in to {}. Getting your watchlist and history…	Prijavljeno v {}. Pridobivam seznam in zgodovino …
+Signed out of {}	Odjavljeno iz {}
+Looks on the NUVIO MAX website	Pogleda na spletno mesto NUVIO MAX
+Check now	Preveri zdaj
+Looking on the NUVIO MAX website…	Gledam na spletno mesto NUVIO MAX …
+A new version is ready	Nova različica je pripravljena
+Get {}	Pridobi {}
+Loading version {}	Nalagam različico {}
+The website can't be reached	Spletno mesto ni dosegljivo
+The new version is there. Start the app again.	Nova različica je nameščena. Znova zaženite aplikacijo.
+NUVIO MAX {} is out. Get it in Settings, under About.	NUVIO MAX {} je izšel. Dobite ga v Nastavitvah, pod O aplikaciji.
+Four channels fit side by side. Take one away first	Drug ob drugem je prostor za štiri kanale. Najprej enega odvzemite
+in your catalogs	v vaših katalogih
+to explore	za raziskovanje
+Something	Nekaj
+to start with	za začetek
+to take along	za na pot
+seconds back	s nazaj
+seconds on	s naprej
+Large window	Veliko okno
+Playing on	Predvaja se na
+Minimize	Pomanjšaj
+Maximize	Povečaj
+by this artist	od tega izvajalca
+like this	kot ta
+More buttons	Več gumbov
+Type to search	Tipkajte za iskanje
+Each one changes the colours, letters, navigation and Home. They are our own looks, not made by the services they are named after.	Vsak spremeni barve, črke, krmarjenje in Domov. So naši lastni videzi in ne delo storitev, po katerih se imenujejo.
+Eight letters	Osem črk
+They type it in their app, or scan it with a phone.	Prijatelj jo vnese v svoji aplikaciji ali skenira s telefonom.
+No add-ons yet. Add-ons bring the catalogs, details and streams, and you choose which ones to use.	Dodatkov še ni. Dodatki prinesejo kataloge, podrobnosti in vire, vi pa izberete, katere uporabljate.
+Add one	Dodaj enega
+On the same Wi-Fi, scan this to paste links, sign in to Jellyfin, Emby, Plex or a TV provider, or keep a backup.	V istem omrežju Wi-Fi skenirajte to, da prilepite povezave, se prijavite v Jellyfin, Emby, Plex ali pri ponudniku TV ali shranite varnostno kopijo.
+Scan this with your phone, or open	Skenirajte to s telefonom ali odprite
+and type	in vnesite
+Your library, add-ons, progress and profiles from your phone, kept in step.	Knjižnica, dodatki, napredek in profili s telefona, vedno enaki.
+Adds Cinemeta, Stremio's own free add-on, for posters, details and lists. It has no streams.	Doda Cinemeta, brezplačni dodatek Stremia, za plakate, podrobnosti in sezname. Virov nima.
+Paste a link here, or scan a code and paste it on your phone.	Povezavo prilepite sem ali skenirajte kodo in jo prilepite na telefonu.
+Shuffle is on	Naključno je vklopljeno
+Repeats all	Ponavlja vse
+Repeats this song	Ponavlja to skladbo
+Stops: {}	Ustavi se: {}
+Full view	Celoten pogled
+Sound	Zvok
+Whoever started it sees the six letters.	Kdor jo je začel, vidi šest črk.
+Six letters	Šest črk
+Or start one	Ali začnite svojo
+Open a film or an episode and choose Watch together. The others join with the code, on a phone, a TV or a computer.	Odprite film ali epizodo in izberite Glejte skupaj. Drugi se pridružijo s kodo na telefonu, televizorju ali računalniku.
+Everyone plays from their own add-ons. Pausing and seeking happen for all, and the party waits for whoever still loads.	Vsak predvaja iz svojih dodatkov. Premor in previjanje veljata za vse, zabava pa počaka tistega, ki se mu še nalaga.
+Scan it with a phone, or type the code under Watch together in another app.	Skenirajte jo s telefonom ali vnesite kodo pod Glejte skupaj v drugi aplikaciji.
+Here	Tukaj
+Chat	Klepet
+Nobody has said anything yet.	Nihče še ni ničesar napisal.
+Say something	Napišite nekaj
+Click to try again	Kliknite za nov poskus
+{} wins and {} nominations	Nagrade: {}, nominacije: {}
+Your streams	Vaši viri
+Use Usenet	Uporabi Usenet
+Finds releases at your own indexers and plays them from your own news servers	Najde izdaje pri vaših lastnih indekserjih in jih predvaja z vaših lastnih novičarskih strežnikov
+Add a news server	Dodaj novičarski strežnik
+Your Usenet provider tells you its address, name and password	Naslov, ime in geslo vam da ponudnik Useneta
+Add an indexer	Dodaj indekser
+Your page there shows its link and your key	Vaša stran tam pokaže povezavo in ključ
+New news server	Nov novičarski strežnik
+News server	Novičarski strežnik
+New indexer	Nov indekser
+Indexer	Indekser
+Not finished	Nedokončano
+Use it	Uporabi
+Address	Naslov
+Such as {}	Na primer {}
+User name	Uporabniško ime
+Password	Geslo
+It stays on this device	Ostane na tej napravi
+Port	Vrata
+Mostly 563 with encryption and 119 without	Večinoma 563 s šifriranjem in 119 brez
+Encryption	Šifriranje
+Without it others can see your password	Brez njega lahko drugi vidijo vaše geslo
+Connections	Povezave
+No more than your provider allows	Ne več, kot dovoli ponudnik
+Only as a backup	Samo kot rezerva
+It gives what the others don't have	Da tisto, česar drugi nimajo
+Link	Povezava
+Key	Ključ
+Test it	Preizkusi
+Signs in once	Enkrat se prijavi
+Test	Preizkus
+Remove it	Odstrani
+It works	Deluje
+{} days old	Staro {} dni
+{} years old	Staro {} let
+Parts of this release are gone. Choose another one	Deli te izdaje manjkajo. Izberite drugo
+English	Angleščina
+Afrikaans	Afrikanščina
+Albanian	Albanščina
+Arabic	Arabščina
+Azerbaijani	Azerbajdžanščina
+Basque	Baskovščina
+Belarusian	Beloruščina
+Bengali	Bengalščina
+Bosnian	Bosanščina
+Bulgarian	Bolgarščina
+Catalan	Katalonščina
+Chinese	Kitajščina
+Chinese, traditional	Tradicionalna kitajščina
+Croatian	Hrvaščina
+Czech	Češčina
+Danish	Danščina
+Dutch	Nizozemščina
+Estonian	Estonščina
+Filipino	Filipinščina
+Finnish	Finščina
+French	Francoščina
+Galician	Galicijščina
+German	Nemščina
+Greek	Grščina
+Gujarati	Gudžaratščina
+Hebrew	Hebrejščina
+Hindi	Hindijščina
+Hungarian	Madžarščina
+Icelandic	Islandščina
+Indonesian	Indonezijščina
+Italian	Italijanščina
+Japanese	Japonščina
+Kannada	Kanareščina
+Korean	Korejščina
+Latvian	Latvijščina
+Lithuanian	Litovščina
+Malay	Malajščina
+Malayalam	Malajalamščina
+Marathi	Maratščina
+Norwegian	Norveščina
+Persian	Perzijščina
+Polish	Poljščina
+Portuguese	Portugalščina
+Romanian	Romunščina
+Russian	Ruščina
+Serbian	Srbščina
+Slovak	Slovaščina
+Slovenian	Slovenščina
+Spanish	Španščina
+Swedish	Švedščina
+Tamil	Tamilščina
+Telugu	Telugijščina
+Thai	Tajščina
+Turkish	Turščina
+Ukrainian	Ukrajinščina
+Urdu	Urdujščina
+Uyghur	Ujgurščina
+Vietnamese	Vietnamščina
+the Emirates	Združeni arabski emirati
+Argentina	Argentina
+Austria	Avstrija
+Australia	Avstralija
+Belgium	Belgija
+Bulgaria	Bolgarija
+Brazil	Brazilija
+Canada	Kanada
+Switzerland	Švica
+Chile	Čile
+Colombia	Kolumbija
+Cyprus	Ciper
+Czechia	Češka
+Germany	Nemčija
+Denmark	Danska
+Estonia	Estonija
+Egypt	Egipt
+Spain	Španija
+Finland	Finska
+France	Francija
+the UK	Združeno kraljestvo
+Greece	Grčija
+Hong Kong	Hong Kong
+Croatia	Hrvaška
+Hungary	Madžarska
+Indonesia	Indonezija
+Ireland	Irska
+Israel	Izrael
+India	Indija
+Iceland	Islandija
+Italy	Italija
+Japan	Japonska
+South Korea	Južna Koreja
+Lithuania	Litva
+Luxembourg	Luksemburg
+Latvia	Latvija
+Malta	Malta
+Mexico	Mehika
+Malaysia	Malezija
+the Netherlands	Nizozemska
+Norway	Norveška
+New Zealand	Nova Zelandija
+Peru	Peru
+the Philippines	Filipini
+Poland	Poljska
+Portugal	Portugalska
+Romania	Romunija
+Serbia	Srbija
+Saudi Arabia	Saudova Arabija
+Sweden	Švedska
+Singapore	Singapur
+Slovenia	Slovenija
+Slovakia	Slovaška
+Thailand	Tajska
+Turkey	Turčija
+Taiwan	Tajvan
+Ukraine	Ukrajina
+the US	Združene države Amerike
+Vietnam	Vietnam
+South Africa	Južnoafriška republika
+Jan	Jan.
+Feb	Feb.
+Mar	Mar.
+Apr	Apr.
+May	Maj
+Jun	Jun.
+Jul	Jul.
+Aug	Avg.
+Sep	Sep.
+Oct	Okt.
+Nov	Nov.
+Dec	Dec.
+Monday	Ponedeljek
+Tuesday	Torek
+Wednesday	Sreda
+Thursday	Četrtek
+Friday	Petek
+Saturday	Sobota
+Sunday	Nedelja
+{} Jan {}	{1}. jan. {2}
+{} Jan	{}. jan.
+{} Feb {}	{1}. feb. {2}
+{} Feb	{}. feb.
+{} Mar {}	{1}. mar. {2}
+{} Mar	{}. mar.
+{} Apr {}	{1}. apr. {2}
+{} Apr	{}. apr.
+{} May {}	{1}. maj {2}
+{} May	{}. maj
+{} Jun {}	{1}. jun. {2}
+{} Jun	{}. jun.
+{} Jul {}	{1}. jul. {2}
+{} Jul	{}. jul.
+{} Aug {}	{1}. avg. {2}
+{} Aug	{}. avg.
+{} Sep {}	{1}. sep. {2}
+{} Sep	{}. sep.
+{} Oct {}	{1}. okt. {2}
+{} Oct	{}. okt.
+{} Nov {}	{1}. nov. {2}
+{} Nov	{}. nov.
+{} Dec {}	{1}. dec. {2}
+{} Dec	{}. dec.
+{} to {}	{} – {}
+{} of {}	{} / {}
+Soft	Mehko
+Plain	Preprosto
+All films	Vsi filmi
+All series	Vse serije
+Code {}	Koda {}
+OK opens one large. Hold OK to take it away	OK odpre enega na velikem. Držite OK, da ga odstranite
+AI for smooth motion	AI za tekoče gibanje
+Cleaner edges around what moves. Downloads 10 MB once, and needs a strong device	Čistejši robovi okoli tega, kar se premika. Enkrat prenese 10 MB in potrebuje zmogljivo napravo
+Advanced: AI upscaling model	Napredno: Model za povečavo z UI
+Automatic takes the best one that keeps up. Any other is always used, even if the video stutters	Samodejno vzame najboljšega, ki dohaja. Vsak drug se uporabi vedno, tudi če se video zatika
+Signed in	Prijavljeno
+Synced a minute ago	Sinhronizirano pred minuto
+Account and sync	Račun in sinhronizacija
+Has a PIN	Ima PIN
+That code is too old now.	Ta koda je že potekla.
+Hello {}. Getting your things…	Pozdravljeni, {}. Pridobivamo vaše stvari…
+Signing out…	Odjavljanje…
+Can't change the profile without the Nuvio server. Try again later	Brez strežnika Nuvio profila ni mogoče zamenjati. Poskusite pozneje
+Open plex.tv/link, sign in and type {}. Your servers then come by themselves.	Odprite plex.tv/link, prijavite se in vnesite {}. Vaši strežniki se nato pojavijo sami.
+Android didn't take the new version	Android ni sprejel nove različice
+This TV has no app that can open that page	Ta televizor nima aplikacije, ki bi odprla to stran
+This TV can't listen	Ta televizor ne more poslušati
+None of your add-ons can search. Add one that can in Add-ons.	Noben vaš dodatek ne zna iskati. V Dodatkih dodajte takega, ki zna.
+That isn't a NUVIO MAX backup	To ni varnostna kopija NUVIO MAX
+That backup is from a newer version of the app	Ta kopija je iz novejše različice aplikacije
+That backup is damaged	Ta kopija je poškodovana
+A backup from the phone app only brings add-on links, and this one has none	Kopija iz telefonske aplikacije prinese samo povezave dodatkov, ta pa nima nobene
+Your backup is back in place	Vaša varnostna kopija je obnovljena
+The backup couldn't be written there	Kopije tja ni bilo mogoče shraniti
+No new episodes yet. Save or watch a series, and its next episodes show here with their days.	Novih epizod še ni. Shranite ali glejte serijo in njene naslednje epizode se bodo pojavile tukaj z dnevi.
+Bring your own channels. NUVIO MAX comes without any. Add an M3U link from your provider or a free list, and its channels and guide show here.	Prinesite svoje kanale. NUVIO MAX nima nobenega. Dodajte povezavo M3U svojega ponudnika ali brezplačen seznam in kanali ter spored se pojavijo tukaj.
+This file is gone	Te datoteke ni več
+Add your {} account in Settings to play this	Za predvajanje dodajte svoj račun {} v Nastavitvah
+Add a debrid account in Settings first	Najprej v Nastavitvah dodajte račun debrid
+This one is still on its way	Ta je še na poti
+There is no video in this one	Tukaj ni videa
+That isn't a whole {} key	To ni cel ključ {}
+This torrent doesn't have the episode	Ta torrent ne vsebuje te epizode
+This torrent has no video	Ta torrent ne vsebuje videa
+Size {}%	Velikost {} %
+This kind of stream can't be downloaded. Choose another one.	Te vrste vira ni mogoče prenesti. Izberite drugega.
+One episode has no stream that can be downloaded	Ena epizoda nima vira, ki bi ga bilo mogoče prenesti
+The link ran out. Open the title and choose a stream again.	Povezava je potekla. Odprite naslov in znova izberite vir.
+The folder for downloads can't be written to	V mapo za prenose ni mogoče pisati
+The server answered {}	Strežnik je odgovoril {}
+The friends service can't be reached	Storitev prijateljev ni dosegljiva
+That's your own code	To je vaša lastna koda
+That friends list is full	Ta seznam prijateljev je poln
+Too many tries. Wait a while and try again	Preveč poskusov. Malo počakajte in poskusite znova
+Your friends profile no longer exists	Vaš profil prijateljev ne obstaja več
+Bring your own films and series. Add-ons fill this page with their catalogs. Add your first one, and everything it knows shows here.	Prinesite svoje filme in serije. Dodatki napolnijo to stran s svojimi katalogi. Dodajte prvega in vse, kar pozna, se pojavi tukaj.
+Everything in this list, and its genres.	Vse s tega seznama in njegove zvrsti.
+It is too large	Preveliko je
+The file can't be opened	Datoteke ni mogoče odpreti
+There are no channels in it	V njej ni kanalov
+Glass ring	Steklen obroč
+Film reel	Filmski kolut
+Thin line	Tanka črta
+It has to be a number from 30 to 500	Biti mora število od 30 do 500
+That key is in use already	Ta ključ je že v uporabi
+The key is gone	Ključa ni več
+Adding the catalogs…	Dodajanje katalogov…
+The video player (libmpv) can't be opened	Predvajalnika videa (libmpv) ni mogoče odpreti
+The video player can't start	Predvajalnik videa se ne zažene
+Video can't be drawn here: {}	Videa tukaj ni mogoče prikazati: {}
+The part begins here. Press R where it ends	Del se začne tukaj. Pritisnite R, kjer se konča
+Playing this part again and again. Press R to go on	Ta del se ponavlja. Pritisnite R za nadaljevanje
+Even pace, as the graphics card is too slow for more	Enakomeren ritem, ker je grafična kartica prepočasna za več
+Even pace, as the screen shows no more	Enakomeren ritem, ker zaslon ne prikaže več
+Decoded by	Dekodira
+The graphics card	Grafična kartica
+The processor	Procesor
+Video data	Podatki videa
+It can't be decoded here.	Tukaj tega ni mogoče dekodirati.
+The add-on can't be reached	Dodatek ni dosegljiv
+The add-on answered {}	Dodatek je odgovoril {}
+The add-on's answer can't be read	Odgovora dodatka ni mogoče prebrati
+The add-on isn't ready	Dodatek ni pripravljen
+That link isn't an add-on	Ta povezava ni dodatek
+This list is gone	Tega seznama ni več
+This song is locked	Ta skladba je zaklenjena
+The add-on doesn't have this song	Dodatek nima te skladbe
+Try again later	Poskusite pozneje
+This address can't be played	Tega naslova ni mogoče predvajati
+This device has no sound output that works	Ta naprava nima delujočega zvočnega izhoda
+This one can't be loaded now	Tega zdaj ni mogoče naložiti
+The Nuvio server can't be reached	Strežnik Nuvio ni dosegljiv
+The Nuvio server refused: {}	Strežnik Nuvio je zavrnil: {}
+Too many tries. Wait {} seconds	Preveč poskusov. Počakajte {} s
+There is no other player	Ni drugega predvajalnika
+Play a part again and again	Ponavljaj del
+The host took you out of the party	Gostitelj vas je odstranil z zabave
+Not connected	Ni povezave
+Connecting to the party…	Povezovanje z zabavo…
+That message wasn't sent	To sporočilo ni bilo poslano
+That party is full	Ta zabava je polna
+The host took you out of that party	Gostitelj vas je odstranil s te zabave
+That party is over	Te zabave je konec
+Too many tries. Wait a minute	Preveč poskusov. Počakajte minuto
+Watching together is switched off on the server	Skupno gledanje je na strežniku izklopljeno
+In the phone app it's under Friends, as Copy friends key.	V telefonski aplikaciji je pod Prijatelji, kot Kopiraj ključ prijateljev.
+A friends key has 64 letters and numbers	Ključ prijateljev ima 64 črk in številk
+A friend code has eight letters	Koda prijatelja ima osem črk
+That friends key isn't right	Ta ključ prijateljev ni pravilen
+Press again to stop. What you shared is deleted	Pritisnite znova za konec. Kar ste delili, bo izbrisano
+They can't be invited right now	Te osebe zdaj ni mogoče povabiti
+Your friends profile is deleted	Vaš profil prijateljev je izbrisan
+Films and series you play, and when you're online	Filmi in serije, ki jih predvajate, in kdaj ste na spletu
+There isn't enough free space for this video	Za ta video ni dovolj prostora
+This stream is copy-protected and can't be downloaded. Choose another one.	Ta vir je zaščiten pred kopiranjem in ga ni mogoče prenesti. Izberite drugega.
+This is still being broadcast, so it can't be downloaded.	To se še predvaja v živo, zato ni mogoče prenesti.
+The add-on sent an address that can't be played	Dodatek je poslal naslov, ki ga ni mogoče predvajati
+It broke off several times.	Večkrat se je prekinilo.
+Its picture can't be shown.	Slike ni mogoče prikazati.
+The stream stopped before the end. Another one may work	Vir se je ustavil pred koncem. Drug morda deluje
+Getting the file…	Pridobivanje datoteke…
+Enter a link first	Najprej vnesite povezavo
+This plugin was removed	Ta vtičnik je bil odstranjen
+Check the server's address	Preverite naslov strežnika
+Enter the user name and the password	Vnesite uporabniško ime in geslo
+Check the MAC address. It looks like 00:1A:79:12:34:56	Preverite naslov MAC. Videti je kot 00:1A:79:12:34:56
+The provider sent no channels	Ponudnik ni poslal kanalov
+The provider gave no address for this channel	Ponudnik ni navedel naslova za ta kanal
+The provider refused this login	Ponudnik je zavrnil to prijavo
+The provider's list is too large	Seznam ponudnika je prevelik
+The server's answer isn't a list of channels	Odgovor strežnika ni seznam kanalov
+This isn't an Xtream server	To ni strežnik Xtream
+The provider doesn't know this user name or password	Ponudnik ne pozna tega uporabniškega imena ali gesla
+The portal doesn't know this box	Portal ne pozna te naprave
+The portal doesn't answer	Portal se ne odziva
+Largest first	Najprej največji
+Smallest first	Najprej najmanjši
+You last watched {} ago and stopped a minute into {}.	Nazadnje gledano pred {}, ustavljeno po minuti epizode {}.
+Screen colours	Barve zaslona
+This screen shows Dolby Vision, so streams with it come first	Ta zaslon prikazuje Dolby Vision, zato so taki viri prvi
+Your screen shows wide colour (Adobe RGB). Films and the app are matched to it	Vaš zaslon prikazuje širok barvni obseg (Adobe RGB). Filmi in aplikacija so mu prilagojeni
+Your screen shows wide colour (Rec. 2020). Films and the app are matched to it	Vaš zaslon prikazuje širok barvni obseg (Rec. 2020). Filmi in aplikacija so mu prilagojeni
+Your {} server	Vaš strežnik {}
+The server doesn't accept this sign-in any more	Strežnik te prijave ne sprejema več
+The server's answer can't be read	Odgovora strežnika ni mogoče prebrati
+This server was removed	Ta strežnik je bil odstranjen
+Enter the server's address and your user name	Vnesite naslov strežnika in svoje uporabniško ime
+No Jellyfin or Emby server answers at that address	Na tem naslovu se ne odziva noben strežnik Jellyfin ali Emby
+Media server	Medijski strežnik
+The user name or the password is wrong	Uporabniško ime ali geslo je napačno
+The server didn't let you in	Strežnik vas ni spustil noter
+There are no films or series on this server	Na tem strežniku ni filmov ali serij
+Plex didn't answer	Plex se ni odzval
+The Plex code ran out	Koda Plex je potekla
+No Plex server of this account answers from here	Noben strežnik Plex tega računa se od tukaj ne odziva
+In a party	Na zabavi
+Up to {} GB	Do {} GB
+Keeps what you watch. Free key at developer.trakt.tv/apps	Zapomni si, kaj gledate. Brezplačen ključ na developer.trakt.tv/apps
+Keeps what you watch. Free key at simkl.com/settings/developer	Zapomni si, kaj gledate. Brezplačen ključ na simkl.com/settings/developer
+This device isn't on a network	Ta naprava ni v nobenem omrežju
+Paste the key first.	Najprej prilepite ključ.
+Too many wrong codes. Close and reopen Add-ons on your TV or computer.	Preveč napačnih kod. Zaprite in znova odprite Dodatke na televizorju ali računalniku.
+That code doesn't match the one on the screen.	Ta koda se ne ujema s tisto na zaslonu.
+This TV can't open that page	Ta televizor ne more odpreti te strani
+Windows shows these pages with Microsoft Edge WebView2, which is missing here. Open the page in your browser instead.	Windows te strani prikazuje z Microsoft Edge WebView2, ki ga tukaj ni. Odprite stran v svojem brskalniku.
+The page doesn't open here. Open it in your browser instead.	Stran se tukaj ne odpre. Odprite jo v svojem brskalniku.
+Open a video or a channel to save it	Odprite video ali kanal, da ga shranite
+Enter an add-on link first	Najprej vnesite povezavo dodatka
+The add-on's list can't be read	Seznama dodatka ni mogoče prebrati
+The add-on's streams can't be read	Virov dodatka ni mogoče prebrati
+There is nothing here to translate to {}	Tukaj ni ničesar za prevod v jezik {}
+A TMDB key has only letters and numbers. Use the one called API Key, not the longer token	Ključ TMDB ima samo črke in številke. Uporabite tistega z imenom API Key, ne daljšega žetona
+Start with {}	Začni z {}
+Only I pause and seek: {}	Samo jaz ustavljam in previjam: {}
+The party now watches {}	Zabava zdaj gleda {}
+Nobody is sharing this torrent right now	Tega torrenta trenutno nihče ne deli
+The torrent has no files	Torrent nima datotek
+The torrent stopped: {}	Torrent se je ustavil: {}
+Trakt client ID	Client ID storitve Trakt
+Simkl client ID	Client ID storitve Simkl
+That is too short for a client ID	To je prekratko za client ID
+That is too short for a client secret	To je prekratko za client secret
+Sign in to {} again	Znova se prijavite v {}
+That isn't a trailer of YouTube	To ni napovednik z YouTuba
+The app is still starting	Aplikacija se še zaganja
+The language of the subtitles isn't known	Jezik podnapisov ni znan
+The subtitle file can't be read	Datoteke s podnapisi ni mogoče prebrati
+The translation files can't be downloaded	Datotek za prevod ni mogoče prenesti
+The website doesn't have the new version yet	Spletno mesto še nima nove različice
+The new version can't be saved here	Nove različice tukaj ni mogoče shraniti
+The installer doesn't start	Namestitveni program se ne zažene
+The new version can't take this one's place	Nova različica ne more zamenjati te
+The website doesn't answer	Spletno mesto se ne odziva
+New today	Danes novo
+This version comes without the Usenet engine	Ta različica nima pogona Usenet
+Look for the streams again	Znova poiščite vire
+That isn't the link of an indexer	To ni povezava indekserja
+That isn't the address of a news server	To ni naslov novičarskega strežnika
+It has to be a number from 1 to 65535	Biti mora število od 1 do 65535
+It has to be a number from 1 to 100	Biti mora število od 1 do 100
+Such as news.example.com	Na primer news.example.com
+Such as https://indexer.example	Na primer https://indexer.example
+Not side by side any more	Ni več drug ob drugem
+Choose channels for it first	Najprej izberite kanale
+This computer can't show it here	Ta računalnik tega tukaj ne more prikazati
+Adding 1 add-on from your phone's backup…	Dodajanje 1 dodatka iz kopije vašega telefona…
+Adding {} add-ons from your phone's backup…	Dodajanje dodatkov iz kopije vašega telefona: {}…
+Filled in to {} per second	Dopolnjeno na {} na sekundo
+Filled in to {} per second, as many as the graphics card can draw	Dopolnjeno na {} na sekundo, kolikor jih grafična kartica zmore narisati
+Watching	Gleda
+Say “Ready”	Reci »Pripravljeno«
+Say “One moment”	Reci »Trenutek«
+Say “Go on”	Reci »Nadaljuj«
+Say “Ha ha”	Reci »Ha ha«
+Say “Wow”	Reci »Wow«
+This station stopped	Ta postaja se je ustavila
+The greatest films	Največji filmi
+The greatest series	Največje serije
+Hidden gems	Skriti dragulji
+Old masterpieces	Stare mojstrovine
+Animated wonders	Animirana čudesa
+Documentaries to remember	Nepozabni dokumentarci
+The perfect heist	Popoln rop
+Time travel	Potovanje skozi čas
+Superheroes	Superjunaki
+Spies and secrets	Vohuni in skrivnosti
+On the trail of a killer	Na sledi morilcu
+Thinking machines	Misleči stroji
+Dark futures	Temne prihodnosti
+Visitors from space	Obiskovalci iz vesolja
+The dead walk	Živi mrtveci
+Vampires	Vampirji
+Against all odds	Kljub vsemu
+Martial arts	Borilne veščine
+Whodunits	Kdo je morilec
+Musicals	Muzikali
+From games to the screen	Iz iger na zaslon
+On the road	Na poti
+Korea	Koreja
+Britain	Britanija
+The Nordics	Nordijske države
+China and Hong Kong	Kitajska in Hongkong
+Under 90 minutes	Pod 90 minut
+Half an hour	Pol ure
+A series in a weekend	Serija za vikend
+The whole evening	Ves večer
+Anime series	Anime serije
+Anime films	Anime filmi
+Fights and powers	Boji in moči
+Other worlds	Drugi svetovi
+Cyber futures	Kiberprihodnost
+Falling in love	Zaljubljanje
+Anime for a laugh	Anime za smeh
+Your channels	Vaši kanali
+Series and shows	Serije in oddaje
+Kids	Otroški
+From your country	Iz vaše države
+On now	Zdaj na sporedu
+Open it to see every channel inside.	Odprite in si oglejte vse kanale v njej.
+The best ever made	Najboljše vseh časov
+Stories about	Zgodbe o
+How long do you have	Koliko časa imate
+Big stars	Velike zvezde
+Great directors	Veliki režiserji
+Around the world	Okoli sveta
+Part of these collections	Del teh zbirk
+Best rated	Najbolje ocenjeno
+Newest	Najnovejše
+Anime	Anime
+Titles, people or a description	Naslovi, osebe ali opis
+All genres	Vsi žanri
+Any year	Katero koli leto
+Top rated	Najbolje ocenjeno
+Get the full AI	Pridobi polno UI
+The AI is looking…	UI išče…
+Full AI	Polna UI
+Download 3.3 GB	Prenesi 3,3 GB
+Remove it and free 3.3 GB	Odstrani in sprosti 3,3 GB
+The full AI is ready	Polna UI je pripravljena
+Nothing fits these filters	Nič ne ustreza tem filtrom
+Streaming services	Pretočne storitve
+Family time	Družinski čas
+Real life	Resnično življenje
+Sport on screen	Šport na zaslonu
+From page to screen	S strani na zaslon
+Animated films	Animirani filmi
+Fairy tales	Pravljice
+Witches and wizards	Čarovnice in čarovniki
+Dragons	Zmaji
+Dinosaurs	Dinozavri
+Dogs and their people	Psi in njihovi ljudje
+Cartoon series	Risane serije
+Wild nature	Divja narava
+True crime	Resnični zločini
+Music legends	Glasbene legende
+Moments in history	Trenutki zgodovine
+Champions	Prvaki
+Good food	Dobra hrana
+The universe	Vesolje
+Fast cars	Hitri avtomobili
+In the ring	V ringu
+Basketball	Košarka
+Baseball	Bejzbol
+American football	Ameriški nogomet
+On the ice	Na ledu
+Read the book first	Najprej preberi knjigo
+It really happened	Res se je zgodilo
+Out of the comics	Iz stripov
+Children's books	Otroške knjige
+Gangsters	Gangsterji
+Behind bars	Za zapahi
+In court	Na sodišču
+Haunted houses	Hiše duhov
+Pirates	Pirati
+Samurai	Samuraji
+The Second World War	Druga svetovna vojna
+Growing up	Odraščanje
+Popular on {}	Priljubljeno na {}
+Catalogs from add-ons	Katalogi iz dodatkov
+Their own rows and collections on Home. Search uses them either way	Njihove lastne vrstice in zbirke na začetni strani. Iskanje jih uporablja v vsakem primeru
+This page fills itself once you have an add-on with catalogs or your own free TMDB key.	Ta stran se napolni sama, ko imate dodatek s katalogi ali svoj brezplačni ključ TMDB.
+Bring your own films and series. This page fills itself once you have an add-on with catalogs or your own free TMDB key.	Prinesite svoje filme in serije. Ta stran se napolni sama, ko imate dodatek s katalogi ali svoj brezplačni ključ TMDB.
+Get key	Pridobi ključ
+Scan this with your phone	Skenirajte to s telefonom
+Sign in there, and the page shows your key.	Prijavite se tam in stran bo pokazala vaš ključ.
+Lossless	Brez izgub
+Free lossless albums	Brezplačni albumi brez izgub
+Albums and concerts	Albumi in koncerti
+Not in your sources yet songs	Skladbe, ki jih še ni v tvojih virih
+Not in your sources yet albums	Albumi, ki jih še ni v tvojih virih
+Not in your sources yet audiobooks	Zvočne knjige, ki jih še ni v tvojih virih
+No free source has this, and it is not in your cloud, on this device or in your add-ons.	Tega nima noben brezplačen vir in ni v tvojem oblaku, na tej napravi ali v dodatkih.
+None of your sources has the dimmed songs, so they are left out.	Zatemnjenih skladb nima noben tvoj vir, zato so izpuščene.
+None of your sources has these songs	Teh skladb nima noben tvoj vir
+Prefer lossless music	Raje glasba brez izgub
+Plays and keeps the full-quality copy where there is one. It uses about four times the data and space	Predvaja in shrani kopijo v polni kakovosti, če obstaja. Porabi približno štirikrat več podatkov in prostora
+Only lossless music	Samo glasba brez izgub
+Leaves everything else out of the free albums and the search in Music	Izpusti vse drugo iz brezplačnih albumov in iskanja v Glasbi
+Didn't open earlier	Prej se ni odprlo
+Keep next episodes	Hrani naslednje epizode
+Keeping next episodes: {}	Hranjene naslednje epizode: {}
+Its next episodes now download by themselves	Naslednje epizode se zdaj prenašajo same
+Its next episodes no longer download by themselves	Naslednje epizode se ne prenašajo več same
+Delete kept episodes once watched	Izbriši hranjene epizode po ogledu
+Only the ones that downloaded by themselves	Samo tiste, ki so se prenesle same
+Streams on	Na voljo na
+TMDB gets its data about where films and series stream from JustWatch.	TMDB podatke o tem, kje se filmi in serije pretakajo, dobi od JustWatcha.
+Player	Predvajalnik
+Other	Drugo
+Failed	Neuspešno
+Cloud	Oblak
+Saving…	Shranjevanje…
+Biography	Biografski
+Valentine's day	Valentinovo
+Awards season	Sezona nagrad
+Through the decades	Desetletja
+Trending this week	V trendu ta teden
+Video	Video
+Resume	Nadaljuj
+Space	Vesolje
+Liquid	Tekočina
+Tiles	Ploščice
+Bars	Stolpci
+Orbit	Orbita
+Rounded	Zaobljeno
+Classic	Klasično
+Graphite	Grafitna
+Violet	Vijolična
+Gold	Zlata
+Square	Kvadrat
+Playing	Predvajanje
+Done	Končano
+Pop	Pop
+Hip-hop	Hip-hop
+Rock	Rock
+House	House
+Jazz	Jazz
+Top songs	Najboljše skladbe
+Top podcasts	Najboljši podkasti
+Recently played	Nedavno predvajano
+Continue listening	Nadaljuj poslušanje
+Trailers	Napovedniki
+You	Vi
+Status	Stanje
+Network	Mreža
+Director	Režiser
+Mono	Mono
+Stereo	Stereo
+Downmix	Mešanje navzdol (Downmix)
+Motion	Gibanje
+By AI	Z ui
+The second one, for what this TV can't decode	Drugi, za tisto, česar ta TV ne zna dekodirati
+The second player doesn't run here.	Drugi predvajalnik tu ne deluje.
+Not available in 4K on this TV	Na tej TV ni na voljo v 4K
+The film has as many pictures already	Film že ima toliko sličic
+This TV can't fill in pictures here	Ta TV tu ne more dodati sličic
+This TV has no other app that plays videos	Ta TV nima druge aplikacije za predvajanje videa
+This TV has no sound output that works	Ta TV nima delujočega zvočnega izhoda
+Opening {}…	Odpiranje: {}…
+This TV has no web view, which these pages need.	Ta TV nima spletnega pogleda, ki ga te strani potrebujejo.
+Look for "Android System WebView" in its app store.	V njeni trgovini z aplikacijami poiščite "Android System WebView".
+This TV has no browser for that link	Ta TV nima brskalnika za to povezavo
+{} can't be reached.	{} ni dosegljivo.
+Check the connection and load it again.	Preverite povezavo in naložite znova.
+The AI model can't be drawn here	Modela UI tu ni mogoče prikazati
+The AI model needs a newer GPU	Model UI potrebuje novejši GPU
+The AI model is too slow here	Model UI je tu prepočasen
+TV playlist with 1 channel	TV-seznam z 1 kanalom
+Real-Debrid couldn't read this torrent	Real-Debrid tega torrenta ni mogel prebrati
+Halloween nights	Noči čarovnic
+Christmas time	Božični čas
+Summer blockbusters	Poletne uspešnice
+There is no such cover	Take naslovnice ni
+{} stopped answering	{} ne odgovarja več
+{} sent too much	{} je poslal preveč podatkov
+{} got too many requests. Try again in a minute	{} je dobil preveč zahtev. Poskusite čez minuto
+{} answered {}	{} je odgovoril {}
+{} sent no link	{} ni poslal povezave
+Real-Debrid didn't take this torrent	Real-Debrid tega torrenta ni sprejel
+Video {}	Video {}
+{} episodes have no stream that can be downloaded	Epizode brez pretoka za prenos: {}
+The server has another file now	Strežnik ima zdaj drugo datoteko
+The server stopped sending	Strežnik je nehal pošiljati
+The stream comes in pieces	Pretok prihaja po delih
+The finished file can't be put in its place	Končane datoteke ni mogoče postaviti na mesto
+{} and {}	{} in {}
+best {}	rekord: {}
+Del	Briši
+Themed	Po temi
+Indigo	Indigo
+MDBList doesn't know this key	MDBList ne pozna tega ključa
+MDBList couldn't be asked. {}	MDBLista ni bilo mogoče vprašati. {}
+Removed	Odstranjeno
+Nobody knows this list any more	Tega seznama nihče več ne pozna
+This podcast has no public feed	Ta podkast nima javnega vira
+“{}” couldn't be downloaded. {}	»{}« ni bilo mogoče prenesti. {}
+Skipped: {}	Preskočeno: {}
+Top audiobooks	Najboljše zvočne knjige
+Popular stations	Priljubljene postaje
+Saved songs	Shranjene skladbe
+Saved albums	Shranjeni albumi
+Free books read by volunteers	Brezplačne knjige, ki jih berejo prostovoljci
+Your podcasts	Vaši podkasti
+Your books	Vaše knjige
+Your stations	Vaše postaje
+Your playlists	Vaši seznami
+Your artists	Vaši izvajalci
+Your videos and channels	Vaši videi in kanali
+Look on the sites	Išči na straneh
+This page	Ta stran
+Live now on Twitch	Zdaj v živo na Twitchu
+Live now on YouTube	Zdaj v živo na YouTubu
+Watch on YouTube	Glej na YouTubu
+Open a site	Odpri stran
+YouTube video	YouTubov video
+YouTube playlist	YouTubov seznam
+Just Chatting	Just Chatting
+The server sent something unknown	Strežnik je poslal nekaj neznanega
+The server refused	Strežnik je zavrnil
+The server has no line for parties	Strežnik ne ponuja skupnega gledanja
+The server hung up	Strežnik je prekinil
+The server didn't let this device in	Strežnik te naprave ni spustil noter
+The server closed the channel	Strežnik je zaprl kanal
+The server went quiet	Strežnik je utihnil
+{} invites you to watch {}. Join it under Friends	{} vas vabi h gledanju {}. Pridružite se v razdelku Prijatelji
+Add me on NUVIO MAX. My friend code is {}: {}	Dodajte me v NUVIO MAX. Moja koda prijatelja je {}: {}
+{} only	Samo {}
+1 day old	1 dan
+Not a plugin	Ni vtičnik
+The network can't be used	Omrežja ni mogoče uporabiti
+{} ended the sign-in. What you watched meanwhile waits here	{} je končal prijavo. Kar medtem pogledate, čaka tukaj
+NUVIO MAX isn't answering. Try again.	NUVIO MAX ne odgovarja. Poskusite znova.
+The response is too large	Odgovor je prevelik
+TMDB doesn't know this key	TMDB ne pozna tega ključa
+TMDB couldn't be asked. {}	TMDB-ja ni bilo mogoče vprašati. {}
+Ha ha	Haha
+Wow	Vau
+Invite {}	Povabi: {}
+Say “{}”	Reci »{}«
+{} doesn't know that key. Check it on their website	{} ne pozna tega ključa. Preverite ga na njihovi strani
+{} asks for a break. It goes on later	{} prosi za premor. Nadaljuje se pozneje
+{} answered with an error ({})	{} je odgovoril z napako ({})
+YouTube has no video for this trailer	YouTube nima videa za ta napovednik
+The subtitle isn't on the web	Podnapisov ni na spletu
+The translation files can't be read	Datotek prevoda ni mogoče prebrati
+There is no room for them	Zanje ni prostora
+The website's answer can't be read	Odgovora spletne strani ni mogoče prebrati
+The new version is larger than expected	Nova različica je večja od pričakovane
+The new version isn't the file the website promised	Nova različica ni datoteka, ki jo je obljubila spletna stran
+This copy can't replace itself	Ta kopija ne more zamenjati same sebe
+The first buttons	Prvi gumbi
+64 letters and numbers	64 črk in številk
+The model arrived damaged	Model je prispel poškodovan
+Severe violence	Hudo nasilje
+Moderate violence	Zmerno nasilje
+Mild violence	Blago nasilje
+Severe language	Zelo prostaški jezik
+Moderate language	Prostaški jezik
+Mild language	Rahlo prostaški jezik
+Severe drugs	Veliko drog
+Moderate drugs	Droge
+Mild drugs	Malo drog
+Severe nudity	Veliko golote
+Moderate nudity	Golota
+Mild nudity	Malo golote
+Severe frightening scenes	Zelo strašljivi prizori
+Moderate frightening scenes	Strašljivi prizori
+Mild frightening scenes	Rahlo strašljivi prizori
+1970s	1970-a
+1980s	1980-a
+1990s	1990-a
+2000s	2000-a
+2010s	2010-a
+2020s	2020-a
+{} doesn't open	{} se ne odpre
+Collections	Zbirke
+{}, {} MB/s, {} left	{}, {} MB/s, še {}
+The list of stations can't be reached	Seznam postaj ni dosegljiv
+The add-on of this song is gone	Dodatka te pesmi ni več
+None of your sources has “{}”	Noben vaš vir nima »{}«
+The add-on of this list is gone	Dodatka tega seznama ni več
+Nobody here can read this book to you. Add it to your cloud, or an add-on for audiobooks	Tu vam te knjige ne more nihče prebrati. Dodajte jo v svoj oblak ali dodajte dodatek za zvočne knjige
+set the speed to {}×	nastavi hitrost na {}×
+{} can't be translated to {}	Prevod ni mogoč: {} → {}
+The website has no list of versions yet	Spletno mesto še nima seznama različic
+This TV ran out of memory for the page.	Temu televizorju je za stran zmanjkalo pomnilnika.
+Load it again to go on.	Za nadaljevanje jo naložite znova.
+This TV can't show its kind of picture.	Ta televizor ne more prikazati te vrste slike.
+Filled in by the AI, up to {} pictures a second	Dopolnjuje UI, do {} slik na sekundo
+Filled in, up to {} pictures a second	Dopolnjeno, do {} slik na sekundo
+Not available for this kind of HDR on this TV	Ni na voljo za to vrsto HDR na tem televizorju
+Torrent	Torrent
+It takes too long	Traja predolgo
+Nobody was asked for this song	Za to skladbo ni bil vprašan nihče
+Not everybody answered	Niso odgovorili vsi
+Not added	Ni dodano
+Report a problem	Prijavi težavo
+Opens a form on GitHub that everybody can read	Odpre obrazec na GitHubu, ki ga lahko berejo vsi
+Show code	Pokaži kodo
+Add the crash record	Dodaj zapis o zrušitvi
+The app noted where it failed last time. You see it in the form before you send it	Aplikacija si je zapisala, kje je nazadnje odpovedala. To vidite v obrazcu, preden ga pošljete
+Everybody can read the report, and you need a GitHub account. You can change everything before you send it.	Prijavo lahko berejo vsi, potrebujete pa račun GitHub. Pred pošiljanjem lahko spremenite vse.
+Who’s watching?	Kdo gleda?
+Manage profiles	Upravljanje profilov
+Ask who’s watching	Vprašaj, kdo gleda
+When the app opens, also with only one profile. With several it always asks	Ob odprtju aplikacije, tudi z enim samim profilom. Pri več profilih vedno vpraša
+{}, profile {} of {}	{}, profil {} od {}
+Still opening	Še vedno se odpira
+You're offline	Niste povezani z internetom
+Your downloads still play	Vaši prenosi še vedno delujejo
+Open downloads	Odpri prenose
+Add to side by side	Dodaj drug ob drugem
+Add to your channels	Dodaj med vaše kanale
+Added to your channels	Dodano med vaše kanale
+Channels beginning with {}	Kanali, ki se začnejo z {}
+Every group	Vse skupine
+Everywhere	Povsod
+Hold OK on a channel to add it to your channels.	Pridržite OK na kanalu, da ga dodate med svoje kanale.
+No channel with that name, number or group.	Ni kanala s tem imenom, številko ali skupino.
+Number, name or group	Številka, ime ali skupina
+Playlists	Seznami
+Press OK for {}, or keep typing.	Pritisnite OK za {} ali tipkajte naprej.
+Reminders	Opomniki
+Remove from side by side	Odstrani iz prikaza drug ob drugem
+Remove from your channels	Odstrani iz vaših kanalov
+Removed from your channels	Odstranjeno iz vaših kanalov
+Right-click a channel to add it to your channels.	Z desno tipko kliknite kanal, da ga dodate med svoje kanale.
+Search, or type a number	Iščite ali vnesite številko
+TV guide	TV-spored
+Watch side by side	Glejte drug ob drugem
+{} min left, then {} at {}	Še {} min, nato {} ob {}
+{} min left	Še {} min
+Country: {}	Država: {}
+Added. Choose more, then “Watch side by side” behind the three dots	Dodano. Izberite še druge, nato »Glejte drug ob drugem« za tremi pikami
+Added. “Watch side by side” behind the three dots shows them	Dodano. Pokaže jih »Glejte drug ob drugem« za tremi pikami
+Hold OK	Držite OK
+Soccer	Nogomet
+Tennis	Tenis
+Motorsport	Avto-moto šport
+Ice hockey	Hokej na ledu
+Cricket	Kriket
+Rugby	Ragbi
+Golf	Golf
+Boxing and MMA	Boks in MMA
+Cycling	Kolesarstvo
+Athletics	Atletika
+Handball	Rokomet
+Volleyball	Odbojka
+Winter sports	Zimski športi
+Horse racing	Konjske dirke
+Darts and snooker	Pikado in snooker
+More sports	Več športov
+Later today	Pozneje danes
+My library	Moja knjižnica
+{} titles	Naslovi: {}
+{} channels	Kanali: {}
+Good morning	Dobro jutro
+Good afternoon	Dober dan
+Good evening	Dober večer
+Your titles	Vaši naslovi
+Not started	Ni začeto
+Next list	Naslednji seznam
+Down: the next one	Dol: naslednji naslov
+Scroll for the next one	Zavrtite kolesce za naslednji naslov
+The original, in your colours	Izvirnik v vaših barvah
+Clear panes over northern lights	Prozorna stekla nad severnim sijem
+Your titles, gathered in a square	Vaši naslovi, zbrani na trgu
+One row, big tiles, nothing else	Ena vrsta, velike ploščice, nič drugega
+Lights off, volume up	Luči ugasnjene, zvok glasneje
+Wide cards on midnight blue	Široke kartice na polnočno modri
+A night sky full of stories	Nočno nebo, polno zgodb
+Your titles at the side, big previews beside them	Vaši naslovi ob strani, ob njih veliki predogledi
+One title fills the screen	En naslov zapolni zaslon
+A wall of tiles, large and small	Stena ploščic, velikih in majhnih
+One title at a time, filling the page	En naslov naenkrat, čez vso stran
+Shortcuts first, covers after	Najprej bližnjice, nato naslovnice
+Friday night at the video shop	Petkov večer v videoteki
+Bubbles afloat on living water	Mehurčki, ki plavajo na živi vodi
+The lights go down, the film comes up	Luči ugasnejo, film se začne
+Playful shapes and a friendly hello	Igrive oblike in prijazen pozdrav
+Tall strips that open up	Visoki trakovi, ki se odprejo
+A deck of cards, fresh green	Kup kartic v sveži zeleni
+Scroll, scroll, play	Pomik, pomik, predvajanje
+Saved titles	Shranjeno

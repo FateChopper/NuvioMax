@@ -1,0 +1,399 @@
+# Texts of the source that have no words in lang/*.tsv on purpose: names, what only the code reads, and halves of a
+# line that is looked up as a whole. One a line, under the first file it is in.
+# android/app/src/main/java/com/nuviomax/tv/Choices.kt
+%.1f Mbit/s
+%.2f per second
+# android/app/src/main/java/com/nuviomax/tv/EnginePlayer.kt
+Engine
+# android/app/src/main/java/com/nuviomax/tv/Loading.kt
+#define color gl_FragColor
+attribute vec2 corner;
+precision highp float;
+void main() {}
+# android/app/src/main/java/com/nuviomax/tv/ReadableSubtitles.kt
+[Script Info]
+# android/app/src/main/java/com/nuviomax/tv/Repairs.kt
+other sound
+own sound
+# android/app/src/main/java/com/nuviomax/tv/Words.kt
+Subtitles moved by %+.1f s to fit the speech
+# src/asking.rs
+Request:
+# src/backup.rs
+Adding {} add-on{} from your phone's backup…
+NUVIO MAX backup
+# src/channels.rs
+{} min left
+# src/collections.rs
+20th Century
+A Nightmare on Elm Street
+Aardman
+Akira Kurosawa
+Al Pacino
+Alfonso Cuarón
+Alfred Hitchcock
+Alien
+Ana de Armas
+Anne Hathaway
+Apple TV+
+Audrey Hepburn
+Avatar
+BBC One
+Back to the Future
+Bad Boys
+Biographical
+Black Panther
+Blumhouse
+Bong Joon Ho
+Bourne
+Brad Pitt
+Captain America
+Cars
+Cartoon Network
+Cate Blanchett
+Christian Bale
+Christopher Nolan
+Columbia Pictures
+Danny Boyle
+David Fincher
+Denis Villeneuve
+Denzel Washington
+Despicable Me
+Disney Animation
+Dune
+Edgar Wright
+Emma Stone
+Fast & Furious
+Finding Nemo
+Florence Pugh
+Focus Features
+Francis Ford Coppola
+Friday the 13th
+Frozen
+George Lucas
+Greta Gerwig
+Guardians of the Galaxy
+Guillermo del Toro
+Guy Ritchie
+Harrison Ford
+Harry Potter
+Hayao Miyazaki
+How to Train Your Dragon
+Hulu
+Ice Age
+Illumination
+Indiana Jones
+Iron Man
+Jackie Chan
+James Bond
+James Cameron
+Jennifer Lawrence
+Joel Coen
+John Wick
+Johnny Depp
+Jordan Peele
+Julia Roberts
+Jurassic Park
+Kathryn Bigelow
+Keanu Reeves
+Kung Fu Panda
+Legendary
+Leonardo DiCaprio
+Lucasfilm
+Margot Robbie
+Martin Scorsese
+Marvel Studios
+Matt Damon
+Meryl Streep
+Miramax
+Mission: Impossible
+Morgan Freeman
+Natalie Portman
+Neon
+Netflix
+New Line Cinema
+Paramount
+Park Chan-wook
+Peacock
+Pedro Almodóvar
+Penélope Cruz
+Peter Jackson
+Pirates of the Caribbean
+Pixar
+Planet of the Apes
+Predator
+Prime Video
+Quentin Tarantino
+Ridley Scott
+Robert De Niro
+Robin Williams
+Rocky
+Ryan Gosling
+Samuel L. Jackson
+Sandra Bullock
+Saw
+Scarlett Johansson
+Scream
+Searchlight Pictures
+Sergio Leone
+Showtime
+Shrek
+Sofia Coppola
+Sonic the Hedgehog
+Sony Pictures
+Stanley Kubrick
+Star Wars
+Steven Spielberg
+Studio Ghibli
+The Avengers
+The Conjuring
+The Dark Knight
+The Godfather
+The Hobbit
+The Hunger Games
+The Lord of the Rings
+The Matrix
+The Terminator
+Thor
+Tim Burton
+Timothée Chalamet
+Tom Cruise
+Tom Hanks
+Toy Story
+Transformers
+Twilight
+Universal
+Viola Davis
+Walt Disney Pictures
+Warner Bros.
+Wes Anderson
+Will Smith
+Working Title
+Yorgos Lanthimos
+Zendaya
+alien invasion
+american football
+artificial intelligence
+based on children's book
+based on comic
+based on novel or book
+based on true story
+based on video game
+car race
+coming of age
+fairy tale
+football (soccer)
+haunted house
+ice hockey
+martial arts
+road trip
+serial killer
+star wars
+time travel
+true crime
+world war ii
+# src/debrid.rs
+Content-Disposition: form-data; name="{}"r
+Premiumize
+Real-Debrid sent no link
+multipart/form-data; boundary={}
+# src/downloads.rs
+Movies
+Videos
+# src/fetch.rs
+The file has a folder
+# src/finding/mix.rs
+science fiction
+# src/friends.rs
+Nuvio
+# src/letters.rs
+Space Del Clear
+# src/live.rs
+Referer
+VLC/3.0.0 LibVLC/3.0.0
+# src/manage.rs
+. Easier from a phone in Add-ons
+# src/mdblist.rs
+Letterboxd
+Metacritic
+Trakt
+# src/media_keys.rs
+NUVIO MAX
+# src/music/catalogue.rs
+(((collection:netlabels OR collection:freemusicarchive) AND licenseurl:*creativecommons*) OR collection:jamendo-albums OR collection:musopen OR identifier:MusopenCollectionAsFlac)
+(title:{}{} OR creator:{}{})
+({} OR {}) AND {}
+24bit Flac
+Flac
+OR format:"VBR MP3" OR format:"Ogg Vorbis"
+collection:librivoxaudio AND mediatype:audio AND {}
+{} AND (format:Flac OR format:"24bit Flac"{})
+128Kbps MP3
+64Kbps MP3
+Ogg Vorbis
+VBR MP3
+collection:etree AND mediatype:etree
+collection:librivoxaudio AND mediatype:audio
+collection:librivoxaudio AND mediatype:audio AND title:({})
+collection:netlabels AND mediatype:audio AND licenseurl:*creativecommons*
+downloads desc
+week desc
+# src/music/cloud.rs
+audio book
+# src/music/find.rs
+album version
+radio edit
+single version
+# src/music/page.rs
+Hold OK on
+Right-click
+# src/music/play.rs
+loading failed
+unrecognized file format
+# src/nuvio.rs
+NUVIO MAX on Linux
+NUVIO MAX on Windows
+NUVIO MAX on a Mac
+NUVIO MAX on a TV
+# src/onscreen.rs
+the model went away
+there is no model yet
+# src/onscreen/credits.rs
+archive footage
+# src/own_theme.rs
+App
+Commissioner
+Condensed
+Source
+# src/page.rs
+Resume{} from {}
+# src/panels.rs
+closing credits
+end credits
+# src/parents.rs
+Mild
+Moderate
+Severe
+frightening scenes
+# src/party/line.rs
+Upgrade
+# src/people.rs
+. Join it under Friends
+# src/playback.rs
+Playing a video
+# src/playback/sheet.rs
+Usenet
+# src/player.rs
+main title
+opening credits
+title sequence
+# src/portal.rs
+Model: MAG254; Link: Ethernet
+Mozilla/5.0 (QtEmbedded; U; Linux; C) AppleWebKit/533.3 (KHTML, like Gecko) MAG200 stbapp ver: 2 rev: 250 Safari/533.3
+mac={}; stb_lang=en; timezone=Europe%2FLondon
+# src/ranking.rs
+Atmos
+Dolby Vision
+# src/screen.rs
+not a profile
+sRGB Color Space Profile.icm
+# src/servers.rs
+Actor
+Android TV
+Authorization
+Backdrop
+Codec
+Descending
+Directory
+Emby
+Genre
+Guid
+Height
+Id
+Index
+Items
+Jellyfin
+Language
+Linux
+Logo
+Mac
+Media
+MediaBrowser Client="NUVIO MAX", Device="{}", DeviceId="{}", Version="{}"{}
+Metadata
+NUVIO MAX on {}
+Name
+Not a server
+Overview
+Part
+Path
+People
+Plex
+Primary
+Role
+Size
+Stream
+Subtitle
+Type
+Virtual
+Width
+Windows
+# src/servers/sign_in.rs
+Not a sign-in
+Pw
+User
+Username
+# src/settings.rs
+Slint, mpv, FFmpeg, Media3, librqbit, Anime4K, RIFE and fonts under the Open Font License
+Up to 1080p
+Up to 720p
+# src/setup.rs
+attachment; filename="nuvio-max-backup-{}.json"
+# src/sites.rs
+Fortnite
+Grand Theft Auto V
+Kick
+League of Legends
+Minecraft
+Twitch
+# src/steady/line.rs
+live line
+# src/titles.rs
+Directors
+Episode
+Writers
+# src/trackers.rs
+Simkl
+Tokens
+# src/trackers/line.rs
+media:read media:write
+# src/trailers.rs
+Android
+Apple
+Mozilla/5.0 (Macintosh; Intel Mac OS X 15_7_3) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Safari/605.1.15
+Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/133.0.0.0 Safari/537.36
+com.google.android.youtube/20.10.35 (Linux; U; Android 14; en_US) gzip
+com.google.ios.youtube/20.10.1 (iPhone16,2; U; CPU iOS 17_4 like Mac OS X)
+# src/translation.rs
+Stopped
+# src/tv_window.rs
+OpenGL ES didn't start
+This TV has no OpenGL ES
+# ui/desktop/music.slint
+Results for "
+# ui/main.slint
+JetBrains Sans
+# ui/music-state.slint
+Stops:
+# src/tmdb.rs
+Directing
+# src/music/search.rs
+Not in your sources yet
+# src/report.rs
+(message left out)
+Android TV {}
+NUVIO MAX {}
+without a name
+# src/home/stage.rs, the first word of a list from an add-on
+Top
+# src/writer.rs, for the log
+Could not save {}: {}

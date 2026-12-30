@@ -1,0 +1,250 @@
+// The strips of the Home where titles stand side by side as tall strips and the chosen one is open, for TVs and computers.
+// `src/home/strips.rs` moves through them.
+import { Ui, Look, Card, Shelf } from "../state.slint";
+import { Touch, Feel, Watched } from "../motion.slint";
+import { Ink, Label, Spot } from "../widgets.slint";
+import { CardTouch } from "parts.slint";
+
+// The violet beams, one still picture over the theme's two colours.
+export component Beams inherits Image {
+    width: Ui.win-w;
+    height: Ui.win-h;
+    source: @image-url("../icons/beams.png");
+    image-fit: fill;
+}
+
+// One of the open strip's buttons. The remote's or the keys' place on it is a white ring.
+component Act inherits Rectangle {
+    in property <string> text;
+    in property <image> icon;
+    in property <bool> primary;
+    in property <float> k;
+    in property <int> zone;
+    in property <int> at-row;
+    in property <int> at-col;
+    private property <bool> ring: !Ui.dock-focused && Ui.zone == root.zone && (Ui.tv || Ui.by-keys);
+    private property <color> ink: root.primary ? Ink.ink : #ffffff;
+    height: 50 * root.k * Ui.u;
+    width: root.text == "" ? self.height : word.preferred-width;
+    border-radius: min(self.height / 2, Look.button-corner * Ui.u);
+    background: root.primary ? Look.accent : #ffffff26;
+    accessible-role: button;
+    accessible-label: Ui.say(root.text);
+    accessible-action-default => { Ui.click(root.zone, root.at-row, root.at-col); }
+    Spot { on: root.ring; width: 100%; height: 100%; }
+    if root.text == "": Image { width: 23 * Ui.u; height: 23 * Ui.u; source: root.icon; colorize: root.ink; }
+    word := HorizontalLayout {
+        padding-left: root.text == "" ? 0 : 18 * Ui.u;
+        padding-right: root.text == "" ? 0 : 20 * Ui.u;
+        spacing: 9 * Ui.u;
+        if root.text != "": VerticalLayout { alignment: center; Image { width: 20 * Ui.u; height: 20 * Ui.u; source: root.icon; colorize: root.ink; } }
+        if root.text != "": Label { text: Ui.say(root.text); font-size: 18 * Ui.u; font-weight: 700; color: root.ink; vertical-alignment: center; }
+    }
+    Rectangle {
+        x: -5 * Ui.u;
+        y: -5 * Ui.u;
+        width: parent.width + 10 * Ui.u;
+        height: parent.height + 10 * Ui.u;
+        border-radius: root.border-radius + 5 * Ui.u;
+        border-width: 3 * Ui.u;
+        border-color: #ffffff;
+        opacity: root.ring ? 1 : 0;
+        animate opacity { duration: Feel.glow; }
+    }
+    tap := CardTouch { zone: root.zone; at-row: root.at-row; at-col: root.at-col; }
+}
+
+// One title. `open` says how far it is open, from 0 to 1.
+component Strip inherits Rectangle {
+    in property <Card> card;
+    // Its wide picture, which only the open one and those beside it have.
+    in property <Card> wide;
+    in property <int> at-row;
+    in property <int> at-col;
+    in property <float> open;
+    in property <length> closed-w;
+    in property <length> open-w;
+    in property <float> k;
+    private property <string> name: root.card.tile ? Ui.say(root.card.title) : root.card.title;
+    private property <bool> chosen: root.at-col == Ui.col;
+    private property <bool> focused: root.chosen && !Ui.dock-focused && Ui.zone == 0;
+    private property <length> corner: (Look.poster-corner + (Look.card-corner - Look.poster-corner) * root.open) * root.k * Ui.u;
+    private property <float> shown: max(0, root.open * 2 - 1);
+    private property <length> pad: 30 * root.k * Ui.u;
+    private property <string> story: root.chosen && Ui.hero.overview != "" ? Ui.hero.overview : root.wide.caption;
+    private property <float> told: root.story != "" ? 1 : 0;
+    animate told { duration: Ui.reduce-motion || root.story == "" ? 0ms : 260ms; }
+    // Fades in when it comes for the first time. A strip that closes only gets narrower.
+    private property <float> there: root.card.has-art ? 1 : 0;
+    animate there { duration: Ui.fade / 2; }
+    init => { if (!Ui.tv) { Ui.seen(0, root.at-row, root.at-col); } }
+    accessible-role: button;
+    accessible-label: root.name;
+    accessible-action-default => { Ui.click(0, root.at-row, root.at-col); }
+    border-radius: root.corner;
+    background: Look.surface.with-alpha(root.card.has-art && root.open == 0 ? 0 : 1);
+    Spot { on: root.focused; width: 100%; height: 100%; }
+    // Closed: the middle of its poster, whose corners are cut already.
+    Image {
+        x: (parent.width - self.width) / 2;
+        width: root.closed-w;
+        height: 100%;
+        source: root.card.art;
+        image-fit: fill;
+        opacity: root.there * (root.wide.has-art ? max(0, 1 - root.open * 3) : 1 - root.open);
+    }
+    // Until the wide picture is there, the colours of the poster stand in for it, soft because it is so small.
+    if root.open > 0 && root.card.has-art && !root.wide.has-art: Rectangle {
+        clip: true;
+        border-radius: root.corner;
+        opacity: root.open * 0.7;
+        Image { width: 100%; height: 100%; source: root.card.art; image-fit: cover; }
+    }
+    // Open: its wide picture, which stands still while the strip opens in front of it.
+    if root.open > 0 && root.wide.has-art: Rectangle {
+        clip: true;
+        border-radius: root.corner;
+        opacity: min(1, root.open * 3);
+        // Cut to the strip before that is cut round, or as much would be drawn aside as the picture is large.
+        Rectangle {
+            clip: true;
+            Image {
+                x: (parent.width - self.width) / 2;
+                width: root.open-w;
+                height: 100%;
+                source: root.wide.art;
+                image-fit: cover;
+            }
+        }
+    }
+    Rectangle {
+        y: parent.height * 0.3;
+        height: parent.height - self.y;
+        border-bottom-left-radius: root.corner;
+        border-bottom-right-radius: root.corner;
+        background: @linear-gradient(180deg, Look.background.with-alpha(0), Look.background.with-alpha(0.9));
+    }
+    // The name runs upwards from the foot of a closed strip, over a shade that reaches as far as it does.
+    if root.open < 0.5: Rectangle {
+        width: 100%;
+        height: 100%;
+        opacity: 1 - root.open * 2;
+        Rectangle {
+            y: parent.height - self.height;
+            height: min(parent.height, name.preferred-width + 110 * root.k * Ui.u);
+            border-radius: root.corner;
+            background: @linear-gradient(180deg, #00000000 0%, #000000bf 90 * root.k * Ui.u / self.height * 100%, #000000bf 100%);
+        }
+        Rectangle {
+            width: parent.height - 40 * root.k * Ui.u;
+            height: 32 * Ui.u;
+            x: (parent.width - self.width) / 2;
+            y: (parent.height - self.height) / 2;
+            transform-rotation: -90deg;
+            name := Label { width: 100%; height: 100%; text: root.name; font-size: 20 * Ui.u; font-weight: 700; color: #ffffff; vertical-alignment: center; horizontal-alignment: left; }
+        }
+    }
+    touch := CardTouch { zone: 0; at-row: root.at-row; at-col: root.at-col; }
+    if root.shown > 0: Rectangle {
+        // It has its full width from the start, so that no line breaks anew.
+        x: root.pad;
+        width: root.open-w - 2 * root.pad;
+        opacity: root.shown;
+        VerticalLayout {
+            y: 0;
+            height: parent.height - 92 * root.k * Ui.u;
+            alignment: end;
+            spacing: 4 * Ui.u;
+            Label { text: root.name; font-size: (root.name.character-count > 22 ? 36 : 50) * root.k * Ui.u; font-weight: 700; color: #ffffff; wrap: word-wrap; min-height: 0px; max-height: 110 * root.k * Ui.u; }
+            Label { opacity: root.told; text: root.story; font-size: max(17, 18 * root.k) * Ui.u; color: #ffffffde; wrap: word-wrap; min-height: 0px; max-height: 52 * Ui.u; }
+        }
+        if root.chosen: HorizontalLayout {
+            y: parent.height - self.height - 26 * root.k * Ui.u;
+            width: 100%;
+            height: 50 * root.k * Ui.u;
+            spacing: 12 * Ui.u;
+            alignment: start;
+            Act { k: root.k; text: Ui.first-button; icon: Ui.first-button == "Open" ? @image-url("../icons/library.svg") : @image-url("../icons/play.svg"); primary: true; zone: 40; at-row: root.at-row; at-col: root.at-col; }
+            if Ui.more-buttons: Act { k: root.k; icon: Ui.is-saved ? @image-url("../icons/check.svg") : @image-url("../icons/plus.svg"); zone: 41; at-row: root.at-row; at-col: root.at-col; accessible-label: Ui.say(Ui.is-saved ? "Saved" : "Save"); }
+            if Ui.more-buttons: more := Act {
+                property <float> right: (self.absolute-position.x + self.width) / Ui.u;
+                property <float> top: self.absolute-position.y / Ui.u;
+                function tell() { Ui.more-x = self.right; Ui.more-y = self.top; }
+                init => { self.tell(); }
+                changed right => { self.tell(); }
+                changed top => { self.tell(); }
+                k: root.k;
+                icon: @image-url("../icons/more.svg");
+                zone: 42;
+                at-row: root.at-row;
+                at-col: root.at-col;
+                accessible-label: Ui.say("More");
+            }
+            Label { min-width: 0px; text: Ui.say(Ui.button-note); font-size: 17 * Ui.u; font-weight: 600; color: #ffffff; vertical-alignment: center; }
+        }
+    }
+    if root.card.progress > 0: Watched {
+        x: 14 * Ui.u;
+        y: parent.height - 11 * Ui.u;
+        width: parent.width - 28 * Ui.u;
+        height: 4 * Ui.u;
+        progress: root.card.progress;
+        of: root.card.id;
+        ink: Look.accent;
+    }
+    Rectangle {
+        x: -6 * Ui.u;
+        y: -6 * Ui.u;
+        width: parent.width + 12 * Ui.u;
+        height: parent.height + 12 * Ui.u;
+        border-radius: root.corner + 6 * Ui.u;
+        border-width: 3 * Ui.u;
+        border-color: Ink.ring;
+        // It stays, but fainter, while the buttons have the focus.
+        opacity: root.open * (root.focused ? 1 : 0.4);
+    }
+}
+
+// The strips of the open shelf. Only the one that opens and the one that closes change their width.
+export component Strips inherits Rectangle {
+    in property <Shelf> shelf;
+    in property <int> at-row;
+    in property <length> left;
+    in property <length> right;
+    // Every size of the drawing times this.
+    in property <float> k: 1;
+    // How many are in sight, the open one among them.
+    in property <int> count;
+    private property <length> closed: 90 * root.k * Ui.u;
+    private property <length> gap: 12 * root.k * Ui.u;
+    // With only a few titles it is wider, as far as its picture allows.
+    private property <int> others: max(0, min(root.count, root.shelf.cards.length) - 1);
+    private property <length> open-w: min(max(Ui.win-w - root.left - root.right - (root.count - 1) * (root.closed + root.gap), root.height * 1.75), Ui.win-w - root.left - root.right - root.others * (root.closed + root.gap));
+    private property <float> first: root.shelf.scroll;
+    animate first { duration: Ui.reduce-motion || Ui.at-once ? 0ms : 260ms; easing: cubic-bezier(0.3, 0, 0.2, 1); }
+    line := HorizontalLayout {
+        x: root.left - root.first * (root.closed + root.gap);
+        width: self.preferred-width;
+        height: 100%;
+        spacing: root.gap;
+        alignment: start;
+        for card[c] in root.shelf.cards: place := Rectangle {
+            property <float> open: c == Ui.col ? 1 : 0;
+            property <length> from: line.x + self.x;
+            animate open { duration: Ui.reduce-motion || Ui.at-once ? 0ms : 260ms; easing: cubic-bezier(0.3, 0, 0.2, 1); }
+            width: root.closed + (root.open-w - root.closed) * self.open;
+            if self.from < Ui.win-w && self.from + self.width > 0px: Strip {
+                width: 100%;
+                height: 100%;
+                card: card;
+                wide: Ui.opened[c];
+                at-row: root.at-row;
+                at-col: c;
+                open: place.open;
+                closed-w: root.closed;
+                open-w: root.open-w;
+                k: root.k;
+            }
+        }
+    }
+}

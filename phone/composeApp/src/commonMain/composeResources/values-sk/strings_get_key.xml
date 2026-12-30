@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="get_key">Získať kľúč</string>
+    <string name="get_key_trakt_secret">Client Secret (len pri starších aplikáciách)</string>
+</resources>

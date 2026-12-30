@@ -1,0 +1,66 @@
+// The Home that is a grid of wide pictures below the shelves' names, on a computer. The names stay while the grid scrolls.
+import { Ui, Look } from "../../state.slint";
+import { Arriving } from "../../motion.slint";
+import { Empty } from "../../widgets.slint";
+import { Chips, Clip } from "../../homes/feed.slint";
+import { Desk, Page, Button } from "../parts.slint";
+
+export component DeskFeedHome inherits Arriving {
+    private property <length> wide: root.width - Desk.left - Desk.right;
+    private property <length> gap: 20 * Ui.u;
+    private property <int> columns: max(2, floor((root.wide + root.gap) / (400 * Ui.u)));
+    private property <length> card-w: (root.wide - (root.columns - 1) * root.gap) / root.columns;
+    private property <length> art-h: root.card-w * 9 / 16;
+    private property <length> line: root.art-h + 92 * Ui.u;
+    init => { Desk.offset = 0; Ui.veil = 0; Ui.topped(false); Ui.tiles-fit(root.columns); }
+    changed columns => { Ui.tiles-fit(root.columns); }
+    for shelf[r] in Ui.shelves: Rectangle {
+        y: names.y + names.height;
+        height: root.height - self.y;
+        // Only the open one is built.
+        if r == Ui.shelf: Arriving {
+            lift: 24 * Ui.u;
+            page := Page {
+                // The ring around the first line.
+                property <length> above: 10 * Ui.u;
+                tells: false;
+                margin-top: self.above;
+                margin-bottom: 24 * Ui.u + Desk.foot;
+                content-height: self.above + ceil(shelf.cards.length / root.columns) * root.line + Desk.foot;
+                // The keys bring the chosen picture into view, and whoever comes back finds it again without a glide.
+                property <int> held: Ui.by-keys && !Ui.dock-focused && Ui.zone == 0 ? Ui.col : -1;
+                init => { self.show(Ui.col); self.settle(); }
+                changed held => { if (self.held >= 0) { self.show(self.held); } }
+                // In a window of another width it is on another line.
+                property <int> across: root.columns;
+                changed across => { if (self.held >= 0) { self.show(self.held); self.settle(); } }
+                function show(col: int) { self.reveal(self.above + floor(col / root.columns) * root.line, self.above + (floor(col / root.columns) + 1) * root.line - 24 * Ui.u); }
+                for card[c] in shelf.cards: Rectangle {
+                    x: Desk.left + mod(c, root.columns) * (root.card-w + root.gap);
+                    y: page.above + floor(c / root.columns) * root.line;
+                    width: root.card-w;
+                    height: root.line;
+                    if self.y - page.offset < page.height + 200 * Ui.u && self.y + self.height - page.offset > -200 * Ui.u: Clip { width: 100%; height: 100%; art-h: root.art-h; card: card; at-row: r; at-col: c; }
+                }
+            }
+        }
+    }
+    names := Rectangle {
+        x: Desk.left - 8 * Ui.u;
+        y: Desk.top;
+        width: root.width - self.x;
+        height: Ui.shelves.length > 0 ? 62 * Ui.u : 0px;
+        if Ui.shelves.length > 0: Chips { y: 0; width: 100%; k: 0.95; margin: Desk.right; focused: Ui.by-keys && !Ui.dock-focused && Ui.zone == 7; }
+    }
+    if Ui.notice-headline != "": Empty {
+        x: Desk.left;
+        y: max(Desk.top, (root.height - self.height) / 2);
+        width: root.wide;
+        tall: true;
+        button: true;
+        icon: @image-url("../../icons/addons.svg");
+        headline: Ui.notice-headline;
+        note: Ui.notice;
+        Button { y: parent.height - 78 * Ui.u; x: (parent.width - self.width) / 2; text: "Open Add-ons"; icon: @image-url("../../icons/plus.svg"); primary: true; ring: Ui.by-keys && !Ui.dock-focused; zone: 9; }
+    }
+}

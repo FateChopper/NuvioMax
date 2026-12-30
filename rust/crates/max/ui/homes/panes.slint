@@ -1,0 +1,107 @@
+// The Home of two panes of glass, on a TV: the chosen title with its picture in the upper one, one shelf in the lower one.
+// `src/home/stage.rs` moves through it.
+import { Ui, Look } from "../state.slint";
+import { Spring, Arriving } from "../motion.slint";
+import { Ink, Label, Glass, Empty, Pill } from "../widgets.slint";
+import { HeroText } from "../home.slint";
+import { Named, NextName } from "parts.slint";
+import { Tile } from "tile.slint";
+
+// The chosen title's picture. Those beside it are there already, so that a step only fades from one to the other.
+export component PanePicture inherits Rectangle {
+    border-radius: 22 * Ui.u;
+    clip: true;
+    background: Look.surface.with-alpha(0.5);
+    for wide[c] in Ui.opened: Rectangle {
+        property <bool> on: Ui.col == c && wide.has-art;
+        // Cut to the pane before that is cut round, or as much would be drawn aside as the picture is large.
+        clip: true;
+        if wide.has-art: Image {
+            // More is cut away below than above, where the heads are.
+            width: 100%;
+            height: max(parent.height, self.width * 9 / 16);
+            y: (parent.height - self.height) * 0.3;
+            source: wide.art;
+            image-fit: cover;
+            opacity: parent.on ? 1 : 0;
+            animate opacity { duration: Ui.fade; easing: ease-in-out; }
+        }
+    }
+}
+
+export component PanesHome inherits Arriving {
+    private property <length> edge: 64 * Ui.u;
+    private property <length> wide: Ui.win-w - 2 * root.edge;
+    private property <length> inside: 25 * Ui.u;
+    private property <length> art: 185 * Ui.u;
+    private property <length> gap: 15 * Ui.u;
+    turn := Spring { target: Ui.shelf; }
+    if Ui.shelves.length > 0: upper := Rectangle {
+        x: root.edge;
+        y: 32 * Ui.u;
+        width: root.wide;
+        height: Ui.win-h - 414 * Ui.u;
+        Glass { radius: Look.card-corner * Ui.u; depth: 0.16; }
+        PanePicture { x: 11 * Ui.u; y: 11 * Ui.u; width: 676 * Ui.u; height: parent.height - 22 * Ui.u; }
+        HeroText {
+            x: 715 * Ui.u;
+            width: parent.width - self.x - 28 * Ui.u;
+            bottom: parent.height - 82 * Ui.u;
+            title: Ui.hero.title != "" ? Ui.hero.title : Ui.shelves[Ui.row].cards[Ui.col].title;
+            title-size: 40;
+            overview-lines: self.title.character-count > 26 ? 2 : 3;
+            narrow: true;
+            note: Ui.button-note;
+        }
+        HorizontalLayout {
+            x: 715 * Ui.u;
+            y: parent.height - 68 * Ui.u;
+            height: 48 * Ui.u;
+            spacing: 11 * Ui.u;
+            alignment: start;
+            Pill { height: 48 * Ui.u; text: Ui.first-button; icon: Ui.first-button == "Open" ? @image-url("../icons/library.svg") : @image-url("../icons/play.svg"); primary: true; focused: !Ui.dock-focused && Ui.zone == 40; zone: 40; at-row: Ui.row; at-col: Ui.col; }
+            if Ui.more-buttons: Pill { height: 48 * Ui.u; text: Ui.is-saved ? "Saved" : "Save"; icon: Ui.is-saved ? @image-url("../icons/check.svg") : @image-url("../icons/plus.svg"); focused: !Ui.dock-focused && Ui.zone == 41; zone: 41; at-row: Ui.row; at-col: Ui.col; }
+            if Ui.more-buttons: Pill { height: 48 * Ui.u; icon: @image-url("../icons/more.svg"); focused: !Ui.dock-focused && Ui.zone == 42; zone: 42; at-row: Ui.row; at-col: Ui.col; accessible-label: Ui.say("More"); }
+        }
+    }
+    if Ui.shelves.length > 0: Rectangle {
+        x: root.edge;
+        y: Ui.win-h - 364 * Ui.u;
+        width: root.wide;
+        height: 263 * Ui.u;
+        Glass { radius: Look.card-corner * Ui.u; depth: 0.16; }
+        NextName { x: parent.width - self.width - root.inside; y: 15 * Ui.u; width: self.preferred-width; height: 30 * Ui.u; }
+        for shelf[r] in Ui.shelves: line := Rectangle {
+            property <float> far: r - turn.value;
+            property <length> card-w: shelf.card-w / max(1, shelf.art-h) * root.art;
+            y: self.far * 60 * Ui.u;
+            property <float> fade: max(0, 1 - 2 * abs(self.far));
+            // Only the open shelf is built, and the one it takes the place of.
+            if abs(self.far) < 0.5: Rectangle {
+                along := Spring { target: shelf.scroll; }
+                Label { x: root.inside; y: 16 * Ui.u; width: parent.width * 0.6; text: Named.shelf(shelf.name, shelf.kind); font-size: 22 * Ui.u; font-weight: 700; opacity: line.fade; }
+                for card[c] in shelf.cards: Rectangle {
+                    x: root.inside + (c - along.value) * (card-w + root.gap);
+                    y: 57 * Ui.u;
+                    width: card-w;
+                    height: root.art;
+                    // Cards fade away before they reach the edges of the pane.
+                    property <float> fade: line.fade * max(0, min(1, 1 + (c - along.value) * 1.5)) * max(0, min(1, 1 + (parent.width - root.inside - self.x - self.width + 2 * Ui.u) / (card-w * 0.5)));
+                    if self.fade > 0: Tile { width: 100%; height: 100%; card: card; fade: parent.fade; at-row: r; at-col: c; bare: shelf.art-h > shelf.card-w; }
+                }
+            }
+        }
+    }
+    if Ui.notice-headline != "": Empty {
+        x: root.edge;
+        y: max(Look.heading * Ui.u, (root.height - self.height) / 2);
+        width: root.wide;
+        size: 1.2;
+        tall: true;
+        button: true;
+        icon: @image-url("../icons/addons.svg");
+        headline: Ui.notice-headline;
+        note: Ui.notice;
+        Pill { x: (parent.width - self.width) / 2; y: parent.height - 92 * Ui.u; text: "Open Add-ons"; icon: @image-url("../icons/plus.svg"); focused: !Ui.dock-focused; }
+    }
+}

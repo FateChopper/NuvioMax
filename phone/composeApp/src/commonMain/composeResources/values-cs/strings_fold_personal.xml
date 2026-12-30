@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="personal_popular_on">Populární na %1$s</string>
+    <string name="personal_popular_movies">Oblíbené filmy</string>
+    <string name="personal_popular_series">Oblíbené seriály</string>
+    <string name="settings_addon_catalogs">Katalogy z doplňků</string>
+    <string name="settings_addon_catalogs_description">Jejich vlastní řady a kolekce na domovské stránce. Vyhledávání je používá tak jako tak</string>
+    <string name="personal_because">Protože znáte %1$s</string>
+    <string name="personal_watchlist">Z vašeho seznamu</string>
+    <string name="personal_genre">%1$s pro vás</string>
+    <string name="personal_trending">Populární tento týden</string>
+    <string name="personal_country">Oblíbené %1$s</string>
+    <string name="personal_top_rated">Nejlépe hodnocené</string>
+    <string name="personal_home_empty">Tato stránka se zaplní sama, jakmile budete mít doplněk s katalogy nebo vlastní bezplatný klíč TMDB.</string>
+    <string name="licenses_justwatch_body">Údaje o tom, kde se filmy a seriály streamují, získává TMDB od JustWatch.</string>
+</resources>

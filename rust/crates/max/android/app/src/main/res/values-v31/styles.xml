@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="App" parent="@android:style/Theme.Material.NoActionBar.Fullscreen">
+        <item name="android:colorBackground">#05060A</item>
+        <item name="android:windowBackground">@drawable/start</item>
+        <item name="android:colorAccent">#46E0F5</item>
+        <item name="android:windowSplashScreenBackground">?android:attr/colorBackground</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/start_icon</item>
+    </style>
+</resources>

@@ -1,0 +1,95 @@
+// The Home that begins with shortcuts, on a computer. In a narrow window they stand in two columns. The page scrolls beside
+// the menu and below the bar of the last title.
+import { Ui, Look } from "../../state.slint";
+import { Arriving } from "../../motion.slint";
+import { Label, Empty } from "../../widgets.slint";
+import { Ground, Shortcuts, LastBar } from "../../homes/shortcuts.slint";
+import { Desk, Page, Shelf2, Button } from "../parts.slint";
+
+export component DeskShortcutsHome inherits Arriving {
+    private property <length> wide: root.width - Desk.left - Desk.right;
+    private property <int> across: root.wide < 860 * Ui.u ? 2 : 4;
+    private property <length> gap: 22 * Ui.u;
+    // As many covers as are about as large as in the drawing.
+    private property <int> covers: max(3, round((root.wide + root.gap) / (183 * Ui.u)));
+    private property <length> cell: (root.wide - (root.covers - 1) * root.gap) / root.covers;
+    private property <bool> walled: Ui.tiles.length > 0;
+    private property <int> first: root.walled ? 1 : 0;
+    private property <length> wall-y: 116 * Ui.u;
+    private property <length> wall-h: ceil(Ui.tiles.length / root.across) * 96 * Ui.u;
+    private property <length> first-y: root.wall-y + (root.walled ? root.wall-h + 26 * Ui.u : 0px);
+    private property <length> line: root.cell + 125 * Ui.u;
+    pure function top(row: int) -> length { root.first-y + (row - root.first) * root.line - Ui.shelves[row].bare * root.saved }
+    // What a shelf without names below its covers needs less.
+    private property <length> saved: 34 * Ui.u;
+    private property <int> last-row: max(root.first, Ui.shelves.length - 1);
+    init => { Ui.veil = 0; Ui.topped(false); Ui.tiles-fit(root.across); }
+    changed across => { Ui.tiles-fit(root.across); }
+    page := Page {
+        content-height: root.top(root.last-row) + root.line + (last.there ? 104 : 8) * Ui.u;
+        margin-bottom: (last.there ? 110 : 24) * Ui.u;
+        margin-top: 60 * Ui.u;
+        // The keys bring the chosen card into view.
+        property <int> held: Ui.by-keys && !Ui.dock-focused && Ui.zone == 0 ? Ui.row * 100 + Ui.col : -1;
+        // Whoever comes back to the page finds the card again without a glide.
+        init => { self.show(); self.settle(); }
+        changed held => { self.show(); }
+        // Another size of the window moves every row, and the chosen card stays in view.
+        property <length> across: root.width;
+        property <length> down: root.height;
+        changed across => { self.stay(); }
+        changed down => { self.stay(); }
+        function stay() { if (self.held >= 0) { self.show(); self.settle(); } }
+        function show() {
+            if (self.held >= root.first * 100) {
+                self.reveal(root.top(Ui.row), root.top(Ui.row) + root.line);
+            } else if (self.held >= 0) {
+                self.reveal(0px, root.wall-y + root.wall-h);
+            }
+        }
+        Ground { gone: 0px; }
+        if page.offset < root.first-y: Rectangle {
+            x: Desk.left;
+            y: 0;
+            width: root.wide;
+            height: root.first-y;
+            Label { x: 0; y: 42 * Ui.u; width: parent.width; text: Ui.greeting; font-size: 38 * Ui.u; font-weight: 700; }
+            if root.walled: Shortcuts { x: 0; y: root.wall-y; width: root.wide; columns: root.across; }
+        }
+        for shelf[r] in Ui.shelves: Rectangle {
+            property <length> top: root.top(r);
+            x: 0;
+            y: self.top;
+            width: root.width;
+            height: root.line;
+            if r >= root.first && self.top - page.offset < root.height + 200 * Ui.u && self.top + self.height - page.offset > -200 * Ui.u: Shelf2 {
+                y: 0;
+                width: parent.width;
+                name: shelf.name;
+                kind: shelf.kind;
+                cards: shelf.cards;
+                card-w: root.cell;
+                art-h: root.cell;
+                gap: root.gap;
+                captioned: shelf.captioned;
+                named: true;
+                zone: 0;
+                at-row: r;
+            }
+        }
+        if Ui.notice-headline != "": Empty {
+            x: Desk.left;
+            y: max(Desk.top, (root.height - self.height) / 2);
+            width: root.wide;
+            tall: true;
+            button: true;
+            icon: @image-url("../../icons/addons.svg");
+            headline: Ui.notice-headline;
+            note: Ui.notice;
+            Button { y: parent.height - 78 * Ui.u; x: (parent.width - self.width) / 2; text: "Open Add-ons"; icon: @image-url("../../icons/plus.svg"); primary: true; ring: Ui.by-keys && !Ui.dock-focused; zone: 9; }
+        }
+    }
+    // The rows go on behind the menu.
+    Rectangle { x: 0; y: -root.rise; width: Desk.bar; height: root.height; background: #000000; }
+    last := LastBar { x: Desk.left; y: root.height - Desk.foot - 104 * Ui.u; width: root.wide; }
+}

@@ -1,0 +1,367 @@
+import { Ui, Look, Nav, TrackRow } from "state.slint";
+import { Icons } from "icons.slint";
+import { Ink, Label, Sign, Pill, Tap, Empty, Heading2, Poster, CardRow, KeyGrid } from "widgets.slint";
+import { Spring, Arriving, Feel } from "motion.slint";
+import { Corner } from "orb.slint";
+import { GuideGrid, GuideStory } from "guide.slint";
+
+// A topic or a group, with how many channels it has.
+export component Tile inherits Rectangle {
+    in property <TrackRow> way;
+    in property <image> icon;
+    in property <bool> focused;
+    in property <int> zone;
+    in property <int> at-row;
+    in property <int> at-col;
+    private property <color> ink: root.focused ? Ink.ink : Ink.text;
+    animate ink { duration: Feel.glow; }
+    height: 56 * Ui.u;
+    border-radius: min(18, Look.button-corner, max(4, Look.card-corner)) * Ui.u;
+    background: root.focused ? Ink.focus : Look.light ? #ffffffd0 : Ink.veil(0.10);
+    border-width: max(1px, 1 * Ui.u);
+    border-color: root.focused ? Ink.focus : Ink.veil(0.14);
+    animate background { duration: Feel.glow; }
+    transform-scale: tap.squash;
+    accessible-role: button;
+    accessible-label: Ui.say(root.way.title);
+    accessible-action-default => { Ui.click(root.zone, root.at-row, root.at-col); }
+    if root.icon.width > 0: Sign { x: 14 * Ui.u; width: 22 * Ui.u; icon: root.icon; lit: root.focused; }
+    VerticalLayout {
+        x: (root.icon.width > 0 ? 44 : 18) * Ui.u;
+        width: root.width - self.x - 6 * Ui.u;
+        height: 100%;
+        alignment: center;
+        // Set a little smaller where a language needs a longer word.
+        full := Label { text: Ui.say(root.way.title); visible: false; height: 0px; font-size: 17 * Ui.u; font-weight: 600; }
+        Label { text: full.text; font-size: 17 * Ui.u * max(0.8, min(1, parent.width / max(1px, full.preferred-width))); font-weight: 600; color: root.ink; }
+        Label { text: root.way.value; font-size: 15 * Ui.u; color: root.ink.with-alpha(0.74); }
+    }
+    tap := Tap { here: root.focused; zone: root.zone; at-row: root.at-row; at-col: root.at-col; }
+}
+
+// Cards in lines, for lists of any length: the same few lines go round.
+component Cards inherits Rectangle {
+    in property <bool> active;
+    in property <int> columns: 5;
+    in property <length> gap: 20 * Ui.u;
+    // Free at the left and above, for the ring of a chosen card.
+    in property <length> room: 14 * Ui.u;
+    private property <length> card-w: (root.width - 2 * root.room - (root.columns - 1) * root.gap) / root.columns;
+    private property <length> art-h: root.card-w * 9 / 16;
+    private property <float> step: root.art-h / Ui.u + 64;
+    private property <int> slots: ceil(root.height / Ui.u / root.step) + 3;
+    private property <int> first: floor(slide.value / root.step) - 1;
+    clip: true;
+    init => { Ui.live-columns = root.columns; }
+    changed columns => { Ui.live-columns = root.columns; }
+    slide := Spring { target: Ui.live-scroll * root.step; speed: 18; }
+    for k in root.slots: Rectangle {
+        property <int> line: k + root.slots * ceil((root.first - k) / root.slots);
+        x: root.room;
+        y: root.room + (self.line * root.step - slide.value) * Ui.u;
+        width: root.width - 2 * root.room;
+        height: root.step * Ui.u;
+        visible: self.line >= 0 && self.line * root.columns < Ui.live-cards.length;
+        for c in root.columns: Poster {
+            property <int> at: parent.line * root.columns + c;
+            x: c * (root.card-w + root.gap);
+            y: 0;
+            width: root.card-w;
+            art-h: root.art-h;
+            visible: self.at >= 0 && self.at < Ui.live-cards.length;
+            card: Ui.live-cards[self.at];
+            focused: root.active && Ui.zone == 1 && Ui.row == parent.line && Ui.col == c;
+            away: !self.visible;
+            zone: 1;
+            at-row: parent.line;
+            at-col: c;
+        }
+    }
+}
+
+// The field that searches, the menu, and on a list the way to the groups.
+component Head inherits Rectangle {
+    in property <bool> active;
+    // Where the title beside it ends.
+    in-out property <length> after;
+    in property <bool> groups;
+    private property <bool> typing: Ui.live-page == 4;
+    height: 48 * Ui.u;
+    if root.groups: every := Pill {
+        x: root.after + 24 * Ui.u;
+        height: 48 * Ui.u;
+        text: "Every group";
+        icon: @image-url("icons/down.svg");
+        focused: root.active && Ui.zone == 5 && Ui.col == 0;
+        zone: 5;
+        at-col: 0;
+    }
+    field := Rectangle {
+        property <bool> focused: root.active && Ui.zone == 5 && Ui.col == 1;
+        x: root.width - self.width - 60 * Ui.u;
+        width: (root.typing ? 380 : 340) * Ui.u;
+        border-radius: min(self.height / 2, Look.button-corner * Ui.u);
+        background: self.focused ? Ink.focus : Look.light ? #ffffffd0 : Ink.veil(0.11);
+        border-width: (root.typing ? 2 : 1) * Ui.u;
+        border-color: self.focused ? Ink.focus : root.typing ? Ink.ring : Ink.veil(0.18);
+        animate background { duration: Feel.glow; }
+        animate width { duration: Ui.reduce-motion ? 0ms : 240ms; easing: cubic-bezier(0.2, 0.9, 0.25, 1); }
+        transform-scale: tap.squash;
+        accessible-role: button;
+        accessible-label: Ui.say("Search channels");
+        accessible-action-default => { Ui.click(5, 0, 1); }
+        Sign { x: 18 * Ui.u; width: 20 * Ui.u; icon: @image-url("icons/search.svg"); lit: field.focused; }
+        Label {
+            x: 48 * Ui.u;
+            width: parent.width - 66 * Ui.u;
+            text: Ui.live-query != "" ? Ui.live-query : Ui.say(root.typing ? "Number, name or group" : "Search, or type a number");
+            font-size: (Ui.live-query != "" ? 19 : 17) * Ui.u;
+            font-weight: Ui.live-query != "" ? 700 : 400;
+            color: field.focused ? Ink.ink : Ui.live-query != "" ? Ink.text : Ink.soft;
+        }
+        tap := Tap { here: field.focused; zone: 5; at-col: 1; }
+    }
+    Pill {
+        x: root.width - self.width;
+        width: 48 * Ui.u;
+        height: 48 * Ui.u;
+        icon: @image-url("icons/more.svg");
+        focused: root.active && Ui.zone == 5 && Ui.col == 2;
+        zone: 5;
+        at-col: 2;
+    }
+}
+
+// What the page tells about the channel in the light.
+export component Story inherits VerticalLayout {
+    // Under a menu at the top the name stands in the last line, so that there is room for the rows.
+    in property <bool> brief;
+    private property <string> now: Ui.channel-known ? Ui.channel.now : "";
+    alignment: start;
+    spacing: 2 * Ui.u;
+    if !root.brief: Label { text: root.now != "" ? Ui.channel.name : Ui.say("Live TV"); font-size: 18 * Ui.u; font-weight: 600; }
+    Label { text: root.now != "" ? root.now : Ui.channel.name; font-size: (root.brief ? 36 : 40) * Ui.u; font-weight: 700; letter-spacing: -1 * Ui.u; }
+    Label { text: (root.brief && root.now != "" ? Ui.channel.name + "  ·  " : "") + Ui.say(Ui.channel-time); font-size: 17 * Ui.u; color: Ink.soft; }
+}
+
+// The viewer's channels, the ways in and what is on now. Made for a remote.
+component FrontPage inherits Rectangle {
+    in property <bool> active;
+    private property <length> left: Look.left * Ui.u;
+    private property <length> top: (Look.heading - 6) * Ui.u;
+    private property <bool> own: Ui.live-own.length > 0;
+    private property <length> art-h: Ui.live-art * Ui.u;
+    private property <length> card-w: root.art-h * 16 / 9;
+    private property <bool> brief: Look.heading > 60;
+    private property <length> own-y: root.top + (root.brief ? 84 : 124) * Ui.u;
+    private property <length> ways-y: root.own-y + (root.own ? 50 * Ui.u + root.art-h + 68 * Ui.u : 0px);
+    private property <length> on-y: root.ways-y + 70 * Ui.u;
+    Story { x: root.left; y: root.top; width: min((Look.nav == Nav.dock || Look.nav == Nav.rail ? Corner.free : root.width - 72 * Ui.u) - root.left - 424 * Ui.u, 760 * Ui.u); height: self.preferred-height; brief: root.brief; }
+    if root.own: Heading2 { x: root.left; y: root.own-y; name: "Your channels"; }
+    if root.own: CardRow {
+        x: 0;
+        y: root.own-y + 50 * Ui.u;
+        width: root.width;
+        left: root.left;
+        cards: Ui.live-own;
+        card-w: root.card-w;
+        art-h: root.art-h;
+        scroll: Ui.live-own-scroll;
+        active: root.active;
+        zone: 1;
+        at-row: 0;
+    }
+    for way[i] in Ui.live-ways: Tile {
+        property <length> gap: 12 * Ui.u;
+        property <length> wide: min(230 * Ui.u, (root.width - root.left - 72 * Ui.u - (Ui.live-ways.length - 1) * self.gap) / Ui.live-ways.length);
+        x: root.left + i * (self.wide + self.gap);
+        y: root.ways-y;
+        width: self.wide;
+        way: way;
+        icon: Icons.of-topic(way.title);
+        focused: root.active && Ui.zone == 0 && Ui.col == i;
+        zone: 0;
+        at-col: i;
+    }
+    if Ui.live-on.length > 0: Heading2 { x: root.left; y: root.on-y; name: "On now"; kind: Ui.live-country; }
+    if Ui.live-on.length > 0: CardRow {
+        x: 0;
+        y: root.on-y + 50 * Ui.u;
+        width: root.width;
+        left: root.left;
+        cards: Ui.live-on;
+        card-w: root.card-w;
+        art-h: root.art-h;
+        scroll: Ui.live-on-scroll;
+        active: root.active;
+        zone: 1;
+        at-row: 1;
+    }
+    if !root.own && Ui.live-on.length > 0: Label {
+        x: root.left;
+        y: root.on-y + root.art-h + 134 * Ui.u;
+        width: root.width - root.left - 64 * Ui.u;
+        text: Ui.say("Hold OK on a channel to add it to your channels.");
+        font-size: 17 * Ui.u;
+        color: Ink.soft;
+    }
+}
+
+// The first letters of the names, to go down a long list at once.
+component Letters inherits Rectangle {
+    in property <bool> active;
+    private property <length> step: min(24 * Ui.u, root.height / max(1, Ui.live-letters.length));
+    width: 30 * Ui.u;
+    for letter[i] in Ui.live-letters: Rectangle {
+        property <bool> here: Ui.live-letter == i;
+        property <bool> focused: root.active && Ui.zone == 4 && Ui.row == i;
+        y: i * root.step;
+        width: root.width;
+        height: root.step;
+        Rectangle {
+            width: 28 * Ui.u;
+            height: min(24 * Ui.u, root.step + 4 * Ui.u);
+            border-radius: self.height / 2;
+            background: parent.focused ? Ink.focus : Ink.veil(0.2);
+            opacity: parent.here ? 1 : 0;
+            animate opacity { duration: Feel.glow; }
+        }
+        Label { text: letter; font-size: min(17 * Ui.u, root.step * 0.8); font-weight: parent.here ? 700 : 400; color: parent.focused ? Ink.ink : parent.here ? Ink.text : Ink.soft; }
+        Tap { here: parent.focused; zone: 4; at-row: i; }
+    }
+}
+
+// The channels of a list or of a search, or the groups.
+component ListPage inherits Rectangle {
+    in property <bool> active;
+    in property <length> top;
+    private property <length> left: Look.left * Ui.u;
+    private property <length> start: root.left + (Ui.live-keys ? 368 * Ui.u : 0px);
+    private property <length> end: root.width - (Ui.live-letters.length > 0 ? 92 : 50) * Ui.u;
+    private property <bool> found: Ui.live-page == 4;
+    private property <length> groups-h: root.found && Ui.live-groups.length > 0 ? 72 * Ui.u : 0px;
+    if Ui.live-keys: KeyGrid { x: root.left; y: root.top; zone: 9; active: root.active && Ui.zone == 9; }
+    if root.found && root.groups-h > 0: Rectangle {
+        x: root.start;
+        y: root.top;
+        width: root.width - self.x;
+        height: 56 * Ui.u;
+        property <length> each: 218 * Ui.u;
+        property <int> room: max(1, floor((root.end - root.start) / self.each));
+        slide := Spring { target: Ui.zone == 2 ? max(0, Ui.col - parent.room + 1) * 218 : 0; }
+        for group[i] in Ui.live-groups: Tile {
+            x: i * parent.each - slide.value * Ui.u;
+            width: 206 * Ui.u;
+            visible: self.x > -1px;
+            way: group;
+            focused: root.active && Ui.zone == 2 && Ui.col == i;
+            zone: 2;
+            at-col: i;
+        }
+    }
+    if Ui.live-page == 3: Rectangle {
+        property <length> gap: 16 * Ui.u;
+        property <length> each: (root.end - root.start - 2 * self.gap) / 3;
+        x: 0;
+        y: root.top;
+        width: root.width;
+        height: root.height - self.y;
+        clip: true;
+        down := Spring { target: Ui.live-scroll * 72; speed: 18; }
+        for group[i] in Ui.live-groups: Rectangle {
+            x: root.start + mod(i, 3) * (parent.each + parent.gap);
+            y: (floor(i / 3) * 72 - down.value) * Ui.u;
+            width: parent.each;
+            height: 56 * Ui.u;
+            if self.y > -72 * Ui.u && self.y < root.height: Tile {
+                width: parent.width;
+                way: group;
+                focused: root.active && Ui.zone == 2 && Ui.row == floor(i / 3) && Ui.col == mod(i, 3);
+                zone: 2;
+                at-row: floor(i / 3);
+                at-col: mod(i, 3);
+            }
+        }
+    }
+    if Ui.live-page != 3 && Ui.live-cards.length > 0: Cards {
+        x: root.start - self.room;
+        y: root.top + root.groups-h - self.room;
+        width: root.end - root.start + 2 * self.room;
+        height: root.height - self.y;
+        columns: Ui.live-keys ? 3 : 5;
+        active: root.active;
+    }
+    if root.found && Ui.live-cards.length == 0 && Ui.live-groups.length == 0 && Ui.live-query != "": Label {
+        x: root.start;
+        y: root.top + root.groups-h + 8 * Ui.u;
+        width: root.end - root.start;
+        text: Ui.say("No channel with that name, number or group.");
+        font-size: 19 * Ui.u;
+        color: Ink.soft;
+        wrap: word-wrap;
+    }
+    if Ui.live-hint != "" && Ui.live-cards.length <= 10: Label {
+        x: root.start;
+        y: root.height - 64 * Ui.u;
+        width: root.end - root.start;
+        text: Ui.say(Ui.live-hint);
+        font-size: 18 * Ui.u;
+        color: Ink.soft;
+    }
+    if Ui.live-letters.length > 0: Letters { x: root.width - 72 * Ui.u; y: root.top; height: root.height - self.y - 30 * Ui.u; active: root.active; }
+}
+
+export component LiveTv inherits Arriving {
+    private property <length> left: Look.left * Ui.u;
+    private property <bool> active: !Ui.dock-focused;
+    private property <bool> guide: Ui.guide-open && Ui.live-headline == "";
+    private property <bool> front: Ui.live-page == 0;
+    // Beside the orb in the corner, or below the bar at the top.
+    private property <bool> corner: Look.nav == Nav.dock || Look.nav == Nav.rail;
+    private property <length> head-y: root.corner ? 22 * Ui.u : (Look.heading - 6) * Ui.u;
+    full := Label { visible: false; text: Ui.say(Ui.live-title); font-size: 34 * Ui.u; font-weight: 700; letter-spacing: -0.8 * Ui.u; }
+    if !root.front && !root.guide && Ui.live-headline == "": title := Label {
+        x: root.left;
+        y: root.head-y;
+        // A long name is set smaller, so that it ends before the buttons.
+        property <length> room: root.width - root.left - (Ui.live-page == 4 ? 670 : 850) * Ui.u;
+        width: min(self.preferred-width, self.room);
+        height: 48 * Ui.u;
+        text: full.text;
+        font-size: 34 * Ui.u * max(0.6, min(1, self.room / max(1px, full.preferred-width)));
+        font-weight: 700;
+        letter-spacing: -0.8 * Ui.u;
+        vertical-alignment: center;
+        init => { head.after = self.width; }
+        changed width => { head.after = self.width; }
+    }
+    if root.guide: GuideStory { x: root.left; y: Look.heading * Ui.u; width: (root.corner ? Corner.free : root.width - 72 * Ui.u) - self.x - 440 * Ui.u; height: 138 * Ui.u; }
+    if root.guide: GuideGrid {
+        x: root.left;
+        y: (Look.heading + 146) * Ui.u;
+        width: root.width - self.x - 72 * Ui.u;
+        height: root.height - self.y;
+        active: root.active && Ui.zone == 6;
+    }
+    if !root.guide && root.front && Ui.live-headline == "": FrontPage { active: root.active; }
+    if !root.guide && !root.front && Ui.live-headline == "": ListPage { top: root.head-y + 78 * Ui.u; active: root.active; }
+    head := Head {
+        x: root.left;
+        y: root.head-y;
+        width: (root.corner ? Corner.free : root.width - 72 * Ui.u) - root.left;
+        active: root.active;
+        groups: !root.guide && (Ui.live-page == 1 || Ui.live-page == 2) && Ui.live-headline == "";
+    }
+    if Ui.live-headline != "": Empty {
+        x: root.left;
+        y: (Look.heading + 84) * Ui.u;
+        width: Ui.win-w - self.x - 72 * Ui.u;
+        size: 1.2;
+        tall: true;
+        button: Ui.live-button;
+        icon: @image-url("icons/live.svg");
+        headline: Ui.live-headline;
+        note: Ui.live-note;
+        if Ui.live-button: Pill { x: (parent.width - self.width) / 2; y: parent.height - 92 * Ui.u; text: "Add a playlist"; icon: @image-url("icons/plus.svg"); focused: root.active && Ui.zone == 3; zone: 3; }
+    }
+}

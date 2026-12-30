@@ -1,0 +1,48 @@
+import { Ui, Look } from "../state.slint";
+
+// The picture of the chosen title in its frame, darker behind the words.
+export component Board inherits Rectangle {
+    // The picture may be seen. Until then there is what lies below.
+    in property <bool> fits: true;
+    private property <length> corner: Look.card-corner * Ui.u;
+    // On a page of one colour the corners are painted over in it, so that a TV needn't draw the picture aside to cut it
+    // round for every frame.
+    private property <bool> painted: Ui.tv && Look.plain && !Look.starry && !Look.deck;
+    border-radius: root.painted ? 0px : root.corner;
+    clip: true;
+    Rectangle {
+        // What is cut round is drawn aside as large as it is, so the picture may not be larger than the board.
+        clip: true;
+        opacity: root.fits ? 1 : 0;
+        animate opacity { duration: Ui.fade / 2; }
+        background: Look.surface;
+        // It already has the size of the window, so nothing is loaded for the frame.
+        Image { width: 100%; height: max(parent.height, self.width * 9 / 16); y: (parent.height - self.height) * 0.3; source: Ui.scene-a; image-fit: cover; }
+        Image {
+            width: 100%;
+            height: max(parent.height, self.width * 9 / 16);
+            y: (parent.height - self.height) * 0.3;
+            source: Ui.scene-b;
+            image-fit: cover;
+            opacity: Ui.scene-front ? 1 : 0;
+            animate opacity { duration: Ui.fade; easing: ease-in-out; }
+        }
+        // Its lower part is blurred, which the card of a deck below it isn't.
+        if Ui.wallpapered && !Look.deck: Image { width: 100%; height: 100%; source: Ui.wallpaper; image-fit: cover; visible: Ui.wallpaper-frame >= 0; }
+    }
+    Rectangle { x: 0; width: parent.width * 0.68; background: @linear-gradient(90deg, Look.background.with-alpha(0.9) 0%, Look.background.with-alpha(0.6) 50%, Look.background.with-alpha(0) 100%); }
+    Rectangle { y: parent.height * 0.75; height: parent.height - self.y; background: @linear-gradient(180deg, Look.background.with-alpha(0) 0%, Look.background.with-alpha(0.4) 100%); }
+    for turn in root.painted ? [0deg, 90deg, 180deg, 270deg] : []: Path {
+        x: turn == 90deg || turn == 180deg ? parent.width - self.width : 0px;
+        y: turn == 180deg || turn == 270deg ? parent.height - self.height : 0px;
+        width: root.corner;
+        height: self.width;
+        viewbox-width: 1;
+        viewbox-height: 1;
+        fill: Look.background;
+        transform-rotation: turn;
+        commands: "M 0 0 L 1 0 A 1 1 0 0 0 0 1 Z";
+    }
+    // A dark picture would melt into a black page.
+    Rectangle { border-radius: root.corner; border-width: max(1px, 1 * Ui.u); border-color: #ffffff1a; }
+}

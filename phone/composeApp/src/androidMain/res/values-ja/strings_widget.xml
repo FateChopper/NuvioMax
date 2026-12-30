@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_resume_name">視聴を続ける</string>
+    <string name="widget_resume_description">次のエピソードと映画をワンタップで</string>
+    <string name="widget_resume_empty">見始めた作品がここに表示されます</string>
+</resources>

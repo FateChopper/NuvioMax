@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="opening_still">Все още се отваря</string>
+    <string name="opening_offline">Няма връзка с интернет</string>
+    <string name="opening_downloads_play">Изтеглените файлове пак се възпроизвеждат</string>
+    <string name="opening_open_downloads">Отваряне на изтеглянията</string>
+</resources>

@@ -1,0 +1,1862 @@
+Home	首页
+Search	搜索
+Live TV	电视直播
+Music	音乐
+Library	片库
+Downloads	下载
+Add-ons	插件
+Settings	设置
+Sign in	登录
+Sign out	退出登录
+Friends	好友
+Account	账号
+Look	外观
+Playback	播放
+Streams	片源
+Sound and subtitles	声音和字幕
+Services	服务
+Privacy	隐私
+About	关于
+Back	返回
+Close	关闭
+Cancel	取消
+Clear	清除
+Add	添加
+Open	打开
+Save	保存
+Saved	已保存
+Delete	删除
+Remove	移除
+Send	发送
+Join	加入
+Leave	离开
+Later	稍后
+Now	现在
+New	新建
+More	更多
+On	开
+Off	关
+None	无
+Searching…	正在搜索…
+Waiting…	正在等待…
+One moment…	请稍候…
+Try again	重试
+Press again	再按一次
+Films	电影
+Series	剧集
+films	电影
+series	剧集
+Episodes	分集
+Genres	类型
+Popular	热门
+Recent	最近
+All	全部
+See all	查看全部
+Details	详情
+Play	播放
+Play {}	播放 {}
+Resume {} from {}	从 {2} 继续播放 {1}
+Resume from {}	从 {} 继续播放
+Start over	从头播放
+Trailer	预告片
+Watched	已看
+Mark watched	标记为已看
+Watch together	一起看
+Surprise me	给我惊喜
+Shuffle episodes	随机播放分集
+Where was I?	我看到哪了？
+Download	下载
+Download season	下载整季
+Downloaded	已下载
+Downloading	正在下载
+Season {}	第 {} 季
+Specials	特别篇
+Cast	演员
+Directed by	导演
+Written by	编剧
+Released	上映
+Country	国家/地区
+For parents	家长须知
+Continue	继续
+Up next	接下来
+New and coming up	新片与即将上线
+Next: {}	接下来：{}
+Next episode	下一集
+Yes, play {}	是，播放 {}
+No, stop here	不，到此为止
+Are you still watching?	你还在看吗？
+Search channels	搜索频道
+Search music	搜索音乐
+Results for "{}"	“{}”的搜索结果
+There is nothing in this list	此列表为空
+This list couldn't be loaded. Check your connection and try again.	无法加载列表。请检查网络连接后重试。
+No history yet. What you finish shows here, day by day.	暂无历史记录。你看完的内容会按日期显示在这里。
+Nothing saved yet. Open a title and choose Save to keep it here.	还没有保存任何内容。打开一部作品并选择“保存”，即可留在这里。
+Nothing watched yet. Titles you start show here, so you can go back to them.	还没有看过任何内容。你开始看的作品会显示在这里，方便继续。
+Today	今天
+Yesterday	昨天
+Tomorrow	明天
+Days in a row	连续天数
+Watched each month	每月已看
+{} episodes	{} 集
+{} left	还剩 {}
+{} min	{} 分钟
+{} h {} min	{} 小时 {} 分钟
+Remove from Continue watching	从“继续观看”中移除
+Save to library	保存到片库
+Saved to your library	已保存到你的片库
+Removed from your library	已从你的片库移除
+Add to favourites	添加到收藏
+In your favourites	已在你的收藏中
+Marked as watched	已标记为已看
+Not watched any more	已取消已看标记
+Choose a stream	选择片源
+Best match	最佳选择
+All add-ons	所有插件
+Any quality	任意画质
+Best first	最佳优先
+Download instead	改为下载
+Play instead	改为播放
+Type to search {} streams	输入以搜索 {} 个片源
+No stream fits. Choose another quality, or clear the search.	没有符合的片源。请选择其他画质或清除搜索。
+Your add-ons have no streams for this.	你的插件没有此内容的片源。
+None of your add-ons bring streams. Add one that does in Add-ons.	你的插件都不提供片源。请在“插件”中添加一个提供片源的插件。
+That stream stopped working. Trying the next one…	该片源已停止工作。正在尝试下一个…
+Paused	已暂停
+Pause	暂停
+Audio	音频
+Subtitles	字幕
+Speed	速度
+Volume	音量
+Chapters	章节
+Chapter {}	第 {} 章
+Full screen	全屏
+Leave full screen	退出全屏
+Small window	小窗口
+Other streams	其他片源
+Another stream	另一个片源
+Channels	频道
+Next channel	下一个频道
+Picture, sound and more	画面、声音等
+Sleep timer	睡眠定时器
+Picture	画面
+Fit	适应
+Fill the screen	填满屏幕
+Stretch	拉伸
+Smooth motion	流畅动态
+Subtitles at the top	字幕置顶
+Subtitle size	字幕大小
+Subtitle colour	字幕颜色
+Subtitle background	字幕背景
+Subtitle position	字幕位置
+At the bottom	底部
+{}% higher	高 {}%
+Subtitle delay	字幕延迟
+Audio delay	声音延迟
+Volume normalization	音量均衡
+Night mode	夜间模式
+About this video	关于此视频
+Open in another player	在其他播放器中打开
+Keys	按键
+Skip intro	跳过片头
+Skip recap	跳过前情提要
+In {} minutes	{} 分钟后
+When this ends	播放完当前内容后
+Ends at {}	{} 结束
+Translate to	翻译成
+Another language	其他语言
+Volume {}%	音量 {}%
+Sound off	已静音
+Sound on	已取消静音
+Live	直播
+Guide	节目单
+Side by side	并排观看
+Add a playlist	添加播放列表
+This playlist has no guide for this channel.	此播放列表没有该频道的节目单。
+You will be reminded	将会提醒你
+Playing live TV	正在播放电视直播
+Songs	歌曲
+Albums	专辑
+Artists	艺人
+Podcasts	播客
+Audiobooks	有声书
+Radio	广播
+Stations	电台
+Your music	你的音乐
+Videos & live	视频和直播
+On this device	在此设备上
+In your cloud	在你的云端
+Free songs	免费歌曲
+Concerts	演唱会
+Recently	最近播放
+1 song	1 首歌曲
+{} songs	{} 首歌曲
+Queue	播放队列
+Shuffle	随机播放
+Repeat	循环
+Lyrics	歌词
+No lyrics for this song	这首歌没有歌词
+Previous	上一首
+Next	下一首
+Play next	下一首播放
+Add to the queue	添加到队列
+Add to a playlist	添加到播放列表
+A new playlist	新建播放列表
+Remove from the queue	从队列中移除
+Remove the download	移除下载
+Stop the download	停止下载
+Stop playing	停止播放
+Ready to hear offline	可离线收听
+Open in your browser	在你的浏览器中打开
+Open in browser	在浏览器中打开
+Search songs, artists, podcasts, books and stations.	搜索歌曲、艺人、播客、书籍和电台。
+Nothing here yet. Add songs from their menu.	这里还没有内容。可从歌曲菜单中添加。
+There is nothing to play here.	这里没有可播放的内容。
+Nothing downloaded yet	还没有下载
+Open a film or a series and choose Download. It stays on this computer, to watch without a connection.	打开一部电影或剧集并选择“下载”。它会保存在这台电脑上，可离线观看。
+Open a film or a series and choose Download. It stays on this device, to watch without a connection.	打开一部电影或剧集并选择“下载”。它会保存在此设备上，可离线观看。
+No add-ons yet	还没有插件
+They bring the catalogs, details and streams, and you choose which ones to use.	插件提供目录、详情和片源，使用哪些由你决定。
+Paste an add-on or TV playlist link	粘贴插件或电视播放列表链接
+Add-on or TV playlist link	插件或电视播放列表链接
+Sign in to a server	登录服务器
+Add them from your phone	用手机添加
+Or use your phone	或使用手机
+Welcome to NUVIO MAX	欢迎使用 NUVIO MAX
+Films and series from the add-ons you choose. How would you like to start?	来自你所选插件的电影和剧集。你想如何开始？
+Start with catalogs	从目录开始
+Add my own add-ons	添加我自己的插件
+Sign in to Nuvio	登录 Nuvio
+Who	谁
+is watching?	在看？
+Welcome	欢迎
+Not now	暂不
+Everyone has their own library and progress.	每个人都有自己的片库和进度。
+Themes	主题
+Theme	主题
+In use	使用中
+Your own theme	你自己的主题
+Colours, letters, navigation and Home	颜色、文字、导航和首页
+Living background	动态背景
+The theme's moving wallpaper behind the screens	画面后方的主题动态壁纸
+Silent previews	静音预览
+After a moment a title's trailer moves behind it. It comes from YouTube	片刻后，预告片会在标题后方播放。来自 YouTube
+Resting screen	休息画面
+Large art and a clock when nobody touches the app for a while	一段时间无人操作时，显示大图和时钟
+Reduce motion	减少动态效果
+Change screens without sliding or zooming	切换画面时不滑动也不缩放
+Interface sounds	界面音效
+A quiet tap as you move and choose. Silent while something plays	移动和选择时的轻柔敲击声。播放内容时静音
+Clock	时钟
+Shows the time beside the navigation	在导航旁显示时间
+App language	应用语言
+Menus, buttons and settings	菜单、按钮和设置
+Like this device	跟随此设备
+Ray tracing	光线追踪
+Glass bends and mirrors what is around it, and posters cast shadows and show in the page	玻璃会折射并映出周围景象，海报会投下阴影并倒映在页面上
+Global illumination	全局光照
+Posters light the page and each other	海报照亮页面，也彼此照亮
+Loading animation	加载动画
+NUVIO logo	NUVIO 标志
+What moves while a video loads	视频加载时的动态效果
+Size of everything	整体大小
+Also Ctrl and + or -	也可用 Ctrl 加 + 或 -
+Also F11	也可用 F11
+Immersive	沉浸模式
+No window frame, and menus fade away while you only look	没有窗口边框，仅浏览时菜单会淡出
+The menu fades away while you only look	仅浏览时菜单会淡出
+Ratings on posters	海报上的评分
+The IMDb score in the corner	在角落显示 IMDb 评分
+Rows made for you	为你定制的栏目
+From what you watched and saved. They change every day	根据你看过和保存的内容生成，每天更新
+Posters that tell more	信息更丰富的海报
+Row on Home	首页栏目
+Play the best match	播放最佳选择
+Start the first stream in the list without asking	不询问，直接播放列表中的第一个片源
+Try another stream	尝试其他片源
+When the one it chose doesn't start or breaks off, go on with the next best	所选片源无法开始或中断时，用次佳片源继续
+Play the next episode	播放下一集
+Continue when an episode ends	一集结束后继续播放
+Ask if you are still watching	询问你是否还在看
+After three episodes without a button pressed	连续三集没有按键操作后
+Suggest a film	推荐电影
+A similar one you haven't seen, during the credits, or after the film	在片尾字幕期间或影片结束后，推荐一部你没看过的类似影片
+Skip intros by themselves	自动跳过片头
+Off shows a button instead	关闭时改为显示按钮
+Look up intros and credits	查找片头和片尾
+Asks IntroDB and AniSkip which part to skip	向 IntroDB 和 AniSkip 查询应跳过的部分
+Skip forward and back	快进和快退
+What the arrow keys jump	方向键跳转的时长
+{} seconds	{} 秒
+Counts as watched	计为已看
+How much of a video has to be seen	视频需要看完多少
+AI upscaling	AI 画质增强
+Sharpens video below your screen's resolution. Max is the finest and uses the most power	让低于屏幕分辨率的视频更清晰。“最高”最精细，也最耗电
+Sharpness	锐度
+Automatic	自动
+Finest picture	最佳画质
+Sharper edges and smoother skies, as far as the graphics card keeps up	在显卡能够承受的范围内，让边缘更锐利、天空更平滑
+Match colours to the screen	颜色匹配屏幕
+Suits films and the app to what your screen can show	让影片和应用适应你屏幕的显示能力
+Films glide evenly, or get new pictures between their frames	影片均匀流畅，或在帧间加入新画面
+Pause scene	暂停画面
+A paused film shows its title, its story and when it ends	影片暂停时显示片名、剧情和结束时间
+Who is on screen	画面中的人物
+Names the actors in a paused picture, or the voices of a drawn film. Faces are only compared on this device	显示暂停画面中的演员，或动画片的配音演员。人脸只在本设备上比对
+Belongs to the pause scene, which is off	属于暂停画面，而暂停画面已关闭
+On screen	画面中
+Voices	配音
+Original voices	原版配音
+Preferred quality	首选画质
+Streams above it go lower in the list	高于此画质的片源会排在后面
+Best available	可用的最佳画质
+Up to {}	最高 {}
+Largest stream	最大片源
+Bigger ones are left out	更大的片源不会显示
+Any size	不限大小
+Fit streams to your connection	片源匹配网速
+Prefers ones that play without waiting, once it has seen how fast yours come in	了解你的片源速度后，优先选择无需等待的片源
+Biggest first	最大优先
+Sort by file size instead of by the best match	按文件大小而非最佳选择排序
+Hide cinema recordings	隐藏影院偷录版
+Leaves out CAM, TS and similar early copies	排除 CAM、TS 等早期版本
+Torrents	种子
+Other people sharing a torrent can see your IP address	共享同一种子的其他人可以看到你的 IP 地址
+Audio language	音频语言
+Used when a video has it	视频包含该语言时使用
+Original	原声
+Second audio language	第二音频语言
+When the first is missing	没有第一语言时使用
+Brings films and channels to about the same loudness while they play	播放时让影片和频道保持大致相同的音量
+Makes quiet voices louder and loud scenes quieter	提高轻声对白，降低响亮场景
+Surround for a receiver	环绕声输出到功放
+Loudest volume	最高音量
+Above 100% is louder than the video itself	超过 100% 会比视频原声更响
+Turned on when a video has them, or when they can be translated	视频自带字幕或可以翻译时开启
+Second subtitle language	第二字幕语言
+A second language at the same time, for learning one or watching with someone	同时显示第二种语言，便于学习或与他人一起看
+Subtitles after going back	回退后显示字幕
+If you skip back to hear a line again, it is shown too, until you are where you were	回退重听一句话时，会同时显示字幕，直到回到原来的位置
+Translate missing subtitles	翻译缺少的字幕
+AI on this device writes them in your language. It loads 15 to 80 MB (240 for Greek) once for a language	此设备上的 AI 会用你的语言生成字幕。每种语言只需加载一次 15 到 80 MB（希腊语为 240）
+Subtitles in step with the speech	字幕与语音同步
+AI on this device listens, and moves an add-on's subtitles that come early or late	此设备上的 AI 会聆听并校正过早或过晚的插件字幕
+A dark box behind the words	文字后方的深色底框
+Your own free key adds cast photos, studios, decades and franchises	使用你自己的免费密钥，可添加演员照片、制片公司、年代和系列影片
+Your own free key adds what critics and other sites say	使用你自己的免费密钥，可添加影评人和其他网站的评价
+Your own account there makes torrents start at once	在那里有自己的账号，种子就能立即播放
+Add key	添加密钥
+Keeps what you watch, and brings your watchlist and history	记录你看过的内容，并导入你的想看列表和历史
+Profile	个人资料
+Who is watching	谁在看
+Sync now	立即同步
+It also happens by itself	也会自动进行
+Keeps your library, add-ons and progress the same on every device	让片库、插件和进度在每台设备上保持一致
+See what they watch, and invite them to watch together	看看好友在看什么，并邀请他们一起看
+The same video at the same time as others, each on their own device	与他人在各自设备上同时观看同一视频
+What is only on this device stays here	仅在此设备上的内容会留在这里
+Save a backup	保存备份
+Your settings, library and history in one file. It holds no sign-ins or keys	将设置、片库和历史存为一个文件。不包含登录信息或密钥
+Bring back a backup	恢复备份
+Adds to what is here, and replaces the settings	添加到现有内容，并替换设置
+Private viewing	私密观看
+Nothing you play now is remembered	现在播放的内容不会被记录
+Clear watch history	清除观看历史
+Removes Continue Watching and episode progress	移除“继续观看”和分集进度
+Clear searches	清除搜索记录
+Clear saved pictures	清除已保存的图片
+Empty	空
+Version {}	版本 {}
+Updates	更新
+Tell me about new versions	有新版本时通知
+Source code	源代码
+Made with	使用的组件
+White	白色
+Yellow	黄色
+Green	绿色
+Grey	灰色
+Join with a code	用代码加入
+Your code	你的代码
+Invite friends	邀请好友
+Connecting…	正在连接…
+{} online	{} 人在线
+Drama	剧情
+Comedy	喜剧
+Thriller	惊悚
+Action	动作
+Adventure	冒险
+Animation	动画
+Crime	犯罪
+Documentary	纪录片
+Family	家庭
+Fantasy	奇幻
+History	历史
+Horror	恐怖
+Mystery	悬疑
+Romance	爱情
+Sci-Fi	科幻
+War	战争
+Western	西部
+Continue watching	继续观看
+Popular films	热门电影
+Popular series	热门剧集
+Popular in your catalogs	你的目录中的热门内容
+Trending now	当前流行
+New films	新电影
+Highest rated	评分最高
+Something to start with	从这里开始
+Something to take along	带着走的内容
+More like this	更多类似内容
+In the mood for	此刻想看
+Calendar	日历
+Pick for me	帮我选
+Nothing saved yet	还没有保存任何内容
+Open a title and choose Save to keep it here.	打开一部作品并选择“保存”，即可留在这里。
+Bring your own channels	添加你自己的频道
+NUVIO MAX comes without any. Add an M3U link from your provider or a free list, and its channels and guide show here.	NUVIO MAX 不自带任何频道。添加服务商的 M3U 链接或免费列表，频道和节目单就会显示在这里。
+Max	最高
+High	高
+Medium	中
+Low	低
+Suits the theme	跟随主题
+Glass	玻璃
+Corners	圆角
+Letters	文字
+Navigation	导航
+Background	背景
+Main colour	主色
+Second colour	辅色
+Links in the backup	备份中的链接
+Free songs from their artists	艺人免费发布的歌曲
+Free albums from small labels	小型厂牌的免费专辑
+Concerts recorded live	现场录制的演唱会
+Albums by this artist	这位艺人的专辑
+Posters	海报
+Check again	再次检查
+This is the newest version	这是最新版本
+Open page	打开页面
+Scan this on the same Wi-Fi to paste links, sign in to Jellyfin, Emby, Plex or a TV provider, or keep a backup.	在同一 Wi-Fi 下扫描，可粘贴链接，登录 Jellyfin、Emby、Plex 或电视服务商，或保存备份。
+Standard	标准
+Speak	说话
+Stop	停止
+Whole screen	整个屏幕
+Forward	快进
+In 1 minute	1 分钟后
+Yes, play the next episode	是，播放下一集
+Good night	晚安
+Load again	重新加载
+This TV can't play this kind of sound	这台电视无法播放此类声音
+This TV can't play this many at once	这台电视无法同时播放这么多
+This channel doesn't play now	此频道目前无法播放
+Press OK to try again	按 OK 重试
+{} seconds back	后退 {} 秒
+{} seconds on	前进 {} 秒
+New code	新代码
+Your library, add-ons, progress, service keys and Live TV will be the same as on your phone.	你的片库、插件、进度、密钥和电视直播将与手机上一致。
+Scan this with your phone, or open {} and type	用手机扫描，或打开 {} 并输入
+This screen moves on by itself once you agree there.	你在那边同意后，此画面会自动继续。
+Awards	奖项
+Look up a word	查单词
+Meaning	释义
+Look up	查询
+The dictionary doesn't have this word	词典中没有这个词
+No subtitles were shown yet	尚未显示任何字幕
+The dictionary can't be reached	无法连接词典
+Play on a TV	在电视上播放
+Play on this computer	在这台电脑上播放
+Looking for TVs…	正在查找电视…
+On the same Wi-Fi, with Google Cast	在同一 Wi-Fi 下，支持 Google Cast
+Playing on {}	正在 {} 上播放
+{} can't be reached. It plays here again	无法连接 {}，已回到这里播放
+The TV can't play this file. Another stream may work	电视无法播放此文件，可以试试其他来源
+Stopped on {}	已在 {} 上停止
+Downloading the AI: {}%	正在下载 AI：{}%
+There isn't enough free space on this computer. The AI needs about 4 GB.	这台电脑的可用空间不足。AI 大约需要 4 GB。
+The download didn't finish. Check your connection and try again.	下载未完成。请检查网络连接后重试。
+Plugins	脚本插件
+Add plugins	添加脚本插件
+Paste the link of a plugin repository in Add-ons, or send it there	在“插件”中粘贴脚本插件仓库的链接，或发送到那里
+Open Add-ons	打开插件
+Use plugins	使用脚本插件
+Small programs by others that look for streams. Add only those of people you trust	由他人编写、用来寻找片源的小程序。请只添加你信任的人的脚本插件
+One entry for each repository	每个仓库一个条目
+The list of streams then names the repository instead of each plugin	片源列表会显示仓库名称，而不是每个脚本插件
+Choose	选择
+Use this plugin	使用此脚本插件
+Its repository has paused it	其仓库已将它暂停
+Try it	试一试
+Try	测试
+Looks for streams of a well-known title	寻找一部知名作品的片源
+Looking…	正在寻找…
+Found nothing	什么都没找到
+1 stream	1 个片源
+{} streams	{} 个片源
+It failed	失败了
+Added {}. Its plugins are in Settings under Plugins	已添加 {}。其脚本插件位于设置的“脚本插件”中
+{} of {} plugins on	已开启 {} 个，共 {} 个脚本插件
+Not loaded	未加载
+Press again to remove these plugins	再按一次即可移除这些脚本插件
+This link has no plugins any more	此链接已没有脚本插件
+The repository has no name	仓库没有名称
+The repository has no plugins	仓库没有脚本插件
+None of its plugins could be loaded	它的脚本插件都无法加载
+It took longer than a minute	用时超过一分钟
+Catalogs	目录
+TV playlist	电视播放列表
+It didn't answer. It is tried again later.	没有响应。稍后会再试一次。
+Frames	帧
+Colours	色彩
+Video format	视频格式
+Sound format	音频格式
+Sound channels	声道
+Loaded ahead	已预先加载
+Frames left out	丢失的帧
+Ends at	结束时间
+Dictionary	词典
+Say a film, a series or a name	说出电影、剧集或人名
+{} left, ends at {} if you continue now	还剩 {}，现在继续将于 {} 结束
+It took too long.	用时太久了。
+Translated by AI	由 AI 翻译
+There is nothing here to translate	这里没有可翻译的内容
+No {} subtitles. {}	没有字幕：{}。{}
+Getting {} subtitles ready: {}%	正在准备字幕（{}）：{}%
+{} subtitles, translated by AI	字幕（{}），由 AI 翻译
+OK opens one large. Hold OK for more	按 OK 放大一个。按住 OK 查看更多
+Syncing…	正在同步…
+Not synced yet	尚未同步
+Synced just now	刚刚同步
+Synced {} minutes ago	{} 分钟前同步
+Nuvio account	Nuvio 账号
+Your account	你的账号
+Watching now	正在观看
+Getting a code…	正在获取代码…
+PIN for {}	{} 的 PIN
+Signed out	已退出登录
+Everything is up to date	全部都是最新的
+Checking the link…	正在检查链接…
+Not added. {}	未添加。{}
+Updated {}	{} 已更新
+Added {}	{} 已添加
+Added {} channels from {}	已添加 {} 个频道，来自 {}
+Press again to remove this add-on	再按一次移除此插件
+Press again to remove this playlist	再按一次移除此列表
+Added {}. It is on under Music	{} 已添加，在“音乐”中启用
+Starting…	正在启动…
+The backup is saved	备份已保存
+Nothing found for “{}”	没有找到“{}”
+No new episodes yet	还没有新的分集
+Save or watch a series, and its next episodes show here with their days.	保存或观看一部剧集，它接下来的分集和播出日期会显示在这里。
+No history yet	还没有历史记录
+Titles you start show here, so you can go back to them.	你开始看的内容会显示在这里，方便你回来继续。
+What you finish shows here, day by day.	你看完的内容会按日期显示在这里。
+Nothing watched yet	还没有看过的内容
+All channels	全部频道
+Favourites	收藏
+{} didn't load. {}	{} 未能加载。{}
+TV playlist with {} channels	有 {} 个频道的电视列表
+No channel has that name	没有叫这个名字的频道
+Added to your favourite channels	已加入收藏频道
+Removed from your favourite channels	已从收藏频道移除
+This video is gone	此视频已不存在
+Your cloud is empty. Streams that aren't ready can be saved to it.	你的云端是空的。尚未就绪的片源可以保存到云端。
+Getting the video…	正在获取视频…
+Saved to {}. Follow it in your library, under Cloud	已保存到 {}。可在片库的“云端”中查看进度
+Trending	热门
+Trending films	热门电影
+Trending series	热门剧集
+New series	新剧集
+Coming soon	即将上线
+Best of the year	年度最佳
+Christmas	圣诞节
+Christmas films	圣诞电影
+Christmas with the family	全家圣诞
+Snowed in together	一起困在雪中
+Christmas classics	圣诞经典
+For everyone on the sofa	适合沙发上的每个人
+By the fire	壁炉旁
+A little magic	一点魔法
+Love stories	爱情故事
+Romantic comedies	浪漫喜剧
+Big feelings	浓烈情感
+Old romances	旧时恋曲
+Great dramas	重磅剧情
+True stories	真实故事
+Documentaries	纪录片
+Summer	夏天
+Explosions	爆炸场面
+To the stars	飞向群星
+For the whole family	适合全家
+Summer laughs	夏日欢笑
+Halloween films	万圣节电影
+Pure horror	纯正恐怖
+Spooky, not scary	诡异但不吓人
+Dark mysteries	黑暗谜案
+Old monsters	老怪物
+In the mood	想看
+Feeling good	好心情
+Edge of your seat	扣人心弦
+Mind-bending	烧脑
+Date night	约会之夜
+A good scare	好好吓一跳
+Epic journeys	史诗旅程
+A good cry	好好哭一场
+Through	穿越
+the decades	各个年代
+Classics	经典
+Studios	制片公司
+and networks	与电视网
+Franchises	系列电影
+Action & Adventure	动作与冒险
+Science Fiction	科幻
+Sci-Fi & Fantasy	科幻与奇幻
+War & Politics	战争与政治
+{} can't be reached	无法连接 {}
+{} doesn't accept your key, or your plan there has ended	{} 不接受你的密钥，或你在那里的套餐已到期
+{} doesn't have this one ready. Choose another stream	{} 尚未备好此内容。请选择其他片源
+Watch	观看
+Side by side with others	与其他频道并排
+Watch it large	放大观看
+Take it away	移走
+In your library	在你的片库中
+Watched up to here	已看到这里
+The file was moved or deleted	文件已被移动或删除
+Torrents are off. You can turn them on in Settings.	种子已关闭。可在“设置”中开启。
+This stream can't be downloaded. Choose another one.	此片源无法下载。请选择其他片源。
+{} is ready to watch offline	{} 已可离线观看
+{} couldn't be downloaded	无法下载 {}
+Every episode of this season is in your downloads	本季所有分集都在你的下载中
+Looking for {} episodes…	正在查找 {} 个分集…
+The season is in your downloads	本季已在你的下载中
+Kept in {}	保存在 {}
+Waiting	等待中
+Paused, {}	已暂停，{}
+Press again to delete this download	再按一次删除此下载
+The server can't be reached	无法连接服务器
+There isn't enough free space	可用空间不足
+The connection broke off	连接中断
+Nobody has that code	没有人使用这个代码
+You're already friends	你们已经是好友
+That didn't work. Try again	没有成功。请重试
+just now	刚刚
+{} min ago	{} 分钟前
+{} h ago	{} 小时前
+{} d ago	{} 天前
+Watching {}	正在看 {}
+Finished {}, {}	看完了 {}，{}
+Watched {}, {}	看了 {}，{}
+Nothing shared yet	还没有分享内容
+Not sharing	未分享
+{} and {} more	{} 和另外 {} 人
+Watching this too	也在看这个
+Online	在线
+You've watched together	你们一起看过
+Your playlists bring no guide	你的列表没有节目单
+Press to be reminded	按下即可设置提醒
+The guide doesn't tell what is on	节目单没有说明正在播什么
+You will be told when {} starts, while NUVIO MAX is open	只要 NUVIO MAX 开着，{} 开始时会通知你
+The reminder is gone	提醒已移除
+{} starts now on {}	{} 现在在 {} 开始
+and coming up	及即将播出
+Bring your own films and series	带来你自己的电影和剧集
+Add-ons fill this page with their catalogs. Add your first one, and everything it knows shows here.	插件会用它们的目录填满此页。添加第一个插件，它知道的一切就会显示在这里。
+Your add-ons sent no catalogs. Check your connection, or add one that has catalogs.	你的插件没有发来目录。请检查连接，或添加一个有目录的插件。
+Open it to see every film and series inside.	打开即可查看其中的所有电影和剧集。
+Connect this computer to a network first	请先将这台电脑连接到网络
+Channel {}	频道 {}
+Playlist	列表
+Your own	自定义
+Colours, letters and shapes that you choose	由你选择的颜色、字体和形状
+The saved pictures are gone	已保存的图片已清除
+{} key, easier from a phone in Add-ons	{} 密钥，用手机在“插件”中输入更方便
+Your {} API key	你的 {} API 密钥
+Pictures a second, from 30 to 500	每秒画面数，30 到 500
+Checking the key…	正在检查密钥…
+{} is on. Torrents now play through it	{} 已开启。种子现在通过它播放
+MDBList is on. Title pages now show more ratings	MDBList 已开启。详情页现在显示更多评分
+TMDB is on. Home has more collections now	TMDB 已开启。首页现在有更多合集
+Critics	影评人
+Audience	观众
+Even pace	节奏均匀
+Your own: {}	自定义：{}
+{} a second	每秒 {}
+Electronic	电子
+Classical	古典
+More by {}	更多 {} 的作品
+Remove from this playlist	从此列表移除
+Forget where I was	忘记播放位置
+Delete this playlist	删除此列表
+At the end of this one	本节目结束时
+The music stops in {} minutes	音乐将在 {} 分钟后停止
+Plays next	接下来播放
+Added to the queue	已加入队列
+Added to {}	已添加到 {}
+Saved to your music	已保存到你的音乐
+Removed from your music	已从你的音乐移除
+This can't be kept offline	此内容无法离线保留
+Downloading it	正在下载
+Downloading them	正在全部下载
+Removed from this device	已从此设备移除
+from their artists	由艺人本人提供
+Free albums	免费专辑
+from small labels	来自小厂牌
+recorded live	现场录制
+Free books	免费书籍
+read by volunteers	志愿者朗读
+Top albums	热门专辑
+albums	专辑
+videos and channels	视频和频道
+Hold OK on a song or an album to save it here.	在歌曲或专辑上按住 OK，即可保存到这里。
+Right-click a song or an album to save it here.	右键点击歌曲或专辑，即可保存到这里。
+The lists couldn't be loaded. Check your connection and try again.	无法加载列表。请检查连接后重试。
+from {}	来自 {}
+on the sites	在各网站上
+Nobody answers. Check your connection and try again	没有回应。请检查连接后重试
+Remove download	移除下载
+Stop download	停止下载
+Album	专辑
+Artist	艺人
+Podcast	播客
+Audiobook	有声书
+Press again to delete this playlist	再按一次删除此列表
+Getting it ready…	正在准备…
+There is nothing to play here	这里没有可播放的内容
+End of song	歌曲结束时
+My playlist {}	我的列表 {}
+Sign in again to go on	请重新登录以继续
+That PIN is wrong	PIN 不正确
+Playing in {}	在 {} 中播放
+Black	黑色
+Night	夜晚
+Ink blue	墨蓝
+Deep sea	深海
+Forest	森林
+Olive	橄榄
+Coffee	咖啡
+Wine	葡萄酒
+Plum	李子
+Slate	石板灰
+Snow	雪白
+Cream	奶油
+Blush	淡粉
+Mint	薄荷
+Sky	天空
+Lilac	淡紫
+Cyan	青色
+Blue	蓝色
+Purple	紫色
+Magenta	洋红
+Pink	粉色
+Red	红色
+Coral	珊瑚
+Orange	橙色
+Lime	青柠
+Teal	蓝绿
+Narrow	窄
+Modern	现代
+Slight	轻微
+Round	圆润
+Dock at the side	侧边停靠栏
+Bar at the side	侧边栏
+Tabs on top	顶部标签
+Capsule on top	顶部胶囊
+In a frame	带边框
+Small	小
+Wide pictures	宽图
+Squares	方形
+No add-on has this title's episodes.	没有插件提供此内容的分集。
+The trailer opens in YouTube	预告片将在 YouTube 中打开
+Space or K	空格或 K
+Back and forward	后退和前进
+Left and Right	左和右
+10 seconds back and forward	后退和前进 10 秒
+J and L	J 和 L
+Picture by picture	逐帧
+Comma and full stop	逗号和句号
+Episodes or channels	分集或频道
+These keys	这些按键
+Special	特别篇
+pressed play	按下了播放
+went to {}	跳到了 {}
+Someone	某人
+The party is over	派对已结束
+Only the host pauses and seeks now	现在只有主持人可以暂停和跳转
+Everyone can pause and seek	所有人都可以暂停和跳转
+{} joined	{} 加入了
+Loading	正在加载
+A little behind	稍微落后
+Looking around	随便看看
+Host	主持人
+{} (you)	{}（你）
+Waiting for {}	正在等待 {}
+Only the host pauses and seeks	只有主持人可以暂停和跳转
+Sign in to your Nuvio account first	请先登录你的 Nuvio 账号
+No party has that code	没有使用该代码的派对
+{} invites you to watch {}	{} 邀请你观看 {}
+An invite	邀请
+A request	请求
+Their code	对方的代码
+Your friends key	你的好友密钥
+The same friends as in the phone app.	与手机应用里相同的好友。
+Request sent. You're friends once they accept	请求已发送。对方接受后你们就是好友
+Invite copied	邀请已复制
+Friends key copied	好友密钥已复制
+You have a new code	你有了新代码
+Invited	已邀请
+Invites to watch together	一起看的邀请
+Invites you to watch {}	邀请你观看 {}
+Answer	回应
+Friend requests	好友请求
+Wants to be friends	想加你为好友
+Request sent	请求已发送
+No friends yet. Send someone your code to get started.	还没有好友。把你的代码发给别人，就可以开始了。
+Add a friend	添加好友
+With their code, or by showing them yours	输入对方的代码，或出示你的代码
+Sharing and privacy	分享与隐私
+Share what I watch	分享我看的内容
+What friends see	好友能看到什么
+Take away what they shouldn't	移走不想让他们看到的内容
+Keeps the same friends on another device	在另一台设备上保留相同的好友
+Friends key	好友密钥
+Show	显示
+Delete friends profile	删除好友资料
+Removes you and everything you shared	移除你以及你分享的一切
+Blocked	已屏蔽
+Unblock	取消屏蔽
+Friends need a Nuvio account	好友功能需要 Nuvio 账号
+Use this key	使用此密钥
+Brings your friends to this device	把你的好友带到这台设备
+Start	开始
+If you have friends in the phone app already	如果你在手机应用里已有好友
+Get started	开始使用
+Friends see your profile's name and picture	好友会看到你个人资料的名称和图片
+I have a friends key	我有好友密钥
+Type it	输入
+Block	屏蔽
+They can't see you, add you or invite you, and aren't told	对方无法看到、添加或邀请你，也不会收到通知
+Remove friend	移除好友
+You no longer see what the other watches	你们将不再看到对方在看什么
+Accept	接受
+Decline	拒绝
+They aren't told	对方不会收到通知
+Watch it at the same time, each on their own device	各自在自己的设备上同时观看
+Send a request	发送请求
+You're friends once they accept	对方接受后你们就是好友
+Copy my invite	复制我的邀请
+A message with your code, to send to someone	一条包含你代码的消息，可以发给别人
+Copy	复制
+Change	更改
+Get a new code	获取新代码
+Your old code and its links stop working	旧代码及其链接将失效
+Whoever has it can use your friends profile. Use it only on your own devices.	拥有它的人都能使用你的好友资料。请只在自己的设备上使用。
+Copy friends key	复制好友密钥
+Nothing yet. A title appears here after you play it for two minutes.	还没有内容。播放两分钟后就会显示在这里。
+Invite to the party	邀请加入派对
+None of your friends can be invited to this one.	目前没有可以邀请的好友。
+Invite	邀请
+See what your friends are watching, get ideas from it, and invite them to watch together. They can use the phone app, a TV or a computer.	看看好友在看什么，获取灵感，并邀请他们一起看。他们可以用手机应用、电视或电脑。
+Live TV, files and home servers are never shared.	电视直播、文件和家庭服务器永远不会被分享。
+Watch with friends	和好友一起看
+{} doesn't share anything yet.	{} 还没有分享任何内容。
+What {} watches	{} 在看什么
+Ideas appear here when friends share what they watch.	好友分享他们看的内容后，这里会出现推荐。
+Because friends watch	因为好友在看
+Because	因为你
+you watched {}	看过 {}
+for you	为你推荐
+Highest	评分最高
+this week	本周
+right now	此刻
+in {}	在 {}
+From	来自
+your watchlist	你的清单
+Anything	不限
+Under 100 minutes	100 分钟以内
+Only what I saved	只看我保存过的
+Show everything	显示全部
+Something else	换一个
+The only title that suits	唯一符合的作品
+One of {} titles that suit	{} 部符合作品之一
+Nothing suits	没有符合的
+None of the titles you saved or that Home shows are like this. Take away a wish, or add more add-ons.	你保存的或首页显示的作品中没有这样的。请去掉一个条件，或添加更多插件。
+Try next: {}	尝试下一个：{}
+This channel	此频道
+This stream	此片源
+{} didn't play. {}	{} 无法播放。{}
+The video can't be read.	无法读取视频。
+The sound of this video can't be played here.	此视频的声音无法在这里播放。
+Waiting for the host to go on	正在等待主持人继续
+Not while you watch together	一起看时不可用
+No stream found for the next episode	没有找到下一集的片源
+Download {}	下载 {}
+Not ready. Save it to your cloud	尚未就绪。请保存到你的云端
+Torrent, {} sharing	种子，{} 人分享
+Ready	就绪
+Opens in your browser	将在浏览器中打开
+May stop to load	可能会停下来加载
+This is a torrent, so others can see your IP address. Press again to allow torrents.	这是种子，其他人可能看到你的 IP 地址。再按一次即可允许使用种子。
+Added to your downloads	已添加到你的下载
+Most shared first	分享最多的优先
+{} weeks	{} 周
+{} months	{} 个月
+{} years	{} 年
+You last watched {} ago and stopped {} minutes into {}.	你上次观看是 {}前，停在第 {} 分钟（共 {}）。
+You last watched {} ago.	你上次观看是 {}前。
+This screen shows HDR and Dolby Vision, so streams with them come first	此屏幕支持 HDR 和杜比视界，因此这些片源排在前面
+This screen shows HDR, so streams with it come first	此屏幕支持 HDR，因此这些片源排在前面
+This TV shows no HDR, so streams made without it come first	此电视不支持 HDR，因此没有 HDR 的片源排在前面
+Your screen shows standard colours. Films and the app are matched to it	你的屏幕显示标准色彩。影片和应用已按此调整
+Your screen shows wide colour (P3). Films and the app are matched to it	你的屏幕显示广色域（P3）。影片和应用已按此调整
+Another	其他
+Sync	同步
+Keys in the account	账号中的密钥
+TMDB, MDBList, debrid and Live TV logins, for all your devices. Nuvio could read them	TMDB、MDBList、debrid 和电视直播的登录信息，用于你的所有设备。Nuvio 有可能读取它们
+Light ones turn the letters dark	浅色会让文字变深
+Fades into	渐变到
+Towards the bottom	朝向底部
+Buttons, bars and what you have chosen	按钮、进度条和你选中的内容
+The lights behind the screens	界面背后的光
+Of covers, buttons and panels	封面、按钮和面板的
+Top of Home	首页顶部
+The picture of the title you are on	你当前所在作品的图片
+Rows of Home	首页的行
+Panels let the background through	面板会透出背景
+Big numbers	大号数字
+On the first row of Home	在首页的第一行
+From BTTTR, with scores, genres and what is new or trending on them	来自 BTTTR，含评分、类型以及新作或热门内容
+AMD FSR brings out fine detail. Automatic is the strongest when AI upscaling is on Max	AMD FSR 会凸显细节。AI 超分设为“最高”时，“自动”效果最强
+Your streams came in at {} Mbit/s lately	你的片源最近的速度为 {} Mbit/s
+The TV takes on the film's own pace. It may turn black for a moment	电视会采用影片的节奏，可能会黑屏片刻
+Films glide evenly on screens whose pace doesn't fit theirs	在节奏不同的屏幕上，影片也能均匀播放
+New pictures between the frames. This screen shows {} a second, so it gets those	在帧之间生成新画面。此屏幕每秒显示 {} 帧，因此会得到这么多
+New pictures between the frames, as many as the TV keeps up with	在帧之间生成新画面，电视能跟上多少就生成多少
+New pictures between the frames, as many as the graphics card keeps up with	在帧之间生成新画面，显卡能跟上多少就生成多少
+Your own frame rate	自定义帧率
+For smooth motion. Any number from 30 to 500	让动作更流畅。可填 30 到 500 之间的任意数字
+Sends Dolby and DTS untouched, and other surround as Dolby Digital. Set the volume on the receiver	原样输出 Dolby 和 DTS，其他环绕声输出为 Dolby Digital。请在功放上调节音量
+Keeps what you watch. Free key at {}	记住你看过的内容。免费密钥：{}
+Sign out of {}	退出 {}
+What came from there stays on this device	从那里来的内容会留在这台设备上
+Add-ons and TV playlists too. Links can hold a key, so keep such a file to yourself	也包括插件和电视列表。链接可能包含密钥，请自行保管该文件
+Backup	备份
+Your phone keeps it. Scan the code in Add-ons and choose Backup there	由你的手机保存。扫描“插件”中的代码，然后在那里选择“备份”
+Forgets what you searched for	忘记你搜索过的内容
+They are loaded again when needed	需要时会重新加载
+For Android TV, Linux, Windows and Mac	适用于 Android TV、Linux、Windows 和 Mac
+Version	版本
+Asks the NUVIO MAX website after the start	启动后询问 NUVIO MAX 网站
+Free software under the GPL 3.0, built on Nuvio	基于 Nuvio 构建的自由软件，采用 GPL 3.0 许可
+{} and fonts under the Open Font License	{} 以及采用 Open Font License 的字体
+News	新闻
+Gaming	游戏
+Sports	体育
+Nature	自然
+Travel	旅行
+Children	儿童
+Talk	聊天
+Trains	火车
+Football	足球
+Cooking	烹饪
+Open the site	打开网站
+Everything	全部
+{} live	{} 直播
+Live now	正在直播
+on YouTube	在 YouTube 上
+on Twitch	在 Twitch 上
+Open this page	打开此页面
+Search for “{}”	搜索“{}”
+Opening {} in your browser	正在浏览器中打开 {}
+Subtitles moved by {} s to fit the speech	字幕已移动 {} 秒以配合语音
+Created by	主创
+Studio	制片公司
+One moment	请稍候
+Go on	继续
+Start a party with this	用此内容开始派对
+Only I pause and seek	只有我可以暂停和跳转
+Bring everyone to this video	把所有人带到这个视频
+Leave the party	离开派对
+Nobody else yet	还没有其他人
+With {} more	还有另外 {} 人
+Change to {}	切换到 {}
+End for everyone	为所有人结束
+Watch the same thing at the same time as others, each on their own device. It needs a Nuvio account.	与他人同时观看同一内容，各自使用自己的设备。需要 Nuvio 账号。
+Watch the same thing at the same time as others, each on their own device.	与他人同时观看同一内容，各自使用自己的设备。
+A code has six letters. You find it in the other app.	代码由六个字母组成，可以在另一个应用中找到。
+Press again to end the party for everyone	再按一次为所有人结束派对
+Joining…	正在加入…
+Now sign in to {} in Settings, under Services	现在请在“设置”的“服务”中登录 {}
+What you watch here is kept there, and your watchlist and history come here.	你在这里看的内容会保存到那里，你的清单和历史记录也会来到这里。
+Sign in to {}	登录 {}
+Signed in to {}. Getting your watchlist and history…	已登录 {}。正在获取你的清单和历史记录…
+Signed out of {}	已退出 {}
+Looks on the NUVIO MAX website	在 NUVIO MAX 网站上查看
+Check now	立即检查
+Looking on the NUVIO MAX website…	正在查看 NUVIO MAX 网站…
+A new version is ready	新版本已就绪
+Get {}	获取 {}
+Loading version {}	正在加载版本 {}
+The website can't be reached	无法连接网站
+The new version is there. Start the app again.	新版本已安装。请重新启动应用。
+NUVIO MAX {} is out. Get it in Settings, under About.	NUVIO MAX {} 已发布。可在“设置”的“关于”中获取。
+Four channels fit side by side. Take one away first	最多可并排四个频道。请先移走一个
+in your catalogs	在你的目录中
+to explore	等你探索
+Something	一些
+to start with	入门之选
+to take along	随身携带
+seconds back	秒后退
+seconds on	秒前进
+Large window	大窗口
+Playing on	播放设备
+Minimize	最小化
+Maximize	最大化
+by this artist	来自此艺人
+like this	与此相似
+More buttons	更多按钮
+Type to search	输入以搜索
+Each one changes the colours, letters, navigation and Home. They are our own looks, not made by the services they are named after.	每种外观都会改变颜色、字体、导航和首页。它们由我们自己设计，并非由同名服务制作。
+Eight letters	八个字母
+They type it in their app, or scan it with a phone.	对方在自己的应用中输入，或用手机扫描。
+No add-ons yet. Add-ons bring the catalogs, details and streams, and you choose which ones to use.	还没有插件。插件带来目录、详情和片源，由你选择使用哪些。
+Add one	添加一个
+On the same Wi-Fi, scan this to paste links, sign in to Jellyfin, Emby, Plex or a TV provider, or keep a backup.	在同一 Wi-Fi 下扫描此码，即可粘贴链接、登录 Jellyfin、Emby、Plex 或电视服务商，或保存备份。
+Scan this with your phone, or open	用手机扫描，或打开
+and type	并输入
+Your library, add-ons, progress and profiles from your phone, kept in step.	手机上的片库、插件、进度和个人资料，始终保持一致。
+Adds Cinemeta, Stremio's own free add-on, for posters, details and lists. It has no streams.	添加 Stremio 的免费插件 Cinemeta，提供海报、详情和列表。它没有片源。
+Paste a link here, or scan a code and paste it on your phone.	在此粘贴链接，或扫描代码后在手机上粘贴。
+Shuffle is on	随机播放已开启
+Repeats all	重复全部
+Repeats this song	重复这首歌
+Stops: {}	停止：{}
+Full view	完整视图
+Sound	声音
+Whoever started it sees the six letters.	发起人会看到这六个字母。
+Six letters	六个字母
+Or start one	或者自己发起一个
+Open a film or an episode and choose Watch together. The others join with the code, on a phone, a TV or a computer.	打开一部电影或一集，然后选择“一起看”。其他人可以在手机、电视或电脑上用代码加入。
+Everyone plays from their own add-ons. Pausing and seeking happen for all, and the party waits for whoever still loads.	每个人都用自己的插件播放。暂停和跳转对所有人生效，派对会等待仍在加载的人。
+Scan it with a phone, or type the code under Watch together in another app.	用手机扫描，或在另一个应用的“一起看”中输入代码。
+Here	在这里
+Chat	聊天
+Nobody has said anything yet.	还没有人说话。
+Say something	说点什么
+Click to try again	点击重试
+{} wins and {} nominations	{} 个奖项和 {} 项提名
+Your streams	你的片源
+Use Usenet	使用 Usenet
+Finds releases at your own indexers and plays them from your own news servers	在你自己的索引站查找资源，并从你自己的新闻服务器播放
+Add a news server	添加新闻服务器
+Your Usenet provider tells you its address, name and password	你的 Usenet 服务商会提供地址、名称和密码
+Add an indexer	添加索引站
+Your page there shows its link and your key	你在那里的页面会显示链接和密钥
+New news server	新的新闻服务器
+News server	新闻服务器
+New indexer	新的索引站
+Indexer	索引站
+Not finished	未完成
+Use it	使用
+Address	地址
+Such as {}	例如 {}
+User name	用户名
+Password	密码
+It stays on this device	只保留在此设备上
+Port	端口
+Mostly 563 with encryption and 119 without	通常加密用 563，不加密用 119
+Encryption	加密
+Without it others can see your password	不加密时，其他人可能看到你的密码
+Connections	连接数
+No more than your provider allows	不要超过服务商允许的数量
+Only as a backup	仅作备用
+It gives what the others don't have	提供其他服务器没有的内容
+Link	链接
+Key	密钥
+Test it	测试
+Signs in once	登录一次
+Test	测试
+Remove it	移除
+It works	可以使用
+{} days old	{} 天前
+{} years old	{} 年前
+Parts of this release are gone. Choose another one	此资源缺少部分内容。请选择其他资源
+English	英语
+Afrikaans	南非荷兰语
+Albanian	阿尔巴尼亚语
+Arabic	阿拉伯语
+Azerbaijani	阿塞拜疆语
+Basque	巴斯克语
+Belarusian	白俄罗斯语
+Bengali	孟加拉语
+Bosnian	波斯尼亚语
+Bulgarian	保加利亚语
+Catalan	加泰罗尼亚语
+Chinese	中文
+Chinese, traditional	繁体中文
+Croatian	克罗地亚语
+Czech	捷克语
+Danish	丹麦语
+Dutch	荷兰语
+Estonian	爱沙尼亚语
+Filipino	菲律宾语
+Finnish	芬兰语
+French	法语
+Galician	加利西亚语
+German	德语
+Greek	希腊语
+Gujarati	古吉拉特语
+Hebrew	希伯来语
+Hindi	印地语
+Hungarian	匈牙利语
+Icelandic	冰岛语
+Indonesian	印度尼西亚语
+Italian	意大利语
+Japanese	日语
+Kannada	卡纳达语
+Korean	韩语
+Latvian	拉脱维亚语
+Lithuanian	立陶宛语
+Malay	马来语
+Malayalam	马拉雅拉姆语
+Marathi	马拉地语
+Norwegian	挪威语
+Persian	波斯语
+Polish	波兰语
+Portuguese	葡萄牙语
+Romanian	罗马尼亚语
+Russian	俄语
+Serbian	塞尔维亚语
+Slovak	斯洛伐克语
+Slovenian	斯洛文尼亚语
+Spanish	西班牙语
+Swedish	瑞典语
+Tamil	泰米尔语
+Telugu	泰卢固语
+Thai	泰语
+Turkish	土耳其语
+Ukrainian	乌克兰语
+Urdu	乌尔都语
+Uyghur	维吾尔语
+Vietnamese	越南语
+the Emirates	阿拉伯联合酋长国
+Argentina	阿根廷
+Austria	奥地利
+Australia	澳大利亚
+Belgium	比利时
+Bulgaria	保加利亚
+Brazil	巴西
+Canada	加拿大
+Switzerland	瑞士
+Chile	智利
+Colombia	哥伦比亚
+Cyprus	塞浦路斯
+Czechia	捷克
+Germany	德国
+Denmark	丹麦
+Estonia	爱沙尼亚
+Egypt	埃及
+Spain	西班牙
+Finland	芬兰
+France	法国
+the UK	英国
+Greece	希腊
+Hong Kong	香港
+Croatia	克罗地亚
+Hungary	匈牙利
+Indonesia	印度尼西亚
+Ireland	爱尔兰
+Israel	以色列
+India	印度
+Iceland	冰岛
+Italy	意大利
+Japan	日本
+South Korea	韩国
+Lithuania	立陶宛
+Luxembourg	卢森堡
+Latvia	拉脱维亚
+Malta	马耳他
+Mexico	墨西哥
+Malaysia	马来西亚
+the Netherlands	荷兰
+Norway	挪威
+New Zealand	新西兰
+Peru	秘鲁
+the Philippines	菲律宾
+Poland	波兰
+Portugal	葡萄牙
+Romania	罗马尼亚
+Serbia	塞尔维亚
+Saudi Arabia	沙特阿拉伯
+Sweden	瑞典
+Singapore	新加坡
+Slovenia	斯洛文尼亚
+Slovakia	斯洛伐克
+Thailand	泰国
+Turkey	土耳其
+Taiwan	台湾
+Ukraine	乌克兰
+the US	美国
+Vietnam	越南
+South Africa	南非
+Jan	1月
+Feb	2月
+Mar	3月
+Apr	4月
+May	5月
+Jun	6月
+Jul	7月
+Aug	8月
+Sep	9月
+Oct	10月
+Nov	11月
+Dec	12月
+Monday	星期一
+Tuesday	星期二
+Wednesday	星期三
+Thursday	星期四
+Friday	星期五
+Saturday	星期六
+Sunday	星期日
+{} Jan {}	{2}年1月{1}日
+{} Jan	1月{}日
+{} Feb {}	{2}年2月{1}日
+{} Feb	2月{}日
+{} Mar {}	{2}年3月{1}日
+{} Mar	3月{}日
+{} Apr {}	{2}年4月{1}日
+{} Apr	4月{}日
+{} May {}	{2}年5月{1}日
+{} May	5月{}日
+{} Jun {}	{2}年6月{1}日
+{} Jun	6月{}日
+{} Jul {}	{2}年7月{1}日
+{} Jul	7月{}日
+{} Aug {}	{2}年8月{1}日
+{} Aug	8月{}日
+{} Sep {}	{2}年9月{1}日
+{} Sep	9月{}日
+{} Oct {}	{2}年10月{1}日
+{} Oct	10月{}日
+{} Nov {}	{2}年11月{1}日
+{} Nov	11月{}日
+{} Dec {}	{2}年12月{1}日
+{} Dec	12月{}日
+{} to {}	{} – {}
+{} of {}	{} / {}
+Soft	柔和
+Plain	朴素
+All films	全部电影
+All series	全部剧集
+Code {}	代码 {}
+OK opens one large. Hold OK to take it away	按 OK 放大一个。按住 OK 将其移除
+AI for smooth motion	流畅动态 AI
+Cleaner edges around what moves. Downloads 10 MB once, and needs a strong device	移动物体的边缘更干净。只需下载一次 10 MB，并需要性能强的设备
+Advanced: AI upscaling model	高级：AI 超分模型
+Automatic takes the best one that keeps up. Any other is always used, even if the video stutters	“自动”会使用跟得上的最佳模型。选择其他模型则始终使用，即使视频会卡顿
+Signed in	已登录
+Synced a minute ago	一分钟前已同步
+Account and sync	账号与同步
+Has a PIN	设有 PIN 码
+That code is too old now.	该代码已过期。
+Hello {}. Getting your things…	你好，{}。正在获取你的内容…
+Signing out…	正在退出登录…
+Can't change the profile without the Nuvio server. Try again later	没有 Nuvio 服务器就无法切换个人资料。请稍后再试
+Open plex.tv/link, sign in and type {}. Your servers then come by themselves.	打开 plex.tv/link，登录并输入 {}。你的服务器随后会自动出现。
+Android didn't take the new version	Android 没有接受新版本
+This TV has no app that can open that page	这台电视没有能打开该页面的应用
+This TV can't listen	这台电视无法聆听
+None of your add-ons can search. Add one that can in Add-ons.	你的插件都不能搜索。请在“插件”中添加一个可以搜索的。
+That isn't a NUVIO MAX backup	这不是 NUVIO MAX 的备份
+That backup is from a newer version of the app	该备份来自更新版本的应用
+That backup is damaged	该备份已损坏
+A backup from the phone app only brings add-on links, and this one has none	手机应用的备份只带来插件链接，而这一份里没有
+Your backup is back in place	你的备份已恢复
+The backup couldn't be written there	无法把备份保存到那里
+No new episodes yet. Save or watch a series, and its next episodes show here with their days.	还没有新剧集。收藏或观看一部剧，接下来的剧集会连同日期显示在这里。
+Bring your own channels. NUVIO MAX comes without any. Add an M3U link from your provider or a free list, and its channels and guide show here.	请自备频道。NUVIO MAX 不附带任何频道。添加服务商的 M3U 链接或免费列表，频道和节目单就会显示在这里。
+This file is gone	此文件已不存在
+Add your {} account in Settings to play this	请在设置中添加你的 {} 账号以播放此内容
+Add a debrid account in Settings first	请先在设置中添加一个 debrid 账号
+This one is still on its way	这个还在路上
+There is no video in this one	这里面没有视频
+That isn't a whole {} key	这不是完整的 {} 密钥
+This torrent doesn't have the episode	此种子中没有这一集
+This torrent has no video	此种子中没有视频
+Size {}%	大小 {}%
+This kind of stream can't be downloaded. Choose another one.	此类片源无法下载。请选择其他片源。
+One episode has no stream that can be downloaded	有一集没有可下载的片源
+The link ran out. Open the title and choose a stream again.	链接已过期。请打开该内容并重新选择片源。
+The folder for downloads can't be written to	无法写入下载文件夹
+The server answered {}	服务器返回 {}
+The friends service can't be reached	无法连接好友服务
+That's your own code	那是你自己的代码
+That friends list is full	该好友列表已满
+Too many tries. Wait a while and try again	尝试次数过多。请稍等片刻再试
+Your friends profile no longer exists	你的好友资料已不存在
+Bring your own films and series. Add-ons fill this page with their catalogs. Add your first one, and everything it knows shows here.	请自备电影和剧集。插件会用自己的目录填满此页面。添加第一个插件，它所知的一切都会显示在这里。
+Everything in this list, and its genres.	此列表中的所有内容及其类型。
+It is too large	太大了
+The file can't be opened	无法打开文件
+There are no channels in it	其中没有频道
+Glass ring	玻璃圆环
+Film reel	胶片盘
+Thin line	细线
+It has to be a number from 30 to 500	必须是 30 到 500 之间的数字
+That key is in use already	该密钥已在使用中
+The key is gone	密钥已不存在
+Adding the catalogs…	正在添加目录…
+The video player (libmpv) can't be opened	无法打开视频播放器 (libmpv)
+The video player can't start	视频播放器无法启动
+Video can't be drawn here: {}	无法在此显示视频：{}
+The part begins here. Press R where it ends	片段从这里开始。在结束处按 R
+Playing this part again and again. Press R to go on	正在循环播放此片段。按 R 继续
+Even pace, as the graphics card is too slow for more	节奏均匀，因为显卡速度不足以做到更多
+Even pace, as the screen shows no more	节奏均匀，因为屏幕无法显示更多
+Decoded by	解码方式
+The graphics card	显卡
+The processor	处理器
+Video data	视频数据
+It can't be decoded here.	无法在此解码。
+The add-on can't be reached	无法连接插件
+The add-on answered {}	插件返回 {}
+The add-on's answer can't be read	无法读取插件的响应
+The add-on isn't ready	插件尚未就绪
+That link isn't an add-on	该链接不是插件
+This list is gone	此列表已不存在
+This song is locked	这首歌曲已锁定
+The add-on doesn't have this song	插件中没有这首歌曲
+Try again later	请稍后再试
+This address can't be played	无法播放此地址
+This device has no sound output that works	此设备没有可用的声音输出
+This one can't be loaded now	现在无法加载
+The Nuvio server can't be reached	无法连接 Nuvio 服务器
+The Nuvio server refused: {}	Nuvio 服务器拒绝：{}
+Too many tries. Wait {} seconds	尝试次数过多。请等待 {} 秒
+There is no other player	没有其他播放器
+Play a part again and again	循环播放一个片段
+The host took you out of the party	主持人已将你移出派对
+Not connected	未连接
+Connecting to the party…	正在连接派对…
+That message wasn't sent	该消息未发送
+That party is full	该派对已满
+The host took you out of that party	主持人已将你移出该派对
+That party is over	该派对已结束
+Too many tries. Wait a minute	尝试次数过多。请等待一分钟
+Watching together is switched off on the server	服务器已关闭“一起看”
+In the phone app it's under Friends, as Copy friends key.	在手机应用中，它位于“好友”下的“复制好友密钥”。
+A friends key has 64 letters and numbers	好友密钥由 64 个字母和数字组成
+A friend code has eight letters	好友代码由八个字母组成
+That friends key isn't right	该好友密钥不正确
+Press again to stop. What you shared is deleted	再按一次即可停止。你分享的内容会被删除
+They can't be invited right now	现在无法邀请对方
+Your friends profile is deleted	你的好友资料已删除
+Films and series you play, and when you're online	你播放的电影和剧集，以及你何时在线
+There isn't enough free space for this video	可用空间不足，无法保存此视频
+This stream is copy-protected and can't be downloaded. Choose another one.	此片源受复制保护，无法下载。请选择其他片源。
+This is still being broadcast, so it can't be downloaded.	节目仍在播出，因此无法下载。
+The add-on sent an address that can't be played	插件发来的地址无法播放
+It broke off several times.	多次中断。
+Its picture can't be shown.	无法显示画面。
+The stream stopped before the end. Another one may work	片源在结束前停止了。其他片源也许可以播放
+Getting the file…	正在获取文件…
+Enter a link first	请先输入链接
+This plugin was removed	此脚本插件已移除
+Check the server's address	请检查服务器地址
+Enter the user name and the password	请输入用户名和密码
+Check the MAC address. It looks like 00:1A:79:12:34:56	请检查 MAC 地址。格式类似 00:1A:79:12:34:56
+The provider sent no channels	服务商没有发来频道
+The provider gave no address for this channel	服务商没有提供此频道的地址
+The provider refused this login	服务商拒绝了此登录
+The provider's list is too large	服务商的列表太大
+The server's answer isn't a list of channels	服务器的响应不是频道列表
+This isn't an Xtream server	这不是 Xtream 服务器
+The provider doesn't know this user name or password	服务商不认识此用户名或密码
+The portal doesn't know this box	门户不认识此设备
+The portal doesn't answer	门户没有响应
+Largest first	从大到小
+Smallest first	从小到大
+You last watched {} ago and stopped a minute into {}.	你上次观看是 {}前，停在 {} 的第一分钟。
+Screen colours	屏幕色彩
+This screen shows Dolby Vision, so streams with it come first	此屏幕支持 Dolby Vision，因此相应片源排在前面
+Your screen shows wide colour (Adobe RGB). Films and the app are matched to it	你的屏幕支持广色域 (Adobe RGB)。影片和应用会与之匹配
+Your screen shows wide colour (Rec. 2020). Films and the app are matched to it	你的屏幕支持广色域 (Rec. 2020)。影片和应用会与之匹配
+Your {} server	你的 {} 服务器
+The server doesn't accept this sign-in any more	服务器不再接受此登录
+The server's answer can't be read	无法读取服务器的响应
+This server was removed	此服务器已移除
+Enter the server's address and your user name	请输入服务器地址和你的用户名
+No Jellyfin or Emby server answers at that address	该地址没有 Jellyfin 或 Emby 服务器响应
+Media server	媒体服务器
+The user name or the password is wrong	用户名或密码错误
+The server didn't let you in	服务器不允许你进入
+There are no films or series on this server	此服务器上没有电影或剧集
+Plex didn't answer	Plex 没有响应
+The Plex code ran out	Plex 代码已过期
+No Plex server of this account answers from here	此账号的 Plex 服务器都无法从这里连接
+In a party	派对中
+Up to {} GB	最大 {} GB
+Keeps what you watch. Free key at developer.trakt.tv/apps	记录你观看的内容。免费密钥：developer.trakt.tv/apps
+Keeps what you watch. Free key at simkl.com/settings/developer	记录你观看的内容。免费密钥：simkl.com/settings/developer
+This device isn't on a network	此设备未连接网络
+Paste the key first.	请先粘贴密钥。
+Too many wrong codes. Close and reopen Add-ons on your TV or computer.	错误代码过多。请在电视或电脑上关闭并重新打开“插件”。
+That code doesn't match the one on the screen.	该代码与屏幕上的不一致。
+This TV can't open that page	这台电视无法打开该页面
+Windows shows these pages with Microsoft Edge WebView2, which is missing here. Open the page in your browser instead.	Windows 需要 Microsoft Edge WebView2 来显示这些页面，但这里没有安装。请改用浏览器打开。
+The page doesn't open here. Open it in your browser instead.	页面无法在此打开。请改用浏览器打开。
+Open a video or a channel to save it	打开视频或频道即可保存
+Enter an add-on link first	请先输入插件链接
+The add-on's list can't be read	无法读取插件的列表
+The add-on's streams can't be read	无法读取插件的片源
+There is nothing here to translate to {}	这里没有可翻译成{}的内容
+A TMDB key has only letters and numbers. Use the one called API Key, not the longer token	TMDB 密钥只包含字母和数字。请使用名为 API Key 的密钥，而不是更长的令牌
+Start with {}	从 {} 开始
+Only I pause and seek: {}	仅我可暂停和跳转：{}
+The party now watches {}	派对正在观看 {}
+Nobody is sharing this torrent right now	目前没有人分享此种子
+The torrent has no files	种子中没有文件
+The torrent stopped: {}	种子已停止：{}
+Trakt client ID	Trakt 的 Client ID
+Simkl client ID	Simkl 的 Client ID
+That is too short for a client ID	作为 Client ID 太短了
+That is too short for a client secret	作为 Client Secret 太短了
+Sign in to {} again	重新登录 {}
+That isn't a trailer of YouTube	这不是 YouTube 上的预告片
+The app is still starting	应用仍在启动
+The language of the subtitles isn't known	字幕语言未知
+The subtitle file can't be read	无法读取字幕文件
+The translation files can't be downloaded	无法下载翻译文件
+The website doesn't have the new version yet	网站上还没有新版本
+The new version can't be saved here	无法在此保存新版本
+The installer doesn't start	安装程序无法启动
+The new version can't take this one's place	新版本无法替换当前版本
+The website doesn't answer	网站没有响应
+New today	今日新增
+This version comes without the Usenet engine	此版本不包含 Usenet 引擎
+Look for the streams again	请重新查找片源
+That isn't the link of an indexer	这不是索引站的链接
+That isn't the address of a news server	这不是新闻服务器的地址
+It has to be a number from 1 to 65535	必须是 1 到 65535 之间的数字
+It has to be a number from 1 to 100	必须是 1 到 100 之间的数字
+Such as news.example.com	例如 news.example.com
+Such as https://indexer.example	例如 https://indexer.example
+Not side by side any more	不再并排观看
+Choose channels for it first	请先选择频道
+This computer can't show it here	这台电脑无法在此显示
+Adding 1 add-on from your phone's backup…	正在从手机备份中添加 1 个插件…
+Adding {} add-ons from your phone's backup…	正在从手机备份中添加 {} 个插件…
+Filled in to {} per second	补帧至每秒 {} 帧
+Filled in to {} per second, as many as the graphics card can draw	补帧至每秒 {} 帧，以显卡能绘制的数量为限
+Watching	正在观看
+Say “Ready”	说“就绪”
+Say “One moment”	说“请稍候”
+Say “Go on”	说“继续”
+Say “Ha ha”	说“Ha ha”
+Say “Wow”	说“Wow”
+This station stopped	此电台已停止
+The greatest films	史上最佳电影
+The greatest series	史上最佳剧集
+Hidden gems	隐藏的宝石
+Old masterpieces	经典老片
+Animated wonders	动画奇迹
+Documentaries to remember	难忘的纪录片
+The perfect heist	完美劫案
+Time travel	时间旅行
+Superheroes	超级英雄
+Spies and secrets	间谍与秘密
+On the trail of a killer	追查凶手
+Thinking machines	会思考的机器
+Dark futures	黑暗未来
+Visitors from space	太空访客
+The dead walk	活死人
+Vampires	吸血鬼
+Against all odds	绝处逢生
+Martial arts	武术
+Whodunits	谁是凶手
+Musicals	音乐剧
+From games to the screen	从游戏到大银幕
+On the road	在路上
+Korea	韩国
+Britain	英国
+The Nordics	北欧
+China and Hong Kong	中国与香港
+Under 90 minutes	90 分钟以内
+Half an hour	半小时
+A series in a weekend	一个周末看完一部剧
+The whole evening	整个晚上
+Anime series	日本动画剧集
+Anime films	日本动画电影
+Fights and powers	战斗与异能
+Other worlds	异世界
+Cyber futures	赛博未来
+Falling in love	坠入爱河
+Anime for a laugh	爆笑动画
+Your channels	你的频道
+Series and shows	剧集与节目
+Kids	儿童
+From your country	来自你的国家
+On now	正在播出
+Open it to see every channel inside.	打开即可查看其中所有频道。
+The best ever made	历来最佳
+Stories about	关于这些的故事
+How long do you have	你有多少时间
+Big stars	大明星
+Great directors	伟大导演
+Around the world	环游世界
+Part of these collections	属于这些合集
+Best rated	评分最高
+Newest	最新
+Anime	日本动画
+Titles, people or a description	片名、人物或描述
+All genres	所有类型
+Any year	任意年份
+Top rated	最高评分
+Get the full AI	获取完整 AI
+The AI is looking…	AI 正在寻找…
+Full AI	完整 AI
+Download 3.3 GB	下载 3.3 GB
+Remove it and free 3.3 GB	移除并释放 3.3 GB
+The full AI is ready	完整 AI 已就绪
+Nothing fits these filters	没有符合这些筛选条件的内容
+Streaming services	流媒体服务
+Family time	家庭时光
+Real life	真实人生
+Sport on screen	银幕上的运动
+From page to screen	从书页到银幕
+Animated films	动画电影
+Fairy tales	童话故事
+Witches and wizards	女巫与巫师
+Dragons	龙
+Dinosaurs	恐龙
+Dogs and their people	狗狗和它们的人
+Cartoon series	动画剧集
+Wild nature	野性自然
+True crime	真实犯罪
+Music legends	音乐传奇
+Moments in history	历史时刻
+Champions	冠军
+Good food	美食
+The universe	宇宙
+Fast cars	极速赛车
+In the ring	擂台之上
+Basketball	篮球
+Baseball	棒球
+American football	美式橄榄球
+On the ice	冰上风云
+Read the book first	先读原著
+It really happened	真有其事
+Out of the comics	来自漫画
+Children's books	儿童读物
+Gangsters	黑帮
+Behind bars	铁窗之内
+In court	法庭之上
+Haunted houses	鬼屋
+Pirates	海盗
+Samurai	武士
+The Second World War	第二次世界大战
+Growing up	成长
+Popular on {}	{} 热门
+Catalogs from add-ons	插件的目录
+Their own rows and collections on Home. Search uses them either way	插件自己在首页上的行与合集。无论如何搜索都会使用它们
+This page fills itself once you have an add-on with catalogs or your own free TMDB key.	只要有一个带目录的插件，或你自己的免费 TMDB 密钥，此页面就会自动填满。
+Bring your own films and series. This page fills itself once you have an add-on with catalogs or your own free TMDB key.	带来你自己的电影和剧集。只要有一个带目录的插件，或你自己的免费 TMDB 密钥，此页面就会自动填满。
+Get key	获取密钥
+Scan this with your phone	用手机扫描
+Sign in there, and the page shows your key.	在该页面登录后，就会显示你的密钥。
+Lossless	无损
+Free lossless albums	免费无损专辑
+Albums and concerts	专辑和演唱会
+Not in your sources yet songs	尚未在你来源中的歌曲
+Not in your sources yet albums	尚未在你来源中的专辑
+Not in your sources yet audiobooks	尚未在你来源中的有声书
+No free source has this, and it is not in your cloud, on this device or in your add-ons.	没有免费来源提供，你的云端、此设备或插件中也没有。
+None of your sources has the dimmed songs, so they are left out.	变暗的歌曲不在你的任何来源中，因此会跳过。
+None of your sources has these songs	你的来源中没有这些歌曲
+Prefer lossless music	优先使用无损音乐
+Plays and keeps the full-quality copy where there is one. It uses about four times the data and space	有完整音质版本时就播放并保留它。流量和空间约为四倍
+Only lossless music	仅无损音乐
+Leaves everything else out of the free albums and the search in Music	从免费专辑和音乐搜索中去掉其他内容
+Didn't open earlier	之前未能打开
+Keep next episodes	保留接下来的剧集
+Keeping next episodes: {}	保留接下来的剧集：{}
+Its next episodes now download by themselves	接下来的剧集现在会自动下载
+Its next episodes no longer download by themselves	接下来的剧集不再自动下载
+Delete kept episodes once watched	看完后删除保留的剧集
+Only the ones that downloaded by themselves	仅限自动下载的剧集
+Streams on	流媒体平台
+TMDB gets its data about where films and series stream from JustWatch.	TMDB 关于影片和剧集在何处播放的数据来自 JustWatch。
+Player	播放器
+Other	其他
+Failed	失败
+Cloud	云
+Saving…	保存中…
+Biography	个人简介
+Valentine's day	情人节
+Awards season	颁奖季
+Through the decades	各个年代
+Trending this week	本周热门
+Video	视频
+Resume	继续
+Space	太空
+Liquid	液体
+Tiles	磁贴
+Bars	条形
+Orbit	轨道
+Rounded	圆润
+Classic	经典
+Graphite	石墨灰
+Violet	紫罗兰
+Gold	金色
+Square	方形
+Playing	播放中
+Done	完成
+Pop	流行
+Hip-hop	嘻哈
+Rock	摇滚
+House	浩室
+Jazz	爵士
+Top songs	热门歌曲
+Top podcasts	热门播客
+Recently played	最近播放
+Continue listening	继续收听
+Trailers	预告片
+You	个人
+Status	状态
+Network	电视网
+Director	导演
+Mono	单声道
+Stereo	立体声
+Downmix	缩混
+Motion	动态
+By AI	由 ai 完成
+The second one, for what this TV can't decode	第二个，用于此电视无法解码的内容
+The second player doesn't run here.	第二个播放器无法在此运行。
+Not available in 4K on this TV	此电视上 4k 不可用
+The film has as many pictures already	影片已有同样多的画面
+This TV can't fill in pictures here	此电视无法在这里补帧
+This TV has no other app that plays videos	此电视没有其他可播放视频的应用
+This TV has no sound output that works	此电视没有可用的声音输出
+Opening {}…	正在打开 {}…
+This TV has no web view, which these pages need.	此电视没有这些页面所需的网页视图。
+Look for "Android System WebView" in its app store.	在电视的应用商店中查找 "Android System WebView"。
+This TV has no browser for that link	此电视没有可打开该链接的浏览器
+{} can't be reached.	无法连接到 {}。
+Check the connection and load it again.	检查网络连接并重新加载。
+The AI model can't be drawn here	Ai 模型无法在此显示
+The AI model needs a newer GPU	Ai 模型需要更新的 gpu
+The AI model is too slow here	Ai 模型在此运行太慢
+TV playlist with 1 channel	含 1 个频道的电视播放列表
+Real-Debrid couldn't read this torrent	Real-Debrid 无法读取此种子
+Halloween nights	万圣节之夜
+Christmas time	圣诞时光
+Summer blockbusters	暑期大片
+There is no such cover	没有这个封面
+{} stopped answering	{} 停止响应
+{} sent too much	{} 发送的数据过多
+{} got too many requests. Try again in a minute	{} 收到的请求过多。请一分钟后再试
+{} answered {}	{} 返回了 {}
+{} sent no link	{} 没有返回链接
+Real-Debrid didn't take this torrent	Real-Debrid 没有接受此种子
+Video {}	视频 {}
+{} episodes have no stream that can be downloaded	{} 集没有可下载的串流
+The server has another file now	服务器上的文件已更换
+The server stopped sending	服务器停止了发送
+The stream comes in pieces	串流是分段传来的
+The finished file can't be put in its place	无法将完成的文件放到位
+{} and {}	{} 和 {}
+best {}	最高 {}
+Del	删除
+Themed	跟随主题
+Indigo	靛蓝
+MDBList doesn't know this key	MDBList 不认识此密钥
+MDBList couldn't be asked. {}	无法查询 MDBList。{}
+Removed	已移除
+Nobody knows this list any more	此列表已不存在
+This podcast has no public feed	此播客没有公开的订阅源
+“{}” couldn't be downloaded. {}	无法下载“{}”。{}
+Skipped: {}	已跳过：{}
+Top audiobooks	热门有声书
+Popular stations	热门电台
+Saved songs	已保存的歌曲
+Saved albums	已保存的专辑
+Free books read by volunteers	志愿者朗读的免费书籍
+Your podcasts	你的播客
+Your books	你的书籍
+Your stations	你的电台
+Your playlists	你的播放列表
+Your artists	你的艺人
+Your videos and channels	你的视频和频道
+Look on the sites	在网站上查找
+This page	此页面
+Live now on Twitch	Twitch 正在直播
+Live now on YouTube	YouTube 正在直播
+Watch on YouTube	在 YouTube 上观看
+Open a site	打开网站
+YouTube video	YouTube 视频
+YouTube playlist	YouTube 播放列表
+Just Chatting	闲聊
+The server sent something unknown	服务器发来了未知内容
+The server refused	服务器拒绝了
+The server has no line for parties	服务器不支持一起观看
+The server hung up	服务器断开了连接
+The server didn't let this device in	服务器没有允许此设备进入
+The server closed the channel	服务器关闭了频道
+The server went quiet	服务器没有动静了
+{} invites you to watch {}. Join it under Friends	{} 邀请你观看 {}。在“好友”中加入
+Add me on NUVIO MAX. My friend code is {}: {}	在 nuvio max 上加我。我的好友码是 {}：{}
+{} only	仅 {}
+1 day old	1 天前
+Not a plugin	不是插件
+The network can't be used	无法使用网络
+{} ended the sign-in. What you watched meanwhile waits here	{} 结束了登录。这期间观看的内容会在此等待
+NUVIO MAX isn't answering. Try again.	Nuvio max 没有响应。请重试。
+The response is too large	响应过大
+TMDB doesn't know this key	Tmdb 不认识此密钥
+TMDB couldn't be asked. {}	无法查询 tmdb。{}
+Ha ha	哈哈
+Wow	哇
+Invite {}	邀请 {}
+Say “{}”	说“{}”
+{} doesn't know that key. Check it on their website	{} 不认识该密钥。请在其网站上核对
+{} asks for a break. It goes on later	{} 要求暂停一下。稍后继续
+{} answered with an error ({})	{} 返回了错误 ({})
+YouTube has no video for this trailer	YouTube 上没有此预告片的视频
+The subtitle isn't on the web	字幕不在网上
+The translation files can't be read	无法读取翻译文件
+There is no room for them	没有空间存放
+The website's answer can't be read	无法读取网站的响应
+The new version is larger than expected	新版本比预期的大
+The new version isn't the file the website promised	新版本不是网站承诺的文件
+This copy can't replace itself	此副本无法替换自身
+The first buttons	前面的按钮
+64 letters and numbers	64 个字母和数字
+The model arrived damaged	收到的模型已损坏
+Severe violence	严重暴力
+Moderate violence	中度暴力
+Mild violence	轻微暴力
+Severe language	语言非常粗俗
+Moderate language	语言粗俗
+Mild language	语言略粗俗
+Severe drugs	大量毒品
+Moderate drugs	涉及毒品
+Mild drugs	少量毒品
+Severe nudity	大量裸露
+Moderate nudity	裸露
+Mild nudity	少量裸露
+Severe frightening scenes	非常恐怖的场面
+Moderate frightening scenes	恐怖的场面
+Mild frightening scenes	略恐怖的场面
+1970s	1970年代
+1980s	1980年代
+1990s	1990年代
+2000s	2000年代
+2010s	2010年代
+2020s	2020年代
+{} doesn't open	{} 打不开
+Collections	合集
+{}, {} MB/s, {} left	{}，{} mb/秒，剩余 {}
+The list of stations can't be reached	无法访问电台列表
+The add-on of this song is gone	这首歌的插件已不存在
+None of your sources has “{}”	你的来源中都没有“{}”
+The add-on of this list is gone	这个列表的插件已不存在
+Nobody here can read this book to you. Add it to your cloud, or an add-on for audiobooks	这里没有能为你朗读这本书的来源。请把它添加到你的云盘，或添加有声书插件
+set the speed to {}×	把速度调为 {}×
+{} can't be translated to {}	无法将{}翻译成{}
+The website has no list of versions yet	网站上还没有版本列表
+This TV ran out of memory for the page.	这台电视的内存不够显示该页面。
+Load it again to go on.	请重新加载以继续。
+This TV can't show its kind of picture.	这台电视无法显示这种画面。
+Filled in by the AI, up to {} pictures a second	由 ai 补帧，每秒最多 {} 帧
+Filled in, up to {} pictures a second	补帧，每秒最多 {} 帧
+Not available for this kind of HDR on this TV	这台电视上不支持此类 hdr
+Torrent	种子
+It takes too long	用时过长
+Nobody was asked for this song	尚未向任何来源查询这首歌
+Not everybody answered	部分来源没有回应
+Not added	未添加
+Report a problem	报告问题
+Opens a form on GitHub that everybody can read	在 GitHub 打开所有人都能阅读的表单
+Show code	显示代码
+Add the crash record	添加崩溃记录
+The app noted where it failed last time. You see it in the form before you send it	应用记下了上次出错的位置。发送前你会在表单中看到
+Everybody can read the report, and you need a GitHub account. You can change everything before you send it.	所有人都能阅读这份报告，而且你需要 GitHub 账号。发送前可以更改所有内容。
+Who’s watching?	谁在看？
+Manage profiles	管理个人资料
+Ask who’s watching	询问谁在看
+When the app opens, also with only one profile. With several it always asks	打开应用时，即使只有一个个人资料也会询问。有多个时始终询问
+{}, profile {} of {}	{}，个人资料 {}/{}
+Still opening	仍在打开
+You're offline	当前离线
+Your downloads still play	已下载的内容仍可播放
+Open downloads	打开下载
+Add to side by side	添加到并排观看
+Add to your channels	添加到你的频道
+Added to your channels	已添加到你的频道
+Channels beginning with {}	以 {} 开头的频道
+Every group	所有分组
+Everywhere	所有地区
+Hold OK on a channel to add it to your channels.	在频道上长按 OK，即可添加到你的频道。
+No channel with that name, number or group.	没有符合该名称、号码或分组的频道。
+Number, name or group	号码、名称或分组
+Playlists	播放列表
+Press OK for {}, or keep typing.	按 OK 选择 {}，或继续输入。
+Reminders	提醒
+Remove from side by side	从并排观看中移除
+Remove from your channels	从你的频道中移除
+Removed from your channels	已从你的频道中移除
+Right-click a channel to add it to your channels.	右键点击频道，即可添加到你的频道。
+Search, or type a number	搜索或输入号码
+TV guide	电视节目表
+Watch side by side	并排观看
+{} min left, then {} at {}	还剩 {} 分钟，接下来是 {}（{}）
+{} min left	还剩 {} 分钟
+Country: {}	国家/地区：{}
+Added. Choose more, then “Watch side by side” behind the three dots	已添加。继续选择，然后点三个点里的“并排观看”
+Added. “Watch side by side” behind the three dots shows them	已添加。三个点里的“并排观看”会显示它们
+Hold OK	按住 OK
+Soccer	足球
+Tennis	网球
+Motorsport	赛车
+Ice hockey	冰球
+Cricket	板球
+Rugby	英式橄榄球
+Golf	高尔夫
+Boxing and MMA	拳击与综合格斗
+Cycling	自行车
+Athletics	田径
+Handball	手球
+Volleyball	排球
+Winter sports	冬季运动
+Horse racing	赛马
+Darts and snooker	飞镖与斯诺克
+More sports	更多运动
+Later today	今天稍后
+My library	我的片库
+{} titles	{} 部作品
+{} channels	{} 个频道
+Good morning	早上好
+Good afternoon	下午好
+Good evening	晚上好
+Your titles	你的影片
+Not started	尚未开始
+Next list	下一个列表
+Down: the next one	向下：下一部
+Scroll for the next one	滚动看下一部
+The original, in your colours	原汁原味，配上你的颜色
+Clear panes over northern lights	北极光上的透明玻璃
+Your titles, gathered in a square	你的影片，齐聚广场
+One row, big tiles, nothing else	一排大方块，别无其他
+Lights off, volume up	关灯，调高音量
+Wide cards on midnight blue	午夜蓝上的宽卡片
+A night sky full of stories	满是故事的夜空
+Your titles at the side, big previews beside them	一侧是你的影片，旁边是大幅预览
+One title fills the screen	一部影片占满屏幕
+A wall of tiles, large and small	大大小小的方块墙
+One title at a time, filling the page	一次一部，占满整页
+Shortcuts first, covers after	先是快捷方式，再是封面
+Friday night at the video shop	周五晚上的录像店
+Bubbles afloat on living water	漂在活水上的气泡
+The lights go down, the film comes up	灯光暗下，电影开场
+Playful shapes and a friendly hello	活泼的形状和友好的问候
+Tall strips that open up	会展开的长条
+A deck of cards, fresh green	一叠清新的绿色卡片
+Scroll, scroll, play	滚动，滚动，播放
+Saved titles	已保存

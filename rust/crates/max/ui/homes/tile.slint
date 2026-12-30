@@ -1,0 +1,249 @@
+// One tile of the Home that is a wall of them: a title with its name on the picture, or a way to a page of the app.
+import { Ui, Look, Layout, Card, Leads } from "../state.slint";
+import { Touch, Feel, Watched } from "../motion.slint";
+import { Ink, Label, Spot } from "../widgets.slint";
+import { Solid } from "../solid.slint";
+import { CardTouch } from "parts.slint";
+
+// A round button on the picture, for the mouse.
+component Small inherits Rectangle {
+    in property <image> icon;
+    in property <bool> strong;
+    out property <bool> over: tap.has-hover;
+    callback clicked();
+    width: 38 * Ui.u;
+    height: self.width;
+    border-radius: self.width / 2;
+    background: root.strong ? #fffffff0 : #0c0a12d9;
+    border-width: root.strong ? 0px : max(1px, 1 * Ui.u);
+    border-color: #ffffff40;
+    Image { width: root.width * 0.55; height: self.width; source: root.icon; colorize: root.strong ? #0c0a12 : #ffffff; }
+    tap := Touch { mouse-cursor: pointer; changed has-hover => { Ui.pointer(); } clicked => { self.sink(); root.clicked(); } }
+}
+
+export component Tile inherits Rectangle {
+    in property <Card> card;
+    in property <int> at-row;
+    in property <int> at-col;
+    // The largest one shows its button.
+    in property <bool> large;
+    // Nothing is written on the picture, because the title at the top of the page is this one.
+    in property <bool> bare;
+    // In places of one tile. Another width needs another picture.
+    in property <int> wide: 1;
+    private property <bool> chosen: !Ui.dock-focused && Ui.zone == 0 && Ui.row == root.at-row && Ui.col == root.at-col;
+    // The mouse chooses without a ring that stays behind.
+    out property <bool> focused: root.chosen && (Ui.tv || Ui.by-keys);
+    out property <bool> over: !Ui.tv && (touch.has-hover || go.has-hover || play.over || more.over);
+    private property <bool> on-art: root.card.has-art || (root.card.leads == Leads.live && !Look.greets);
+    in property <length> corner: Look.poster-corner * Ui.u;
+    // The one at the top left, where it is another.
+    in property <length> first-corner: root.corner;
+    // The ends are half circles, so what lies there stands in the middle.
+    in property <bool> arch;
+    // Below a greeting only the chosen poster says its name.
+    in property <bool> quiet;
+    // How much of it is there, while it comes or goes at the edge of a page. An `opacity` around the whole would be drawn on
+    // a picture of its own first, and for that a TV's graphics card stops in the middle of a frame.
+    in property <float> fade: 1;
+    // A second line below the name.
+    in property <string> note: root.card.leads != Leads.none ? root.card.caption : "";
+    private property <float> told: root.quiet && !root.card.tile && root.card.has-art && !root.focused && !root.over ? 0 : 1;
+    animate told { duration: Feel.glow; }
+    // How far the picture has come in, and the ring.
+    private property <float> shown: root.card.has-art ? 1 : 0;
+    animate shown { duration: Ui.fade / 2; }
+    private property <float> ring: root.focused ? 1 : root.over ? 0.6 : 0;
+    animate ring { duration: Feel.glow; }
+    private property <color> ground: Look.greets && root.card.leads != Leads.none ? (root.card.leads == Leads.live ? Look.accent-alt : Look.accent-alt.mix(Look.surface, 0.45)) : root.card.leads == Leads.live ? (Look.light ? Look.accent : Look.accent-alt) : Look.surface;
+    private property <float> k: Ui.tv ? 8 / 9 : 1;
+    private property <length> pad: root.arch ? root.width * 0.15 : (Look.greets && !root.quiet ? (root.large ? 36 : 28) : root.large ? 26 : 16) * root.k * Ui.u;
+    // The button is in the light colour, also where that is the other one.
+    private property <bool> pale: Look.greets && Look.light;
+    // From the lower edge to the name.
+    private property <float> foot: root.arch ? 28 : root.bar ? 24 : Look.greets && !root.quiet ? 20 : 12;
+    private property <bool> bar: root.card.progress > 0;
+    private property <int> shape: root.wide;
+    // In a small window the icon and the words of a page's tile stand closer together.
+    private property <bool> low: root.height < 150 * Ui.u;
+    said := Label { visible: false; text: Ui.say(root.note); font-size: 17 * Ui.u; }
+    init => { if (!Ui.tv) { Ui.seen(0, root.at-row, root.at-col); } }
+    accessible-role: button;
+    accessible-label: root.card.tile || root.card.leads != Leads.none ? Ui.say(root.card.title) : root.card.title;
+    accessible-action-default => { Ui.click(0, root.at-row, root.at-col); }
+    border-radius: root.corner;
+    border-top-left-radius: root.first-corner;
+    // Below a picture that fades it would shine through.
+    background: root.fade == 1 ? root.ground : root.ground.transparentize(1 - root.fade * (1 - root.shown));
+    Spot { on: root.focused && root.fade > 0.3; width: 100%; height: 100%; }
+    Solid { there: (root.card.has-art || root.card.tile) && root.fade > 0.8 && (root.focused || root.over); radius: root.corner; width: 100%; height: 100%; }
+    Image { width: 100%; height: 100%; source: root.card.art; image-fit: fill; opacity: root.shown * root.fade; }
+    if root.card.has-art && !root.card.branded && !(root.bare && !root.card.tile): Rectangle {
+        opacity: root.told * root.fade;
+        y: parent.height * (root.large ? 0.3 : 0.42);
+        height: parent.height - self.y;
+        border-bottom-left-radius: root.corner;
+        border-bottom-right-radius: root.corner;
+        background: @linear-gradient(180deg, #00000000, #000000d0);
+    }
+    touch := CardTouch { on-page: !Ui.tv; zone: 0; at-row: root.at-row; at-col: root.at-col; }
+    if root.card.leads != Leads.none: Image {
+        // The library's tile is too round at the left below a greeting.
+        x: root.first-corner != root.corner ? parent.width - self.width - root.pad : root.pad;
+        y: (Look.greets && !root.low ? 30 : root.low ? 14 : 18) * root.k * Ui.u;
+        width: (root.low ? 32 : 38) * root.k * Ui.u;
+        height: self.width;
+        source: root.card.leads == Leads.live ? @image-url("../icons/live-fill.svg") : @image-url("../icons/library-fill.svg");
+        colorize: root.on-art ? #ffffff : Ink.text;
+        opacity: root.fade;
+    }
+    if root.card.badge != "": Rectangle {
+        x: root.arch ? (parent.width - self.width) / 2 : (Look.greets ? 14 : 8) * Ui.u;
+        y: (Look.greets ? 14 : 8) * Ui.u;
+        width: badge.preferred-width + 14 * Ui.u;
+        height: 24 * Ui.u;
+        border-radius: min(7, Look.button-corner) * Ui.u;
+        background: #0c0a12.with-alpha(0.85 * root.fade);
+        badge := Label { text: Ui.say(root.card.badge); font-size: 14 * Ui.u; font-weight: 600; color: #ffffff.with-alpha(root.fade); }
+    }
+    // On a billboard's Home it stands before the picture.
+    if root.card.rank != "" && root.card.has-art && Look.layout != Layout.billboard: Label {
+        x: 14 * root.k * Ui.u;
+        y: parent.height - self.height + 4 * root.k * Ui.u;
+        text: root.card.rank;
+        font-size: 84 * root.k * Ui.u;
+        font-weight: 700;
+        color: #ffffff;
+        opacity: root.fade;
+    }
+    if !(root.card.has-art && (root.card.branded || root.card.rank != "" || (root.bare && !root.card.tile))) && !(Look.layout == Layout.feed && root.card.id != "" && !root.card.tile): VerticalLayout {
+        x: root.pad;
+        width: parent.width - 2 * root.pad;
+        height: parent.height - (root.large ? 86 * root.k : root.foot) * Ui.u;
+        y: 0;
+        alignment: end;
+        Label {
+            // What has no id is a word of the app, such as "See all".
+            text: root.card.tile || root.card.id == "" ? Ui.say(root.card.title) : root.card.title;
+            font-size: (root.large ? 46 * root.k : max(17, 18 * root.k)) * Ui.u;
+            font-weight: 700;
+            color: root.on-art ? #ffffff : Ink.text;
+            opacity: root.told * root.fade;
+            horizontal-alignment: root.arch ? center : left;
+            wrap: root.large || Look.deck || root.quiet ? word-wrap : no-wrap;
+            min-height: 0px;
+            max-height: root.large ? (Look.greets ? 144 : 118) * root.k * Ui.u : (Look.deck || root.quiet ? 58 : 27) * Ui.u;
+        }
+        // It is left out where it would be cut.
+        if root.note != "" && said.preferred-width <= root.width - 2 * root.pad: Label { text: Ui.say(root.note); font-size: 17 * Ui.u; color: root.on-art ? #ffffffe0 : Ink.soft; opacity: root.told * root.fade; }
+    }
+    if root.large: HorizontalLayout {
+        x: root.pad;
+        y: parent.height - self.height - 24 * root.k * Ui.u;
+        width: parent.width - 2 * root.pad;
+        height: 48 * root.k * Ui.u;
+        spacing: 16 * root.k * Ui.u;
+        alignment: start;
+        Rectangle {
+            width: word.preferred-width;
+            border-radius: min(self.height / 2, Look.button-corner * Ui.u);
+            background: root.pale ? Look.accent-alt : Look.accent;
+            word := HorizontalLayout {
+                padding-left: 18 * Ui.u;
+                padding-right: 20 * Ui.u;
+                spacing: 9 * Ui.u;
+                VerticalLayout { alignment: center; Image { width: 20 * Ui.u; height: 20 * Ui.u; source: Ui.first-button == "Open" ? @image-url("../icons/library.svg") : @image-url("../icons/play.svg"); colorize: root.pale ? Ink.text : Ink.ink; } }
+                Label { text: Ui.say(Ui.first-button); font-size: 18 * Ui.u; font-weight: 700; color: root.pale ? Ink.text : Ink.ink; vertical-alignment: center; }
+            }
+        }
+        Label { text: Ui.say(Ui.button-note); font-size: 18 * Ui.u; font-weight: 600; color: root.on-art ? #ffffff : Ink.text; vertical-alignment: center; }
+    }
+    // The button has its own place for the mouse, the rest of the tile opens the title's page.
+    go := CardTouch {
+        x: root.pad;
+        y: parent.height - self.height - 24 * root.k * Ui.u;
+        width: root.large ? 170 * Ui.u : 0px;
+        height: root.large ? 48 * root.k * Ui.u : 0px;
+        on-page: !Ui.tv;
+        zone: 40;
+        at-row: 0;
+        at-col: 0;
+    }
+    if root.bar: Watched {
+        // It starts where the name does.
+        x: root.arch ? parent.width * 0.25 : root.pad;
+        y: parent.height - 14 * Ui.u;
+        width: parent.width - 2 * self.x;
+        height: 5 * Ui.u;
+        progress: root.card.progress;
+        of: root.card.id;
+        fade: root.fade;
+        ink: root.card.live ? #ffffff : root.card.has-art ? Look.bar : Look.accent;
+    }
+    // A dark picture would melt into a black page.
+    if (Look.layout == Layout.stage || Look.layout == Layout.billboard || (Look.greets && root.card.has-art)) && !Look.light: Rectangle {
+        border-radius: root.corner;
+        border-width: max(1px, 1 * Ui.u);
+        border-color: #ffffff1a;
+        opacity: root.fade;
+    }
+    // What the mouse can do without opening it.
+    Rectangle {
+        visible: !Ui.tv && !root.card.tile && root.card.leads == Leads.none && root.card.id != "" && self.opacity > 0;
+        opacity: root.over ? 1 : 0;
+        animate opacity { duration: 140ms; }
+        play := Small {
+            x: root.arch ? parent.width * 0.17 : 10 * Ui.u;
+            y: root.arch ? parent.height * 0.12 : 10 * Ui.u;
+            visible: !root.large;
+            strong: true;
+            icon: @image-url("../icons/play.svg");
+            clicked => { Ui.quick(0, root.at-row, root.at-col, 0); }
+        }
+        more := Small {
+            x: parent.width - self.width - play.x;
+            y: play.y;
+            icon: @image-url("../icons/more.svg");
+            clicked => { Ui.context(0, root.at-row, root.at-col, (self.absolute-position.x + self.width) / Ui.u, (self.absolute-position.y + self.height) / Ui.u); }
+        }
+    }
+    Rectangle {
+        x: -6 * Ui.u;
+        y: -6 * Ui.u;
+        width: parent.width + 12 * Ui.u;
+        height: parent.height + 12 * Ui.u;
+        border-radius: root.corner + 6 * Ui.u;
+        border-top-left-radius: root.first-corner + 6 * Ui.u;
+        border-width: (root.focused ? 4 : 2) * Ui.u;
+        border-color: Ink.ring;
+        opacity: root.ring * root.fade;
+    }
+    changed shape => { if (!Ui.tv) { Ui.seen(0, root.at-row, root.at-col); } }
+}
+
+// The place in a list from 1 to 10, as an outline as large as the poster beside it, which covers its right edge.
+export component Number inherits Rectangle {
+    in property <string> rank;
+    in property <float> fade: 1;
+    private property <[image]> figures: [@image-url("../figures/0.svg"), @image-url("../figures/1.svg"), @image-url("../figures/2.svg"), @image-url("../figures/3.svg"), @image-url("../figures/4.svg"), @image-url("../figures/5.svg"), @image-url("../figures/6.svg"), @image-url("../figures/7.svg"), @image-url("../figures/8.svg"), @image-url("../figures/9.svg")];
+    private property <bool> two: root.rank.character-count > 1;
+    private property <image> last: root.figures[mod(root.rank.to-float(), 10)];
+    // Two figures are drawn smaller.
+    private property <length> tall: root.height * (root.two ? 0.56 : 0.82);
+    private property <length> ends: root.width + (root.two ? 6 : 10) * Ui.u;
+    if root.two: Image { x: root.ends - (root.last.width + self.source.width) / 1536 * root.tall; width: self.source.width / 1536 * root.tall; height: root.tall; source: root.figures[1]; image-fit: fill; opacity: root.fade; }
+    Image { x: root.ends - self.width; width: root.last.width / 1536 * root.tall; height: root.tall; source: root.last; image-fit: fill; opacity: root.fade; }
+}
+
+// The green light at the top right, one still picture.
+export component Ground inherits Rectangle {
+    clip: true;
+    Rectangle {
+        x: root.width * 0.8 - self.width / 2;
+        y: -root.height * 0.1 - self.height / 2;
+        // A square, so that the light has gone out before its edges.
+        width: root.height * 1.9;
+        height: self.width;
+        background: @radial-gradient(circle, Look.accent-alt.with-alpha(Look.light ? 0.16 : 0.26) 0%, Look.accent-alt.with-alpha(0) 62%);
+    }
+}

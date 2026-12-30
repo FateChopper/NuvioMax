@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="personal_popular_on">%1$s 熱門</string>
+    <string name="personal_popular_movies">熱門電影</string>
+    <string name="personal_popular_series">熱門劇集</string>
+    <string name="settings_addon_catalogs">附加元件的目錄</string>
+    <string name="settings_addon_catalogs_description">附加元件自己在首頁上的列與合輯。無論如何搜尋都會使用它們</string>
+    <string name="personal_because">因為你看過 %1$s</string>
+    <string name="personal_watchlist">來自你的清單</string>
+    <string name="personal_genre">為你推薦：%1$s</string>
+    <string name="personal_trending">本週熱門</string>
+    <string name="personal_country">%1$s熱門</string>
+    <string name="personal_top_rated">評分最高</string>
+    <string name="personal_home_empty">只要有一個帶目錄的附加元件，或你自己的免費 TMDB 金鑰，此頁面就會自動填滿。</string>
+    <string name="licenses_justwatch_body">TMDB 關於電影和影集在何處播放的資料來自 JustWatch。</string>
+</resources>

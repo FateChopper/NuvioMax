@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="browse_as_theme">テーマに合わせる</string>
+    <string name="browse_grid">グリッド</string>
+    <string name="browse_shelves">棚</string>
+    <string name="browse_more">その他</string>
+</resources>

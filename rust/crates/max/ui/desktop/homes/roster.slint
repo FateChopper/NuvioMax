@@ -1,0 +1,136 @@
+// The Home with a list of the viewer's own titles, on a computer. The list and the page beside it scroll on their own.
+import { Ui, Look, Card } from "../../state.slint";
+import { Arriving } from "../../motion.slint";
+import { Empty, Label } from "../../widgets.slint";
+import { Previews, RosterRow } from "../../homes/roster.slint";
+import { Desk, Page, Shelf2, Button } from "../parts.slint";
+
+export component DeskRosterHome inherits Arriving {
+    private property <length> gap: 20 * Ui.u;
+    private property <length> wide: root.width - Desk.left - Desk.right;
+    private property <int> columns: max(2, floor((root.wide + root.gap) / (310 * Ui.u)));
+    private property <length> card-w: (root.wide - (root.columns - 1) * root.gap) / root.columns;
+    private property <length> card-h: root.card-w * 9 / 16;
+    private property <length> wall-y: Desk.top + 20 * Ui.u;
+    // Without a title there is no wall, and the shelves begin at the top.
+    private property <bool> walled: Ui.tiles.length > 0;
+    private property <length> wall: root.walled ? (2 * (root.wide - root.gap * 25 / 9) * 3 / 16 + root.gap + 76 * Ui.u) : root.line;
+    private property <length> line: root.card-h + 74 * Ui.u;
+    pure function top(row: int) -> length { root.wall-y + (row == 0 ? 0px : root.wall + (row - 1) * root.line) }
+    init => { Ui.veil = 0; Ui.topped(false); Ui.tiles-fit(root.columns); }
+    changed columns => { Ui.tiles-fit(root.columns); }
+    page := Page {
+        content-height: root.top(max(1, Ui.shelves.length)) + 24 * Ui.u;
+        margin-bottom: 24 * Ui.u;
+        // The keys bring the chosen card into view, and whoever comes back finds it again without a glide.
+        property <int> held: Ui.by-keys && !Ui.dock-focused && Ui.zone == 0 ? Ui.row : -1;
+        init => { self.show(); self.settle(); }
+        changed held => { self.show(); }
+        // Another size of the window moves every shelf, and the chosen card stays in view.
+        property <length> across: root.width;
+        property <length> down: root.height;
+        changed across => { self.stay(); }
+        changed down => { self.stay(); }
+        function stay() { if (self.held >= 0) { self.show(); self.settle(); } }
+        function show() {
+            if (self.held == 0) { self.reveal(0px, root.top(1)); }
+            if (self.held > 0) { self.reveal(root.top(self.held), root.top(self.held) + root.line); }
+        }
+        if root.walled && page.offset < root.wall-y + root.wall: Previews { x: Desk.left; y: root.wall-y; width: root.wide; gap: root.gap; }
+        for shelf[r] in Ui.shelves: Rectangle {
+            property <length> top: root.top(r);
+            x: 0;
+            y: self.top;
+            width: root.width;
+            height: root.line;
+            if (r > 0 || !root.walled) && self.top - page.offset < root.height + 200 * Ui.u && self.top + self.height - page.offset > -200 * Ui.u: Shelf2 {
+                y: 0;
+                width: parent.width;
+                name: shelf.name;
+                kind: shelf.kind;
+                cards: shelf.cards;
+                card-w: root.card-w;
+                art-h: root.card-h;
+                gap: root.gap;
+                captioned: false;
+                tiles: true;
+                zone: 0;
+                at-row: r;
+            }
+        }
+        if Ui.notice-headline != "": Empty {
+            x: Desk.left;
+            y: max(Desk.top, (root.height - self.height) / 2);
+            width: root.wide;
+            tall: true;
+            button: true;
+            icon: @image-url("../../icons/addons.svg");
+            headline: Ui.notice-headline;
+            note: Ui.notice;
+            Button { y: parent.height - 78 * Ui.u; x: (parent.width - self.width) / 2; text: "Open Add-ons"; icon: @image-url("../../icons/plus.svg"); primary: true; ring: Ui.by-keys && !Ui.dock-focused; zone: 9; }
+        }
+    }
+    // Where the list has only pictures: the one under the mouse, or the one that the keys chose.
+    private property <int> hovered: -1;
+    private property <int> told: root.hovered >= 0 ? root.hovered : root.keyed;
+    private property <int> keyed: Ui.by-keys && !Ui.dock-focused && Ui.zone == 45 ? Ui.col : -1;
+    private property <length> scrolled;
+    if Look.listed: Rectangle {
+        x: 0;
+        y: 0;
+        width: Desk.list;
+        height: root.height;
+        background: Look.surface;
+        list := Page {
+            property <length> head: 84 * Ui.u;
+            property <length> step: 68 * Ui.u;
+            property <int> held: root.keyed;
+            init => { self.show(); self.settle(); root.scrolled = self.offset; }
+            changed offset => { root.scrolled = self.offset; }
+            changed held => { self.show(); }
+            property <length> down: root.height;
+            changed down => { if (self.held >= 0) { self.show(); self.settle(); } }
+            function show() {
+                if (self.held >= 0) { self.reveal(self.held * self.step, (self.held + 1) * self.step); }
+            }
+            y: self.head;
+            height: parent.height - self.head;
+            tells: false;
+            margin-top: 8 * Ui.u;
+            margin-bottom: 8 * Ui.u + Desk.foot;
+            content-height: Ui.roster.length * self.step + 16 * Ui.u + Desk.foot;
+            for card[c] in Ui.roster: RosterRow {
+                x: 12 * Ui.u;
+                y: c * list.step + 2 * Ui.u;
+                width: Desk.list - 26 * Ui.u;
+                k: 0.94;
+                card: card;
+                at: c;
+                thin: Desk.thin;
+                on-page: true;
+                changed hovered => {
+                    if (self.hovered) { root.hovered = c; } else if (root.hovered == c) { root.hovered = -1; }
+                }
+            }
+        }
+        if !Desk.thin: Label { x: 27 * Ui.u; y: 40 * Ui.u; width: parent.width - 2 * self.x; text: Ui.say("Your titles"); font-size: 20 * Ui.u; font-weight: 700; }
+    }
+    if Desk.thin && root.told >= 0 && root.told < Ui.roster.length: sign := Rectangle {
+        private property <Card> card: Ui.roster[root.told];
+        x: Desk.list - 4 * Ui.u;
+        y: (84 + 8 + 2 + root.told * 68 + 5) * Ui.u - root.scrolled;
+        width: min(360 * Ui.u, words.preferred-width);
+        height: 50 * Ui.u;
+        border-radius: 12 * Ui.u;
+        background: #17151ef0;
+        border-width: max(1px, 1 * Ui.u);
+        border-color: #ffffff33;
+        words := VerticalLayout {
+            padding-left: 14 * Ui.u;
+            padding-right: 14 * Ui.u;
+            alignment: center;
+            Label { text: sign.card.title; font-size: 14.5 * Ui.u; font-weight: 700; color: #ffffff; }
+            Label { text: Ui.say(sign.card.caption); font-size: 13.5 * Ui.u; color: #ffffffcc; }
+        }
+    }
+}

@@ -1,0 +1,468 @@
+import { Ui, Look, Layout, Nav } from "state.slint";
+import { Ink, Label, Sign, Glass, Bead } from "widgets.slint";
+import { Icons } from "icons.slint";
+import { Feel } from "motion.slint";
+import { NavTap } from "navigation-tap.slint";
+import { CornerOrb, Corner } from "orb.slint";
+import { Ticket } from "ticket.slint";
+export { NavTap }
+
+export component NavIcon inherits Sign {
+    in property <int> index;
+    in property <bool> on;
+    width: 26 * Ui.u;
+    icon: Icons.of-screen(root.index, false);
+    lit-icon: Icons.of-screen(root.index, true);
+    lit: root.on;
+}
+
+// The name of a screen, set smaller where a language needs a longer word than the place holds.
+component NavName inherits Rectangle {
+    in property <string> name;
+    in property <length> size;
+    in property <int> weight: 600;
+    in property <color> ink;
+    height: root.size * 1.4;
+    full := Label { visible: false; text: Ui.say(root.name); font-size: root.size; font-weight: root.weight; }
+    Label {
+        width: 100%;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+        text: full.text;
+        font-size: root.size * max(0.68, min(1, root.width / max(1px, full.preferred-width)));
+        font-weight: root.weight;
+        color: root.ink;
+    }
+}
+
+// The navigation as round buttons in the middle below a page, each in a colour of its own. Only the marked one, or the one
+// under the mouse, says its name.
+export component RoundNav inherits Rectangle {
+    in property <float> size: 60;
+    in property <float> gap: 22;
+    private property <[string]> names: Icons.screens;
+    private property <[color]> colours: [#d3322c, #1a8bd6, #e07b12, #10a37a, #7a55d8, #2f7fa3, #c2417c, #6a6f7a];
+    private property <bool> held: Ui.dock-focused && Ui.dock-index < root.names.length;
+    private property <int> marked: root.held ? Ui.dock-index : Ui.dock-screen;
+    private property <int> over: -1;
+    width: (root.names.length * root.size + (root.names.length - 1) * root.gap) * Ui.u;
+    height: (root.size + 32) * Ui.u;
+    for name[i] in root.names: place := Rectangle {
+        property <bool> on: root.marked == i;
+        property <bool> focused: self.on && root.held;
+        property <float> lift: self.focused ? 1.08 : 1;
+        animate lift { duration: Ui.reduce-motion ? 0ms : Feel.back; easing: Feel.spring; }
+        x: i * (root.size + root.gap) * Ui.u;
+        width: root.size * Ui.u;
+        Rectangle {
+            y: 0;
+            height: self.width;
+            border-radius: self.width / 2;
+            background: place.focused ? Ink.focus : Look.light ? #ffffff : Look.surface.brighter(tap.has-hover ? 0.3 : 0);
+            border-width: max(1px, 1 * Ui.u);
+            border-color: Ink.veil(tap.has-hover ? 0.3 : 0.1);
+            animate background, border-color { duration: Feel.glow; }
+            transform-scale: place.lift * tap.squash;
+            Sign {
+                width: root.size * 0.45 * Ui.u;
+                icon: Icons.of-screen(i, true);
+                lit: place.focused;
+                ink: Look.light ? root.colours[i] : root.colours[i].brighter(0.5);
+            }
+            tap := NavTap { index: i; name: name; changed has-hover => { if (self.has-hover) { root.over = i; } else if (root.over == i) { root.over = -1; } } }
+        }
+        if root.over == i || (place.on && root.over < 0): Label {
+            x: (parent.width - self.width) / 2;
+            y: (root.size + 8) * Ui.u;
+            width: self.preferred-width;
+            text: Ui.say(name);
+            font-size: 16 * Ui.u;
+            font-weight: 700;
+            color: Ink.accent;
+        }
+    }
+}
+
+// The navigation in a capsule of glass below the panes, and search in a circle beside it. Each place is as wide as its word.
+export component LowNav inherits Rectangle {
+    // Searching has its circle beside the others, unless a field for it is in sight.
+    in property <bool> searches: true;
+    private property <[int]> places: [0, 2, 3, 4, 5, 6, 7];
+    private property <bool> held: Ui.dock-focused && Ui.dock-index < Icons.screens.length;
+    private property <int> marked: root.held ? Ui.dock-index : Ui.dock-screen;
+    private property <length> size: (Ui.tv ? 53 : 60) * Ui.u;
+    width: line.preferred-width + (root.searches ? 12 * Ui.u + root.size : 0px);
+    height: root.size;
+    Rectangle {
+        x: 0;
+        width: line.preferred-width;
+        Glass { away: Ui.calm; radius: self.height / 2; depth: 0.24; }
+        line := HorizontalLayout {
+            padding: 6 * Ui.u;
+            spacing: 2 * Ui.u;
+            for at in root.places: Rectangle {
+                property <bool> on: root.marked == at;
+                width: word.preferred-width + (Ui.tv ? 34 : 40) * Ui.u;
+                border-radius: self.height / 2;
+                background: self.on && root.held ? Ink.focus : Ink.veil(self.on ? 0.3 : tap.has-hover ? 0.14 : 0);
+                animate background { duration: Feel.glow; }
+                word := Label { text: Ui.say(Icons.screens[at]); font-size: 16 * Ui.u; font-weight: parent.on ? 700 : 500; color: parent.on && root.held ? Ink.ink : Ink.text; transform-scale: tap.squash; }
+                tap := NavTap { depth: 0.94; index: at; name: Icons.screens[at]; }
+            }
+        }
+    }
+    if root.searches: Rectangle {
+        x: parent.width - self.width;
+        width: root.size;
+        Glass { away: Ui.calm; radius: self.height / 2; depth: 0.24; }
+        Rectangle {
+            x: 6 * Ui.u;
+            y: 6 * Ui.u;
+            width: parent.width - 12 * Ui.u;
+            height: self.width;
+            border-radius: self.width / 2;
+            background: root.held && Ui.dock-index == 1 ? Ink.focus : Ink.veil(find.has-hover ? 0.14 : 0);
+            animate background { duration: Feel.glow; }
+        }
+        NavIcon { width: 24 * Ui.u; index: 1; on: root.held && Ui.dock-index == 1; transform-scale: find.squash; }
+        find := NavTap { index: 1; name: Icons.screens[1]; }
+    }
+}
+
+// The navigation as icons in a floating bar at the left. Only the marked one says its name, and under a mouse the others do
+// beside it.
+export component Dock inherits Rectangle {
+    private property <[string]> names: Icons.screens;
+    private property <bool> held: Ui.dock-focused && Ui.dock-index < root.names.length;
+    private property <int> marked: root.held ? Ui.dock-index : Ui.dock-screen;
+    // The places stand closer together in a low window.
+    private property <length> slot: min(64 * Ui.u, (Ui.win-h - 130 * Ui.u) / root.names.length);
+    width: 76 * Ui.u;
+    height: root.names.length * root.slot + 34 * Ui.u;
+    Glass { away: Ui.calm; radius: 38 * Ui.u; }
+    Bead {
+        x: 7 * Ui.u;
+        width: 62 * Ui.u;
+        y: 7 * Ui.u + root.marked * root.slot;
+        height: root.slot + 20 * Ui.u;
+        focused: root.held;
+        animate y { duration: Ui.move; easing: cubic-bezier(0.3, 1.35, 0.5, 1); }
+    }
+    for name[i] in root.names: Rectangle {
+        property <bool> on: root.marked == i;
+        property <color> ink: self.on && root.held ? Ink.ink : Ink.text;
+        x: 0;
+        y: 7 * Ui.u + i * root.slot + (i > root.marked ? 20 * Ui.u : 0px);
+        width: 100%;
+        height: root.slot + (self.on ? 20 * Ui.u : 0px);
+        animate y { duration: Ui.move; easing: ease-out; }
+        NavIcon { y: (parent.height - self.height) / 2 - (parent.on ? 9 * Ui.u : 0px); index: i; on: parent.on; lit-ink: root.held ? Ink.ink : Ink.text; transform-scale: tap.squash; }
+        if self.on: NavName { y: parent.height - 32 * Ui.u; x: 11 * Ui.u; width: 54 * Ui.u; name: name; size: 12 * Ui.u; ink: parent.ink; }
+        if !Ui.tv && tap.has-hover && !self.on: Rectangle {
+            x: parent.width + 8 * Ui.u;
+            width: said.preferred-width + 28 * Ui.u;
+            height: 36 * Ui.u;
+            border-radius: self.height / 2;
+            background: Look.surface.with-alpha(0.97);
+            border-width: max(1px, 1 * Ui.u);
+            border-color: Ink.veil(0.16);
+            said := Label { text: Ui.say(name); font-size: 15 * Ui.u; font-weight: 600; }
+        }
+        tap := NavTap { index: i; name: name; }
+    }
+}
+
+// The name in the theme's colour, where a theme has it in place of the logo.
+export component Wordmark inherits Label {
+    in property <float> size;
+    text: "NUVIO";
+    font-size: root.size * Ui.u;
+    font-weight: 800;
+    color: Ink.accent;
+}
+
+// The navigation as icons on the page itself. A circle marks the open page, and the one with the focus or under the mouse
+// says its name beside it.
+export component IconRail inherits Rectangle {
+    private property <[string]> names: Icons.screens;
+    private property <bool> held: Ui.dock-focused && Ui.dock-index < root.names.length;
+    private property <int> marked: root.held ? Ui.dock-index : Ui.dock-screen;
+    private property <length> slot: min(64 * Ui.u, (Ui.win-h - 170 * Ui.u) / root.names.length);
+    height: root.names.length * root.slot;
+    Rectangle {
+        width: min(50 * Ui.u, root.slot);
+        height: self.width;
+        y: (root.marked + 0.5) * root.slot - self.height / 2;
+        border-radius: self.width / 2;
+        background: root.held ? Ink.focus : Look.accent.with-alpha(0.19);
+        animate background { duration: Feel.glow; }
+        animate y { duration: Ui.move; easing: cubic-bezier(0.3, 1.35, 0.5, 1); }
+    }
+    for name[i] in root.names: Rectangle {
+        property <bool> on: root.marked == i;
+        y: i * root.slot;
+        height: root.slot;
+        NavIcon { width: 24 * Ui.u; index: i; on: parent.on; ink: Ink.soft; lit-ink: root.held ? Ink.ink : Look.accent; transform-scale: tap.squash; }
+        if tap.has-hover || (self.on && root.held): Rectangle {
+            x: parent.width / 2 + 34 * Ui.u;
+            width: said.preferred-width + 30 * Ui.u;
+            height: 40 * Ui.u;
+            border-radius: self.height / 2;
+            background: Look.surface;
+            border-width: max(1px, 1 * Ui.u);
+            border-color: Ink.veil(0.16);
+            said := Label { text: Ui.say(name); font-size: 17 * Ui.u; font-weight: 600; }
+        }
+        tap := NavTap { index: i; name: name; }
+    }
+}
+
+// How wide the name of a screen is.
+component NameWidth {
+    in property <int> index;
+    in property <length> size;
+    out property <length> wide: name.preferred-width;
+    width: 0px;
+    height: 0px;
+    name := Label { visible: false; text: Ui.say(Icons.screens[root.index]); font-size: root.size; font-weight: 800; }
+}
+
+// The navigation as icons with their names on the page itself. The marked one stands in a pill. In a language with longer
+// names only the marked one, or the one under the mouse, says its name.
+export component LabelRail inherits Rectangle {
+    private property <[string]> names: Icons.screens;
+    private property <bool> held: Ui.dock-focused && Ui.dock-index < root.names.length;
+    private property <int> marked: root.held ? Ui.dock-index : Ui.dock-screen;
+    private property <length> slot: min((Ui.tv ? 72 : 78) * Ui.u, (Ui.win-h - 110 * Ui.u) / root.names.length);
+    // A TV may cut off what is nearer to its edge.
+    private property <length> edge: (Ui.tv ? 21 : Look.panelled ? 10 : 24) * Ui.u;
+    private property <length> size: (Ui.tv ? 13.4 : 15) * Ui.u;
+    private property <length> room: root.width - 2 * root.edge;
+    private property <bool> all: max(n0.wide, n1.wide, n2.wide, n3.wide, n4.wide, n5.wide, n6.wide, n7.wide) <= root.room;
+    // A frame around the icon and its name marks the chosen one, not a pill behind the icon.
+    private property <bool> framed: Look.layout == Layout.feed || Look.layout == Layout.pager || Look.layout == Layout.shortcuts;
+    height: root.names.length * root.slot;
+    n0 := NameWidth { index: 0; size: root.size; }
+    n1 := NameWidth { index: 1; size: root.size; }
+    n2 := NameWidth { index: 2; size: root.size; }
+    n3 := NameWidth { index: 3; size: root.size; }
+    n4 := NameWidth { index: 4; size: root.size; }
+    n5 := NameWidth { index: 5; size: root.size; }
+    n6 := NameWidth { index: 6; size: root.size; }
+    n7 := NameWidth { index: 7; size: root.size; }
+    Rectangle {
+        width: root.framed ? min(96 * Ui.u, root.width - 24 * Ui.u) : 62 * Ui.u;
+        height: root.framed ? root.slot - 4 * Ui.u : 38 * Ui.u;
+        y: root.marked * root.slot + (root.framed ? 2 : 4) * Ui.u;
+        border-radius: root.framed ? 16 * Ui.u : self.height / 2;
+        background: root.held ? Ink.focus : root.framed ? Ink.veil(0.10) : Look.accent-alt;
+        animate background { duration: Feel.glow; }
+        animate y { duration: Ui.move; easing: cubic-bezier(0.3, 1.35, 0.5, 1); }
+    }
+    for name[i] in root.names: Rectangle {
+        property <bool> on: root.marked == i;
+        y: i * root.slot;
+        height: root.slot;
+        NavIcon { width: 24 * Ui.u; y: 11 * Ui.u; index: i; on: parent.on; lit-ink: root.held ? Ink.ink : Ink.text; transform-scale: tap.squash; }
+        NavName {
+            opacity: root.all || parent.on || tap.has-hover ? 1 : 0;
+            animate opacity { duration: Feel.glow; }
+            x: root.edge;
+            width: root.room;
+            y: 44 * Ui.u;
+            name: name;
+            size: root.size;
+            weight: parent.on ? 800 : 400;
+            ink: root.framed && parent.on && root.held ? Ink.ink : Ink.text;
+        }
+        tap := NavTap { index: i; name: name; }
+    }
+}
+
+// The navigation as a plain list of names, where a Home has the room for them.
+export component NameRail inherits Rectangle {
+    // Every size of the drawing times this.
+    in property <float> k: 1;
+    private property <[string]> names: Icons.screens;
+    private property <bool> held: Ui.dock-focused && Ui.dock-index < root.names.length;
+    private property <int> marked: root.held ? Ui.dock-index : Ui.dock-screen;
+    // From one name to the next, in the drawing.
+    in property <float> step: 62;
+    private property <length> slot: min(root.step * root.k * Ui.u, (Ui.win-h - 170 * Ui.u) / root.names.length);
+    height: root.names.length * root.slot;
+    for name[i] in root.names: Rectangle {
+        property <bool> on: root.marked == i;
+        property <color> ink: self.on && root.held ? Ink.ink : self.on || tap.has-hover ? Ink.text : Ink.soft;
+        x: -16 * root.k * Ui.u;
+        y: i * root.slot;
+        width: min(root.width + 16 * root.k * Ui.u, word.x + word.preferred-width + 20 * root.k * Ui.u);
+        height: root.slot;
+        Rectangle { height: parent.height - 8 * root.k * Ui.u; border-radius: self.height / 2; background: parent.on && root.held ? Ink.focus : transparent; animate background { duration: Feel.glow; } }
+        NavIcon { x: 16 * root.k * Ui.u; width: 28 * root.k * Ui.u; index: i; on: parent.on; ink: tap.has-hover ? Ink.text : Ink.soft; lit-ink: root.held ? Ink.ink : Ink.text; transform-scale: tap.squash; }
+        full := Label { visible: false; text: Ui.say(name); font-size: 21 * root.k * Ui.u; font-weight: 700; }
+        word := Label { x: 60 * root.k * Ui.u; width: root.width - 44 * root.k * Ui.u; text: full.text; font-size: full.font-size * max(0.8, min(1, self.width / max(1px, full.preferred-width))); font-weight: parent.on ? 700 : 400; color: parent.ink; }
+        tap := NavTap { index: i; name: name; }
+    }
+}
+
+// A tab at the top. Where a list takes room beside them, the last ones are pictures that say their names when chosen.
+component TopTab inherits VerticalLayout {
+    in property <int> index;
+    in property <string> name;
+    in property <bool> on;
+    in property <bool> held;
+    // There is less room than the names take.
+    in property <bool> tight;
+    private property <bool> narrow: root.tight || Look.layout == Layout.roster;
+    private property <bool> pictured: root.narrow && root.index > 4;
+    private property <bool> filled: root.on && (root.held || Look.deck);
+    private property <bool> printed: root.on && Look.layout == Layout.tapes;
+    private property <color> ink: root.printed ? (root.held ? Look.background : Look.on-focus) : root.filled ? Ink.ink : root.on && Look.layout == Layout.stage ? Look.background : root.on ? Ink.text : Ink.soft;
+    alignment: center;
+    Rectangle {
+        height: 46 * Ui.u;
+        width: root.pictured ? 42 * Ui.u : tab.preferred-width + (root.narrow ? 32 : 40) * Ui.u;
+        border-radius: Look.layout == Layout.stage ? self.height / 2 : min(self.height / 2, Look.button-corner * Ui.u);
+        background: root.printed ? transparent : root.filled ? Ink.focus : root.on && Look.layout == Layout.stage ? Look.ink : root.on && Look.layout == Layout.mosaic ? Ink.veil(0.13) : Ink.focus.with-alpha(0);
+        border-width: root.on && !root.held && (Look.layout == Layout.strips || Look.layout == Layout.roster) ? 2 * Ui.u : 0px;
+        border-color: Look.accent;
+        animate background { duration: Feel.glow; }
+        transform-scale: tap.squash;
+        if root.printed: Ticket { width: 100%; height: 100%; ink: root.held ? Look.ink : Look.accent; }
+        tab := Label { visible: !root.pictured; text: Ui.say(root.name); font-size: 18 * Ui.u; font-weight: root.on ? 700 : 400; color: root.ink; }
+        if root.pictured: NavIcon { width: 24 * Ui.u; index: root.index; on: root.on; ink: Ink.soft; lit-ink: root.ink; }
+        if root.pictured && root.on && root.held: Label { y: parent.height + 3 * Ui.u; x: (parent.width - self.width) / 2; width: self.preferred-width; text: tab.text; font-size: 14 * Ui.u; font-weight: 700; }
+        Rectangle { y: parent.height - 5 * Ui.u; width: root.on && !root.held && Look.tab-line ? tab.preferred-width : 0px; animate width { duration: Ui.move; easing: cubic-bezier(0.2, 0.9, 0.25, 1); } height: 3 * Ui.u; border-radius: 2 * Ui.u; background: Look.accent; }
+        tap := NavTap { depth: 0.94; index: root.index; name: root.name; }
+    }
+}
+
+// The navigation, in the shape the theme wants: a floating dock, a rail, tabs on top or a capsule.
+export component Navigation inherits Rectangle {
+    // It steps aside while the viewer only looks.
+    private property <float> gone: Ui.calm ? 1 : 0;
+    animate gone { duration: Ui.fade; easing: ease-in-out; }
+    opacity: 1 - root.gone;
+    x: Look.nav == Nav.dock || Look.nav == Nav.rail ? -60 * Ui.u * root.gone : 0px;
+    y: Look.nav == Nav.dock || Look.nav == Nav.rail ? 0px : -40 * Ui.u * root.gone;
+    private property <[string]> names: Icons.screens;
+    // The orb of who is watching has the place after the last one.
+    private property <bool> held: Ui.dock-focused && Ui.dock-index < root.names.length;
+    private property <int> marked: root.held ? Ui.dock-index : Ui.dock-screen;
+    private property <length> rail-top: max(92 * Ui.u, (Ui.win-h - root.names.length * 76 * Ui.u) / 2);
+    if Look.nav-below && Look.layout == Layout.panes: LowNav { x: (Ui.win-w - self.width) / 2; y: Ui.win-h - 82 * Ui.u + 40 * Ui.u * root.gone; }
+    if Look.nav-below && Look.layout == Layout.row: RoundNav { x: (Ui.win-w - self.width) / 2; y: Ui.win-h - 152 * Ui.u + 40 * Ui.u * root.gone; }
+    if Look.nav == Nav.dock: Dock { x: 24 * Ui.u; y: (Ui.win-h - self.height) / 2; }
+    if Look.starry: IconRail { x: 0; width: 96 * Ui.u; y: max(84 * Ui.u, (Ui.win-h - self.height) / 2); }
+    if Look.spelled && Look.panelled: NameRail { x: 40 * Ui.u; width: 178 * Ui.u; k: 8 / 9; step: 56; y: 98 * Ui.u; }
+    if Look.spelled && !Look.panelled: NameRail { x: 64 * Ui.u; width: 260 * Ui.u; k: 8 / 9; y: max(82 * Ui.u, (Ui.win-h - self.height) / 2); }
+    if Look.labelled && !Look.spelled: LabelRail { x: 0; width: 128 * Ui.u; y: max(82 * Ui.u, (Ui.win-h - self.height) / 2); }
+    if Look.nav == Nav.rail && !Look.starry && !Look.labelled: Rectangle {
+        x: 0;
+        width: 96 * Ui.u;
+        background: Look.surface.with-alpha(0.72);
+        Rectangle { x: parent.width - self.width; width: max(1px, 1 * Ui.u); background: Look.border; opacity: 0.6; }
+        if !Look.orb-first: Image { y: 34 * Ui.u; width: 40 * Ui.u; height: 40 * Ui.u; source: @image-url("icons/mark.svg"); }
+        Rectangle {
+            y: root.rail-top + root.marked * 76 * Ui.u;
+            width: 80 * Ui.u;
+            height: 72 * Ui.u;
+            border-radius: min(22, Look.button-corner) * Ui.u;
+            background: root.held ? Ink.focus : Look.accent.with-alpha(0.16);
+            animate background { duration: Feel.glow; }
+            animate y { duration: Ui.move; easing: cubic-bezier(0.3, 1.35, 0.5, 1); }
+        }
+        for name[i] in root.names: Rectangle {
+            property <bool> on: root.marked == i;
+            property <color> ink: self.on && root.held ? Ink.ink : self.on ? Look.accent : Ink.soft;
+            y: root.rail-top + i * 76 * Ui.u;
+            width: 80 * Ui.u;
+            height: 72 * Ui.u;
+            NavIcon { y: 12 * Ui.u; index: i; on: parent.on; ink: Ink.soft; lit-ink: root.held ? Ink.ink : Look.accent; transform-scale: tap2.squash; }
+            NavName { y: 45 * Ui.u; width: 76 * Ui.u; name: name; size: 12 * Ui.u; weight: parent.on ? 600 : 400; ink: parent.ink; }
+            tap2 := NavTap { index: i; name: name; }
+        }
+    }
+    if Look.nav == Nav.tabs: Rectangle {
+        x: Look.listed ? 274 * Ui.u : 0px;
+        y: 0;
+        width: Ui.win-w - self.x;
+        height: 92 * Ui.u;
+        background: @linear-gradient(180deg, Look.background.with-alpha(0.9) 0%, Look.background.with-alpha(0) 100%);
+        if Look.lettered: Wordmark { x: Look.left * Ui.u; size: 26; }
+        if !Look.orb-first && !Look.lettered && Look.layout != Layout.roster && Look.layout != Layout.tapes: Image { x: Look.left * Ui.u; width: 38 * Ui.u; height: 38 * Ui.u; source: @image-url("icons/mark.svg"); }
+        // How wide the names are. In some languages they would reach under the clock.
+        names := HorizontalLayout {
+            visible: false;
+            width: self.preferred-width;
+            spacing: 46 * Ui.u;
+            for name in root.names: Label { text: Ui.say(name); font-size: 18 * Ui.u; font-weight: 700; }
+        }
+        tabs := HorizontalLayout {
+            x: (Look.listed ? 28 : Look.left + (Look.orb-first ? 78 : Look.lettered ? 86 : Look.layout == Layout.roster || Look.layout == Layout.tapes ? 0 : 62)) * Ui.u;
+            height: 100%;
+            spacing: (Look.layout == Layout.roster ? 4 : 6) * Ui.u;
+            alignment: start;
+            for name[i] in root.names: TopTab { index: i; name: name; on: root.marked == i; held: root.held; tight: parent.tight; }
+            property <bool> tight: names.preferred-width + 60 * Ui.u > (clock.text != "" ? clock.x : Look.orb-first ? Ui.win-w - Look.left * Ui.u : Corner.x) - parent.x - self.x;
+        }
+    }
+    if Look.nav == Nav.capsule && !Look.nav-below: Rectangle {
+        y: 22 * Ui.u;
+        width: root.names.length * 112 * Ui.u + 16 * Ui.u;
+        height: 62 * Ui.u;
+        Glass { away: Ui.calm; radius: self.height / 2; depth: 0.42; }
+        Bead {
+            x: 8 * Ui.u + root.marked * 112 * Ui.u;
+            y: 7 * Ui.u;
+            width: 112 * Ui.u;
+            height: 48 * Ui.u;
+            focused: root.held;
+            animate x { duration: Ui.move; easing: cubic-bezier(0.3, 1.35, 0.5, 1); }
+        }
+        for name[i] in root.names: Rectangle {
+            property <bool> on: root.marked == i;
+            x: 8 * Ui.u + i * 112 * Ui.u;
+            width: 112 * Ui.u;
+            NavName { width: 96 * Ui.u; name: name; size: 16 * Ui.u; ink: parent.on && root.held ? Ink.ink : Ink.text; animate ink { duration: Feel.glow; } transform-scale: tap4.squash; }
+            tap4 := NavTap { depth: 0.94; index: i; name: name; }
+        }
+    }
+    // The clock keeps out of the orb's way.
+    if Look.light && clock.text != "" && clock.visible: Rectangle {
+        // Dark figures need something light under them where a picture reaches up there.
+        x: clock.x - 12 * Ui.u;
+        y: clock.y - 5 * Ui.u;
+        width: clock.width + 24 * Ui.u;
+        height: clock.height + 10 * Ui.u;
+        border-radius: min(self.height / 2, Look.button-corner * Ui.u);
+        background: Look.background.with-alpha(0.82);
+    }
+    clock := Label {
+        visible: Look.nav == Nav.tabs || Look.nav == Nav.capsule || Look.orb-first || Look.layout == Layout.stage;
+        x: Look.orb-first ? Ui.win-w - self.width - Look.left * Ui.u : Look.nav == Nav.capsule ? Look.left * Ui.u : Corner.x - self.width - 38 * Ui.u;
+        y: Corner.y - self.height / 2;
+        text: Look.nav == Nav.rail || !self.visible ? "" : Ui.clock;
+        font-size: 18 * Ui.u;
+        font-weight: 600;
+    }
+    if Look.nav == Nav.dock && !Look.orb-first && Look.layout != Layout.stage && Ui.clock != "": Label {
+        x: 24 * Ui.u;
+        y: 30 * Ui.u;
+        width: 76 * Ui.u;
+        horizontal-alignment: center;
+        text: Ui.clock;
+        font-size: (Ui.clock.character-count > 5 ? 15.5 : 18) * Ui.u;
+        font-weight: 600;
+    }
+    CornerOrb { }
+    // Beside the bar in the middle there is room for the name.
+    if Look.nav == Nav.capsule && Look.orb-first && Ui.menu-people.length == 0 && !Ui.orb-flies: Label {
+        x: Corner.x + 36 * Ui.u;
+        y: Corner.y - self.height / 2;
+        width: min(self.preferred-width, Look.nav-below ? 220 * Ui.u : (Ui.win-w - root.names.length * 112 * Ui.u) / 2 - self.x - 20 * Ui.u);
+        text: Ui.profile;
+        font-size: 17 * Ui.u;
+        font-weight: 600;
+    }
+}

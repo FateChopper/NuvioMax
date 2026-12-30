@@ -1,0 +1,51 @@
+// The Home with one title to a page, on a computer: the wheel turns the pages.
+import { Ui, Look } from "../../state.slint";
+import { Arriving } from "../../motion.slint";
+import { Empty } from "../../widgets.slint";
+import { Pages, PageButtons, NextPage } from "../../homes/pager.slint";
+import { Desk, Button } from "../parts.slint";
+
+export component DeskPagerHome inherits Arriving {
+    private property <length> top: 48 * Ui.u;
+    private property <length> tall: Ui.win-h - Desk.foot - 2 * root.top;
+    // What the buttons and the column beside them take, with the space before each.
+    private property <length> beside: 32 * Ui.u + 68 * Ui.u + 60 * Ui.u + 178 * Ui.u + 64 * Ui.u;
+    private property <length> menu: Look.spelled ? 330 * Ui.u : Desk.left;
+    private property <length> room: root.width - root.menu - root.beside;
+    // A page keeps the shape of the drawing as long as the window is wide enough.
+    private property <length> page-w: min(root.room, root.tall * 620 / 714);
+    private property <length> page-x: root.menu + (root.room - root.page-w) / 2;
+    private property <length> column-x: root.page-x + root.page-w + 160 * Ui.u;
+    init => { Desk.offset = 0; Ui.veil = 0; Ui.topped(false); }
+    TouchArea {
+        changed has-hover => { Ui.pointer(); }
+        scroll-event(e) => { Ui.wheel(e.delta-x / 1px, e.delta-y / 1px); accept }
+    }
+    for shelf[r] in Ui.shelves: Rectangle {
+        x: root.page-x;
+        y: root.top;
+        width: root.page-w;
+        height: root.tall;
+        if r == Ui.shelf: Arriving { lift: 40 * Ui.u; Pages { width: 100%; height: 100%; ringed: Ui.by-keys && !Ui.dock-focused && Ui.zone == 0; } }
+    }
+    if Ui.shelves.length > 0: PageButtons { x: root.page-x + root.page-w + 32 * Ui.u; y: root.top + root.tall - 440 * Ui.u; }
+    if Ui.next-cards.length > 0: NextPage {
+        x: root.column-x;
+        // Below the window's own buttons.
+        y: root.top + 20 * Ui.u;
+        width: 178 * Ui.u;
+        height: root.top + root.tall - self.y - 8 * Ui.u;
+        hint: "Scroll for the next one";
+    }
+    if Ui.notice-headline != "": Empty {
+        x: root.menu;
+        y: max(Desk.top, (root.height - self.height) / 2);
+        width: root.width - root.menu - Desk.right;
+        tall: true;
+        button: true;
+        icon: @image-url("../../icons/addons.svg");
+        headline: Ui.notice-headline;
+        note: Ui.notice;
+        Button { y: parent.height - 78 * Ui.u; x: (parent.width - self.width) / 2; text: "Open Add-ons"; icon: @image-url("../../icons/plus.svg"); primary: true; ring: Ui.by-keys && !Ui.dock-focused; zone: 9; }
+    }
+}

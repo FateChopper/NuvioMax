@@ -1,0 +1,111 @@
+import { Ui } from "state.slint";
+
+// Follows a target like a weight on a spring that never overshoots. Unlike a fixed slide it keeps its speed when
+// the target moves again on the way, so holding an arrow or turning the wheel is one smooth motion.
+// It steps with the frames the screen really shows, and costs nothing at rest.
+export component Spring inherits Rectangle {
+    in property <float> target;
+    // How quickly it follows. It arrives after about 5 / speed seconds.
+    in property <float> speed: 15;
+    out property <float> value;
+    private property <float> velocity;
+    private property <bool> moving;
+    private property <duration> last;
+    private property <duration> now: root.moving ? animation-tick() : 0ms;
+    x: 0;
+    y: 0;
+    width: 0;
+    height: 0;
+    init => { root.value = root.target; }
+    changed target => {
+        if (Ui.reduce-motion) {
+            root.value = root.target;
+            root.velocity = 0;
+        } else if (!root.moving) {
+            root.last = animation-tick();
+            root.moving = true;
+        }
+    }
+    changed now => {
+        if (root.moving) { root.step(max(0, min(0.05, (root.now - root.last) / 1s))); }
+    }
+    // Jumps there, such as for a page that opens somewhere else.
+    public function jump(to: float) { root.value = to; root.velocity = 0; root.moving = false; }
+    function step(dt: float) {
+        root.last = root.now;
+        root.move(dt, root.value - root.target, exp(-root.speed * dt));
+    }
+    function move(dt: float, away: float, decay: float) {
+        root.settle((root.velocity + root.speed * away) * dt, away, decay);
+    }
+    function settle(push: float, away: float, decay: float) {
+        root.value = root.target + (away + push) * decay;
+        root.velocity = (root.velocity - root.speed * push) * decay;
+        if (abs(root.value - root.target) < 0.1 && abs(root.velocity) < 2) {
+            root.value = root.target;
+            root.velocity = 0;
+            root.moving = false;
+        }
+    }
+}
+
+// How everything that can be pressed moves: down at once, and back with a little too much, like a key.
+export global Feel {
+    out property <duration> down: 90ms;
+    out property <duration> back: 300ms;
+    out property <easing> spring: cubic-bezier(0.2, 1.6, 0.4, 1);
+    // For a colour that follows the mouse or the focus.
+    out property <duration> glow: 140ms;
+}
+
+// A place to press. Whatever it belongs to takes `squash` into its scale. A tap that is over before a picture was
+// drawn, and a press of the remote, still go all the way down.
+// The area must keep its size while the button is small, or a click at the edge would be lost: divide it by `squash`.
+export component Touch inherits TouchArea {
+    in property <float> depth: 0.96;
+    // The remote or the keyboard would press this one.
+    in property <bool> here;
+    out property <float> squash: root.down && !Ui.reduce-motion ? root.depth : 1;
+    animate squash { duration: Ui.reduce-motion ? 0ms : root.down ? Feel.down : Feel.back; easing: root.down ? ease-out : Feel.spring; }
+    private property <bool> held;
+    private property <bool> down: self.pressed || root.held;
+    private property <int> pulse: Ui.pulse;
+    changed pulse => { if (root.here) { root.sink(); } }
+    public function sink() { root.held = true; }
+    Timer { interval: Feel.down; running: root.held; triggered => { root.held = false; } }
+}
+
+// How much of a title was watched, from 0 to 1. The line fills when it is first there, and after watching it goes on
+// from where it was. When its place on the page goes to another title it is there at once.
+export component Watched inherits Rectangle {
+    in property <float> progress;
+    in property <string> of;
+    in property <color> ink;
+    // The part that is still to come.
+    in property <color> rest: #0c0a12b0;
+    in property <float> fade: 1;
+    private property <float> goal: max(0, min(1, root.progress));
+    private property <string> known: root.of;
+    private property <string> now: root.of;
+    private property <float> filled: 0;
+    init => { root.known = root.of; root.filled = root.goal; }
+    changed goal => { root.filled = root.goal; }
+    changed now => { root.known = root.now; }
+    animate filled { duration: Ui.reduce-motion || root.known != root.of ? 0ms : 620ms; easing: cubic-bezier(0.3, 0.8, 0.25, 1); }
+    border-radius: self.height / 2;
+    background: root.rest.transparentize(1 - root.fade);
+    Rectangle { x: 0; width: parent.width * root.filled; border-radius: self.height / 2; background: root.ink.transparentize(1 - root.fade); }
+}
+
+// A page or a pane that has just opened. It comes up a little and fades in, once.
+export component Arriving inherits Rectangle {
+    // How far from below it comes.
+    in property <length> lift: 16 * Ui.u;
+    out property <length> rise: root.lift * (1 - root.come);
+    private property <float> come: 0;
+    init => { root.come = 1; }
+    animate come { duration: Ui.reduce-motion ? 0ms : 240ms; easing: cubic-bezier(0.2, 0.9, 0.25, 1); }
+    // A TV that has to save strength only moves it. For the fading its graphics card would draw every picture twice.
+    opacity: Ui.tv && Ui.at-once ? 1 : root.come;
+    y: root.rise;
+}

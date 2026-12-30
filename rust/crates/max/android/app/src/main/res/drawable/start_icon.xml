@@ -1,0 +1,3 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The same logo for Android 12 and later, which draw an icon of 288 dp over the colour. -->
+<inset xmlns:android="http://schemas.android.com/apk/res/android" android:drawable="@drawable/start_mark" android:inset="86.5dp" />

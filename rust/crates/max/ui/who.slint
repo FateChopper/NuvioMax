@@ -1,0 +1,326 @@
+import { Ui, Look, Opens, Viewer } from "state.slint";
+import { Ink, Label, KeyGrid, Tap } from "widgets.slint";
+import { Feel, Touch } from "motion.slint";
+import { Orb, Corner } from "orb.slint";
+import { Moves, Lens, Flight } from "lens.slint";
+import { Glow } from "arrival.slint";
+
+// The question who is watching, with everybody's orb. Whoever is chosen carries the light with them. Their orb then
+// opens like a lens into Home, which lies below and has the keys from the first moment, and flies to its corner.
+export component WhosWatching inherits Rectangle {
+    private property <length> w: Ui.win-w;
+    private property <length> h: Ui.win-h;
+    private property <bool> narrow: root.w < root.h * 1.3;
+    // One pixel of a screen 1920 wide.
+    private property <length> px: root.narrow ? root.w / 1350 : min(root.w / 1920, root.h / 1080);
+    private property <int> count: Ui.viewers.length;
+    private property <length> size: min(root.narrow ? root.w / 6.2 : 250 * root.px, root.w / (min(5, root.count) * 1.5 + 0.6));
+    private property <length> cy: root.h * 0.53;
+    // The one in the middle. Up to five stand in the row, and with more it slides.
+    private property <float> centre: root.count <= 5 ? (root.count - 1) / 2 : max(2, min(root.count - 3, Ui.who-at));
+    animate centre { duration: Ui.reduce-motion ? 0ms : 420ms; easing: cubic-bezier(0.2, 0.9, 0.25, 1); }
+    private property <bool> asks-pin: Ui.field-title != "";
+    private property <float> pin: root.asks-pin ? 1 : 0;
+    animate pin { duration: Ui.reduce-motion ? 0ms : 380ms; easing: cubic-bezier(0.2, 0.9, 0.25, 1); }
+    private property <length> pin-y: root.h * 0.25;
+
+    // Seconds since it is seen. The logo gives way first, and then everybody comes out of it.
+    private property <bool> seen: Ui.start != Opens.waits;
+    private property <bool> began;
+    private property <float> age: root.began && root.seen ? 1.4 : 0;
+    animate age { duration: Ui.reduce-motion ? 0ms : 1400ms; }
+    init => { root.began = true; }
+    // Seconds since somebody was chosen.
+    private property <float> since: Ui.who-opens ? 0.82 : 0;
+    animate since { duration: Ui.who-opens ? 820ms : 0ms; }
+    private property <float> leaves: Moves.part(root.since / 0.22);
+    private property <float> opens: Moves.smooth(Moves.part((root.since - 0.1) / 0.62));
+    private property <bool> open: Ui.who-opens && root.since > 0.1 && !Ui.reduce-motion;
+    // When nothing may move, the page only fades.
+    opacity: Ui.reduce-motion ? 1 - Moves.part(root.since / 0.25) : 1;
+
+    private property <float> shakes: 1;
+    private property <int> wrong: Ui.who-wrong;
+    changed wrong => { root.shaken = !root.shaken; }
+    private property <bool> shaken;
+    states [
+        a when root.shaken: { shakes: 0; in { animate shakes { duration: 420ms; } } out { animate shakes { duration: 420ms; } } }
+    ]
+    private property <length> shake: Ui.reduce-motion ? 0px : sin(root.shakes * 1080deg) * 4 * root.shakes * (1 - root.shakes) * 14 * Ui.u;
+
+    private property <Viewer> chosen: Ui.viewers[Ui.who-at];
+    private property <float> glows: Moves.part(root.age / 0.7);
+    private property <float> painted: root.chosen.light.width > 0 ? 1 : 0;
+    animate painted { duration: Ui.reduce-motion ? 0ms : 300ms; }
+    private property <length> chosen-x: Moves.mix(root.place(Ui.who-at) / 1px, root.w / 2px, root.pin) * 1px;
+    private property <length> chosen-y: Moves.mix(root.cy / 1px, root.pin-y / 1px, root.pin) * 1px;
+    // The light follows the focus.
+    private property <length> light-x: root.chosen-x;
+    animate light-x { duration: Ui.reduce-motion ? 0ms : 420ms; easing: cubic-bezier(0.2, 0.9, 0.25, 1); }
+    private property <length> reach: max(root.w, root.h);
+    pure function place(i: int) -> length { return root.w / 2 + (i - root.centre) * root.size * 1.5; }
+
+    if !root.open: Rectangle {
+        background: Ui.who-page;
+        // Nothing below it gets the mouse. A click beside the digits closes them.
+        if !Ui.who-opens: TouchArea { clicked => { if (root.asks-pin) { Ui.back(); } } scroll-event(e) => { accept } }
+        // The same light, drawn at once until it is painted.
+        if root.painted < 1: Rectangle {
+            x: root.light-x - self.width / 2;
+            y: root.chosen-y - self.height / 2 + root.size * 0.25;
+            width: root.reach * 1.5;
+            height: self.width;
+            background: @radial-gradient(circle, root.chosen.near 0%, root.chosen.middle 26%, root.chosen.far 52%, Ui.who-page 70%);
+            opacity: root.glows;
+        }
+        for viewer[i] in Ui.viewers: Image {
+            property <float> lit: Ui.who-at == i ? 1 : 0;
+            animate lit { duration: Ui.reduce-motion ? 0ms : 360ms; easing: ease-out; }
+            visible: self.lit > 0;
+            x: root.light-x - self.width / 2;
+            y: root.chosen-y - self.height / 2 + root.size * 0.25;
+            width: root.reach * 1.5;
+            height: self.width;
+            source: viewer.light;
+            image-fit: fill;
+            opacity: self.lit * 0.9 * root.glows * root.painted;
+        }
+        Rectangle {
+            y: parent.height - self.height;
+            height: parent.height * 0.42;
+            background: @linear-gradient(180deg, Ui.who-page.with-alpha(0) 0%, Ui.who-page.with-alpha(0.8) 75%, Ui.who-page.with-alpha(0.8) 100%);
+            opacity: 1 - Moves.part(root.since / 0.1);
+        }
+    }
+    if Ui.start == Opens.people: Glow { since: root.age; }
+    // The colours around the window in the page are those of the light.
+    if root.open: Lens {
+        from-x: root.chosen-x;
+        from-y: root.chosen-y;
+        from-size: root.size * 0.58;
+        share: root.opens;
+        page: @radial-gradient(circle, root.chosen.near 0%, root.chosen.middle 16.25%, root.chosen.far 32.5%, Ui.who-page 43.75%, Ui.who-page 100%);
+    }
+
+    Label {
+        x: (root.w - self.width) / 2;
+        y: root.h * 0.155;
+        width: min(self.preferred-width, root.w - 80 * Ui.u);
+        horizontal-alignment: center;
+        text: Ui.say("Who’s watching?");
+        font-size: 64 * root.px;
+        font-weight: 700;
+        letter-spacing: -1.28 * root.px;
+        opacity: Moves.part((root.age - 0.1) / 0.4) * (1 - root.leaves) * (1 - root.pin);
+    }
+
+    for viewer[i] in Ui.viewers: Rectangle {
+        property <bool> chosen: Ui.who-at == i;
+        property <float> share: self.chosen ? 1 : 0;
+        animate share { duration: Ui.reduce-motion ? 0ms : 340ms; easing: cubic-bezier(0.25, 1.35, 0.5, 1); }
+        // They come one after the other from the middle.
+        property <float> come: Ui.reduce-motion ? 1 : Moves.spring(root.age - 0.08 - abs(i - root.centre) * 0.05, 10, 0.82);
+        property <float> stays: self.chosen ? 1 : (1 - root.leaves) * (1 - root.pin);
+        property <float> grown: Moves.mix(0.55, Moves.mix(0.84, Moves.mix(1.22, 1, root.pin), self.share), self.come);
+        property <float> waits: self.chosen && Ui.who-waits && !Ui.reduce-motion ? 1 + 0.025 * sin(animation-tick() / 1s * 300deg) : 1;
+        property <length> middle-x: self.chosen ? root.chosen-x : root.place(i);
+        property <length> middle-y: self.chosen ? root.chosen-y : root.cy;
+        x: Moves.mix(root.w / 2px, self.middle-x / 1px, self.come) * 1px - self.width / 2;
+        y: Moves.mix((Ui.out-of-logo ? root.h * 0.5 : self.middle-y) / 1px, self.middle-y / 1px, self.come) * 1px - self.height / 2;
+        width: root.size;
+        height: root.size;
+        visible: self.stays > 0 && !(self.chosen && root.since > 0.22);
+        accessible-role: list-item;
+        accessible-label: Ui.say(viewer.name + ", profile " + (i + 1) + " of " + root.count);
+        accessible-description: viewer.locked ? Ui.say("Has a PIN") : "";
+        accessible-item-selectable: true;
+        accessible-item-selected: self.chosen;
+        accessible-action-default => { Ui.click(1, 0, i); }
+        // Its light on the floor.
+        Rectangle {
+            y: root.size * 1.04 + parent.share * root.size * 0.05;
+            width: root.size * Moves.mix(0.7, 1.25, parent.share);
+            height: self.width * 0.16;
+            background: @radial-gradient(ellipse, viewer.tint 0%, viewer.tint.with-alpha(0) 68%);
+            opacity: 0.75 * parent.share * parent.come * (1 - root.leaves) * (1 - root.pin);
+        }
+        Orb {
+            x: root.asks-pin && parent.chosen ? root.shake : 0px;
+            y: -parent.share * root.size * 0.09 * (1 - root.pin);
+            width: root.size;
+            of: viewer;
+            dim: (1 - Moves.part(parent.share)) * 0.34;
+            opacity: Moves.part(parent.come * 1.6) * parent.stays * (parent.chosen && !Ui.reduce-motion ? 1 - Moves.part((root.since - 0.1) / 0.12) : 1);
+            transform-scale: parent.grown * parent.waits * press.squash * (1 - 0.06 * sin(Moves.part(root.since / 0.14) * 180deg));
+        }
+        Rectangle {
+            y: root.size * 1.26;
+            width: root.size * 1.42;
+            height: 46 * root.px;
+            transform-scale: Moves.mix(0.86, 1.1, parent.share);
+            opacity: Moves.mix(0.62, 1, Moves.part(parent.share)) * Moves.part((root.age - 0.35) / 0.35) * (1 - root.leaves) * (1 - root.pin);
+            HorizontalLayout {
+                alignment: center;
+                spacing: 9 * root.px;
+                Label {
+                    // What is larger still ends 96 from the edge of a TV.
+                    max-width: min(root.size * 1.42, max(root.size, (root.w - 2 * abs(root.place(i) - root.w / 2) - 192 * root.px) / 1.1)) - (viewer.locked ? 38 * root.px : 0px);
+                    text: viewer.name;
+                    font-size: 34 * root.px;
+                    font-weight: 600;
+                    vertical-alignment: center;
+                }
+                if viewer.locked: Image { width: 27 * root.px; source: @image-url("icons/lock.svg"); image-fit: contain; colorize: Ink.text; }
+            }
+        }
+        press := Tap {
+            enabled: !root.asks-pin && !Ui.who-opens;
+            depth: 0.95;
+            here: Ui.zone == 1 && parent.chosen;
+            y: -root.size * 0.2;
+            width: root.size * 1.4;
+            height: root.size * 1.8;
+            zone: 1;
+            at-col: i;
+        }
+    }
+
+    // The digits, below the orb that went up.
+    if root.asks-pin: Rectangle {
+        y: root.pin-y + root.size * 0.5 + 16 * Ui.u;
+        width: 420 * Ui.u;
+        height: 310 * Ui.u;
+        opacity: root.pin;
+        TouchArea { }
+        Label { y: 0; width: 100%; horizontal-alignment: center; text: Ui.say(Ui.field-title); font-size: 22 * Ui.u; font-weight: 700; }
+        HorizontalLayout {
+            x: root.shake;
+            y: 44 * Ui.u;
+            height: 18 * Ui.u;
+            spacing: 16 * Ui.u;
+            alignment: center;
+            for i in 4: Rectangle {
+                property <bool> typed: Ui.field-text.character-count > i;
+                width: 18 * Ui.u;
+                border-radius: 9 * Ui.u;
+                background: self.typed ? Ink.text : Ink.veil(0.24);
+                animate background { duration: Feel.glow; }
+                transform-scale: self.typed ? 1 : 0.78;
+                animate transform-scale { duration: Ui.reduce-motion ? 0ms : Feel.back; easing: Feel.spring; }
+            }
+        }
+        // Its last column has a gap behind it too.
+        KeyGrid { x: (parent.width - self.width) / 2 + 3 * Ui.u; y: 84 * Ui.u; zone: 21; columns: 3; keys: ["1", "2", "3", "4", "5", "6", "7", "8", "9", "Del", "0", "OK"]; active: Ui.zone == 21; }
+    }
+
+    Rectangle {
+        property <bool> focused: Ui.zone == 0;
+        y: root.h * 0.885 - self.height / 2 + 14 * root.px;
+        width: manage.preferred-width + 44 * Ui.u;
+        height: max(44 * Ui.u, 56 * root.px);
+        border-radius: min(self.height / 2, Look.button-corner * Ui.u);
+        background: self.focused ? Ink.focus : Ink.focus.with-alpha(0);
+        animate background { duration: Feel.glow; }
+        visible: self.opacity > 0;
+        opacity: Moves.part((root.age - 0.6) / 0.4) * (1 - root.leaves) * (1 - root.pin);
+        transform-scale: go.squash;
+        manage := Label { text: Ui.say("Manage profiles"); font-size: max(17 * Ui.u, 26 * root.px); font-weight: 600; color: parent.focused ? Ink.ink : Ink.text; opacity: parent.focused ? 1 : 0.72; }
+        accessible-role: button;
+        accessible-label: manage.text;
+        accessible-action-default => { Ui.click(0, 0, 0); }
+        go := Tap { enabled: !root.asks-pin && !Ui.who-opens; here: parent.focused; zone: 0; }
+    }
+
+    // What is left of the orb goes to its corner.
+    if root.open && root.since > 0.18: Flight {
+        of: root.chosen;
+        from-x: root.chosen-x;
+        from-y: root.chosen-y;
+        from-size: root.size;
+        since: root.since - 0.18;
+    }
+}
+
+// Everybody else, right there under the orb in the corner, and the pages about them.
+export component PeopleMenu inherits Rectangle {
+    private property <int> people: Ui.menu-people.length;
+    private property <length> step: (Ui.tv || Ui.fingers ? 64 : 58) * Ui.u;
+    private property <length> line: (Ui.tv || Ui.fingers ? 50 : 42) * Ui.u;
+    private property <bool> left: Corner.x < Ui.win-w / 2;
+    // The list goes up from an orb at the bottom.
+    private property <int> away: Corner.below ? -1 : 1;
+    private property <float> age;
+    init => { root.age = 0.7; }
+    animate age { duration: Ui.reduce-motion ? 0ms : 700ms; }
+    TouchArea { clicked => { Ui.menu-pick(-1); } scroll-event(e) => { accept } }
+    // The page goes around the corner, so that the names can be read on any picture. Its edge is soft beyond the list.
+    Rectangle {
+        property <length> far: root.people * root.step + 4 * root.line;
+        property <length> clear: sqrt(self.far / 1px * (self.far / 1px) + 330 * Ui.u / 1px * (330 * Ui.u / 1px)) * 1px;
+        x: Corner.x - self.width / 2;
+        y: Corner.y - self.height / 2;
+        // A gradient's end is in the corner of its square, and 70.7 % of the way there is the edge.
+        width: 2.7 * self.clear;
+        height: self.width;
+        background: @radial-gradient(circle, Look.background 0%, Look.background 52.4%, Look.background.with-alpha(0) 70%);
+        opacity: Moves.part(root.age / 0.22);
+    }
+    for item[i] in Ui.menu: row := Rectangle {
+        property <bool> person: i < root.people;
+        property <bool> hot: ((Ui.tv || Ui.by-keys) && Ui.menu-row == i) || press.has-hover;
+        property <float> come: Ui.reduce-motion ? 1 : Moves.spring(root.age - i * 0.035, 14, 0.8);
+        property <length> goal: self.person ? i * root.step : (root.people - 1) * root.step + (i - root.people + 1) * root.line + 14 * Ui.u;
+        x: root.left ? Corner.x - 30 * Ui.u : Corner.x + 30 * Ui.u - self.width;
+        y: Corner.y + self.goal * self.come * root.away - self.height / 2;
+        width: 300 * Ui.u;
+        height: self.person ? root.step : root.line;
+        opacity: Moves.part(self.come * 1.4);
+        accessible-role: button;
+        accessible-label: name.text;
+        accessible-action-default => { Ui.menu-pick(i); }
+        if self.person: Rectangle {
+            x: (root.left ? 30 * Ui.u : parent.width - 30 * Ui.u) - self.width / 2;
+            width: Corner.size;
+            height: self.width;
+            property <float> lift: parent.hot ? 1.14 : 1;
+            animate lift { duration: Ui.reduce-motion ? 0ms : Feel.back; easing: Feel.spring; }
+            transform-scale: self.lift * press.squash;
+            Rectangle {
+                width: parent.width + 8 * Ui.u;
+                height: (Look.ticket ? 0.74 : 1) * parent.width + 8 * Ui.u;
+                border-radius: Look.ticket ? 7 * Ui.u : self.width / 2;
+                border-width: 2.5 * Ui.u;
+                border-color: Ink.ring.with-alpha(row.hot ? 1 : 0);
+                animate border-color { duration: Feel.glow; }
+            }
+            Orb { width: 100%; of: Ui.viewers[Ui.menu-people[i]]; small: true; }
+        }
+        Rectangle {
+            property <length> from: (parent.person ? 63 : 14) * Ui.u;
+            x: root.left ? self.from : parent.width - self.from - self.width;
+            width: min(parent.width - self.from, name.preferred-width + 32 * Ui.u + (lock.visible ? 24 * Ui.u : 0px));
+            height: min(42 * Ui.u, parent.height - 4 * Ui.u);
+            border-radius: min(self.height / 2, Look.button-corner * Ui.u);
+            background: parent.hot ? Ink.focus : Ink.focus.with-alpha(0);
+            animate background { duration: Feel.glow; }
+            name := Label {
+                x: 16 * Ui.u;
+                width: parent.width - 32 * Ui.u - (lock.visible ? 24 * Ui.u : 0px);
+                text: i < root.people ? item.title : Ui.say(item.title);
+                font-size: (Ui.tv ? 20 : 16) * Ui.u;
+                font-weight: i < root.people ? 600 : 400;
+                color: row.hot ? Ink.ink : Ink.text;
+            }
+            lock := Image {
+                visible: i < root.people && !item.selected && Ui.viewers[Ui.menu-people[i]].locked;
+                x: parent.width - 34 * Ui.u;
+                width: 18 * Ui.u;
+                source: @image-url("icons/lock.svg");
+                image-fit: contain;
+                colorize: row.hot ? Ink.ink : Ink.text;
+            }
+        }
+        // It waits where the line is going to be, or the pointer would seem to be on all that start under it.
+        press := Touch { y: Corner.y + row.goal * root.away - row.height / 2 - row.y; height: 100%; depth: 0.94; mouse-cursor: pointer; changed has-hover => { Ui.pointer(); } clicked => { Ui.menu-pick(i); } }
+    }
+}

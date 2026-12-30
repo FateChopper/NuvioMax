@@ -1,0 +1,220 @@
+// The Home that begins with shortcuts, on a TV, and the pieces of both systems: a ground in the theme's colour beside a black
+// menu, titles beside their names, square covers, and the bar of the last title. `src/home/shortcuts.rs` moves through it.
+import { Ui, Look, Card } from "../state.slint";
+import { Spring, Arriving, Feel, Touch } from "../motion.slint";
+import { Ink, Label, CardRow, Empty, Pill, Spot } from "../widgets.slint";
+import { Solid } from "../solid.slint";
+import { Named, CardTouch } from "parts.slint";
+
+// The colour behind the upper part of the page, which goes up with it. It ends in nothing, so that the light around a card
+// shows through it.
+export component Ground inherits Rectangle {
+    in property <length> gone;
+    y: -root.gone;
+    height: 460 * (Ui.tv ? 8 / 9 : 1) * Ui.u;
+    background: @linear-gradient(180deg, Look.accent.mix(Look.background, 0.36), Look.background.with-alpha(0));
+}
+
+// The ring around what the arrows are on.
+component Around inherits Rectangle {
+    in property <bool> on;
+    in property <length> corner;
+    Rectangle {
+        x: -5 * Ui.u;
+        y: -5 * Ui.u;
+        width: root.width + 10 * Ui.u;
+        height: root.height + 10 * Ui.u;
+        border-radius: root.corner + 5 * Ui.u;
+        border-width: (Ui.tv ? 3 : 4) * Ui.u;
+        border-color: Ink.ring;
+        opacity: root.on ? 1 : 0;
+        animate opacity { duration: Feel.glow; }
+    }
+}
+
+// A title's picture with its name beside it.
+component Shortcut inherits Rectangle {
+    in property <Card> card;
+    in property <int> at-col;
+    in property <float> k;
+    private property <bool> focused: !Ui.dock-focused && Ui.zone == 0 && Ui.row == 0 && Ui.col == root.at-col && (Ui.tv || Ui.by-keys);
+    private property <bool> over: !Ui.tv && (touch.has-hover || play.has-hover);
+    init => { if (!Ui.tv) { Ui.seen(0, 0, root.at-col); } }
+    accessible-role: button;
+    accessible-label: root.card.title;
+    accessible-action-default => { Ui.click(0, 0, root.at-col); }
+    border-radius: 10 * root.k * Ui.u;
+    background: Ink.veil(root.over ? 0.2 : 0.12);
+    animate background { duration: Feel.glow; }
+    transform-scale: touch.squash;
+    Spot { on: root.focused; width: 100%; height: 100%; }
+    Solid { there: root.focused || root.over; radius: root.border-radius; width: 100%; height: 100%; }
+    if !root.card.has-art: Image { x: (parent.height - self.width) / 2; width: 28 * root.k * Ui.u; height: self.width; source: @image-url("../icons/film.svg"); colorize: Ink.soft; }
+    Image { x: 0; width: parent.height; height: 100%; source: root.card.art; image-fit: fill; opacity: root.card.has-art ? 1 : 0; animate opacity { duration: Ui.fade / 2; } }
+    // How tall a line of this name is, in whatever script.
+    one := Label { visible: false; text: root.card.title; font-size: 17 * Ui.u; font-weight: 700; }
+    VerticalLayout {
+        x: parent.height + 14 * root.k * Ui.u;
+        width: parent.width - self.x - 10 * root.k * Ui.u;
+        alignment: center;
+        Label { text: root.card.title; font-size: 17 * Ui.u; font-weight: 700; wrap: word-wrap; min-height: 0px; max-height: 2 * one.preferred-height; }
+    }
+    Around { on: root.focused; corner: root.border-radius; }
+    touch := CardTouch { on-page: !Ui.tv; zone: 0; at-row: 0; at-col: root.at-col; }
+    // What the mouse can do without opening it. On the picture it takes no room from the name.
+    Rectangle {
+        visible: !Ui.tv;
+        x: (parent.height - self.width) / 2;
+        width: 38 * Ui.u;
+        height: self.width;
+        border-radius: self.width / 2;
+        opacity: root.over ? 1 : 0;
+        animate opacity { duration: 140ms; }
+        background: Look.accent;
+        Image { width: 20 * Ui.u; height: self.width; source: @image-url("../icons/play.svg"); colorize: Ink.ink; }
+        play := Touch { mouse-cursor: pointer; changed has-hover => { Ui.pointer(); } clicked => { self.sink(); Ui.quick(0, 0, root.at-col, 0); } }
+    }
+}
+
+// The shortcuts, in two lines or in four.
+export component Shortcuts inherits Rectangle {
+    in property <float> k: 1;
+    in property <int> columns: 4;
+    private property <length> gap: 16 * root.k * Ui.u;
+    private property <length> tall: 80 * root.k * Ui.u;
+    private property <length> wide: (root.width - (root.columns - 1) * root.gap) / root.columns;
+    height: ceil(Ui.tiles.length / root.columns) * (root.tall + root.gap) - root.gap;
+    for slot[c] in Ui.tiles: Shortcut {
+        x: slot.x * (root.wide + root.gap);
+        y: slot.y * (root.tall + root.gap);
+        width: root.wide;
+        height: root.tall;
+        k: root.k;
+        card: Ui.shelves[0].cards[c];
+        at-col: c;
+    }
+}
+
+// The bar that goes on with the last title. It steps aside for a menu, and where the title itself is the chosen one.
+export component LastBar inherits Rectangle {
+    in property <float> k: 1;
+    private property <Card> card: Ui.shelves[0].cards[0];
+    private property <bool> focused: !Ui.dock-focused && Ui.zone == 40 && (Ui.tv || Ui.by-keys);
+    private property <bool> chosen: !Ui.dock-focused && Ui.zone == 0 && Ui.row == 0 && Ui.col == 0 && (Ui.tv || Ui.by-keys);
+    // The first shortcut is a title that was started.
+    out property <bool> there: Ui.tiles.length > 0 && root.card.progress > 0;
+    private property <bool> shown: root.there && !root.chosen && Ui.menu.length == 0;
+    private property <float> come: root.shown ? 1 : 0;
+    animate come { duration: Ui.reduce-motion ? 0ms : 220ms; easing: cubic-bezier(0.2, 0.9, 0.25, 1); }
+    height: 72 * root.k * Ui.u;
+    if root.come > 0: Rectangle {
+        y: 24 * Ui.u * (1 - root.come);
+        height: root.height;
+        opacity: root.come;
+        accessible-role: button;
+        accessible-label: Ui.say("Continue") + ", " + root.card.title;
+        accessible-action-default => { Ui.click(40, 0, 0); }
+        Rectangle {
+            border-radius: 12 * root.k * Ui.u;
+            background: Look.accent.mix(Look.background, touch.has-hover ? 0.52 : 0.45);
+            animate background { duration: Feel.glow; }
+            transform-scale: touch.squash;
+            Rectangle {
+                x: 10 * root.k * Ui.u;
+                width: 52 * root.k * Ui.u;
+                height: self.width;
+                border-radius: 6 * root.k * Ui.u;
+                clip: true;
+                background: Ink.veil(0.12);
+                Image { width: 100%; height: 100%; source: root.card.art; opacity: root.card.has-art ? 1 : 0; }
+            }
+            VerticalLayout {
+                x: 78 * root.k * Ui.u;
+                width: parent.width - 158 * root.k * Ui.u;
+                alignment: center;
+                Label { text: root.card.title; font-size: max(17, 18 * root.k) * Ui.u; font-weight: 700; }
+                Label { text: Ui.say(root.card.caption); font-size: max(Ui.tv ? 17 : 16, 16 * root.k) * Ui.u; color: Look.ink.with-alpha(0.85); }
+            }
+            Rectangle {
+                x: parent.width - self.width - 18 * root.k * Ui.u;
+                width: 44 * root.k * Ui.u;
+                height: self.width;
+                border-radius: self.width / 2;
+                background: #ffffff;
+                Image { width: 22 * root.k * Ui.u; height: self.width; source: @image-url("../icons/play.svg"); colorize: #121212; }
+            }
+        }
+        Around { on: root.focused; corner: 12 * root.k * Ui.u; }
+        touch := CardTouch { on-page: !Ui.tv; zone: 40; at-row: 0; at-col: 0; }
+    }
+}
+
+export component ShortcutsHome inherits Arriving {
+    private property <float> k: 8 / 9;
+    private property <length> menu: 222 * Ui.u;
+    private property <length> left: 258 * Ui.u;
+    private property <length> wide: Ui.win-w - root.left - 64 * Ui.u;
+    private property <length> gap: 22 * root.k * Ui.u;
+    private property <length> cell: (root.wide - 5 * root.gap) / 6;
+    private property <bool> walled: Ui.tiles.length > 0;
+    private property <int> first: root.walled ? 1 : 0;
+    private property <length> wall-y: 103 * Ui.u;
+    private property <length> first-y: root.wall-y + (root.walled ? wall.height + 38 * Ui.u : 0px);
+    private property <length> line: root.cell + 112 * Ui.u;
+    pure function top(row: int) -> length { root.first-y + (row - root.first) * root.line - Ui.shelves[row].bare * 31 * Ui.u }
+    // The first row is in sight below the shortcuts. From the next one on the chosen row stands at the top.
+    slide := Spring { target: Ui.shelf <= root.first ? 0 : (root.top(Ui.shelf) - 40 * Ui.u) / Ui.u; }
+    private property <length> gone: slide.value * Ui.u;
+    init => { Ui.tiles-fit(4); }
+    Ground { gone: root.gone; }
+    Rectangle {
+        y: -root.gone;
+        width: Ui.win-w;
+        height: Ui.win-h;
+        Label { visible: root.gone < root.first-y; x: root.left; y: 36 * Ui.u; width: root.wide; text: Ui.greeting; font-size: 34 * Ui.u; font-weight: 700; }
+        wall := Shortcuts { visible: root.gone < root.first-y; x: root.left; y: root.wall-y; width: root.wide; k: root.k; }
+        for shelf[r] in Ui.shelves: line := Rectangle {
+            property <length> at: root.top(r) - root.gone;
+            x: 0;
+            y: root.top(r);
+            width: 100%;
+            height: root.line;
+            // A row fades out above the chosen one, so that no names stay at the edge.
+            property <float> fade: max(0, min(1, 1 + self.at / (root.line * 0.6)));
+            // Only what can be seen is built.
+            if r >= root.first && self.fade > 0 && self.at < Ui.win-h: Rectangle {
+                Label { x: root.left; y: 0; width: root.wide; text: Named.shelf(shelf.name, shelf.kind); font-size: 22 * Ui.u; font-weight: 700; opacity: line.fade; }
+                CardRow {
+                    left: root.left;
+                    y: 40 * Ui.u;
+                    cards: shelf.cards;
+                    card-w: root.cell;
+                    art-h: root.cell;
+                    gap: root.gap;
+                    fade: line.fade;
+                    captioned: shelf.captioned;
+                    named: true;
+                    scroll: shelf.scroll;
+                    active: !Ui.dock-focused;
+                    zone: 0;
+                    at-row: r;
+                }
+            }
+        }
+    }
+    // The rows go on behind the menu.
+    Rectangle { x: 0; y: -root.rise; width: root.menu; height: Ui.win-h; background: #000000; }
+    LastBar { x: root.left; y: Ui.win-h - 85 * Ui.u; width: root.wide; k: root.k; }
+    if Ui.notice-headline != "": Empty {
+        x: root.left;
+        y: max(Look.heading * Ui.u, (root.height - self.height) / 2);
+        width: root.wide;
+        size: 1.2;
+        tall: true;
+        button: true;
+        icon: @image-url("../icons/addons.svg");
+        headline: Ui.notice-headline;
+        note: Ui.notice;
+        Pill { x: (parent.width - self.width) / 2; y: parent.height - 92 * Ui.u; text: "Open Add-ons"; icon: @image-url("../icons/plus.svg"); focused: !Ui.dock-focused; }
+    }
+}

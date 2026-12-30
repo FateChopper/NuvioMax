@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="profile_position">פרופיל %1$d מתוך %2$d</string>
+    <string name="profile_locked_with_pin">נעול בקוד PIN</string>
+    <string name="settings_advanced_ask_who">לשאול מי צופה</string>
+    <string name="settings_advanced_ask_who_description">מציג את דף הפרופילים בהפעלה, גם כשיש רק פרופיל אחד.</string>
+</resources>

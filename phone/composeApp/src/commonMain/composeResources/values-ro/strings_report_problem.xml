@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="report_problem_title">Raportează o problemă</string>
+    <string name="report_problem_description">Deschide pe GitHub un formular de completat.</string>
+    <string name="report_problem_notice">Oricine poate citi raportul și ai nevoie de un cont GitHub. Poți modifica totul înainte de a-l trimite.</string>
+    <string name="report_problem_add_crash">Adaugă raportul de eroare</string>
+    <string name="report_problem_open">Deschide formularul</string>
+</resources>
