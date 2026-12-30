@@ -1,6 +1,6 @@
-# NUVIO MAX 1.0.0-beta.24
+# NUVIO MAX 1.0.0-beta.26
 
-**Twenty-fifth test version for TV and computers.** Please read these known problems first:
+**Twenty-seventh test version for TV and computers.** Please read these known problems first:
 
 - **Windows will warn you** that it doesn't know the app, because the file isn't signed by Microsoft.
 - **It hasn't been tried on a real TV or Windows PC yet.** It has run on test machines and a TV emulator only.
@@ -8,7 +8,7 @@
 - **Friends** has only been tried against a test service, not with real friends or the phone app.
 - **Nuvio accounts:** the real server gives the apps a sign-in code, but nobody has finished signing in with these apps yet.
 - **Debrid services, ratings, Jellyfin and Plex** have only been tried against test servers. Emby hasn't been tried at all.
-- **Android TV:** the app is signed with a test key. It should install over versions 0.3.0 to 1.0.0-beta.23.
+- **Android TV:** the app is signed with a test key. It should install over versions 0.3.0 to 1.0.0-beta.25.
 - **How smooth it is on a real TV isn't known yet.** It was measured on a computer without a graphics chip, with the numbers below. The app asks for the quickest rate that a TV offers at its size, 120 pictures a second where there is such a mode, but nobody has seen that on a real TV. A device that can't keep up gets lighter effects and then 60.
 - **The TV can turn black for a moment** when a film starts or ends, because it changes to the film's own rate. "Even pace" in Settings turns that off. It is now on for everybody on Android TV.
 - **After a film on Android TV,** the first page took about 5 seconds to answer on a TV emulator, and a live channel sometimes stood still for up to a minute there. Beta.12 did the same. Whether real TVs do it isn't known.
@@ -39,11 +39,22 @@
 
 NUVIO MAX comes without films, series, channels or add-ons. You add your own.
 
+New in 1.0.0-beta.26:
+
+- The Spotify theme has its own Home on TV and computers: eight shortcuts at the top, rows of square covers, and a bar that goes on with the last title.
+- On the Themes page, each theme's line now follows the language you chose.
+
+New in 1.0.0-beta.25, which this version includes:
+
+- The TikTok theme has its own Home on TV and computers: one title fills the page, with round buttons beside it, what comes next, and the next list.
+- Up and down on the remote or keyboard, or the mouse wheel, turn to the next title.
+- German and Dutch now use the right word where a film goes on.
+
 New in 1.0.0-beta.24:
 
 The Twitch theme now has a Home of its own: your own titles stand in a list at the left, a large preview with two smaller ones shows what you can start with, and rows of wide pictures follow below. In narrow windows the list shows only the pictures, and their names appear when you point at them.
 
-New in 1.0.0-beta.23, which this version includes:
+New in 1.0.0-beta.23:
 
 The YouTube theme now has a Home of its own: a grid of wide pictures, with the names of your lists above it and an "All" that mixes them. It works with a remote, a mouse, the wheel, touch and the keys alone.
 
@@ -123,4 +134,4 @@ Everything from 1.0.0-beta.14 is in it too: even movement, above all on Android 
 | Linux | NUVIO-MAX-x86_64.AppImage |
 | Mac | NUVIO-MAX-macos.dmg |
 
-This is free software under the GPL-3.0. The matching source code is NUVIO-MAX-tv-pc-1.0.0-beta.24-source.zip, from commit 601d91e of [NuvioFold](https://github.com/FateChopper/NuvioFold/commit/601d91e97024988129beaf4e8ee46b9c653702f7). It builds on [Nuvio](https://github.com/NuvioMedia/NuvioMobile), and plays video with [mpv](https://github.com/mpv-player/mpv) on computers.
+This is free software under the GPL-3.0. The matching source code is NUVIO-MAX-tv-pc-1.0.0-beta.26-source.zip, from commit 0b4cda4 of [NuvioFold](https://github.com/FateChopper/NuvioFold/commit/0b4cda45d63946242b22ea12065e08adc8cdcc69). It builds on [Nuvio](https://github.com/NuvioMedia/NuvioMobile), and plays video with [mpv](https://github.com/mpv-player/mpv) on computers.

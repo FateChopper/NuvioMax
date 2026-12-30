@@ -1,28 +1,28 @@
 {
   "schema": 1,
   "version": "1.0.0",
-  "name": "1.0.0-beta.24",
-  "notes": "A Home of its own for the Twitch theme: your titles in a list at the side, a large preview with two smaller ones, and rows of wide pictures.",
+  "name": "1.0.0-beta.26",
+  "notes": "Spotify's theme has its own Home: shortcuts, square covers and a bar that goes on with the last title. TikTok's Home shows one title to a page.",
   "files": {
     "android-tv": {
-      "file": "downloads/tv-pc-1.0.0-beta.24/NUVIO-MAX-android-tv.apk",
-      "size": 103273511,
-      "sha256": "a26a5c7f8c8114d21117e67fa2e12caf8ddaaddcba898b8960808f1f55595f86"
+      "file": "downloads/tv-pc-1.0.0-beta.26/NUVIO-MAX-android-tv.apk",
+      "size": 103990311,
+      "sha256": "63c1e50adc79a6e9119330a46696f6982fa707f889b37c10160a3cbeb7250366"
     },
     "windows": {
-      "file": "downloads/tv-pc-1.0.0-beta.24/NUVIO-MAX-windows-setup.exe",
-      "size": 72780130,
-      "sha256": "a2465ccbbca76f87f0dd3ec28567854f88a97144b17d763d7bac7aa3d48b9c25"
+      "file": "downloads/tv-pc-1.0.0-beta.26/NUVIO-MAX-windows-setup.exe",
+      "size": 73060803,
+      "sha256": "4a96f7bab2065d4a0a4cb798ec7a9e9878ee213cb118fcc8dbe5cd7f5a31f236"
     },
     "linux": {
-      "file": "downloads/tv-pc-1.0.0-beta.24/NUVIO-MAX-x86_64.AppImage",
-      "size": 70507000,
-      "sha256": "98c8b8b2b7993dff9fc1bbaa1e5a99a9be9d6ba1af341ccdd699434a6a67ff71"
+      "file": "downloads/tv-pc-1.0.0-beta.26/NUVIO-MAX-x86_64.AppImage",
+      "size": 70846968,
+      "sha256": "5625b03021be1bd04fb45a159532f7f9cbd62bc5003da9dd9a48409604ca030d"
     },
     "macos": {
-      "file": "downloads/tv-pc-1.0.0-beta.24/NUVIO-MAX-macos.dmg",
-      "size": 93079247,
-      "sha256": "faa3e3309917ce1e3942b71012fea971d6d7a4fe493846e5f71e7f93f7d6e2df"
+      "file": "downloads/tv-pc-1.0.0-beta.26/NUVIO-MAX-macos.dmg",
+      "size": 93470584,
+      "sha256": "45b44e99720966314fd527369da374961533ce83de009070a8ba28ba84859ac0"
     }
   }
 }
