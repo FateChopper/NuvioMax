@@ -195,6 +195,32 @@ class FoldMediaMatrixTest(private val device: FoldDevice) {
         capture("media-charts")
     }
 
+    @Test
+    fun eachMediaSectionKeepsItsOwnSearchAndFilter() = onDevice {
+        fun search() = compose.onAllNodes(hasSetTextAction())[0]
+        fun query() = search().fetchSemanticsNode().config[SemanticsProperties.EditableText].text
+        fun open(section: MediaSection) {
+            MediaRepository.show(section)
+            advance(1_500)
+        }
+
+        showApp(tab = Media)
+        tapChip("Charts")
+        scrollTo("Search songs and artists")
+        search().performTextReplacement("Slow")
+        advance(1_500)
+        open(MediaSection.Podcasts)
+        assertEquals("", query())
+        search().performTextReplacement("Harbour")
+        advance(1_500)
+        open(MediaSection.Music)
+        assertEquals("Slow", query())
+        scrollTo("Top songs")
+        scrollTo("Slow Tide")
+        open(MediaSection.Podcasts)
+        assertEquals("Harbour", query())
+    }
+
     /** One search over every source of books, each book once. */
     @Test
     fun bookSearch() {

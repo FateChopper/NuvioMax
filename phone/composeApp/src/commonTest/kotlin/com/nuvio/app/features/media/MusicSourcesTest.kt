@@ -58,10 +58,26 @@ class MusicSourcesTest {
     }
 
     @Test
+    fun refreshingSourcesDoesNotChangeTheCopyPlayingOrKeepASignedLink() {
+        val catalog = studio.copy(id = "apple:song:1", url = "nuvio-find://fixture")
+        val owner = MusicSources.session
+        val original = studio.copy(url = "https://music.test/song?signature=temporary")
+        val better = studio.copy(id = "flac", url = "nuvio-cloud://torbox/Torrent/7/0", lossless = true)
+        assertTrue(MusicSources.markAttempt(catalog.url, original, owner))
+        MusicSources.remember(catalog, listOf(MusicSource(better, "TorBox")), owner)
+        assertEquals(better, MusicSources.cached(catalog).first().track)
+        assertEquals(MusicSources.Attempt(original.id, null), MusicSources.attempts.value[catalog.url])
+        MusicSources.clear()
+        assertFalse(MusicSources.markAttempt(catalog.url, better, owner))
+        assertTrue(MusicSources.attempts.value.isEmpty())
+    }
+
+    @Test
     fun doNotSubstituteVersionsOrUnrelatedArtists() {
         val recording = Recording(studio)
         val other = studio.copy(url = "https://fixture.test/file")
         assertTrue(recording.matches(other.copy(durationMs = 180_700)))
+        assertFalse(recording.matches(studio.copy(title = "January Lights (Live)")))
         assertFalse(recording.matches(other.copy(durationMs = 187_000)))
         assertFalse(recording.matches(other.copy(artist = "Different Artist")))
         for (edition in listOf("Live", "Remix", "Cover", "Radio Edit", "Original Karaoke", "Remastered")) {

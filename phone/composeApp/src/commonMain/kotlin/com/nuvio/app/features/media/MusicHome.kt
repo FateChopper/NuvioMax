@@ -29,8 +29,29 @@ import nuvio.composeapp.generated.resources.media_playlists
 import nuvio.composeapp.generated.resources.media_recent
 import org.jetbrains.compose.resources.stringResource
 
-/** Keep discovery lazy. A large catalog starts a request only as its shelf enters the viewport. */
-internal fun LazyListScope.musicHome(
+/** The home page only shows a short row, but an album farther down may supply its artwork. */
+private const val AlbumLimit = 24
+
+private class HomeAlbums(
+    val spotlight: AudioCollection?,
+    val saved: List<AudioCollection>,
+    val cloud: List<AudioCollection>,
+)
+
+private fun previews(saved: List<AudioCollection>, cloud: List<AudioCollection>, losslessOnly: Boolean): HomeAlbums {
+    fun eligible(album: AudioCollection) = album.kind == AudioKind.Music && (!losslessOnly || album.lossless)
+    val savedMusic = saved.asSequence().filter(::eligible)
+    val cloudMusic = cloud.asSequence().filter(::eligible)
+    return HomeAlbums(
+        (savedMusic + cloudMusic).firstOrNull { !it.artworkUrl.isNullOrBlank() },
+        savedMusic.take(AlbumLimit).toList(),
+        cloudMusic.take(AlbumLimit).toList(),
+    )
+}
+
+/** Cache the album previews separately so a recent play or a download cannot rebuild every shelf. */
+@Composable
+internal fun musicHome(
     library: MediaLibrary,
     shelf: CloudShelf,
     connected: Boolean,
@@ -38,46 +59,55 @@ internal fun LazyListScope.musicHome(
     onCloud: () -> Unit,
     onAdd: () -> Unit,
     onManage: () -> Unit,
-) {
-    val recent = library.recent.filter { !library.losslessOnly || it.lossless }
-    val lists = library.playlists.map { it.collection }
-    val cloud = (shelf as? CloudShelf.Ready)?.collections.orEmpty().filter { !library.losslessOnly || it.lossless }
-    val albums = library.collections.filter { it.kind == AudioKind.Music && (!library.losslessOnly || it.lossless) }
-    val spotlight = (albums + cloud).firstOrNull { !it.artworkUrl.isNullOrBlank() }
-    item("music-shortcuts") {
-        ChipRow(spacing = 8.dp) {
-            item { Chip(stringResource(Res.string.collections_editor_add_source), false, onClick = onAdd) }
-            item { Chip(if (connected) stringResource(Res.string.media_cloud) else stringResource(Res.string.media_addon_cloud_off), false, onClick = onCloud) }
-            if (library.addons.isNotEmpty()) item { Chip(stringResource(Res.string.media_addons), false, onClick = onManage) }
+): LazyListScope.() -> Unit {
+    val recent = remember(library.recent, library.losslessOnly) {
+        if (library.losslessOnly) library.recent.filter { it.lossless } else library.recent
+    }
+    val lists = remember(library.playlists) { library.playlists.map { it.collection } }
+    val cloud = (shelf as? CloudShelf.Ready)?.collections.orEmpty()
+    val albums = remember(library.collections, cloud, library.losslessOnly) {
+        previews(library.collections, cloud, library.losslessOnly)
+    }
+    val spotlight = albums.spotlight
+    val shelves = remember(library.addons) {
+        library.addons.filterNot { it.books }.flatMap { addon ->
+            addon.shelves.distinctBy { it.id }.map { addon to it }
         }
     }
-    if (recent.isNotEmpty()) item("music-quick-picks") {
-        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            SectionTitle(stringResource(Res.string.media_recent))
-            ChipRow(spacing = 10.dp) {
-                val rows = if (recent.size > 3) 2 else 1
-                val columns = recent.take(12).chunked(rows)
-                movingItems(columns.size, key = { columns[it].first().id }) { column ->
-                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        columns[column].forEachIndexed { index, track ->
-                            QuickPick(track) { playSongs(AudioQueue(recent), column * rows + index) }
+    return {
+        item("music-shortcuts") {
+            ChipRow(spacing = 8.dp) {
+                item { Chip(stringResource(Res.string.collections_editor_add_source), false, onClick = onAdd) }
+                item { Chip(if (connected) stringResource(Res.string.media_cloud) else stringResource(Res.string.media_addon_cloud_off), false, onClick = onCloud) }
+                if (library.addons.isNotEmpty()) item { Chip(stringResource(Res.string.media_addons), false, onClick = onManage) }
+            }
+        }
+        if (recent.isNotEmpty()) item("music-quick-picks") {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                SectionTitle(stringResource(Res.string.media_recent))
+                ChipRow(spacing = 10.dp) {
+                    val rows = if (recent.size > 3) 2 else 1
+                    val columns = recent.take(12).chunked(rows)
+                    movingItems(columns.size, key = { columns[it].first().id }) { column ->
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            columns[column].forEachIndexed { index, track ->
+                                QuickPick(track) { playSongs(AudioQueue(recent), column * rows + index) }
+                            }
                         }
                     }
                 }
             }
         }
-    }
-    if (spotlight != null) item("music-featured") { FeaturedAlbum(spotlight) { onOpen(spotlight) } }
-    coverRow("music-lists", Res.string.media_playlists, lists, library, onOpen)
-    for (addon in library.addons.filterNot { it.books }) {
-        for (catalog in addon.shelves.distinctBy { it.id }) {
+        if (spotlight != null) item("music-featured") { FeaturedAlbum(spotlight) { onOpen(spotlight) } }
+        coverRow("music-lists", Res.string.media_playlists, lists, library, onOpen)
+        for ((addon, catalog) in shelves) {
             item("catalog:${addon.id.length}:${addon.id}:${catalog.id}") {
                 CatalogRow(addon, catalog, library, onOpen)
             }
         }
+        coverRow("music-cloud", Res.string.media_cloud, albums.cloud, library, onOpen)
+        coverRow("music-saved", Res.string.media_albums, albums.saved, library, onOpen)
     }
-    coverRow("music-cloud", Res.string.media_cloud, cloud.take(24), library, onOpen)
-    coverRow("music-saved", Res.string.media_albums, albums.take(24), library, onOpen)
 }
 
 @Composable

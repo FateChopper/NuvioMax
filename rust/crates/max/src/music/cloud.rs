@@ -57,13 +57,29 @@ fn without_notes(name: &str, gone: impl Fn(&str) -> bool) -> String {
 /// A name without what only says how it was made.
 fn tidy(name: &str) -> String {
     const MADE: [&str; 11] = ["flac", "mp3", "aac", "web", "cd", "vinyl", "320", "v0", "kbps", "lossless", "24bit"];
+    const VERSION: [&str; 16] = [
+        "live",
+        "remix",
+        "mix",
+        "cover",
+        "instrumental",
+        "edit",
+        "demo",
+        "acoustic",
+        "karaoke",
+        "remaster",
+        "remastered",
+        "clean",
+        "explicit",
+        "slowed",
+        "sped",
+        "rehearsal",
+    ];
     let spaced = if name.contains(' ') { name.to_owned() } else { name.replace('_', " ") };
     let made = |note: &str| {
         let small = note.to_lowercase();
         let words = || small.split(|letter: char| !letter.is_alphanumeric());
-        if words()
-            .any(|word| ["live", "remix", "mix", "cover", "instrumental", "edit", "demo", "acoustic"].contains(&word))
-        {
+        if words().any(|word| VERSION.contains(&word)) {
             return false;
         }
         !note.starts_with('(') || words().any(|word| MADE.contains(&word))
@@ -307,6 +323,10 @@ mod tests {
         assert_eq!(read("03 - Slow Tide.mp3"), (Some(3), "Slow Tide".into()));
         assert_eq!(read("1-04. Mira Vale - Copper Sky [FLAC].flac"), (Some(104), "Mira Vale - Copper Sky".into()));
         assert_eq!(read("Glasshouse (Live).ogg"), (None, "Glasshouse (Live)".into()));
+        for tag in ["Karaoke", "Clean", "2020 Remaster", "Acoustic FLAC"] {
+            let name = format!("Glasshouse [{tag}]");
+            assert_eq!(read(&format!("{name}.flac")), (None, name));
+        }
         assert_eq!(read("1979.mp3"), (None, "1979".into()));
         assert_eq!(read("02_night_tram.mp3"), (Some(2), "night tram".into()));
     }

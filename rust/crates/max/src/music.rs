@@ -72,7 +72,8 @@ pub struct Music {
     search_turn: u64,
     source_turn: u64,
     alternatives: Vec<song::Song>,
-    selected: Option<song::Song>,
+    /// An explicit source choice, followed by the other matching copies in quality order.
+    selected: Option<Vec<song::Song>>,
     /// Who has a song of the catalogue, by its id, or that nobody does. What wasn't looked for yet is missing here.
     known: HashMap<String, Option<find::Found>>,
     /// What the accounts hold: music, then books.

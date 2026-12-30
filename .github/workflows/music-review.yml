@@ -28,14 +28,26 @@ jobs:
           java-version: '21'
       - run: '"$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.1" "build-tools;36.0.0"'
       - uses: gradle/actions/setup-gradle@v5
-      - name: Music, Library, navigation and themes
+      - name: Music, Library, navigation, language and themes
         run: |
           bash gradlew --no-daemon --no-configuration-cache --max-workers=3 \
           -Dorg.gradle.jvmargs="-Xmx8g -XX:MaxMetaspaceSize=1536m -Dfile.encoding=UTF-8" \
           -Pkotlin.compiler.execution.strategy=in-process -Pnuvio.android.distribution=full \
           :composeApp:testAndroidHostTest --tests 'com.nuvio.app.features.media.*' \
           --tests '*LibraryDisplaySettingsTest' --tests '*LibraryServerContentTest' \
-          --tests '*SourceRowsTest' --tests '*SkinHeroActionTest' --tests '*SkinPreviewTest' --tests '*FoldBarButtonsTest' --tests '*FoldMediaMatrixTest'
+          --tests '*AppLanguageLaunchTest' --tests '*ThemeSettingsStorageTest' \
+          --tests '*SourceRowsTest' --tests '*SkinHeroActionTest' --tests '*SkinPreviewTest' \
+          --tests '*FoldBarButtonsTest' --tests '*FoldMediaMatrixTest' :androidApp:assembleFullDebug
+      - name: Verify the local phone debug package
+        run: |
+          set -euo pipefail
+          sdk="$ANDROID_HOME/build-tools/36.0.0"
+          for apk in androidApp/build/outputs/apk/full/debug/*.apk; do
+            "$sdk/apksigner" verify "$apk"
+            "$sdk/aapt" dump badging "$apk" > "$RUNNER_TEMP/phone-badging.txt"
+            grep -F "package: name='com.nuviomax.mobile.debug'" "$RUNNER_TEMP/phone-badging.txt"
+            grep "^native-code:.*'arm64-v8a'" "$RUNNER_TEMP/phone-badging.txt"
+          done
       - uses: actions/upload-artifact@v6
         if: always()
         with:

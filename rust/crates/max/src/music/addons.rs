@@ -87,12 +87,20 @@ fn isrc(value: &Value) -> String {
 }
 
 /// Keep version words such as "live", "remix" and "cover" in the title.
+pub(super) fn label_key(label: &str) -> String {
+    let mut key = String::with_capacity(label.len());
+    for part in label.split(|c: char| !c.is_alphanumeric()).filter(|v| !v.is_empty()) {
+        if !key.is_empty() {
+            key.push(' ');
+        }
+        key.extend(part.chars().flat_map(char::to_lowercase));
+    }
+    key
+}
+
 pub(super) fn same_label(left: &str, right: &str) -> bool {
-    let tokens = |s: &str| {
-        s.split(|c: char| !c.is_alphanumeric()).filter(|v| !v.is_empty()).map(str::to_lowercase).collect::<Vec<_>>()
-    };
-    let left = tokens(left);
-    !left.is_empty() && left == tokens(right)
+    let left = label_key(left);
+    !left.is_empty() && left == label_key(right)
 }
 
 pub(super) fn compatible_duration(left: f64, right: f64) -> bool {
@@ -379,16 +387,19 @@ impl AddOn {
         rows.as_array().into_iter().flatten().filter_map(|row| self.song(row, album)).collect()
     }
 
+    pub(super) fn can_resolve(&self, wanted: &Song) -> bool {
+        self.music()
+            && self.streams
+            && self.resolves_isrc
+            && wanted.kind == Kind::Song
+            && wanted.isrc.len() == 12
+            && wanted.isrc.bytes().all(|c| c.is_ascii_alphanumeric())
+    }
+
     /// Some providers can match a recording even when a text search does not list it.
     /// An id alone makes no claim about the audio quality available from this provider.
     pub(super) async fn by_isrc(&self, client: &Client, wanted: &Song) -> Option<Song> {
-        if !self.music()
-            || !self.streams
-            || !self.resolves_isrc
-            || wanted.kind != Kind::Song
-            || wanted.isrc.len() != 12
-            || !wanted.isrc.bytes().all(|c| c.is_ascii_alphanumeric())
-        {
+        if !self.can_resolve(wanted) {
             return None;
         }
         let url = self.address("resolve-isrc", &[("isrc", wanted.isrc.clone())]);

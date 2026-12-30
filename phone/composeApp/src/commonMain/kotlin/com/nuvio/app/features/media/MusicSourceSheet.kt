@@ -53,7 +53,9 @@ internal fun MusicSourceSheet(song: AudioTrack, onDismiss: () -> Unit) {
     val options = rememberLoad(owner to song.url) { MusicSources.choices(song) }
     val sources = (options as? Load.Ready)?.items ?: known
     val playback by AudioPlayer.state.collectAsStateWithLifecycle()
-    val current = playback?.takeUnless { it.failed }?.track?.url
+    val current = playback?.takeUnless { it.failed }?.track
+    val attempts by remember(owner) { MusicSources.attempts }.collectAsStateWithLifecycle()
+    val playingCopy = current?.takeIf { it.isCatalogSong }?.let { attempts[it.url] }
     NuvioModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         LazyColumn(contentPadding = SheetPadding, verticalArrangement = Arrangement.spacedBy(8.dp)) {
             item { SectionTitle(stringResource(Res.string.compose_player_panel_sources)) }
@@ -67,7 +69,7 @@ internal fun MusicSourceSheet(song: AudioTrack, onDismiss: () -> Unit) {
                     else -> stringResource(Res.string.media_songs)
                 }
                 val quality = track.qualityLabel().ifBlank { if (track.lossless) stringResource(Res.string.media_lossless) else "" }
-                SourceRow(name, quality, selected = current == track.url) {
+                SourceRow(name, quality, selected = current?.url == track.url || playingCopy?.trackId == track.id) {
                     if (owner === MusicSources.session && profile == MediaRepository.profile) AudioPlayer.chooseSource(song, track)
                     onDismiss()
                 }

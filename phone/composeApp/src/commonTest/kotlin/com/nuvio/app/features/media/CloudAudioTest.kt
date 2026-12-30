@@ -59,10 +59,30 @@ class CloudAudioTest {
         val query = AudioTrack("query", "Slow Tide", "Mira Vale", "nuvio-find://query")
         assertEquals(album.audioTracks().last(), index.matches(query).single())
         kotlin.test.assertSame(index.songs, cloud.songs())
+        val search = index.search("VALE   TiDe")
+        assertEquals(listOf("Slow Tide"), search.map { it.title })
+        kotlin.test.assertSame(search, index.search("VALE   TiDe"))
+        assertTrue(index.search("missing").isEmpty())
+        assertEquals(index.songs, index.search(" "))
         kotlin.test.assertTrue(CloudAudio.musicIn(cloud.copy(providers = emptyList())).matches(query).isEmpty())
         val latest = CloudAudio.musicIn(cloud)
         CloudAudio.reset()
         kotlin.test.assertNotSame(latest, CloudAudio.musicIn(cloud))
+    }
+
+    @Test
+    fun aTorBoxAlbumListsEachTrackOnceButKeepsOtherFormatsForRecovery() {
+        val album = item("Vale - Fixture", "01 Sound.mp3", "01 Sound.flac", "02 Sound (Live).flac", "cover.jpg")
+        val cloud = CloudLibraryUiState(isLoaded = true, providers = listOf(CloudLibraryProviderState(DebridProviders.Torbox, items = listOf(album))))
+        val index = CloudAudio.musicIn(cloud)
+        assertEquals(listOf("Sound", "Sound (Live)"), index.songs.map { it.title })
+        val studio = index.songs.first()
+        val copies = index.matches(studio)
+        assertEquals(listOf("FLAC", "MP3"), copies.map { it.audioFormat })
+        assertEquals(listOf("1", "0"), copies.map { it.url.substringAfterLast('/') })
+        assertEquals(listOf(true, false), copies.map { it.lossless })
+        assertEquals(2, copies.distinctBy { it.id }.size)
+        assertEquals(listOf(index.songs.last()), index.matches(index.songs.last()))
     }
 
     @Test

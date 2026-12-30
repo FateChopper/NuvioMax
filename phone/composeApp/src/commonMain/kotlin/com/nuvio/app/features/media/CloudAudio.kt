@@ -164,13 +164,52 @@ internal fun CloudLibraryUiState.shelf(kind: AudioKind, known: List<AudioCollect
 
 /** Build only what the current screen needs. Grouping by title avoids scanning a whole library for one track. */
 internal class CloudMusic(val cloud: CloudLibraryUiState) {
-    val songs: List<AudioTrack> by lazy {
-        buildList {
-            for (item in cloud.items) {
-                val files = item.audioFiles()
-                if (item.audioKind(files) == AudioKind.Music) addAll(item.audioTracks(files))
+    private class Index {
+        val listed = mutableListOf<AudioTrack>()
+        val copies = mutableMapOf<String, List<AudioTrack>>()
+    }
+
+    // Browsing keeps one entry per song. The Sources sheet and recovery also need the
+    // other files in the same TorBox item, including file 0 when a FLAC is preferred.
+    private val index by lazy {
+        val result = Index()
+        val variants = mutableMapOf<String, List<CloudLibraryFile>>()
+        for (item in cloud.items) {
+            variants.clear()
+            val files = item.audioFiles(variants)
+            if (item.audioKind(files) != AudioKind.Music) continue
+            val tracks = item.audioTracks(files)
+            result.listed.addAll(tracks)
+            if (variants.isEmpty()) continue
+            for (track in tracks) {
+                val others = variants[track.id] ?: continue
+                result.copies[track.url] = others.map { file ->
+                    track.copy(
+                        id = item.trackId(file),
+                        url = CloudAudio.trackUrl(item, file),
+                        lossless = file.extension() in LosslessTypes,
+                        audioFormat = file.extension().uppercase(),
+                    )
+                }
             }
         }
+        result
+    }
+    val songs: List<AudioTrack> get() = index.listed
+
+    // Search results from each provider trigger a new merge. Keep just the current local query.
+    private val lastSearch = MutableStateFlow<Pair<String, List<AudioTrack>>?>(null)
+
+    fun search(query: String): List<AudioTrack> {
+        if (query.isBlank()) return songs
+        lastSearch.value?.let { if (it.first == query) return it.second }
+        val terms = query.split(' ').filter(String::isNotEmpty)
+        val results = songs.filter { song ->
+            val text = "${song.title} ${song.artist}"
+            terms.all { text.contains(it, ignoreCase = true) }
+        }
+        lastSearch.value = query to results
+        return results
     }
 
     private val titles by lazy { songs.groupBy { words(it.title) } }
@@ -178,7 +217,14 @@ internal class CloudMusic(val cloud: CloudLibraryUiState) {
 
     fun matches(song: AudioTrack): List<AudioTrack> {
         answers.value[song]?.let { return it }
-        val found = titles[words(song.title)].orEmpty().filter(Recording(song)::matches)
+        val recording = Recording(song)
+        val found = buildList {
+            for (track in titles[words(song.title)].orEmpty()) {
+                if (!recording.matches(track)) continue
+                add(track)
+                addAll(index.copies[track.url].orEmpty())
+            }
+        }
         answers.update { previous ->
             (if (previous.size >= 256) emptyMap() else previous) + (song to found)
         }
@@ -194,19 +240,26 @@ private fun CloudLibraryItem.audioKind(audio: List<CloudLibraryFile>): AudioKind
     return if (audio.any { it.extension() == "m4b" } || BookName.containsMatchIn(name)) AudioKind.Book else AudioKind.Music
 }
 
-private fun CloudLibraryItem.audioFiles() =
-    files.filter { it.id != null && !it.playable && (it.extension() in AudioExtensions || it.mimeType?.startsWith("audio/") == true) }.withoutVersions()
+private fun CloudLibraryItem.trackId(file: CloudLibraryFile) = "${CloudAudio.IdPrefix}$stableKey/${file.stableKey}"
 
-/** Of a song that is there as MP3 and as FLAC, or in two qualities, prefer a lossless copy, then the largest. Two files with one name are two songs. */
-private fun List<CloudLibraryFile>.withoutVersions(): List<CloudLibraryFile> {
-    if (size < 2) return this
-    val bySong = groupBy { it.name.substringBeforeLast('.').replace(Quality, "").lowercase() }
+/** Prefer lossless, then size, with alternate formats retained only for source selection.
+ * Identically named files may belong to separate discs, so leave those groups intact.
+ */
+private fun CloudLibraryItem.audioFiles(variants: MutableMap<String, List<CloudLibraryFile>>? = null): List<CloudLibraryFile> {
+    val audio = files.filter { it.id != null && !it.playable && (it.extension() in AudioExtensions || it.mimeType?.startsWith("audio/") == true) }
+    if (audio.size < 2) return audio
+    val bySong = audio.groupBy { it.name.substringBeforeLast('.').replace(Quality, "").lowercase() }
+    if (bySong.size == audio.size) return audio
     val best = compareBy<CloudLibraryFile> { it.extension() in LosslessTypes }.thenBy { it.sizeBytes ?: 0 }
-    val selected = bySong.values.flatMap { versions ->
-        if (versions.size == 1 || versions.distinctBy { it.name.lowercase() }.size < versions.size) versions
-        else listOf(versions.maxWith(best))
-    }.toSet()
-    return filter { it in selected }
+    val hidden = mutableSetOf<CloudLibraryFile>()
+    for (versions in bySong.values) {
+        if (versions.size == 1 || versions.distinctBy { it.name.lowercase() }.size < versions.size) continue
+        val primary = versions.maxWith(best)
+        val others = versions.filter { it.stableKey != primary.stableKey }
+        hidden.addAll(others)
+        variants?.put(trackId(primary), others)
+    }
+    return audio.filterNot { it in hidden }
 }
 
 private fun CloudLibraryFile.extension() = name.substringAfterLast('.', "").lowercase()
@@ -232,7 +285,7 @@ private fun CloudLibraryItem.audioTracks(files: List<CloudLibraryFile>): List<Au
         val parts = title.split(" - ", limit = 2)
         val named = parts.size == 2 && (creator.isEmpty() || parts[0].equals(creator, ignoreCase = true))
         place to AudioTrack(
-            id = "${CloudAudio.IdPrefix}$stableKey/${file.stableKey}",
+            id = trackId(file),
             title = if (named) parts[1] else title,
             artist = if (named) parts[0] else creator,
             url = CloudAudio.trackUrl(this, file),

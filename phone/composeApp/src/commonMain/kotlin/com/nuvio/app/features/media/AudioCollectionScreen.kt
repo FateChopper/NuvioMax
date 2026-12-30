@@ -105,13 +105,19 @@ internal fun AudioCollectionScreen(collection: AudioCollection, onOpen: (AudioCo
         }
     }
     val albums = if (collection.id.startsWith(AppleCatalog.ArtistPrefix)) rememberLoad("albums" to collection.id) { MediaCatalog.albums(collection) } else null
-    // Without a connection there is still what was downloaded.
-    val kept = library.downloads.filter { it.source?.id == collection.id }.map { it.track }
-    val tracks = when {
-        (answer == null || answer is Load.Failed) && kept.isNotEmpty() -> Load.Ready(kept)
-        // What is on the phone plays from there, also when the web has a better copy by now.
-        answer is Load.Ready -> Load.Ready(answer.items.map { song -> library.download(song.id)?.takeIf { it.done }?.track ?: song })
-        else -> answer
+    val tracks = remember(answer, library.downloads, collection.id) {
+        when {
+            // Look for a local copy of the collection only if its catalogue was unavailable.
+            answer == null || answer is Load.Failed -> {
+                val kept = library.downloads.mapNotNull { if (it.source?.id == collection.id) it.track else null }
+                if (kept.isEmpty()) answer else Load.Ready(kept)
+            }
+            // Keep the address of the downloaded file even when the catalogue link changes.
+            answer is Load.Ready && library.downloads.isNotEmpty() -> Load.Ready(answer.items.map { song ->
+                library.download(song.id)?.takeIf { it.done }?.track ?: song
+            })
+            else -> answer
+        }
     }
     val progress = library.progressOf(collection.id)
     val saved = library.hasCollection(collection.id)
@@ -222,7 +228,7 @@ internal fun AudioCollectionScreen(collection: AudioCollection, onOpen: (AudioCo
 private fun DownloadAllButton(tracks: List<AudioTrack>, source: AudioCollection, library: MediaLibrary) {
     val cloud by CloudLibraryRepository.uiState.collectAsStateWithLifecycle()
     val able = remember(tracks, cloud) { tracks.filter(AudioDownloads::canKeep) }
-    val kept = tracks.filter { library.download(it.id) != null }
+    val kept = remember(tracks, library.downloads) { tracks.filter { library.download(it.id) != null } }
     val remove = rememberDownloadRemoval(kept, source.title)
     when {
         able.isEmpty() && kept.isEmpty() -> Unit

@@ -61,7 +61,7 @@ pub struct Playing {
     beat: Timer,
     /// What plays sounds as it was recorded.
     lossless: bool,
-    held: Arc<tokio::sync::OnceCell<Vec<super::cloud::Held>>>,
+    held: super::find::SharedLibrary,
     /// The accounts and when `held` was begun.
     held_of: (Vec<crate::debrid::Account>, Instant),
     /// The add-ons that were asked for songs.
@@ -115,6 +115,13 @@ impl App {
         const FRESH: Duration = Duration::from_secs(600);
         let accounts = crate::debrid::accounts(&self.store.data.settings);
         let sound = &mut self.music.sound;
+        let addons = self.music.kept.addons.clone();
+        let changed = sound.held_of.0 != accounts || sound.asked != addons;
+        if changed {
+            self.music.alternatives.clear();
+            self.music.selected = None;
+            sound.remaining.clear();
+        }
         if sound.held_of.0 != accounts || sound.held_of.1.elapsed() > FRESH {
             sound.held = Arc::default();
             sound.held_of = (accounts.clone(), Instant::now());
@@ -122,7 +129,6 @@ impl App {
             sound.ahead = None;
             self.music.known.clear();
         }
-        let addons = self.music.kept.addons.clone();
         if sound.asked != addons {
             sound.asked.clone_from(&addons);
             self.music.catalogs.clear();
@@ -135,17 +141,17 @@ impl App {
     }
 
     /// Keep the queue entry intact while resolving a matching recording on an authorized source.
-    fn link_to(&mut self, song: Song, selected: Option<Song>) -> impl Future<Output = Result<Ready>> + Send + use<> {
+    fn link_to(
+        &mut self,
+        song: Song,
+        selected: Option<Vec<Song>>,
+    ) -> impl Future<Output = Result<Ready>> + Send + use<> {
         let finder = self.finder();
         let only = self.store.data.settings.lossless_only;
         let known = self.music.known.get(&song.id).cloned().flatten().map(|copy| copy.song);
         async move {
             if song.kind == Kind::Song {
-                let mut copies = finder.alternatives(&song, known, only, false).await;
-                if let Some(selected) = selected {
-                    copies.retain(|copy| copy.id != selected.id);
-                    copies.insert(0, selected);
-                }
+                let copies = finder.playback_copies(&song, known, only, selected).await;
                 return finder.resolve_next(copies.into()).await;
             }
             let (link, lossless) = finder.link(&song).await?;
@@ -166,21 +172,41 @@ impl App {
         self.show_queue();
     }
 
-    /// Starts the song that the queue is at, or goes on from `from`.
+    /// A source switch is not a new queue selection. Preserve the elapsed time and a manual pause.
+    pub(super) fn switch_music_source(&mut self) {
+        self.music.choice += 1;
+        self.music.sound.skipped = 0;
+        self.prepare_song(Some(self.music.sound.state.position.max(0.0)), true);
+    }
+
     fn start_song(&mut self, from: Option<f64>) {
+        self.prepare_song(from, false);
+    }
+
+    fn prepare_song(&mut self, from: Option<f64>, switching: bool) {
         let Some(song) = self.music.queue.now().cloned() else { return self.stop_music() };
-        let selected = self.music.selected.take();
-        // Revalidate the account and add-on snapshot before consuming a preloaded link.
+        // Revalidate the account and add-on snapshot before consuming preloaded choices.
         self.finder();
+        let selected = self.music.selected.take();
         let sound = &mut self.music.sound;
         sound.remaining.clear();
         sound.starting = None;
         sound.turn += 1;
         let turn = sound.turn;
-        (sound.loaded, sound.paused, sound.heard, sound.lossless) = (false, false, false, false);
-        sound.again = from.map(|_| Instant::now());
+        let paused = switching && sound.paused && sound.problem.is_empty();
+        sound.loaded = false;
+        sound.paused = paused;
+        sound.heard &= switching;
+        sound.lossless = false;
+        sound.again = from.filter(|_| !switching).map(|_| Instant::now());
         sound.problem.clear();
-        sound.state = State { waiting: true, duration: song.seconds, ..State::default() };
+        sound.state = State {
+            paused,
+            waiting: true,
+            duration: song.seconds,
+            position: from.unwrap_or_default(),
+            ..State::default()
+        };
         if let Some(speaker) = &mut sound.speaker {
             speaker.stop();
         }

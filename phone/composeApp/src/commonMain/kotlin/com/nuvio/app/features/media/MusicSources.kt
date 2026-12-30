@@ -8,6 +8,7 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.flow.updateAndGet
 import kotlinx.coroutines.sync.Semaphore
@@ -44,7 +45,9 @@ internal class Recording(private val original: AudioTrack) {
 
     fun matches(candidate: AudioTrack): Boolean {
         if (code != null) recordingCode(candidate.isrc)?.let { if (it != code) return false }
-        if (candidate.url.isNotEmpty() && candidate.url == original.url) return true
+        if (candidate.url.isNotEmpty() && candidate.url == original.url &&
+            candidate.title == original.title && candidate.artist == original.artist &&
+            candidate.durationMs == original.durationMs) return true
         if (artist.isEmpty() || title.isEmpty() || words(candidate.artist).sorted() != artist) return false
         if (title != words(candidate.title) || versions(candidate.title) != versions) return false
         return candidate.durationMs <= 0 || original.durationMs <= 0 ||
@@ -72,6 +75,7 @@ internal object MusicSources {
     private class Entry(val options: List<MusicSource>, val at: TimeMark = TimeSource.Monotonic.markNow())
     private class Cache(val owner: Any) {
         val recent = MutableStateFlow<Map<String, Entry>>(emptyMap())
+        val attempts = MutableStateFlow<Map<String, Attempt>>(emptyMap())
     }
     private val cache = MutableStateFlow<Cache?>(null)
     private fun activeCache(): Cache {
@@ -82,6 +86,26 @@ internal object MusicSources {
     // Each pending lookup writes only to the session that started it, even after switching away and back.
     val session: Any get() = activeCache()
     fun clear() { cache.value = null }
+
+    /** Opening Sources can re-rank results mid-song. Keep the actual attempt distinct from
+     * those suggestions, including during preloading. Never keep a resolved playback URL here.
+     */
+    internal data class Attempt(val trackId: String, val virtualLink: String?)
+    val attempts get() = activeCache().attempts.asStateFlow()
+
+    fun markAttempt(catalogUrl: String, track: AudioTrack, owner: Any): Boolean {
+        val current = activeCache()
+        if (owner !== current) return false
+        val attempt = Attempt(track.id, track.url.takeIf { track.isCloudFile || track.isAddonFile })
+        current.attempts.update { previous ->
+            val next = LinkedHashMap(previous)
+            next.remove(catalogUrl)
+            next[catalogUrl] = attempt
+            if (next.size > 8) next.remove(next.keys.first())
+            next
+        }
+        return true
+    }
 
     fun cached(song: AudioTrack): List<MusicSource> {
         val entry = activeCache().recent.value[song.url] ?: return emptyList()

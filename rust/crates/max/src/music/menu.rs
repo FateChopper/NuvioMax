@@ -187,6 +187,10 @@ impl App {
                 if !app.menu.as_ref().is_some_and(|menu| menu.has_choice(Choice::Searching(turn))) {
                     return;
                 }
+                let current = app.finder();
+                if !std::sync::Arc::ptr_eq(&current.held, &finder.held) || current.addons != finder.addons {
+                    return app.choose_music_source(song);
+                }
                 for (at, copy) in copies.iter().enumerate() {
                     let Some(mut label) = finder.provider_name(copy) else { continue };
                     if copy.lossless {
@@ -314,10 +318,18 @@ impl App {
             (Choice::Sources, Entry::Song(song)) => self.choose_music_source(song),
             (Choice::Source(_) | Choice::Local | Choice::Play, Entry::Song(song)) => {
                 if let Choice::Source(at) = choice {
-                    let Some(copy) = self.music.alternatives.get(at).cloned() else { return };
-                    self.music.selected = Some(copy);
+                    self.finder();
+                    let mut copies = std::mem::take(&mut self.music.alternatives);
+                    let Some(prefix) = copies.get_mut(..=at) else { return self.choose_music_source(song) };
+                    prefix.rotate_right(1);
+                    self.music.selected = Some(copies);
                 }
                 self.music.known.remove(&song.id);
+                if matches!(choice, Choice::Source(_) | Choice::Local)
+                    && self.music.queue.now().is_some_and(|current| current.id == song.id)
+                {
+                    return self.switch_music_source();
+                }
                 if let Some(at) = self.music.queue.songs.iter().position(|queued| queued.id == song.id)
                     && (self.screen == crate::Screen::Song || self.music.queue.at == at)
                 {

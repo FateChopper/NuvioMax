@@ -17,7 +17,7 @@ use super::play::safe;
 use super::song::{Kind, Song, Sound};
 
 /// Broad matches are useful in search. Switching a playing recording needs stronger evidence.
-fn recording(song: &Song, other: &Song) -> bool {
+pub(super) fn recording(song: &Song, other: &Song) -> bool {
     if song.kind != Kind::Song || other.kind != Kind::Song {
         return false;
     }
@@ -94,28 +94,34 @@ impl Finder {
         let mut pending: FuturesUnordered<BoxFuture<'_, (usize, Vec<Song>)>> = FuturesUnordered::new();
         if !self.accounts.is_empty() {
             pending.push(Box::pin(async {
-                let mine = self.held_songs().await.filter(|copy| recording(song, copy)).cloned().collect();
+                let mine = self.cloud_copies(song).await.unwrap_or_default().into_iter().cloned().collect();
                 (2, mine)
             }));
         }
         for (i, addon) in self.addons.iter().filter(|addon| addon.music()).enumerate() {
+            // A stalled text search must not delay an exact recording lookup (or vice versa).
+            // Preserve provider order on quality ties, regardless of which endpoint finishes first.
+            let priority = 3 + 2 * i;
             pending.push(Box::pin(async move {
                 let query = format!("{} {}", song.artist, song.title);
                 let found = in_time(addon.search(&self.client, query.trim())).await;
-                let mut copies: Vec<_> =
+                let copies =
                     found.into_iter().flat_map(|found| found.songs).filter(|copy| recording(song, copy)).collect();
-                if !copies.iter().any(|copy| !only || copy.lossless) {
-                    copies.extend(addon.by_isrc(&self.client, song).await);
-                }
-                (3 + i, copies)
+                (priority, copies)
             }));
+            if addon.can_resolve(song) {
+                pending.push(Box::pin(async move {
+                    let exact = addon.by_isrc(&self.client, song).await;
+                    (priority + 1, exact.into_iter().collect())
+                }));
+            }
         }
         // Keep the existing discovery of recordings shared by their makers for metadata-only results.
         if song.sound == Sound::Find {
             for (i, task) in self.given_away(song, true).into_iter().enumerate() {
                 pending.push(Box::pin(async move {
                     let copy = in_time(task).await.ok().flatten().filter(|copy| recording(song, copy));
-                    (self.addons.len() + 3 + i, copy.into_iter().collect())
+                    (2 * self.addons.len() + 3 + i, copy.into_iter().collect())
                 }));
             }
         }
@@ -139,6 +145,28 @@ impl Finder {
             }
         }
         self.ordered(found, only)
+    }
+
+    /// Reuse the list the listener just inspected. A second search here would delay a manual
+    /// switch and could reorder or lose the fallback copies if a provider stopped answering.
+    pub(super) async fn playback_copies(
+        &self,
+        song: &Song,
+        known: Option<Song>,
+        only: bool,
+        selected: Option<Vec<Song>>,
+    ) -> Vec<Song> {
+        if let Some(mut copies) = selected {
+            copies.retain(|copy| {
+                (!only || copy.lossless)
+                    && self.provider_name(copy).is_some()
+                    && (song.id == copy.id || recording(song, copy))
+            });
+            if !copies.is_empty() {
+                return copies;
+            }
+        }
+        self.alternatives(song, known, only, false).await
     }
 
     /// Do not start a second stream while resolving the first. Fresh links may expire or be metered.
@@ -189,6 +217,51 @@ mod tests {
         }
     }
 
+    #[tokio::test]
+    async fn cloud_availability_and_playback_agree_across_account_changes() {
+        let mut finder = finder();
+        let wanted = song("wanted", "Ocean: Light");
+        let copy = |id: &str, title: &str| Song {
+            sound: Sound::Cloud(format!("TorBox:torrents/1/{id}")),
+            lossless: true,
+            ..song(id, title)
+        };
+        let other_artist = Song { artist: "Violet Bay & Friends".into(), ..copy("wrong", "Ocean Light") };
+        let different_length = Song { seconds: 189.0, ..copy("long", "Ocean Light") };
+        let edit = copy("edit", "Ocean Light (Radio Edit)");
+        let wrong = vec![other_artist, different_length, edit];
+        assert!(finder.held.set(vec![(Default::default(), wrong)].into()).is_ok());
+        assert!(!finder.is_mine(&wanted).await);
+        assert!(finder.alternatives(&wanted, None, false, false).await.iter().all(|s| s.id == "wanted"));
+
+        let previous = finder.clone();
+        finder.held = Default::default();
+        let mut library = (0..5_000).map(|id| copy("other", &format!("Song {id}"))).collect::<Vec<_>>();
+        let cd = copy("cd", "OCEAN LIGHT");
+        let hi = Song { quality: Quality { bit_depth: 24, ..Default::default() }, ..copy("hi", "Ocean — Light") };
+        library.push(cd);
+        let albums = vec![(Default::default(), library), (Default::default(), vec![hi])];
+        assert!(finder.held.set(albums.into()).is_ok());
+        assert!(finder.is_mine(&wanted).await);
+        let choices = finder.alternatives(&wanted, None, false, false).await;
+        assert_eq!(choices.iter().map(|s| s.id.as_str()).collect::<Vec<_>>(), ["hi", "cd", "wanted"]);
+        assert!(!previous.is_mine(&wanted).await);
+    }
+
+    #[tokio::test]
+    async fn manual_choice_reuses_verified_copies_without_another_cloud_request() {
+        let finder = finder();
+        let wanted = song("wanted", "Ocean Light");
+        let primary = song("manual", "Ocean Light");
+        let wrong = song("wrong", "Ocean Light (Live)");
+        let best = Song { lossless: true, ..song("best", "Ocean Light") };
+        let choices = vec![primary.clone(), wrong, best.clone()];
+        let played = finder.playback_copies(&wanted, None, false, Some(choices.clone())).await;
+        assert_eq!(played, vec![primary, best.clone()]);
+        assert_eq!(finder.playback_copies(&wanted, None, true, Some(choices)).await, vec![best]);
+        assert!(!finder.held.initialized());
+    }
+
     #[test]
     fn auto_switch_requires_the_same_recording() {
         let mut a = song("a", "Violet");
@@ -235,7 +308,7 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn lossless_only_still_checks_the_resolver_after_a_lossy_search_hit() {
+    async fn exact_lookup_and_text_search_run_in_parallel_and_prefer_lossless() {
         use serde_json::json;
         use tokio::io::{AsyncReadExt, AsyncWriteExt};
         use tokio::net::TcpListener;
@@ -243,14 +316,8 @@ mod tests {
         let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
         let base = format!("http://{}", listener.local_addr().unwrap());
         let provider = tokio::spawn(async move {
-            for (path, body) in [
-                ("/manifest.json", json!({"id":"a","name":"Demo","resources":["search","stream","isrc"]})),
-                (
-                    "/search?q=Violet+Bay+Violet",
-                    json!({"tracks":[{"id":"s","title":"Violet","artist":"Violet Bay","format":"mp3"}]}),
-                ),
-                ("/resolve-isrc?isrc=XXABC0000001", json!({"trackId":"q","lossless":true,"sampleRate":48000})),
-            ] {
+            let mut replies = Vec::new();
+            for _ in 0..5 {
                 let (mut socket, _) = listener.accept().await.unwrap();
                 let mut request = Vec::new();
                 while !request.ends_with(b"\r\n\r\n") {
@@ -258,12 +325,26 @@ mod tests {
                     request.push(socket.read_u8().await.unwrap());
                 }
                 let request = String::from_utf8(request).unwrap();
-                assert!(request.starts_with(&format!("GET {path} HTTP/1.1")));
                 assert!(!request.to_ascii_lowercase().contains("authorization:"));
-                let body = body.to_string();
+                let path = request.split_whitespace().nth(1).unwrap();
+                let body = match path {
+                    "/manifest.json" => json!({"id":"a","name":"Demo","resources":["search","stream","isrc"]}),
+                    "/search?q=Violet+Bay+Violet" => {
+                        json!({"tracks":[{"id":"s","title":"Violet","artist":"Violet Bay","format":"mp3"}]})
+                    }
+                    "/resolve-isrc?isrc=XXABC0000001" => json!({"trackId":"q","lossless":true,"sampleRate":48000}),
+                    other => panic!("unexpected path {other}"),
+                }
+                .to_string();
                 let response =
                     format!("HTTP/1.1 200 OK\r\nConnection: close\r\nContent-Length: {}\r\n\r\n{body}", body.len());
-                socket.write_all(response.as_bytes()).await.unwrap();
+                replies.push((socket, response));
+                // After installation, neither endpoint responds until both requests arrive.
+                if path == "/manifest.json" || replies.len() == 2 {
+                    for (mut socket, response) in replies.drain(..) {
+                        socket.write_all(response.as_bytes()).await.unwrap();
+                    }
+                }
             }
         });
         let mut finder = finder();
@@ -271,6 +352,8 @@ mod tests {
         finder.client = reqwest::Client::builder().no_proxy().timeout(Duration::from_secs(3)).build().unwrap();
         finder.addons.push(super::super::addons::read(&finder.client, &base).await.unwrap());
         let wanted = Song { isrc: "XXABC0000001".into(), ..song("a", "Violet") };
+        let both = finder.alternatives(&wanted, None, false, false).await;
+        assert_eq!(both.iter().map(|s| s.id.as_str()).collect::<Vec<_>>(), ["addon:a/q", "a", "addon:a/s"]);
         let choices = finder.alternatives(&wanted, None, true, false).await;
         assert_eq!(choices.len(), 1);
         assert_eq!(choices[0].id, "addon:a/q");

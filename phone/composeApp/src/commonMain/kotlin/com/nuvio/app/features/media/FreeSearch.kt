@@ -65,22 +65,44 @@ internal fun mergedSongs(
         }
     }
     if (onCopies != null) for ((place, alternatives) in copies) onCopies(merged[place], alternatives)
+    val unique = merged.distinctBy { it.id }
     val asked = words(query)
-    return merged.distinctBy { it.id }.sortedBy { song -> if ((words(song.title) + words(song.artist)).containsAll(asked)) 0 else 1 }
+    if (asked.isEmpty() || unique.size < 2) return unique
+    // A stable two-way partition computes the score once, including for a large local collection.
+    val (direct, partial) = unique.partition { (words(it.title) + words(it.artist)).containsAll(asked) }
+    return direct + partial
 }
 
-/** The albums of all [sources] as one list. One that an earlier source has is left out, unless only the later one is lossless. */
+private typealias AlbumKey = Pair<List<String>, Set<String>>
+private fun AudioCollection.albumKey(): AlbumKey = words(title) to words(creator).toSet()
+
+/** Keep distinct releases from one source. Only match albums from earlier sources. */
 internal fun mergedAlbums(sources: List<List<AudioCollection>>, wantLossless: Boolean = true): List<AudioCollection> {
     val merged = mutableListOf<AudioCollection>()
+    val previous = mutableMapOf<AlbumKey, Int>()
     for (albums in sources) {
-        // A concert recorded twice is two concerts to its own source, so only earlier ones count.
-        val before = merged.indices.associateBy { merged[it].let { album -> words(album.title) to words(album.creator).toSet() } }
+        val added = mutableMapOf<AlbumKey, Int>()
         for (album in albums) {
-            val place = before[words(album.title) to words(album.creator).toSet()]
-            if (place == null) merged += album else if (wantLossless && album.lossless && !merged[place].lossless) merged[place] = album
+            val key = album.albumKey()
+            val place = previous[key]
+            if (place == null) {
+                added[key] = merged.size
+                merged += album
+            } else if (wantLossless && album.lossless && !merged[place].lossless) {
+                merged[place] = album
+            }
         }
+        previous.putAll(added)
     }
     return merged.distinctBy { it.id }
+}
+
+/** Compare catalogue-only albums with the playable list once per search, without merging it for each hit. */
+internal fun unlistedAlbums(playable: List<AudioCollection>, catalog: List<AudioCollection>): List<AudioCollection> {
+    if (playable.isEmpty() || catalog.isEmpty()) return catalog
+    val ids = playable.mapTo(hashSetOf()) { it.id }
+    val keys = playable.mapTo(hashSetOf()) { it.albumKey() }
+    return catalog.filterNot { it.id in ids || it.albumKey() in keys }
 }
 
 /** The books of all [sources] as one list. One that an earlier source has is left out; two readings from one source both stay. */

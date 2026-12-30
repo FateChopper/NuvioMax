@@ -42,7 +42,7 @@ internal fun rememberMusicSearch(words: String, library: MediaLibrary, shelf: Cl
     return rememberMerged(words, listOf(owner, cloud, lossless, losslessOnly, shelf, phone, web, catalog)) {
         val fromAddons = addons.mapNotNull { (it.answer as? Load.Ready)?.items?.firstOrNull() }
         val own = (shelf as? CloudShelf.Ready)?.collections.orEmpty().filter { it.matches(words) }
-        val mine = cloud.songs().filter { it.matches(words) }
+        val mine = CloudAudio.musicIn(cloud).search(words)
         val found = (catalog as? Load.Ready)?.items?.firstOrNull() ?: CatalogFinds(emptyList(), emptyList(), emptyList())
         val named = found.songs.map { it to Wanted(it) }
         val sources = listOf(mine, phone.ready()) + fromAddons.map { it.songs } +
@@ -60,7 +60,7 @@ internal fun rememberMusicSearch(words: String, library: MediaLibrary, shelf: Cl
         val others = if (losslessOnly) CatalogFinds(emptyList(), found.artists, emptyList()) else CatalogFinds(
             songs = named.filter { (song, wanted) -> byTitle[wanted.title].orEmpty().none(Recording(song)::matches) }.map { it.first },
             artists = found.artists,
-            albums = found.albums.filter { album -> mergedAlbums(listOf(albums, listOf(album)), wantLossless = false).size > albums.size },
+            albums = unlistedAlbums(albums, found.albums),
         )
         finds(songs, albums, others, web, catalog, isLoading = shelf == CloudShelf.Loading)
     }

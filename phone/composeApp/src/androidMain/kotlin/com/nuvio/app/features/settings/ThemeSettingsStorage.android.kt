@@ -2,6 +2,7 @@ package com.nuvio.app.features.settings
 
 import android.content.Context
 import android.content.SharedPreferences
+import android.os.LocaleList
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.os.LocaleListCompat
 import com.nuvio.app.core.sync.decodeSyncBoolean
@@ -12,6 +13,7 @@ import com.nuvio.app.core.storage.ProfileScopedKey
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
+import java.util.Locale
 
 actual object ThemeSettingsStorage {
     private const val preferencesName = "nuvio_theme_settings"
@@ -36,6 +38,19 @@ actual object ThemeSettingsStorage {
     fun initialize(context: Context) {
         preferences = context.getSharedPreferences(preferencesName, Context.MODE_PRIVATE)
         applySelectedAppLanguage(loadSelectedAppLanguage() ?: AppLanguage.DEVICE.code)
+    }
+
+    /**
+     * The unthemed link dispatcher can leave the process using the phone's language on
+     * pre-33 Android. A reused activity keeps its own configuration, but Compose strings
+     * also read the process locale. Mirror AppCompat's list, including fallback languages.
+     */
+    internal fun restoreLinkLanguage(activityLocales: LocaleList) {
+        val requested = AppCompatDelegate.getApplicationLocales()
+        if (requested.isEmpty || activityLocales.isEmpty) return
+        if (requested[0] == activityLocales[0] && Locale.getDefault() != activityLocales[0]) {
+            LocaleList.setDefault(activityLocales)
+        }
     }
 
     actual fun loadSelectedTheme(profileId: Int): String? =

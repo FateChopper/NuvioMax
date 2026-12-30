@@ -1431,14 +1431,14 @@ mod tests {
         tokio::spawn(async move {
             axum::serve(listener, axum::Router::new().fallback(move || async move { answer })).await
         });
-        let held = std::sync::Arc::new(tokio::sync::OnceCell::new());
+        let held = crate::music::find::SharedLibrary::default();
         let cell = held.clone();
         tokio::spawn(async move {
             let songs =
                 vec![(Album::default(), vec![Song { title: "Slow Tide".into(), ..song("cloud:1", Sound::Find) }])];
             cell.get_or_init(async || {
                 tokio::time::sleep(Duration::from_secs(1)).await;
-                songs
+                songs.into()
             })
             .await;
         });

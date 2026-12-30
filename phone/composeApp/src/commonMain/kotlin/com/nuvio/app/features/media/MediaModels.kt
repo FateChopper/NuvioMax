@@ -117,7 +117,11 @@ internal data class MediaLibrary(
 ) {
     fun played(song: AudioTrack): MediaLibrary = copy(recent = (listOf(song) + recent.filter { it.id != song.id }).take(MaxRecent))
 
-    fun download(trackId: String): AudioDownload? = downloads.firstOrNull { it.track.id == trackId }
+    // Bulk album actions and visible rows share one index per library snapshot. Preserve the first
+    // entry for an id if a legacy library happens to contain duplicates.
+    private val downloadsById by lazy { downloads.asReversed().associateBy { it.track.id } }
+
+    fun download(trackId: String): AudioDownload? = downloadsById[trackId]
 
     fun withDownloads(tracks: List<AudioTrack>, source: AudioCollection?): MediaLibrary =
         copy(downloads = downloads + tracks.filter { download(it.id) == null }.distinctBy { it.id }.map { AudioDownload(it, source) })

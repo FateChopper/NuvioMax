@@ -43,6 +43,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalFocusManager
@@ -221,6 +222,8 @@ private val Genres = MusicFilters.filter { it.term != null }
 private val ChartFilters = listOf(MediaFilter(Charts, Res.string.media_genres_all)) +
     Genres.filter { it.chart != null }.map { MediaFilter(ChartPrefix + it.key, it.label, chart = it.chart) }
 
+private val MusicByKey = (MusicFilters + ChartFilters).associateBy { it.key }
+
 private fun List<MediaFilter>.named(vararg keys: String) = keys.map { key -> first { it.key == key } }
 
 private val MusicGroups = listOf(
@@ -274,6 +277,23 @@ internal fun MediaScreen(
     scrollToTopRequests: Flow<Unit> = emptyFlow(),
 ) {
     val library by MediaRepository.library.collectAsStateWithLifecycle()
+    // RootTabHost scopes this holder to the active profile. Keep the query, filters and list position
+    // of each section without keeping its network requests or playback observers alive.
+    val sections = rememberSaveableStateHolder()
+    sections.SaveableStateProvider(library.section.name) {
+        MediaPage(library, onOpen, onVideoSite, onConnectCloud, modifier, scrollToTopRequests)
+    }
+}
+
+@Composable
+private fun MediaPage(
+    library: MediaLibrary,
+    onOpen: (AudioCollection) -> Unit,
+    onVideoSite: (String) -> Unit,
+    onConnectCloud: () -> Unit,
+    modifier: Modifier,
+    scrollToTopRequests: Flow<Unit>,
+) {
     val listState = rememberLazyListState()
     ScreenActivityEffect(scrollToTopRequests) { active ->
         if (active) scrollToTopRequests.collect { listState.animateScrollToItem(0) }
@@ -337,7 +357,7 @@ private fun musicSection(
     val words = query.trim()
     val shelf = rememberCloudShelf(AudioKind.Music, library)
     val connected = rememberCloudConnected()
-    val filter = (MusicFilters + ChartFilters).let { all -> all.firstOrNull { it.key == chosen } ?: all.first { it.key == Popular } }
+    val filter = chosen?.let(MusicByKey::get) ?: MusicByKey.getValue(Popular)
     val filterKey = filter.key
     val playing = playingId()
     val losslessOnly = library.losslessOnly
@@ -364,6 +384,12 @@ private fun musicSection(
     val found = if (filterKey == Addons || isWide) rememberAddonFinds(addons, words) else emptyList()
     val finds = if (isWide) rememberMusicSearch(words, library, shelf, if (phone.allowed) rememberPhoneSongs(phone, words) else null, found, losslessOnly) else null
     var all by rememberSaveable(words) { mutableStateOf(false) }
+    val home = if (filterKey == Popular && !isWide) musicHome(
+        library, shelf, connected, onOpen,
+        onCloud = { if (connected) chosen = Cloud else onConnectCloud() },
+        onAdd = { installing = true },
+        onManage = { chosen = Addons },
+    ) else null
     val addonList = rememberAddonList(addons, AudioKind.Music, onOpen, onCloud = { chosen = Cloud }, onConnectCloud)
     return {
         movingItem(key = "music-search") {
@@ -444,12 +470,7 @@ private fun musicSection(
                 loaded(songs, Res.string.media_empty_search) { rows("", it) }
             }
             filter.isWeb -> {
-                if (filterKey == Popular) musicHome(
-                    library, shelf, connected, onOpen,
-                    onCloud = { if (connected) chosen = Cloud else onConnectCloud() },
-                    onAdd = { installing = true },
-                    onManage = { chosen = Addons },
-                )
+                home?.invoke(this)
                 if (losslessOnly) {
                     movingItem(key = "lossless-title") {
                         SectionTitle(stringResource(Res.string.media_free_lossless_albums))

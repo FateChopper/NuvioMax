@@ -1,5 +1,6 @@
 package com.nuvio.app
 
+import android.content.Context
 import android.content.Intent
 import android.content.res.Configuration
 import com.nuvio.app.features.aisearch.GemmaAi
@@ -91,6 +92,13 @@ import com.nuvio.app.foldable.splashPaper
 open class MainActivity : AppCompatActivity() {
     internal val adaptiveRefresh by lazy(LazyThreadSafetyMode.NONE) { AdaptiveRefresh(this) }
 
+    override fun attachBaseContext(newBase: Context) {
+        // On Android 12L and earlier AppCompat needs our saved language while it wraps the
+        // activity context, before splash resources or a deep-linked title are read.
+        if (Build.VERSION.SDK_INT < 33) ThemeSettingsStorage.initialize(newBase)
+        super.attachBaseContext(newBase)
+    }
+
     override fun onResume() {
         super.onResume()
         suitWideColor()
@@ -153,7 +161,7 @@ open class MainActivity : AppCompatActivity() {
         com.nuvio.app.features.player.upscale.attachUpscaleSettings(applicationContext)
         attachWideColor(applicationContext)
         suitWideColor()
-        ThemeSettingsStorage.initialize(applicationContext)
+        if (Build.VERSION.SDK_INT >= 33) ThemeSettingsStorage.initialize(applicationContext)
         AppIconPlatform.initialize(applicationContext)
         SentrySettingsStorage.initialize(applicationContext)
         SentryInitializer.start(application)
@@ -310,6 +318,7 @@ open class MainActivity : AppCompatActivity() {
     private fun handleIncomingAppIntent(intent: Intent?) {
         val appUrl = intent.appUrl()
         if (appUrl.isBlank()) return
+        if (Build.VERSION.SDK_INT < 33) ThemeSettingsStorage.restoreLinkLanguage(resources.configuration.locales)
         handleAppUrl(appUrl)
     }
 

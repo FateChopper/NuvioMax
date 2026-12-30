@@ -89,7 +89,8 @@ internal object AudioPlayer : AudioEngineListener {
         val song = state.track
         val at = positionMs
         val profile = MediaRepository.profile
-        val failed = if (song.isCatalogSong) MusicSources.cached(song).firstOrNull()?.track?.url ?: SongFinder.inCloud(song)?.url else song.url
+        val attempted = if (song.isCatalogSong) MusicSources.attempts.value[song.url] else null
+        val failed = if (song.isCatalogSong) attempted?.virtualLink else song.url
         if (failed != null) {
             CloudAudio.invalidate(failed)
             MediaCatalog.addons.invalidate(failed)
@@ -111,7 +112,9 @@ internal object AudioPlayer : AudioEngineListener {
             }
             val live = mutableState.value ?: return@launch
             if (!isActive || live.track.url != song.url || MediaRepository.profile != profile) return@launch
-            val next = choices.firstOrNull { it.track.url != failed && it.track.url != song.url }
+            val next = choices.firstOrNull {
+                it.track.id != attempted?.trackId && it.track.url != failed && it.track.url != song.url
+            }
             recovery = null
             if (next != null) replaceSource(live, next.track, at, playWhenReady = live.playing)
             else {

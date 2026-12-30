@@ -1,6 +1,6 @@
 //! From a song's name to its sound: the user's own cloud, their add-ons and what is free, all asked at the same time.
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeSet, HashMap};
 use std::time::Duration;
 
 use anyhow::{Result, bail};
@@ -12,6 +12,7 @@ use reqwest::Client;
 use super::addons::{self, AddOn};
 use super::cloud::Held;
 use super::song::{Album, Entry, Group, Song, Sound};
+use super::sources::recording;
 use super::{catalogue, cloud, free};
 use crate::debrid::Account;
 
@@ -31,7 +32,42 @@ pub struct Finder {
     /// Rather the sound as it was recorded than a small file.
     pub whole: bool,
     /// What the accounts hold, once it was read.
-    pub held: std::sync::Arc<tokio::sync::OnceCell<Vec<Held>>>,
+    pub(super) held: SharedLibrary,
+}
+
+pub(super) type SharedLibrary = std::sync::Arc<tokio::sync::OnceCell<CloudLibrary>>;
+
+/// Rows and their index have one lifetime. A refresh or account change replaces both, even if an old
+/// lookup is still finishing. The index stores offsets only, without copying song metadata or links.
+pub(super) struct CloudLibrary {
+    rows: Vec<Held>,
+    by_title: HashMap<String, Vec<(usize, usize)>>,
+}
+
+impl From<Vec<Held>> for CloudLibrary {
+    fn from(rows: Vec<Held>) -> Self {
+        let mut by_title: HashMap<_, Vec<_>> = HashMap::new();
+        for (album, (_, songs)) in rows.iter().enumerate() {
+            for (track, song) in songs.iter().enumerate() {
+                if song.kind == super::song::Kind::Song {
+                    by_title.entry(addons::label_key(&song.title)).or_default().push((album, track));
+                }
+            }
+        }
+        Self { rows, by_title }
+    }
+}
+
+impl CloudLibrary {
+    fn matches<'a>(&'a self, song: &Song) -> Vec<&'a Song> {
+        self.by_title
+            .get(&addons::label_key(&song.title))
+            .into_iter()
+            .flatten()
+            .map(|&(album, track)| &self.rows[album].1[track])
+            .filter(|copy| recording(song, copy))
+            .collect()
+    }
 }
 
 /// Whether a note in brackets says nothing about which song it is.
@@ -161,12 +197,14 @@ fn beats(whole: bool, one: (usize, bool), other: (usize, bool)) -> bool {
 }
 
 impl Finder {
-    async fn held(&self) -> &[Held] {
+    async fn library(&self) -> Result<&CloudLibrary> {
         self.held
-            .get_or_try_init(|| cloud::everything(&self.client, &self.accounts))
+            .get_or_try_init(|| async { cloud::everything(&self.client, &self.accounts).await.map(CloudLibrary::from) })
             .await
-            .map(Vec::as_slice)
-            .unwrap_or_default()
+    }
+
+    async fn held(&self) -> &[Held] {
+        self.library().await.map(|library| library.rows.as_slice()).unwrap_or_default()
     }
 
     /// Reads what the accounts hold before the first song needs it.
@@ -176,9 +214,12 @@ impl Finder {
         }
     }
 
-    /// Every song in the user's own accounts.
-    pub(super) async fn held_songs(&self) -> impl Iterator<Item = &Song> {
-        self.held().await.iter().flat_map(|(_, songs)| songs)
+    /// Distinguish an unavailable cloud from a completed lookup with no matching recordings.
+    pub(super) async fn cloud_copies<'a>(&'a self, song: &Song) -> Result<Vec<&'a Song>> {
+        if self.accounts.is_empty() {
+            return Ok(Vec::new());
+        }
+        Ok(self.library().await?.matches(song))
     }
 
     /// What the accounts hold of what somebody looks for, by title and artist.
@@ -216,7 +257,7 @@ impl Finder {
 
     /// The same song somewhere it may be kept from: the user's own cloud, or a maker who gives it to everyone.
     pub async fn to_keep(&self, song: &Song) -> Result<Heard> {
-        let mine = async { self.in_cloud(song).await };
+        let mine = async { self.in_cloud(song).await.unwrap_or_default() };
         let free = async {
             let asked = self.given_away(song, true).into_iter().map(in_time);
             let answers = futures_util::future::join_all(asked).await.into_iter();
@@ -237,20 +278,21 @@ impl Finder {
         bail!("Nobody was asked for this song")
     }
 
-    async fn in_cloud(&self, song: &Song) -> Option<Song> {
-        if self.accounts.is_empty() {
-            return None;
-        }
-        let same: Vec<&Song> = self.held_songs().await.filter(|mine| same_song(song, mine)).collect();
-        // The better one, when it is there as a small file and as a large one.
-        same.iter().find(|mine| self.whole && mine.lossless).or(same.first()).copied().cloned()
+    async fn in_cloud(&self, song: &Song) -> Result<Option<Song>> {
+        let copies = self.cloud_copies(song).await?;
+        let best = copies.into_iter().min_by_key(|copy| std::cmp::Reverse(self.whole.then(|| copy.fidelity())));
+        Ok(best.cloned())
     }
 
     async fn ask_addon(&self, addon: &AddOn, song: &Song) -> Result<Option<Song>> {
         let asked = format!("{} {}", song.artist, song.title);
         let found = addon.search(&self.client, asked.trim()).await?;
-        let mut matching = found.songs.into_iter().filter(|other| same_song(song, other));
-        Ok(if self.whole { matching.max_by_key(Song::fidelity) } else { matching.next() })
+        let mut matching = found.songs.into_iter().filter(|other| recording(song, other));
+        let best = if self.whole { matching.max_by_key(Song::fidelity) } else { matching.next() };
+        match best {
+            None => Ok(addon.by_isrc(&self.client, song).await),
+            some => Ok(some),
+        }
     }
 
     /// The makers' own copies of a song that anyone may have, asked one by one so that a slow place holds up nobody.
@@ -259,10 +301,10 @@ impl Finder {
     pub(super) fn given_away<'a>(&'a self, song: &'a Song, played: bool) -> Vec<BoxFuture<'a, Result<Option<Song>>>> {
         let words = format!("{} {}", without_notes(&song.artist), without_notes(&song.title)).trim().to_owned();
         let same = |found: Vec<Song>| {
-            let mut same: Vec<Song> =
-                found.into_iter().filter(|other| !other.artist.is_empty() && same_song(song, other)).collect();
-            let best = same.iter().position(|song| self.whole && song.lossless).unwrap_or(0);
-            (best < same.len()).then(|| same.swap_remove(best))
+            found
+                .into_iter()
+                .filter(|other| recording(song, other))
+                .min_by_key(|copy| std::cmp::Reverse(self.whole.then(|| copy.fidelity())))
         };
         let (client, asked) = (&self.client, words.clone());
         let mut all: Vec<BoxFuture<'a, _>> =
@@ -288,7 +330,7 @@ impl Finder {
         };
         let mut asked: FuturesUnordered<BoxFuture<(usize, Result<Option<Heard>>)>> = FuturesUnordered::new();
         let ready = &ready;
-        asked.push(Box::pin(async move { (0, in_time(async { ready(self.in_cloud(song).await).await }).await) }));
+        asked.push(Box::pin(async move { (0, in_time(async { ready(self.in_cloud(song).await?).await }).await) }));
         for (at, addon) in self.addons.iter().filter(|addon| addon.music()).enumerate() {
             let found = async move { ready(self.ask_addon(addon, song).await?).await };
             asked.push(Box::pin(async move { (1 + at, in_time(found).await) }));
@@ -348,7 +390,7 @@ impl Finder {
 
     /// Whether the user's own cloud has a song. Waits for the list of what it holds.
     pub async fn is_mine(&self, song: &Song) -> bool {
-        self.in_cloud(song).await.is_some()
+        self.cloud_copies(song).await.is_ok_and(|copies| !copies.is_empty())
     }
 
     /// The songs, episodes or chapters of something.

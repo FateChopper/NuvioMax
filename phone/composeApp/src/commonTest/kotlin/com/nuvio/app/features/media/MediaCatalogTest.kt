@@ -136,6 +136,29 @@ class MediaCatalogTest {
     }
 
     @Test
+    fun eachDownloadSnapshotNeedsOnlyOnePassEvenForALargeAlbum() {
+        val tracks = List(1_000) { AudioTrack("part$it", "Part $it", url = "file:///$it") }
+        var reads = 0
+        val downloads = object : AbstractList<AudioDownload>() {
+            override val size = tracks.size
+            override fun get(index: Int): AudioDownload {
+                reads++
+                return AudioDownload(tracks[index], book)
+            }
+        }
+        val library = MediaLibrary(downloads = downloads)
+        for (track in tracks) assertEquals(track, library.download(track.id)?.track)
+        assertNull(library.download("unlisted"))
+        assertTrue(reads <= tracks.size, "Repeated scans of the download list: $reads reads")
+
+        val updated = library.downloaded("part0")
+        assertEquals(true, updated.download("part0")?.done)
+        assertEquals(false, library.download("part0")?.done)
+        val duplicate = AudioDownload(tracks.first().copy(url = "file:///duplicate"))
+        assertEquals(tracks.first(), library.copy(downloads = downloads + duplicate).download("part0")?.track)
+    }
+
+    @Test
     fun aBookMovesToTheFrontWhenItIsListenedTo() {
         val other = book.copy(id = "other")
         val library = MediaLibrary()

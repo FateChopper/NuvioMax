@@ -78,6 +78,17 @@ class FreeCatalogsTest {
     }
 
     @Test
+    fun catalogExtrasPreserveEditionsAndOmitMatchesByIdOrName() {
+        val playable = listOf(album("One", "The Artist", "first"), album("One", "The Artist", "second"))
+        val sameName = album("ONE", "Artist", "other")
+        val sameId = album("Changed", "Artist", "second")
+        val untouched = listOf(album("Two", "Artist", "a"), album("Two", "Artist", "b"))
+        assertEquals(untouched, unlistedAlbums(playable, listOf(sameName, sameId) + untouched))
+        val upgraded = sameName.copy(lossless = true)
+        assertEquals(listOf(playable[0], upgraded), mergedAlbums(listOf(playable, emptyList(), listOf(upgraded))))
+    }
+
+    @Test
     fun oneSourceThatIsDownDoesNotStopTheOthers() = runTest {
         assertEquals(listOf(listOf(1)), askAll({ listOf(1) }, { error("down") }))
         assertFailsWith<IllegalStateException> { askAll<Int>({ error("down") }, { error("down") }) }

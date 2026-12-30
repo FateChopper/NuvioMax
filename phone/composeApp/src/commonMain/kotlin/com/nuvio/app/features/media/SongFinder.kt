@@ -102,7 +102,10 @@ internal object SongFinder {
 
     /** Where the song at [url] plays now. */
     suspend fun link(url: String): String {
+        DebridSettingsRepository.ensureLoaded()
+        val owner = MusicSources.session
         val found = song(url)?.let { sound(it) } ?: throw TrackUnavailable("Nobody has it")
+        if (!MusicSources.markAttempt(url, found, owner)) throw TrackUnavailable("The music account changed")
         return when {
             found.url.startsWith("${CloudAudio.Scheme}://") -> CloudAudio.link(found.url)
             found.url.startsWith("${EclipseAddons.Scheme}://") -> MediaCatalog.addons.link(found.url)
