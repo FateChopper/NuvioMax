@@ -13,14 +13,15 @@ def snapshot():
     # Never read the stale controls of the previous screen.
     path = "/sdcard/nuvio.xml"
     for _ in range(6):
-        device("shell", "rm", "-f", path)
         try:
+            device("shell", "rm", "-f", path)
             device("shell", "uiautomator", "dump", path)
             xml = device("exec-out", "cat", path)
             nodes = ElementTree.fromstring(xml)
             break
-        except (ElementTree.ParseError, subprocess.SubprocessError):
-            time.sleep(3)
+        except (ElementTree.ParseError, subprocess.SubprocessError) as error:
+            print("Waiting for an updated accessibility tree", error)
+            time.sleep(2)
     else:
         capture("missing-tree")
         raise SystemExit("Android could not inspect the current window")
@@ -65,9 +66,10 @@ def create_profile(buttons):
         fields = snapshot()
         if "Create profile" in fields:
             tap(fields, "Create profile")
-            time.sleep(12)
+            time.sleep(3)
+            capture("after-profile")
             return
-        device("shell", "input", "swipe", "420", "1430", "420", "510", "380")
+        device("shell", "input", "swipe", "310", "1120", "310", "390", "380")
         time.sleep(2)
     capture("profile-editor")
     raise SystemExit("Create profile did not appear")

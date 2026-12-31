@@ -124,7 +124,7 @@ jobs:
             printf 'avd.ini.encoding=UTF-8\npath=%s/preview.avd\ntarget=android-35\n' "$ANDROID_AVD_HOME" > "$ANDROID_AVD_HOME/preview.ini"
           fi
           emulator -list-avds | grep -Fx preview
-          emulator -avd preview -no-window -no-snapshot -no-boot-anim -no-audio -no-metrics -gpu swiftshader \
+          emulator -avd preview -no-window -no-snapshot -no-boot-anim -no-audio -no-metrics -gpu swiftshader -feature -Vulkan \
             -cores 4 -memory 4096 -partition-size 8192 > "$RUNNER_TEMP/emulator.log" 2>&1 &
           trap 'adb emu kill >/dev/null 2>&1 || true' EXIT
           timeout 90 adb wait-for-device || { tail -30 "$RUNNER_TEMP/emulator.log"; exit 1; }
@@ -192,9 +192,25 @@ jobs:
             launch
             check "$kind-resumed"
           }
-          trap 'timeout 10 "$ANDROID_HOME/platform-tools/adb" logcat -b crash -d | tail -65 || true; timeout 12 "$ANDROID_HOME/platform-tools/adb" emu kill || true' EXIT
+          diagnostics() {
+            if [[ $? -ne 0 ]]; then
+              free -m
+              df -h / | tail -1
+              tail -30 "$RUNNER_TEMP/emulator.log"
+              tail -60 "$RUNNER_TEMP/crashes.log"
+              timeout 8 "$ANDROID_HOME/platform-tools/adb" devices || true
+            fi
+            timeout 12 "$ANDROID_HOME/platform-tools/adb" emu kill || true
+          }
+          "$ANDROID_HOME/platform-tools/adb" logcat -b crash -b system -s AndroidRuntime:E ActivityManager:E Watchdog:E DEBUG:E > "$RUNNER_TEMP/crashes.log" &
+          trap diagnostics EXIT
           smoke "$KIND" "$APP_ID"
           if [[ "$KIND" == phone ]]; then
+            # Exercise the same compact layout with fewer software-rendered pixels after fold tests.
+            adb shell wm size 606x1332
+            adb shell wm density 240
+            sleep 7
+            check compact
             timeout --kill-after=10 300 python3 -u .github/scripts/music-guest.py
             check music-foreground
           fi
