@@ -191,6 +191,15 @@ jobs:
             pkg=$2
             if [[ -s prior.apk ]]; then
               adb install prior.apk
+              if [[ "$SUITE" == guest && "$IMAGE" == *android-32* ]]; then
+                component=$(adb shell cmd package resolve-activity --brief --user 0 -a android.intent.action.MAIN \
+                  -c android.intent.category.LAUNCHER -p "$pkg" | tr -d '\r' | tail -n 1)
+                [[ "$component" == "$pkg/"* ]]
+                launch
+                sleep 8
+                timeout --kill-after=10 360 python3 -u .github/scripts/music-guest.py --prior
+                adb shell am force-stop "$pkg"
+              fi
               adb install -r packages.apk
             else
               adb install packages.apk
@@ -253,6 +262,8 @@ jobs:
         if: always()
         with:
           name: offline-${{ matrix.suite }}-${{ matrix.api }}
-          path: results/*.png
+          path: |
+            results/*.png
+            results/*-frames.txt
           retention-days: 2
           if-no-files-found: ignore

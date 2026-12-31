@@ -2,6 +2,7 @@
 import re
 import subprocess
 import time
+import sys
 from pathlib import Path
 from xml.etree import ElementTree
 
@@ -76,6 +77,10 @@ def create_profile(buttons):
 def check_discover(label):
     for _ in range(4):
         controls = snapshot()
+        if label == "discover-unfolded" and {"Which hand do you use?", "Done"} <= controls.keys():
+            capture("first-unfold")
+            tap(controls, "Done")
+            continue
         if "Search songs, artists and albums" in controls and "Connect TorBox" in controls:
             print("Reached", label, "with search and TorBox setup visible", flush=True)
             capture(label)
@@ -85,6 +90,25 @@ def check_discover(label):
     capture("missing-" + label)
     raise SystemExit("Discover controls did not appear in " + label)
 
+def measure_music(buttons):
+    # Compare identical transitions on a single software-rendered device. Avoid
+    # counting onboarding, first layout, or the long idle time between screen dumps.
+    phase = "prior" if "--prior" in sys.argv else "current"
+    package = "com.nuviomax.mobile.preview"
+    device("shell", "dumpsys", "gfxinfo", package, "reset")
+    for destination in ("Home", "Media", "Home", "Media"):
+        if destination not in buttons:
+            capture("missing-" + destination)
+            raise SystemExit("Missing navigation control " + destination)
+        tap(buttons, destination)
+        buttons = snapshot()
+    report = device("shell", "dumpsys", "gfxinfo", package).decode(errors="replace")
+    Path("results", phase + "-frames.txt").write_text(report)
+    for line in report.splitlines():
+        if line.strip().startswith(("Total frames rendered:", "Janky frames:", "50th percentile:", "90th percentile:", "95th percentile:")):
+            print("Navigation", phase, line.strip(), flush=True)
+    return buttons
+
 def main():
     visited = set()
     for i in range(16):
@@ -92,6 +116,11 @@ def main():
         print("Visible controls", list(buttons)[:28], flush=True)
         if {"Music", "Connect TorBox", "Add source"} <= buttons.keys():
             print("Music controls available on the guest profile", flush=True)
+            if device("shell", "getprop", "ro.build.version.sdk").strip() == b"32":
+                buttons = measure_music(buttons)
+            if "--prior" in sys.argv:
+                capture("prior-music")
+                return
             capture("music")
             if "Discover" not in buttons:
                 raise SystemExit("Discover is missing from the Music navigation")
