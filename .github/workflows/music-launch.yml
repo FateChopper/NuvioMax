@@ -135,10 +135,17 @@ jobs:
             printf '%s\n' hw.lcd.width=720 hw.lcd.height=1584 hw.lcd.density=280 skin.name=720x1584 skin.path=_no_skin skin.dynamic=yes >> "$config"
           fi
           emulator -list-avds | grep -Fx preview
-          emulator -avd preview -no-window -no-snapshot -no-boot-anim -no-audio -no-metrics -gpu swiftshader -feature -Vulkan \
+          gpu=(-gpu swiftshader -feature -Vulkan)
+          # On Android 15 the SwiftShader emulator process can crash on the
+          # theme picker. Exercise that same screen using Mesa on the runner.
+          if [[ "$SUITE" == guest && "$IMAGE" == *android-35* ]]; then
+            gpu=(-gpu lavapipe)
+          fi
+          echo "Emulator graphics ${gpu[*]}"
+          emulator -avd preview -no-window -no-snapshot -no-boot-anim -no-audio -no-metrics "${gpu[@]}" \
             -cores 4 -memory 4096 -partition-size 8192 > "$RUNNER_TEMP/emulator.log" 2>&1 &
           trap 'adb emu kill >/dev/null 2>&1 || true' EXIT
-          timeout 90 adb wait-for-device || { tail -30 "$RUNNER_TEMP/emulator.log"; exit 1; }
+          timeout 90 adb wait-for-device || { tail -35 "$RUNNER_TEMP/emulator.log"; exit 1; }
           timeout 240 bash -c 'until adb shell getprop sys.boot_completed | grep -q 1; do sleep 2; done'
           adb shell getprop ro.product.cpu.abilist | grep -F arm64-v8a
           # Allow the system launcher to finish its first boot before resizing the display.
@@ -216,7 +223,7 @@ jobs:
             if [[ $? -ne 0 ]]; then
               free -m
               df -h / | tail -1
-              tail -30 "$RUNNER_TEMP/emulator.log"
+              tail -35 "$RUNNER_TEMP/emulator.log"
               tail -60 "$RUNNER_TEMP/crashes.log"
               timeout 8 "$ANDROID_HOME/platform-tools/adb" devices || true
               timeout 8 "$ANDROID_HOME/platform-tools/adb" shell dumpsys window | grep mCurrentFocus || true
