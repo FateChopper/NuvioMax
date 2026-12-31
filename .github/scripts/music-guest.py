@@ -73,6 +73,18 @@ def create_profile(buttons):
     capture("profile-editor")
     raise SystemExit("Create profile did not appear")
 
+def check_discover(label):
+    for _ in range(4):
+        controls = snapshot()
+        if "Search songs, artists and albums" in controls and "Connect TorBox" in controls:
+            print("Reached", label, "with search and TorBox setup visible", flush=True)
+            capture(label)
+            return
+        time.sleep(2)
+    print("Visible controls", list(controls)[:36], flush=True)
+    capture("missing-" + label)
+    raise SystemExit("Discover controls did not appear in " + label)
+
 def main():
     visited = set()
     for i in range(16):
@@ -81,6 +93,18 @@ def main():
         if {"Music", "Connect TorBox", "Add source"} <= buttons.keys():
             print("Music controls available on the guest profile", flush=True)
             capture("music")
+            if "Discover" not in buttons:
+                raise SystemExit("Discover is missing from the Music navigation")
+            tap(buttons, "Discover")
+            check_discover("discover")
+            # Exercise the wide Music layout only on the Mesa runner, after onboarding.
+            if device("shell", "getprop", "ro.build.version.sdk").strip() == b"35":
+                device("shell", "wm", "size", "968x1050")
+                time.sleep(6)
+                check_discover("discover-unfolded")
+                device("shell", "wm", "size", "reset")
+                time.sleep(6)
+                check_discover("discover-refolded")
             return
         if "Music" in buttons and ("Audiobooks" in buttons or "Podcasts" in buttons):
             if "Music" not in visited:
