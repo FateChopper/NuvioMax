@@ -364,12 +364,14 @@ impl App {
             }
             None => "",
         };
-        let providers = self.music.kept.addons.iter().filter(|addon| addon.music()).map(|addon| addon.name.as_str());
-        let services = crate::debrid::Service::ALL
-            .into_iter()
-            .filter(|service| !service.key(&self.store.data.settings).is_empty())
-            .map(crate::debrid::Service::name);
-        let names = providers.chain(services).collect::<Vec<_>>().join("  ·  ");
+        let mut providers: Vec<&str> =
+            self.music.kept.addons.iter().filter(|addon| addon.music()).map(|addon| addon.name.as_str()).collect();
+        for service in crate::debrid::Service::ALL {
+            if !service.key(&self.store.data.settings).is_empty() {
+                providers.push(service.name());
+            }
+        }
+        let names = providers.join("  ·  ");
         self.ui_tunes(|tunes| {
             tunes.set_provider(provider.into());
             tunes.set_providers(names.into());
