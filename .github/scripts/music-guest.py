@@ -90,10 +90,13 @@ def check_discover(label):
     capture("missing-" + label)
     raise SystemExit("Discover controls did not appear in " + label)
 
-def measure_music(buttons):
+def measure_music(buttons, motion):
     # Compare identical transitions on a single software-rendered device. Avoid
     # counting onboarding, first layout, or the long idle time between screen dumps.
-    phase = "prior" if "--prior" in sys.argv else "current"
+    build = "prior" if "--prior" in sys.argv else "current"
+    phase = build + ("-motion" if motion else "-reduced")
+    device("shell", "settings", "put", "global", "animator_duration_scale", "1" if motion else "0")
+    time.sleep(2)
     package = "com.nuviomax.mobile.preview"
     # Resolve each button from its own screen and warm up both destinations.
     # This avoids measuring a cold layout or a series of idle accessibility scans.
@@ -103,7 +106,7 @@ def measure_music(buttons):
     media = buttons["Media"]
     tap(buttons, "Media")
     device("shell", "dumpsys", "gfxinfo", package, "reset")
-    for group in range(3):
+    for _ in range(3):
         for _ in range(4):
             device("shell", "input", "tap", *home)
             time.sleep(1.7)
@@ -127,7 +130,9 @@ def main():
         print("Visible controls", list(buttons)[:28], flush=True)
         if {"Music", "Connect TorBox", "Add source"} <= buttons.keys():
             print("Music controls available on the guest profile", flush=True)
-            buttons = measure_music(buttons)
+            buttons = measure_music(buttons, motion=False)
+            buttons = measure_music(buttons, motion=True)
+            device("shell", "settings", "put", "global", "animator_duration_scale", "0")
             if "--prior" in sys.argv:
                 capture("prior-music")
                 return
@@ -144,6 +149,14 @@ def main():
                 device("shell", "wm", "size", "reset")
                 time.sleep(6)
                 check_discover("discover-refolded")
+            # Verify that leaving Music for Library and back keeps the same shelf.
+            tap(snapshot(), "Library")
+            library = snapshot()
+            if "Media" not in library or "Search songs, artists and albums" in library:
+                raise SystemExit("Library did not open")
+            capture("library")
+            tap(library, "Media")
+            check_discover("discover-after-library")
             return
         if "Music" in buttons and ("Audiobooks" in buttons or "Podcasts" in buttons):
             if "Music" not in visited:
