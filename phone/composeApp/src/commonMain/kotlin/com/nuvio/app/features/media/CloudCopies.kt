@@ -53,7 +53,9 @@ internal object CloudCopies {
 
     /** Where [url] is best played: from the copy in the cloud when there is one that answers, else as it is. */
     suspend fun best(url: String): String {
-        if (!url.startsWith(Downloads) || misses[url]?.let { it.elapsedNow() < MissLife } == true) return url
+        if (!url.startsWith(Downloads)) return url
+        DiscoveryPlayback.transfers.value?.playable(url)?.let { return it }
+        if (misses[url]?.let { it.elapsedNow() < MissLife } == true) return url
         val copy = CloudLibraryRepository.uiState.value.copyOfFile(url) ?: return url
         val link = try {
             withTimeoutOrNull(Patience) { CloudAudio.link(copy) }

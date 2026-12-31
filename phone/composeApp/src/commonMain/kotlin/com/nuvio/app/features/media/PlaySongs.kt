@@ -58,14 +58,14 @@ internal object SongStart {
         AudioPlayer.dismissSources()
         if (song.isSound) {
             val library = MediaRepository.library.value
-            val remote = song.isCloudFile || song.isAddonFile || song.id.startsWith(EclipseAddons.IdPrefix)
+            val remote = song.isCloudFile || song.isAddonFile || song.id.startsWith(EclipseAddons.IdPrefix) || DiscoveryCatalog.canCache(song)
             if (!remote || (!library.lossless && !library.losslessOnly) || song.isStation) return start(queue, song, shuffle)
             val known = MusicSources.cached(song)
             val canLookUp = library.addons.any {
                 !it.books && (it.searchable || it.resolvesIsrc && song.isrc.isNotBlank()) &&
                     !song.id.startsWith("${EclipseAddons.IdPrefix}${it.id}/")
             }
-            if (known.isNotEmpty() || !canLookUp && song.isCloudFile) return startBest(queue, song, known, shuffle)
+            if (known.isNotEmpty() || !canLookUp && (song.isCloudFile || DiscoveryCatalog.canCache(song))) return startBest(queue, song, known, shuffle)
             val owner = MusicSources.session
             mutableLooking.value = song.id
             asking = scope.launch {

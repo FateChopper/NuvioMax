@@ -10,8 +10,10 @@ permissions:
   contents: read
 env:
   ANDROID_MODE: preview
+# [phone] and [tv] request platform-specific preview checks. A manual or untagged run covers all targets.
 jobs:
   phone-package:
+    if: ${{ github.event_name != 'push' || (!startsWith(github.event.head_commit.message, '[tv]')) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 100
     env:
@@ -91,6 +93,7 @@ jobs:
           retention-days: 5
 
   package-linux:
+    if: ${{ github.event_name != 'push' || (!startsWith(github.event.head_commit.message, '[phone]') && !startsWith(github.event.head_commit.message, '[tv]')) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 100
     permissions:
@@ -149,6 +152,7 @@ jobs:
           retention-days: 5
 
   package-windows:
+    if: ${{ github.event_name != 'push' || (!startsWith(github.event.head_commit.message, '[phone]') && !startsWith(github.event.head_commit.message, '[tv]')) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     permissions:
@@ -204,6 +208,7 @@ jobs:
           retention-days: 5
 
   macos-program:
+    if: ${{ github.event_name != 'push' || (!startsWith(github.event.head_commit.message, '[phone]') && !startsWith(github.event.head_commit.message, '[tv]')) }}
     strategy:
       fail-fast: false
       matrix:

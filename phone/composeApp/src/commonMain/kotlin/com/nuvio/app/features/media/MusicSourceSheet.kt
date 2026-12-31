@@ -60,6 +60,7 @@ internal fun MusicSourceSheet(song: AudioTrack, onDismiss: () -> Unit) {
         LazyColumn(contentPadding = SheetPadding, verticalArrangement = Arrangement.spacedBy(8.dp)) {
             item { SectionTitle(stringResource(Res.string.compose_player_panel_sources)) }
             item { SourceNote(listOf(song.title, song.artist).filter(String::isNotBlank).joinToString(" · ")) }
+            if (DiscoveryCatalog.canCache(song)) item { DiscoveryStatus(song, allowSave = true) }
             items(sources) { source ->
                 val track = source.track
                 val name = when {

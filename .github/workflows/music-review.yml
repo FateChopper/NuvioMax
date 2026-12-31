@@ -11,10 +11,12 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: music-review-${{ github.ref }}
+  group: music-review-${{ github.ref }}-${{ startsWith(github.event.head_commit.message, '[phone]') && 'phone' || 'shared' }}
   cancel-in-progress: true
+# [phone] and [tv] request platform-specific preview checks. A manual or untagged run covers all targets.
 jobs:
   phone:
+    if: ${{ github.event_name != 'push' || (!startsWith(github.event.head_commit.message, '[tv]')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 55
     defaults:
@@ -39,6 +41,7 @@ jobs:
           -Dorg.gradle.jvmargs="-Xmx8g -XX:MaxMetaspaceSize=1536m -Dfile.encoding=UTF-8" \
           -Pkotlin.compiler.execution.strategy=in-process -Pnuvio.android.distribution=full \
           :composeApp:testAndroidHostTest --tests 'com.nuvio.app.features.media.*' \
+          --tests '*TorBoxMusicCacheTest' --tests '*TorboxDeviceAuthTest' \
           --tests '*LibraryDisplaySettingsTest' --tests '*LibraryServerContentTest' \
           --tests '*AppLanguageLaunchTest' --tests '*ThemeSettingsStorageTest' \
           --tests '*SourceRowsTest' --tests '*SkinHeroActionTest' --tests '*SkinPreviewTest' \
@@ -60,6 +63,7 @@ jobs:
           path: phone/composeApp/build/test-results/
           if-no-files-found: ignore
   linux-and-shared-ui:
+    if: ${{ github.event_name != 'push' || (!startsWith(github.event.head_commit.message, '[phone]')) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
@@ -80,6 +84,7 @@ jobs:
       - run: cargo test --locked --release --lib -p nuvio-max
         working-directory: rust
   desktop-targets:
+    if: ${{ github.event_name != 'push' || (!startsWith(github.event.head_commit.message, '[phone]')) }}
     strategy:
       fail-fast: false
       matrix:
@@ -105,6 +110,7 @@ jobs:
         env:
           MACOSX_DEPLOYMENT_TARGET: '11.0'
   android-tv:
+    if: ${{ github.event_name != 'push' || (!startsWith(github.event.head_commit.message, '[phone]')) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 75
     steps:

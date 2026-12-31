@@ -300,6 +300,7 @@ private fun PlayerColumn(
         // Very large letters on a small screen need more room than there is.
         Column(Modifier.verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally) {
             PlayerTitle(state, onMore = { more = state.track })
+            DiscoveryStatus(state.track)
             if (state.failed) {
                 Text(
                     stringResource(Res.string.media_track_failed),

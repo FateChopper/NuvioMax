@@ -117,6 +117,31 @@ internal object TorboxApiClient {
             contentType = "application/x-www-form-urlencoded",
         )
 
+    // A cached add can return the files immediately. Never submit the account token to the file host.
+    suspend fun addWebAudio(apiKey: String, link: String, name: String): TorboxResponse<WebAudioAdd> =
+        request(
+            method = "POST",
+            url = "$BASE_URL/v1/api/webdl/createwebdownload",
+            apiKey = apiKey,
+            body = "link=${encodeFormValue(link)}&name=${encodeFormValue(name)}&details=true",
+            contentType = "application/x-www-form-urlencoded",
+        )
+
+    suspend fun webAudioPage(apiKey: String, offset: Int, limit: Int): TorboxResponse<List<WebAudioJob>> =
+        request(
+            method = "GET",
+            url = "$BASE_URL/v1/api/webdl/mylist?files=false&offset=$offset&limit=$limit&bypass_cache=true",
+            apiKey = apiKey,
+            maxResponseBodyBytes = cloudListResponseMaxBytes,
+        )
+
+    suspend fun webAudioJob(apiKey: String, id: Long): TorboxResponse<WebAudioJob> =
+        request(
+            method = "GET",
+            url = "$BASE_URL/v1/api/webdl/myitem?id=$id&bypass_cache=true",
+            apiKey = apiKey,
+        )
+
     /** Has TorBox fetch what the NZB file behind [link] describes. */
     suspend fun createUsenetDownload(apiKey: String, link: String): DebridApiResponse<TorboxEnvelopeDto<JsonElement>> =
         create(apiKey, "usenet/createusenetdownload", "link" to link)

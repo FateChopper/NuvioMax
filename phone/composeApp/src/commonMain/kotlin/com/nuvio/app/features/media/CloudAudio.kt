@@ -3,7 +3,9 @@ package com.nuvio.app.features.media
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nuvio.app.features.cloud.CloudLibraryFile
 import com.nuvio.app.features.cloud.CloudLibraryItem
@@ -17,10 +19,12 @@ import com.nuvio.app.features.debrid.DebridSettingsRepository
 import com.nuvio.app.features.debrid.supports
 import io.ktor.http.decodeURLPart
 import io.ktor.http.encodeURLPathPart
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.flow.updateAndGet
+import kotlinx.coroutines.withContext
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.TimeMark
 import kotlin.time.TimeSource
@@ -67,7 +71,9 @@ internal object CloudAudio {
     suspend fun tracks(collectionId: String): List<AudioTrack> {
         CloudLibraryRepository.ensureLoaded()
         val cloud = CloudLibraryRepository.uiState.first { it.isLoaded && !it.isRefreshing }
-        return cloud.items.firstOrNull { IdPrefix + it.stableKey == collectionId }?.audioTracks().orEmpty()
+        return cloud.providers.firstNotNullOfOrNull { provider ->
+            provider.items.firstOrNull { IdPrefix + it.stableKey == collectionId }
+        }?.audioTracks().orEmpty()
     }
 
     fun trackUrl(item: CloudLibraryItem, file: CloudLibraryFile): String =
@@ -98,7 +104,9 @@ internal object CloudAudio {
         val type = CloudLibraryItemType.entries.firstOrNull { it.name == parts.getOrNull(1) }
         if (parts.size != 4 || type == null) return CloudLibraryPlaybackResult.NotPlayable
         val (provider, _, itemId, fileId) = parts
-        val known = CloudLibraryRepository.uiState.value.items.firstOrNull { it.providerId == provider && it.type == type && it.id == itemId }
+        val known = CloudLibraryRepository.uiState.value.providers.firstNotNullOfOrNull { group ->
+            group.items.firstOrNull { it.providerId == provider && it.type == type && it.id == itemId }
+        }
         val file = known?.files?.firstOrNull { it.stableKey == fileId } ?: CloudLibraryFile(id = fileId, name = "")
         return CloudLibraryRepository.resolvePlayback(
             known ?: CloudLibraryItem(provider, provider, itemId, type, name = ""),
@@ -127,8 +135,16 @@ internal fun rememberCloudShelf(kind: AudioKind, library: MediaLibrary): CloudSh
         DebridSettingsRepository.uiState
     }.collectAsStateWithLifecycle()
     LaunchedEffect(settings.cloudLibraryEnabled, settings.providerApiKeys) { CloudLibraryRepository.ensureLoaded() }
-    val known = library.archiveItems
-    return remember(cloud, kind, known) { cloud.shelf(kind, known) }
+    val snapshot = cloud
+    if (!snapshot.isLoaded || !snapshot.isEnabled || snapshot.providers.all { it.items.isEmpty() }) return snapshot.shelf(kind)
+    val known = remember(library.cloudCopies, library.collections, library.books) { library.archiveItems }
+    // Folder parsing and format selection need not block the first frame. The refresh flag alone
+    // doesn't change an existing shelf. A new snapshot gets its own state, including on sign-out.
+    var shelf by remember(snapshot.providers, kind, known) { mutableStateOf<CloudShelf>(CloudShelf.Loading) }
+    LaunchedEffect(snapshot.providers, kind, known) {
+        shelf = withContext(Dispatchers.Default) { snapshot.shelf(kind, known) }
+    }
+    return shelf
 }
 
 /** Whether a cloud account is connected, known before anything of it has loaded. */
@@ -142,24 +158,33 @@ internal fun rememberCloudConnected(): Boolean {
 }
 
 /** What the cloud holds of [kind]. An item that is one of [known] shows as that, with its cover and names. */
-internal fun CloudLibraryUiState.shelf(kind: AudioKind, known: List<AudioCollection> = emptyList()): CloudShelf = when {
-    !isLoaded || isRefreshing && items.isEmpty() -> CloudShelf.Loading
-    !isEnabled || !hasConnectedProvider -> CloudShelf.NotConnected
-    items.isEmpty() && providers.any { it.errorMessage != null } -> CloudShelf.Failed
-    else -> {
-        val copies = known.filter { copyOf(it.id)?.isWhole == true }
-        val names = copies.map { it.id.lowercase() }.toSet()
-        val collections = copies.filterTo(mutableListOf()) { it.kind == kind }
-        val single = mutableListOf<AudioTrack>()
-        for (item in items) {
-            if (item.name.trim().lowercase() in names) continue
-            val files = item.audioFiles()
-            if (item.audioKind(files) != kind) continue
-            if (kind == AudioKind.Music && files.size == 1) single += item.audioTracks(files)
-            else collections += item.audioCollection(kind, files)
+internal fun CloudLibraryUiState.shelf(kind: AudioKind, known: List<AudioCollection> = emptyList()): CloudShelf {
+    val empty = providers.all { it.items.isEmpty() }
+    if (!isLoaded || isRefreshing && empty) return CloudShelf.Loading
+    if (!isEnabled || !hasConnectedProvider) return CloudShelf.NotConnected
+    if (empty && providers.any { it.errorMessage != null }) return CloudShelf.Failed
+
+    // Visit each provider's files once. A complete copy from any provider wins, and saved
+    // albums keep their metadata and original order even when providers return different orders.
+    val names = known.mapTo(hashSetOf()) { it.id.lowercase() }
+    val complete = hashSetOf<String>()
+    val collections = mutableListOf<AudioCollection>()
+    val single = mutableListOf<AudioTrack>()
+    for (provider in providers) for (item in provider.items) {
+        if (names.isNotEmpty()) {
+            val name = item.name.trim().lowercase()
+            if (name in names) {
+                if (item.isWhole) complete.add(name)
+                continue
+            }
         }
-        CloudShelf.Ready(collections, single)
+        val files = item.audioFiles()
+        if (item.audioKind(files) != kind) continue
+        if (kind == AudioKind.Music && files.size == 1) single += item.audioTracks(files)
+        else collections += item.audioCollection(kind, files)
     }
+    val copies = known.filter { it.kind == kind && it.id.lowercase() in complete }
+    return CloudShelf.Ready(if (copies.isEmpty()) collections else copies + collections, single)
 }
 
 /** Build only what the current screen needs. Grouping by title avoids scanning a whole library for one track. */
@@ -174,7 +199,7 @@ internal class CloudMusic(val cloud: CloudLibraryUiState) {
     private val index by lazy {
         val result = Index()
         val variants = mutableMapOf<String, List<CloudLibraryFile>>()
-        for (item in cloud.items) {
+        for (provider in cloud.providers) for (item in provider.items) {
             variants.clear()
             val files = item.audioFiles(variants)
             if (item.audioKind(files) != AudioKind.Music) continue
@@ -202,9 +227,13 @@ internal class CloudMusic(val cloud: CloudLibraryUiState) {
 
     fun search(query: String): List<AudioTrack> {
         if (query.isBlank()) return songs
-        lastSearch.value?.let { if (it.first == query) return it.second }
+        // Appending characters can only narrow an all-terms match. Edits elsewhere (including
+        // deleting the last character) start from the full snapshot again.
+        val previous = lastSearch.value
+        if (previous != null && previous.first.equals(query, ignoreCase = true)) return previous.second
+        val candidates = if (previous != null && query.startsWith(previous.first, ignoreCase = true)) previous.second else songs
         val terms = query.split(' ').filter(String::isNotEmpty)
-        val results = songs.filter { song ->
+        val results = candidates.filter { song ->
             val text = "${song.title} ${song.artist}"
             terms.all { text.contains(it, ignoreCase = true) }
         }

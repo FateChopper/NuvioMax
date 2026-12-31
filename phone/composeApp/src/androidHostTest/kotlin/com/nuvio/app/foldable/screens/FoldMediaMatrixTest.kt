@@ -39,6 +39,7 @@ import com.nuvio.app.features.media.AudioTrack
 import com.nuvio.app.features.media.AudiusCatalog
 import com.nuvio.app.features.media.EclipseAddons
 import com.nuvio.app.features.media.LyricsCatalog
+import com.nuvio.app.features.media.DiscoveryCatalog
 import com.nuvio.app.features.media.MediaCatalog
 import com.nuvio.app.features.media.MediaRepository
 import com.nuvio.app.features.media.MediaSection
@@ -91,6 +92,7 @@ class FoldMediaMatrixTest(private val device: FoldDevice) {
     fun start() {
         FoldProfileStorage.initialize(RuntimeEnvironment.getApplication())
         MediaCatalog.archive = ArchiveCatalog("https://archive.test") { url -> if ("/metadata/" in url) Chapters else Books }
+        MediaCatalog.discovery = DiscoveryCatalog { """{"response":{"docs":[]}}""" }
         MediaCatalog.audius = AudiusCatalog("https://audius.test") { url -> if ("/search" in url) FoundSongs else Songs }
         MediaCatalog.openverse = OpenverseCatalog { Openly }
         SongStart.openverseRest = Duration.ZERO
@@ -111,6 +113,7 @@ class FoldMediaMatrixTest(private val device: FoldDevice) {
         MediaRepository.forgetProfile(profile)
         MediaRepository.clearLocalState()
         MediaCatalog.archive = ArchiveCatalog()
+        MediaCatalog.discovery = DiscoveryCatalog()
         MediaCatalog.audius = AudiusCatalog()
         MediaCatalog.addons = EclipseAddons()
         MediaCatalog.openverse = OpenverseCatalog()
@@ -125,6 +128,24 @@ class FoldMediaMatrixTest(private val device: FoldDevice) {
     }
 
     private fun onDevice(block: FoldWindow.() -> Unit) = FoldWindow(compose, publisher, device, device.window).use(block)
+
+    @Test
+    fun discoverWithoutAnAccount() = onDevice {
+        val album = """{"identifier":"night","title":"Night Window","creator":"Test Artist","collection":"netlabels",
+            "mediatype":"audio","format":["Flac"],"licenseurl":"https://creativecommons.org/publicdomain/zero/1.0/"}"""
+        MediaCatalog.discovery = DiscoveryCatalog { url ->
+            if ("advancedsearch" in url) """{"response":{"docs":[$album]}}"""
+            else """{"metadata":$album,"files":[{"name":"01.flac","title":"Silver Rain","format":"Flac"}]}"""
+        }
+        showApp(tab = Media)
+        tapChip("Discover")
+        scrollTo("Connect TorBox")
+        scrollTo("Night Window")
+        scrollTo("Silver Rain")
+        assertTrue(compose.onAllNodes(hasContentDescription("Download Silver Rain")).fetchSemanticsNodes().isNotEmpty())
+        capture("media-discover")
+        assertTrue(AudioPlayer.state.value == null)
+    }
 
     @Test
     fun music() = onDevice {

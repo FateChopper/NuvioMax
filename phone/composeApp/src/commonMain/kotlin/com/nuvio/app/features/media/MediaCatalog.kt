@@ -21,6 +21,7 @@ import kotlin.time.TimeSource
 /** The catalogues, with what they answered lately, so going back and forth asks nothing twice. */
 internal object MediaCatalog {
     var archive = ArchiveCatalog()
+    var discovery = DiscoveryCatalog()
     var audius = AudiusCatalog()
     var addons = EclipseAddons()
     var openverse = OpenverseCatalog()
@@ -116,6 +117,7 @@ internal object MediaCatalog {
     }
 
     private suspend fun webTracks(collection: AudioCollection, lossless: Boolean): List<AudioTrack> = when {
+        collection.id.startsWith(DiscoveryCatalog.IdPrefix) -> discovery.tracks(collection, lossless)
         collection.id.startsWith(WolneLekturyCatalog.IdPrefix) -> wolneLektury.chapters(collection)
         collection.id.startsWith(EclipseAddons.IdPrefix) -> addons.tracks(collection)
         collection.id.startsWith(AppleCatalog.PodcastPrefix) -> feeds.episodes(collection, checkNotNull(apple.feedOf(collection)) { "The podcast has no feed" })
@@ -128,6 +130,7 @@ internal object MediaCatalog {
             generation++
             answers.clear()
         }
+        discovery.forget()
         addons.forget()
         MusicSources.clear()
     }

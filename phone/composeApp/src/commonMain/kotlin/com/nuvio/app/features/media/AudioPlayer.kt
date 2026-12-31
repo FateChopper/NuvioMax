@@ -151,7 +151,8 @@ internal object AudioPlayer : AudioEngineListener {
         start(state, positionMs)
     }
 
-    private fun start(state: AudioState, positionMs: Long) {
+    private fun start(state: AudioState, positionMs: Long, useOrigin: Boolean = false) {
+        if (!useOrigin && !state.isSpoken && state.playing) DiscoveryPlayback.play(state.track)
         mutableState.value = state
         AudioEngine.play(state.queue, state.index, positionMs, state.speed, state.playing, this)
         AudioEngine.setRepeat(state.repeat)
@@ -328,7 +329,10 @@ internal object AudioPlayer : AudioEngineListener {
         if (index == state.index) return
         cancelRecovery()
         mutableState.update { it?.copy(index = index, durationMs = state.queue.tracks[index].durationMs) }
-        mutableState.value?.let(::remember)
+        mutableState.value?.let { current ->
+            if (!current.isSpoken && current.playing) DiscoveryPlayback.play(current.track)
+            remember(current)
+        }
         keepPlace()
     }
 
@@ -344,8 +348,12 @@ internal object AudioPlayer : AudioEngineListener {
         keepPlace()
         // One song that is gone should not end the music. Many in a row mean that something else is wrong.
         val state = mutableState.value
+        if (state != null && !state.isSpoken && DiscoveryPlayback.retryDirect(state.track.url)) {
+            // Keep the queue and position if an ephemeral TorBox URL has just expired.
+            return start(state.copy(loading = true, failed = false), positionMs, useOrigin = true)
+        }
         if (state != null && !state.isSpoken && !state.track.isStation && state.sleep != SleepTimer.EndOfTrack &&
-            (state.track.isAddonFile || state.track.id.startsWith(EclipseAddons.IdPrefix) || state.track.isCloudFile ||
+            (DiscoveryCatalog.canCache(state.track) || state.track.isAddonFile || state.track.id.startsWith(EclipseAddons.IdPrefix) || state.track.isCloudFile ||
                 state.track.isCatalogSong || MusicSources.cached(state.track).isNotEmpty())) {
             return recoverSource(state)
         }

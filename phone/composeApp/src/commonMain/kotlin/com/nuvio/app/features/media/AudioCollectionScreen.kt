@@ -97,11 +97,12 @@ internal fun AudioCollectionScreen(collection: AudioCollection, onOpen: (AudioCo
     }
     val isP2p = collection.id.startsWith(P2pAudio.IdPrefix)
     val p2p by P2pSettingsRepository.uiState.collectAsStateWithLifecycle()
-    val answer = if (collection.id.startsWith(Playlist.IdPrefix)) Load.Ready(playlist?.tracks.orEmpty()) else if (isP2p && !p2p.p2pEnabled) null else rememberLoad(collection.id to phone.takeIf { onPhone }) {
+    val answer = if (collection.id.startsWith(Playlist.IdPrefix)) Load.Ready(playlist?.tracks.orEmpty()) else if (isP2p && !p2p.p2pEnabled) null else rememberLoad(Triple(collection.id, phone.takeIf { onPhone }, library.losslessOnly)) {
         if (onPhone) {
             phone.load().filter { it.isBook && PhoneBookPrefix + it.albumId == collection.id }.map(PhoneTrack::track)
         } else {
-            MediaCatalog.tracks(collection)
+            val fetched = MediaCatalog.tracks(collection)
+            if (library.losslessOnly && collection.id.startsWith(DiscoveryCatalog.IdPrefix)) fetched.filter { it.lossless } else fetched
         }
     }
     val albums = if (collection.id.startsWith(AppleCatalog.ArtistPrefix)) rememberLoad("albums" to collection.id) { MediaCatalog.albums(collection) } else null

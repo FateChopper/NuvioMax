@@ -1,0 +1,17 @@
+<resources>
+    <string name="media_discover">Εξερεύνηση</string>
+    <string name="media_discover_albums">Ανακάλυψε άλμπουμ</string>
+    <string name="media_discover_picks">Άκουσε τώρα</string>
+    <string name="media_discover_search">Αναζήτηση τραγουδιών, καλλιτεχνών και άλμπουμ</string>
+    <string name="media_discover_origin">Ηχογραφήσεις από το Internet Archive με σήμανση Public Domain ή CC0</string>
+    <string name="media_discover_cache">Αποθήκευση στο TorBox κατά την αναπαραγωγή</string>
+    <string name="media_discover_automatic">Όταν ακούς ένα κομμάτι από την Εξερεύνηση, αποθηκεύεται ένα αντίγραφο στο cloud σου. Η περιήγηση δεν δεσμεύει χώρο.</string>
+    <string name="media_discover_off">Άκουσε απευθείας ή σύνδεσε το TorBox και ενεργοποίησε τη βιβλιοθήκη cloud για να αποθηκεύεις όσα ακούς.</string>
+    <string name="media_discover_manual">Αποθήκευση κομματιού στο TorBox</string>
+    <string name="media_discover_retry">Νέα προσπάθεια αποθήκευσης στο TorBox</string>
+    <string name="media_discover_saving">Αποθήκευση στο TorBox…</string>
+    <string name="media_discover_queued">Στην ουρά του TorBox</string>
+    <string name="media_discover_ready">Αποθηκεύτηκε στο TorBox</string>
+    <string name="media_discover_failed">Η αποθήκευση στο TorBox απέτυχε. Δοκίμασε ξανά από τις Πηγές.</string>
+    <string name="media_discover_empty">Δεν βρέθηκαν ηχογραφήσεις. Δοκίμασε άλλον καλλιτέχνη ή απενεργοποίησε το φίλτρο ήχου χωρίς απώλειες.</string>
+</resources>

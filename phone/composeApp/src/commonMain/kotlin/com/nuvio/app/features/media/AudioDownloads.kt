@@ -70,7 +70,7 @@ internal object AudioDownloads {
     /** Where the audio of [url] is on this phone; null when it is not. */
     fun file(url: String): String? = synchronized(mediaLock) {
         val profile = MediaRepository.profile ?: return@synchronized null
-        if (MediaRepository.library.value.downloads.none { it.done && it.track.url == url }) return@synchronized null
+        if (!MediaRepository.library.value.hasLocalCopy(url)) return@synchronized null
         AudioFiles.address(fileName(profile, url))
     }
 

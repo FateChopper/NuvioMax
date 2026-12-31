@@ -57,6 +57,11 @@ internal object MediaRepository {
 
     fun freeToCloud(on: Boolean) = change { it.copy(freeToCloud = on) }
 
+    fun cacheDiscover(on: Boolean) = synchronized(mediaLock) {
+        change { it.copy(cacheDiscover = on) }
+        if (!on) DiscoveryPlayback.clear()
+    }
+
     fun sentToCloud(collection: AudioCollection) = change { it.withCloudCopy(collection) }
 
     fun install(addon: MusicAddon) = change {
@@ -108,6 +113,7 @@ internal object MediaRepository {
     }
 
     private fun resetSession() {
+        DiscoveryPlayback.clear()
         AudioDownloads.stop()
         SongStart.reset()
         MediaCatalog.forget()

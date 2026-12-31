@@ -105,6 +105,8 @@ internal data class MediaLibrary(
     val addons: List<MusicAddon> = emptyList(),
     /** Free books and concerts the user plays are fetched by their cloud account too. */
     val freeToCloud: Boolean = true,
+    /** Only an eligible recording the listener actually plays can start a TorBox transfer. */
+    val cacheDiscover: Boolean = true,
     /** Those that were sent there, as the cloud itself only knows their file names. */
     val cloudCopies: List<AudioCollection> = emptyList(),
     /** Songs lately played, the last one first. */
@@ -122,6 +124,9 @@ internal data class MediaLibrary(
     private val downloadsById by lazy { downloads.asReversed().associateBy { it.track.id } }
 
     fun download(trackId: String): AudioDownload? = downloadsById[trackId]
+
+    private val savedUrls by lazy { downloads.asSequence().filter { it.done }.mapTo(hashSetOf()) { it.track.url } }
+    fun hasLocalCopy(url: String): Boolean = url in savedUrls
 
     fun withDownloads(tracks: List<AudioTrack>, source: AudioCollection?): MediaLibrary =
         copy(downloads = downloads + tracks.filter { download(it.id) == null }.distinctBy { it.id }.map { AudioDownload(it, source) })

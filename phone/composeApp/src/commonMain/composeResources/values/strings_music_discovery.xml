@@ -1,0 +1,17 @@
+<resources>
+    <string name="media_discover">Discover</string>
+    <string name="media_discover_albums">Albums to explore</string>
+    <string name="media_discover_picks">Listen now</string>
+    <string name="media_discover_search">Search songs, artists and albums</string>
+    <string name="media_discover_origin">Public domain and CC0 recordings from the Internet Archive</string>
+    <string name="media_discover_cache">Save plays to TorBox</string>
+    <string name="media_discover_automatic">When you play a Discover track, a copy goes to My cloud. Browsing uses no cloud storage.</string>
+    <string name="media_discover_off">Play directly, or connect TorBox and turn on Cloud library to save the tracks you play.</string>
+    <string name="media_discover_manual">Save this track to TorBox</string>
+    <string name="media_discover_retry">Retry saving to TorBox</string>
+    <string name="media_discover_saving">Saving to TorBox…</string>
+    <string name="media_discover_queued">Queued in TorBox</string>
+    <string name="media_discover_ready">Saved in TorBox</string>
+    <string name="media_discover_failed">Couldn’t save to TorBox. Retry in Sources.</string>
+    <string name="media_discover_empty">No matching recordings. Try another artist or turn off Lossless only.</string>
+</resources>

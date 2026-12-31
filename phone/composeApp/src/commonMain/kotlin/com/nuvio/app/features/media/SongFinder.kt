@@ -156,18 +156,19 @@ internal class Wanted(song: AudioTrack) {
     private val durationMs = song.durationMs
 
     /** What [matches] has at least one of in common: the title, or all words when a file is named after both. */
-    val names: List<List<String>> get() = setOf(title, (title + artist).distinct().sorted()).toList()
+    val combined: Set<String> by lazy { (title + artist).toSet() }
+    val names: List<List<String>> get() = setOf(title, combined.sorted()).toList()
 
-    fun matches(other: AudioTrack): Boolean {
-        val otherTitle = words(other.title)
-        val otherArtist = words(other.artist)
+    fun matches(other: AudioTrack): Boolean = matches(Wanted(other))
+
+    fun matches(other: Wanted): Boolean {
         if (title.isEmpty()) return false
         // A live version, or the one from a film, tends to differ by more.
         if (durationMs > 0 && other.durationMs > 0 && abs(durationMs - other.durationMs) > MostApartMs) return false
-        val sameArtist = artist.isEmpty() || otherArtist.isNotEmpty() && (artist.containsAll(otherArtist) || otherArtist.containsAll(artist))
-        if (sameArtist && title == otherTitle) return true
+        val sameArtist = artist.isEmpty() || other.artist.isNotEmpty() && (artist.containsAll(other.artist) || other.artist.containsAll(artist))
+        if (sameArtist && title == other.title) return true
         // Files are often named after both, with nothing to tell which is which.
-        return artist.isNotEmpty() && (otherTitle + otherArtist).toSet() == (title + artist).toSet()
+        return artist.isNotEmpty() && other.combined == combined
     }
 
     private companion object {

@@ -318,6 +318,18 @@ class AudioPlayerTest {
     }
 
     @Test
+    fun automaticDiscoveryCachingBelongsToTheActiveProfile() {
+        assertTrue(MediaRepository.library.value.cacheDiscover)
+        MediaRepository.cacheDiscover(false)
+        MediaRepository.forgetProfile(2)
+        MediaRepository.activate(2)
+        assertTrue(MediaRepository.library.value.cacheDiscover)
+        MediaRepository.activate(1)
+        assertEquals(false, MediaRepository.library.value.cacheDiscover)
+        MediaRepository.forgetProfile(2)
+    }
+
+    @Test
     fun signingOutStopsItAndLeavesNothingBehind() {
         AudioPlayer.play(AudioQueue(tracks(1), book), positionMs = 5_000)
         waitForSound()

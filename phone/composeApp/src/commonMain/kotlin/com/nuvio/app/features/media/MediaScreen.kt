@@ -74,6 +74,8 @@ import nuvio.composeapp.generated.resources.media_books_nowhere
 import nuvio.composeapp.generated.resources.media_catalog_more
 import nuvio.composeapp.generated.resources.media_charts
 import nuvio.composeapp.generated.resources.media_free_lossless_albums
+import nuvio.composeapp.generated.resources.media_discover
+import nuvio.composeapp.generated.resources.media_discover_search
 import nuvio.composeapp.generated.resources.media_lossless_only
 import nuvio.composeapp.generated.resources.media_show_all
 import nuvio.composeapp.generated.resources.media_songs_nowhere_about
@@ -174,6 +176,7 @@ private const val Playlists = "playlists"
 private const val Concerts = "concerts"
 private const val Addons = "addons"
 private const val Charts = "charts"
+private const val Discover = "discover"
 private const val ChartPrefix = "chart-"
 private const val Radio = "radio"
 private const val FreeAlbums = "free-albums"
@@ -195,6 +198,7 @@ private fun startFilter(connected: Boolean, shelf: CloudShelf, words: String): S
 private class FilterGroup(val label: StringResource, val filters: List<MediaFilter>)
 
 private val MusicFilters = listOf(
+    MediaFilter(Discover, Res.string.media_discover),
     MediaFilter(Popular, Res.string.media_popular),
     MediaFilter(Cloud, Res.string.media_cloud),
     MediaFilter(Saved, Res.string.media_saved),
@@ -228,6 +232,7 @@ private fun List<MediaFilter>.named(vararg keys: String) = keys.map { key -> fir
 
 private val MusicGroups = listOf(
     FilterGroup(Res.string.media_popular, listOf(MediaFilter(Popular, Res.string.media_genres_all)) + Genres),
+    FilterGroup(Res.string.media_discover, MusicFilters.named(Discover)),
     FilterGroup(Res.string.media_my_music, MusicFilters.named(Cloud, Saved, Playlists, Downloads, Phone)),
     FilterGroup(Res.string.media_radio, MusicFilters.named(Radio)),
     FilterGroup(Res.string.media_free, MusicFilters.named(FreeAlbums, Concerts)),
@@ -364,6 +369,9 @@ private fun musicSection(
     val isWide = words.isNotEmpty() && filter.isWeb
     val songs: Load<AudioTrack> = when {
         isWide -> Load.Ready(emptyList())
+        filterKey == Discover -> rememberLoad(words to losslessOnly, settle = words.isNotEmpty()) {
+            MediaCatalog.discovery.songs(words, losslessOnly)
+        }
         filter.isChart -> rememberLoad("top-songs" to filter.chart) { MediaCatalog.topSongs(filter.chart) }.map { all -> all.filter { it.matches(words) } }
         filterKey == Saved -> Load.Ready(library.songs.filter { it.matches(words) })
         filterKey == Phone -> rememberPhoneSongs(phone, words)
@@ -373,6 +381,9 @@ private fun musicSection(
         else -> Load.Ready(emptyList())
     }
     val albums: Load<AudioCollection> = when {
+        filterKey == Discover -> rememberLoad(words to losslessOnly, settle = words.isNotEmpty()) {
+            MediaCatalog.discovery.albums(words, losslessOnly)
+        }
         filterKey == Concerts -> rememberLoad("concerts" to (words to losslessOnly), settle = words.isNotEmpty()) { MediaCatalog.concerts(words, losslessOnly) }
         filterKey == FreeAlbums -> rememberLoad("free-albums" to (words to losslessOnly), settle = words.isNotEmpty()) { MediaCatalog.freeAlbums(words, losslessOnly) }
         filterKey == Charts -> rememberLoad("top-albums") { MediaCatalog.topAlbums() }.map { all -> all.filter { it.matches(words) } }
@@ -398,6 +409,7 @@ private fun musicSection(
                 { query = it },
                 stringResource(
                     when (filterKey) {
+                        Discover -> Res.string.media_discover_search
                         Concerts -> Res.string.media_search_concerts
                         Radio -> Res.string.media_search_radio
                         else -> Res.string.media_search_songs
@@ -411,6 +423,7 @@ private fun musicSection(
         }
         val rows = { key: String, list: List<AudioTrack> -> songs(list, layout, library, playing, key) { adding = it } }
         when {
+            filterKey == Discover -> discoverResults(albums, songs, library, words.isNotBlank(), onOpen, onConnectCloud, rows)
             finds != null -> {
                 val next = @Composable { NextStep(connected, onConnectCloud, onAddons = { chosen = Addons }) }
                 wideFinds(finds, next, Res.string.media_songs_nowhere_about) {
@@ -495,7 +508,7 @@ private fun musicSection(
 }
 
 /** Where a choice between all and lossless makes sense, besides the web. */
-private val CanBeLossless = setOf(Cloud, FreeAlbums, Concerts)
+private val CanBeLossless = setOf(Cloud, FreeAlbums, Concerts, Discover)
 
 /** What plays, or why there is nothing yet and what the user can do about it. */
 private fun LazyListScope.wideFinds(finds: WideFinds, next: @Composable () -> Unit, nowhere: StringResource, found: LazyListScope.() -> Unit) {

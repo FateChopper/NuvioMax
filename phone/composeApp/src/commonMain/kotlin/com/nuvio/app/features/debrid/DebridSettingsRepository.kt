@@ -42,10 +42,12 @@ object DebridSettingsRepository {
     }
 
     fun onProfileChanged() {
+        TorBoxMusicCache.forget()
         loadFromDisk()
     }
 
     fun clearLocalState() {
+        TorBoxMusicCache.forget()
         hasLoaded = false
         providerApiKeys = emptyMap()
         _uiState.value = DebridSettings()
@@ -75,6 +77,7 @@ object DebridSettingsRepository {
         if (cloudLibraryEnabled == value) return
         cloudLibraryEnabled = value
         publish()
+        TorBoxMusicCache.forget()
         DebridSettingsStorage.saveCloudLibraryEnabled(value)
     }
 
@@ -94,6 +97,7 @@ object DebridSettingsRepository {
         // An account is connected to be used, unless the user switched this off.
         if (!hadResolver) enabled = linkResolvingEnabled(DebridSettingsStorage.loadEnabled(), hasResolverProvider())
         publish()
+        if (provider.id == DebridProviders.TORBOX_ID) TorBoxMusicCache.forget()
         DebridSettingsStorage.saveProviderApiKey(provider.id, normalized)
     }
 
