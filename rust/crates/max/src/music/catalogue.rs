@@ -44,6 +44,12 @@ pub const STATIONS: [&str; 7] = ["news", "jazz", "classical", "rock", "electroni
 pub enum List {
     TopSongs,
     TopAlbums,
+    DiscoverAlbums {
+        lossless: bool,
+    },
+    DiscoverSongs {
+        lossless: bool,
+    },
     /// The place in [`GENRES`].
     Genre(usize),
     /// Free to hear: the songs of the week, albums and recordings of concerts.
@@ -397,6 +403,12 @@ pub async fn list(client: &Client, list: List) -> Result<Vec<Entry>> {
             let path = format!("us/rss/topsongs/limit=50/genre={}/json", GENRES[at].1);
             Ok(genre(&ask(client, "itunes.apple.com", &path).await?))
         }
+        List::DiscoverAlbums { lossless } => {
+            Ok(super::discover::albums(client, "", lossless).await?.into_iter().map(Entry::Album).collect())
+        }
+        List::DiscoverSongs { lossless } => {
+            Ok(super::discover::songs(client, "", lossless).await?.into_iter().map(Entry::Song).collect())
+        }
         List::FreeSongs => {
             Ok(audius(&ask(client, "api.audius.co", &format!("v1/tracks/trending?time=week&app_name={NAME}")).await?))
         }
@@ -455,6 +467,9 @@ async fn look_up(client: &Client, id: &str, entity: &str, limit: u32) -> Result<
 
 /// The songs, episodes or chapters of something from these lists.
 pub async fn songs(client: &Client, album: &Album, whole: bool) -> Result<Vec<Song>> {
+    if album.id.starts_with(super::discover::PREFIX) {
+        return super::discover::tracks(client, album, whole).await;
+    }
     if album.id.starts_with(free::WOLNE) {
         return free::wolne_chapters(client, album).await;
     }

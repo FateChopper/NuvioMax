@@ -21,7 +21,7 @@ android {
         applicationId = "com.nuviomax.tv"
         minSdk = 26
         targetSdk = 35
-        versionCode = 32
+        versionCode = 33
         versionName = version("../../Cargo.toml")
         // Only the processors that `pack/android.sh` built the engine for. The sound decoders come for more, and a
         // device would then take the app and not find its engine.

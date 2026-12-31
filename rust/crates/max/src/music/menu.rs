@@ -2,6 +2,7 @@
 
 use std::time::{Duration, Instant};
 
+use super::Provider;
 use super::offline::Stand;
 use super::play::{SPEEDS, Sleep};
 use super::song::{Album, Entry, Group, Kind, Song};
@@ -22,6 +23,9 @@ pub enum Choice {
     Provider(usize),
     Suggested(usize),
     Cloud,
+    Discover,
+    CacheOnPlay,
+    CacheTrack,
     /// Goes to a song of the queue.
     Jump(usize),
     Shuffle,
@@ -151,12 +155,22 @@ impl App {
 
     /// Also reachable for add-ons that only provide search and have no Home catalogs.
     pub(super) fn open_music_providers(&mut self) {
-        let mut lines = vec![(Pick::Open(crate::Screen::Addons), "Open Add-ons".into(), false)];
+        let mut lines = vec![
+            line(Choice::Discover, "Discover · Search music", false),
+            (Pick::Open(crate::Screen::Addons), "Open Add-ons".into(), false),
+        ];
         for (at, addon) in self.music.kept.addons.iter().enumerate().filter(|(_, addon)| addon.enabled) {
             lines.push(line(Choice::Provider(at), format!("{} · {}", addon.name, "Search music"), false));
         }
         for account in crate::debrid::accounts(&self.store.data.settings) {
             lines.push(line(Choice::Cloud, account.service.name(), false));
+            if account.service == crate::debrid::Service::TorBox {
+                lines.push(line(
+                    Choice::CacheOnPlay,
+                    "TorBox · Cache on play",
+                    !self.music.kept.without_discover_cache,
+                ));
+            }
         }
         for (at, address) in self.music.suggestions.iter().enumerate() {
             let host = address.trim_start_matches("https://").trim_end_matches("/manifest.json");
@@ -182,7 +196,7 @@ impl App {
         loading.push(line(Choice::Searching(turn), "Searching…", false));
         self.show_music_menu(loading, &song.title, x, y);
         self.spawn_music(move |reply| async move {
-            let copies = finder.alternatives(&song, known, only, true).await;
+            let mut copies = finder.alternatives(&song, known, only, true).await;
             reply.post(move |app| {
                 if !app.menu.as_ref().is_some_and(|menu| menu.has_choice(Choice::Searching(turn))) {
                     return;
@@ -191,6 +205,7 @@ impl App {
                 if !std::sync::Arc::ptr_eq(&current.held, &finder.held) || current.addons != finder.addons {
                     return app.choose_music_source(song);
                 }
+                super::on_demand::include_cached(&mut copies, |url| app.music.cache.state(url));
                 for (at, copy) in copies.iter().enumerate() {
                     let Some(mut label) = finder.provider_name(copy) else { continue };
                     if copy.lossless {
@@ -210,7 +225,10 @@ impl App {
                 if copies.is_empty() && lines.len() == 1 {
                     app.toast(&format!("None of your sources has “{}”", song.title));
                 }
-                lines.push(line(Choice::Providers, "Add-ons", false));
+                if let Some(action) = app.discover_action(&song) {
+                    lines.push(line(Choice::CacheTrack, action, false));
+                }
+                lines.push(line(Choice::Providers, "Manage sources", false));
                 app.music.alternatives = copies;
                 app.show_music_menu(lines, &song.title, x, y);
             });
@@ -270,10 +288,15 @@ impl App {
                 });
                 return;
             }
-            Choice::Provider(at) => {
-                let Some(addon) = self.music.kept.addons.get(at).filter(|a| a.enabled) else { return };
-                self.music.provider = Some(addon.id.clone());
-                self.search_music_for("");
+            Choice::CacheOnPlay => return self.toggle_discover_cache(),
+            Choice::Discover | Choice::Provider(_) => {
+                let provider = if let Choice::Provider(at) = choice {
+                    let Some(addon) = self.music.kept.addons.get(at).filter(|a| a.enabled) else { return };
+                    Provider::AddOn(addon.id.clone())
+                } else {
+                    Provider::Discover
+                };
+                self.open_music_search("", Some(provider));
                 if self.tv {
                     (self.zone, self.row, self.col) = (5, 0, 0);
                 } else {
@@ -316,6 +339,7 @@ impl App {
         let Some(subject) = self.music.subject.clone() else { return };
         match (choice, subject) {
             (Choice::Sources, Entry::Song(song)) => self.choose_music_source(song),
+            (Choice::CacheTrack, Entry::Song(song)) => self.cache_discover(song, true),
             (Choice::Source(_) | Choice::Local | Choice::Play, Entry::Song(song)) => {
                 if let Choice::Source(at) = choice {
                     self.finder();

@@ -319,13 +319,14 @@ impl App {
         }
         self.toast("Checking the key…");
         let client = self.client.clone();
-        self.spawn(async move {
+        // A late key check must never write the key into the next profile.
+        self.spawn_music(move |profile| async move {
             let result = match setting {
                 Setting::Debrid(service) => crate::debrid::check(&client, service, &key).await,
                 Setting::MdbListKey => crate::mdblist::check(&client, &key).await,
                 _ => crate::tmdb::check(&client, &key).await,
             };
-            post(move |app| {
+            profile.post(move |app| {
                 let text = match (result, setting) {
                     (Err(error), _) => error.to_string(),
                     (Ok(()), Setting::Debrid(service)) => {
@@ -352,7 +353,10 @@ impl App {
     fn keep_key(&mut self, setting: Setting, key: String) {
         let settings = &mut self.store.data.settings;
         match setting {
-            Setting::Debrid(service) => service.set_key(settings, key),
+            Setting::Debrid(service) => {
+                service.set_key(settings, key);
+                self.finder();
+            }
             Setting::MdbListKey => settings.mdblist_key = key,
             _ => settings.tmdb_key = key,
         }

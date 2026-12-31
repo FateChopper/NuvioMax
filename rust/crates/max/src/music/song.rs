@@ -160,6 +160,8 @@ pub struct Kept {
     pub volume: u32,
     /// The queue stands beside the cover instead of the lyrics.
     pub without_lyrics: bool,
+    /// Automatic TorBox transfers are a preference of this profile only.
+    pub without_discover_cache: bool,
     #[serde(skip)]
     file: PathBuf,
 }

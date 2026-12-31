@@ -15,6 +15,7 @@ use super::addons::{compatible_duration, same_label};
 use super::find::{Finder, in_time};
 use super::play::safe;
 use super::song::{Kind, Song, Sound};
+use super::web_cache::Cache;
 
 /// Broad matches are useful in search. Switching a playing recording needs stronger evidence.
 pub(super) fn recording(song: &Song, other: &Song) -> bool {
@@ -105,6 +106,7 @@ impl Finder {
                     "openaudio" => "open.audio",
                     "audius" => "audius.co",
                     "archive" => "archive.org",
+                    "discover" => "Discover · archive.org",
                     _ => "Audio",
                 }
                 .to_owned(),
@@ -217,20 +219,34 @@ impl Finder {
     }
 
     /// Do not start a second stream while resolving the first. Fresh links may expire or be metered.
-    pub(super) async fn resolve_next(&self, mut remaining: VecDeque<Song>) -> Result<Ready> {
-        let end = Instant::now() + Duration::from_secs(24);
+    pub(super) async fn resolve_next(&self, remaining: VecDeque<Song>, cache: &Cache) -> Result<Ready> {
+        self.resolve_until(remaining, cache, Instant::now() + Duration::from_secs(24)).await
+    }
+
+    async fn resolve_until(&self, mut remaining: VecDeque<Song>, cache: &Cache, end: Instant) -> Result<Ready> {
         while let Some(song) = remaining.pop_front() {
             if self.provider_name(&song).is_none() {
                 continue;
             }
             let wait = Duration::from_secs(8).min(end.saturating_duration_since(Instant::now()));
+            // Direct links require no network lookup. Even after the remote
+            // budget is spent, keep the exact recording available as fallback.
+            if let Sound::Link(url) = &song.sound {
+                if let Ok(link) = safe(url.clone()) {
+                    return Ok(Ready { link, lossless: song.lossless, remaining, retry: Some(song) });
+                }
+                continue;
+            }
             if wait.is_zero() {
-                break;
+                continue;
             }
             if let Ok(Ok((link, lossless))) = timeout(wait, self.link(&song)).await
                 && let Ok(link) = safe(link)
             {
                 return Ok(Ready { link, lossless, remaining, retry: Some(song) });
+            }
+            if let Sound::Cloud(place) = &song.sound {
+                cache.invalidate(place);
             }
         }
         bail!("This one can't be loaded now")
@@ -491,10 +507,20 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn remote_timeout_keeps_a_safe_direct_fallback() {
+        let later = Song { sound: Sound::Cloud("TorBox:webdl/1/0".into()), ..song("c", "Violet") };
+        let direct = song("b", "Violet");
+        let choices = VecDeque::from([later, direct.clone()]);
+        let got = finder().resolve_until(choices, &Cache::default(), Instant::now()).await.unwrap();
+        assert_eq!(got.retry, Some(direct));
+    }
+
+    #[tokio::test]
     async fn ignores_an_unusable_address_and_resolves_the_next_one_without_fetching_audio() {
         let bad = Song { sound: Sound::Link("file:///private".into()), ..song("a", "Violet") };
         let good = song("b", "Violet");
-        let got = finder().resolve_next(VecDeque::from([bad, good.clone(), good.clone()])).await.unwrap();
+        let got =
+            finder().resolve_next(VecDeque::from([bad, good.clone(), good.clone()]), &Cache::default()).await.unwrap();
         assert_eq!(got.link, "https://example.test/a");
         assert_eq!(got.remaining.len(), 1);
         assert_eq!(got.retry, Some(good));

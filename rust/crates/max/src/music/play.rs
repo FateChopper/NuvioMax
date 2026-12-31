@@ -9,7 +9,7 @@ use slint::{Timer, TimerMode};
 use super::find::Finder;
 use super::lyrics;
 use super::queue::Repeat;
-use super::song::{Entry, Kind, Song, clock};
+use super::song::{Entry, Kind, Song, Sound, clock};
 use super::sources::Ready;
 use super::speaker::{Order, Speaker};
 use crate::Tunes;
@@ -53,7 +53,8 @@ pub struct Playing {
     ahead: Option<(String, Option<Ready>)>,
     /// Untried copies of the same recording. No URL is resolved until the previous copy fails.
     remaining: std::collections::VecDeque<Song>,
-    retry: Option<Song>,
+    pub(super) retry: Option<Song>,
+    cache_checked: bool,
     starting: Option<Instant>,
     pub sleep: Option<Sleep>,
     kept_at: Instant,
@@ -83,6 +84,7 @@ impl Default for Playing {
             ahead: None,
             remaining: Default::default(),
             retry: None,
+            cache_checked: false,
             starting: None,
             sleep: None,
             kept_at: Instant::now(),
@@ -93,6 +95,25 @@ impl Default for Playing {
             held_of: (Vec::new(), Instant::now()),
             asked: Vec::new(),
         }
+    }
+}
+
+impl Playing {
+    /// Retire pending resolution, fallback and preload replies when credentials change.
+    /// Keep the queue available for a fresh attempt under the new account.
+    fn retire_requests(&mut self) -> bool {
+        self.turn += 1;
+        self.ahead = None;
+        self.remaining.clear();
+        self.retry = None;
+        if self.loaded || !self.state.waiting {
+            return false;
+        }
+        self.state.waiting = false;
+        self.paused = true;
+        self.state.paused = true;
+        self.problem = "Try again".into();
+        true
     }
 }
 
@@ -116,16 +137,20 @@ impl App {
     pub fn finder(&mut self) -> Finder {
         const FRESH: Duration = Duration::from_secs(600);
         let accounts = crate::debrid::accounts(&self.store.data.settings);
+        let account_changed = self.music.sound.held_of.0 != accounts;
+        if account_changed {
+            self.music.cache.clear();
+            self.ui_tunes(|tunes| tunes.set_cache_status("".into()));
+        }
         let sound = &mut self.music.sound;
         let addons = self.music.kept.addons.clone();
-        let changed = sound.held_of.0 != accounts || sound.asked != addons;
+        let changed = account_changed || sound.asked != addons;
+        let interrupted = changed && sound.retire_requests();
         if changed {
             self.music.alternatives.clear();
             self.music.selected = None;
-            sound.remaining.clear();
-            sound.retry = None;
         }
-        if sound.held_of.0 != accounts || sound.held_of.1.elapsed() > FRESH {
+        if account_changed || sound.held_of.1.elapsed() > FRESH {
             sound.held = Arc::default();
             sound.held_of = (accounts.clone(), Instant::now());
             self.music.held = [None, None];
@@ -139,6 +164,9 @@ impl App {
             self.music.known.clear();
         }
         let held = sound.held.clone();
+        if interrupted {
+            self.show_song();
+        }
         let whole = self.store.data.settings.prefer_lossless || self.store.data.settings.lossless_only;
         Finder { client: self.client.clone(), accounts, addons, whole, held }
     }
@@ -151,11 +179,16 @@ impl App {
     ) -> impl Future<Output = Result<Ready>> + Send + use<> {
         let finder = self.finder();
         let only = self.store.data.settings.lossless_only;
+        let automatic = selected.is_none();
+        let cache = self.music.cache.clone();
         let known = self.music.known.get(&song.id).cloned().flatten().map(|copy| copy.song);
         async move {
             if song.kind == Kind::Song {
-                let copies = finder.playback_copies(&song, known, only, selected).await;
-                return finder.resolve_next(copies.into()).await;
+                let mut copies = finder.playback_copies(&song, known, only, selected).await;
+                if automatic {
+                    super::on_demand::include_cached(&mut copies, |url| cache.state(url));
+                }
+                return finder.resolve_next(copies.into(), &cache).await;
             }
             let (link, lossless) = finder.link(&song).await?;
             Ok(Ready::direct((safe(link)?, lossless)))
@@ -233,6 +266,7 @@ impl App {
                 app.tell_desktop();
             });
         });
+        self.ui_tunes(|tunes| tunes.set_cache_status("".into()));
         self.show_song();
         if let Some(link) = known {
             return self.sound_arrived(turn, start, Ok(link));
@@ -246,6 +280,10 @@ impl App {
 
     fn sound_arrived(&mut self, turn: u64, start: f64, link: Result<Ready>) {
         if self.music.sound.turn != turn {
+            return;
+        }
+        if self.music.sound.held_of.0 != crate::debrid::accounts(&self.store.data.settings) {
+            self.finder();
             return;
         }
         let Ready { link: url, lossless, remaining, retry } = match link {
@@ -282,9 +320,14 @@ impl App {
         }
         sound.loaded = true;
         sound.remaining = remaining;
+        let cached = matches!(retry.as_ref().map(|copy| &copy.sound), Some(Sound::Cloud(place)) if place.starts_with("TorBox:webdl/"));
         sound.retry = retry;
+        sound.cache_checked = false;
         sound.starting = Some(Instant::now());
-        self.ui_tunes(|tunes| tunes.set_lossless(lossless));
+        self.ui_tunes(|tunes| {
+            tunes.set_lossless(lossless);
+            tunes.set_cache_status(if cached { "TorBox · Playing" } else { "" }.into());
+        });
         self.music.sound.lossless = lossless;
     }
 
@@ -295,6 +338,9 @@ impl App {
         let remembered = self.music.queue.now().map(|song| song.id.clone());
         let forgotten = remembered.and_then(|song| self.music.known.remove(&song)).flatten().is_some();
         let track = self.music.queue.now().filter(|song| song.kind == Kind::Song).cloned();
+        if !deaf && let Some(Sound::Cloud(place)) = self.music.sound.retry.as_ref().map(|copy| &copy.sound) {
+            self.music.cache.invalidate(place);
+        }
         if !deaf && track.is_some() && !self.music.sound.remaining.is_empty() {
             let finder = self.finder();
             let sound = &mut self.music.sound;
@@ -308,8 +354,9 @@ impl App {
             if let Some(speaker) = &mut sound.speaker {
                 speaker.stop();
             }
+            let cache = self.music.cache.clone();
             self.spawn_music(move |reply| async move {
-                let answer = finder.resolve_next(remaining).await;
+                let answer = finder.resolve_next(remaining, &cache).await;
                 reply.post(move |app| app.sound_arrived(turn, from, answer));
             });
             return;
@@ -437,7 +484,7 @@ impl App {
 
     /// What has to happen at certain points of a song.
     fn watch_song(&mut self) {
-        let Some(song) = self.music.queue.now().cloned() else { return };
+        let Some(song) = self.music.queue.now() else { return };
         let sound = &mut self.music.sound;
         let (position, duration) = (sound.state.position, sound.state.duration);
         if position > 1.0 {
@@ -448,10 +495,18 @@ impl App {
         }
         if position > 8.0 && !sound.heard {
             sound.heard = true;
-            self.music.kept.heard(&song);
+            self.music.kept.heard(song);
             self.music.kept.save();
         }
-        if song.kind == Kind::Spoken && !sound.paused && sound.kept_at.elapsed() > KEEP_EVERY {
+        let keep_place = song.kind == Kind::Spoken && !sound.paused && sound.kept_at.elapsed() > KEEP_EVERY;
+        if !sound.cache_checked && !sound.paused && !sound.state.waiting && position > 0.0 {
+            sound.cache_checked = true;
+            if let Some(track) = sound.retry.as_ref().filter(|track| track.id.starts_with(super::discover::PREFIX)) {
+                let track = track.clone();
+                self.cache_discover(track, false);
+            }
+        }
+        if keep_place {
             self.keep_place();
         }
         let near = duration > 0.0 && duration - position < AHEAD;
@@ -885,6 +940,20 @@ impl App {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_changed_account_retires_pending_links_and_allows_an_explicit_retry() {
+        let mut playing = Playing::default();
+        let previous = playing.turn;
+        playing.state.waiting = true;
+        playing.ahead = Some(("next".into(), None));
+        playing.remaining.push_back(Song::default());
+        playing.retry = Some(Song::default());
+        assert!(playing.retire_requests());
+        assert_ne!(playing.turn, previous);
+        assert!(playing.ahead.is_none() && playing.remaining.is_empty() && playing.retry.is_none());
+        assert!(playing.paused && !playing.state.waiting && !playing.problem.is_empty());
+    }
 
     #[test]
     fn a_break_is_not_the_end() {

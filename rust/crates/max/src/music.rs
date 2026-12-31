@@ -6,6 +6,7 @@
 pub mod addons;
 pub mod catalogue;
 mod cloud;
+mod discover;
 mod feed;
 mod find;
 mod free;
@@ -13,6 +14,7 @@ mod keys;
 mod lyrics;
 mod menu;
 mod offline;
+mod on_demand;
 mod page;
 pub mod play;
 mod profiles;
@@ -21,6 +23,7 @@ mod search;
 pub mod song;
 mod sources;
 mod speaker;
+mod web_cache;
 
 use std::cell::RefCell;
 use std::collections::HashMap;
@@ -41,10 +44,17 @@ pub use menu::Choice;
 pub use page::TABS;
 use song::{Entry, Kept};
 
+#[derive(PartialEq)]
+enum Provider {
+    Discover,
+    AddOn(String),
+}
+
 #[derive(Default)]
 pub struct Music {
     files: profiles::Files,
     jobs: Jobs,
+    cache: web_cache::Cache,
     suggestions: Vec<String>,
     pub kept: Kept,
     pub offline: offline::Offline,
@@ -67,8 +77,8 @@ pub struct Music {
     lists: HashMap<List, (Instant, Option<Vec<Entry>>)>,
     /// Ordered by the declarations in each installed music add-on.
     catalogs: HashMap<String, page::CatalogRows>,
-    /// Search only this installed add-on when explicitly selected in Sources.
-    provider: Option<String>,
+    /// An explicit choice in Sources limits search to a single provider.
+    provider: Option<Provider>,
     search_turn: u64,
     source_turn: u64,
     alternatives: Vec<song::Song>,
@@ -179,6 +189,8 @@ impl App {
             )
         });
         // Drop the old workers before opening another profile's cache or restarting its downloads.
+        self.music.cache.clear();
+        discover::forget();
         self.music = Music::default();
         self.music = Music::load(files);
         self.ui_tunes(|tunes| {
@@ -186,6 +198,7 @@ impl App {
             tunes.set_title("".into());
             tunes.set_by("".into());
             tunes.set_from("".into());
+            tunes.set_cache_status("".into());
             tunes.set_line("".into());
             tunes.set_cover(Default::default());
             tunes.set_has_cover(false);

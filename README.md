@@ -21,13 +21,15 @@ It comes without films, series, channels or add-ons. You connect your own.
 
 Open **Media → Music** on a phone, TV or computer. Podcasts and audiobooks have their own tabs.
 
-1. Connect your TorBox account in Nuvio's cloud settings to play files already in your account.
-2. On a phone, select **Add source**. On a TV or computer, open **Sources**. Paste an Eclipse-compatible music manifest from a provider you trust.
+1. Select **Discover** to explore Internet Archive music marked CC0 or Public Domain. You can listen without installing an add-on. Search by song, artist or album. The regular Music search also includes Discover.
+2. Connect your own TorBox account in cloud settings and enable **Cloud library**. With automatic saving on, playing an eligible Discover track requests a copy in TorBox. On phones, use **Save plays to TorBox** in Discover to change that setting for your profile. You can also save an individual track or retry from **Sources**.
 3. Search for a recording or choose one from a shelf. Playback prefers the highest available quality by default, including on mobile data. Quality information depends on the provider.
 4. Choose **Sources** to switch copies. When a source fails, Nuvio tries a matching recording before asking you to choose.
 5. Expand the player for timed lyrics. If timing is unavailable, the artwork stays visible and the queue is close by.
 
-Add-ons receive search terms and may receive a recording ID. Enter TorBox credentials only in the account settings. Other profiles can see suggestions for public HTTPS add-on roots. Addresses with paths, query strings or add-on settings stay private to their profile. Nuvio supplies no music subscription or recordings.
+The player can use the original file while TorBox prepares your copy. Browsing does not submit transfers. A queued copy is still processing. Cloud saves use your TorBox allowance and are separate from offline downloads on the device. Some recordings can stream but lack a direct file that TorBox can import. The built-in catalog does not locate commercial releases on torrent indexes.
+
+For other catalogs, select **Add source** on a phone or **Sources** on TV and desktop. Paste an Eclipse-compatible music manifest from a provider you trust. Add-ons receive search terms and may receive a recording ID. Enter TorBox credentials only in the account settings. Other profiles can see suggestions for public HTTPS add-on roots. Addresses with paths, query strings or add-on settings stay private to their profile. Nuvio supplies no music subscription or recordings.
 
 On TV and desktop, existing music files stay in place. The profile open at the first upgrade owns the old music library and downloads. If the account is waiting at the profile picker, the first profile selected for that account takes ownership.
 

@@ -220,7 +220,7 @@ export component Music inherits Rectangle {
             x: root.left;
             y: Look.heading * Ui.u;
             width: Tunes.tab == 0 && Tunes.providers != "" ? (Ui.win-w - self.x) * 0.46 : Ui.win-w - self.x - 72 * Ui.u;
-            text: (Tunes.provider == "" ? "" : Tunes.provider + "  ·  ") + (Tunes.searching && Ui.query != "" ? Ui.query : Ui.say(Tunes.searching ? "Search music" : "Media"));
+            text: (Tunes.provider == "" ? "" : Ui.say(Tunes.provider) + "  ·  ") + (Tunes.searching && Ui.query != "" ? Ui.query : Ui.say(Tunes.searching ? "Search music" : "Media"));
             color: Tunes.searching && Ui.query == "" ? Ink.veil(0.55) : Ink.text;
             font-size: 56 * Ui.u;
             font-weight: 700;
@@ -450,7 +450,7 @@ export component NowPlaying inherits Rectangle {
         spacing: 3 * Ui.u;
         alignment: start;
         Label { text: Tunes.title; font-size: 32 * Ui.u; font-weight: 700; letter-spacing: -0.6 * Ui.u; horizontal-alignment: root.calm > 0.5 ? TextHorizontalAlignment.center : TextHorizontalAlignment.left; }
-        Label { text: Ui.say(Tunes.problem != "" ? Tunes.problem : Tunes.live && Tunes.line != "" ? Tunes.line : Tunes.by + (Tunes.from != "" && Tunes.from != Tunes.title ? "  ·  " + Tunes.from : "")) + (Tunes.lossless && Tunes.problem == "" ? "  ·  " + Ui.say("Lossless") : ""); font-size: 19 * Ui.u; color: Ink.soft; horizontal-alignment: root.calm > 0.5 ? TextHorizontalAlignment.center : TextHorizontalAlignment.left; }
+        Label { text: Ui.say(Tunes.problem != "" ? Tunes.problem : Tunes.live && Tunes.line != "" ? Tunes.line : Tunes.by + (Tunes.cache-status != "" ? "  ·  " + Ui.say(Tunes.cache-status) : Tunes.from != "" && Tunes.from != Tunes.title ? "  ·  " + Tunes.from : "")) + (Tunes.lossless && Tunes.problem == "" ? "  ·  " + Ui.say("Lossless") : ""); font-size: 19 * Ui.u; color: Ink.soft; horizontal-alignment: root.calm > 0.5 ? TextHorizontalAlignment.center : TextHorizontalAlignment.left; }
     }
     Rectangle {
         x: root.left;

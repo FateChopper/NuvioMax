@@ -240,6 +240,10 @@ downloads desc
 week desc
 # src/music/cloud.rs
 audio book
+# src/music/discover.rs, Archive API query syntax and format name
+AND (title:"{}" OR creator:"{}" OR subject:"{}" OR description:"{}")
+Apple Lossless Audio
+mediatype:audio AND ({}) AND licenseurl:*publicdomain* AND NOT access-restricted-item:true AND ({})
 # src/music/find.rs
 album version
 radio edit
@@ -250,6 +254,9 @@ Right-click
 # src/music/play.rs
 loading failed
 unrecognized file format
+# src/music/web_cache.rs, TorBox filename prefix and transfer state
+Track
+reported missing
 # src/nuvio.rs
 NUVIO MAX on Linux
 NUVIO MAX on Windows

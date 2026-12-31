@@ -9,6 +9,7 @@ use anyhow::Result;
 use futures_util::StreamExt;
 use slint::{Model, VecModel};
 
+use super::Provider;
 use super::catalogue::{self, GENRES, List, STATIONS};
 use super::offline::{HERE, Stand};
 use super::search::{self, Wish};
@@ -181,14 +182,18 @@ impl App {
     /// Whether the user has a place where songs of the charts can come from.
     fn has_song_source(&self) -> bool {
         let addons = self.music.kept.addons.iter().any(super::addons::AddOn::music);
-        addons || !crate::debrid::accounts(&self.store.data.settings).is_empty()
+        addons || crate::debrid::Service::ALL.iter().any(|service| !service.key(&self.store.data.settings).is_empty())
     }
 
     fn wanted_lists(&self) -> Vec<(List, String, &'static str)> {
         let named = |list: List, name: &str, kind: &'static str| (list, name.to_owned(), kind);
         let settings = &self.store.data.settings;
         let only = settings.lossless_only;
+        let discover = || named(List::DiscoverAlbums { lossless: only }, "Discover", "public domain and CC0");
         match self.music.tab {
+            SEARCH if self.music.provider == Some(Provider::Discover) && self.music.query.trim().is_empty() => {
+                vec![discover(), named(List::DiscoverSongs { lossless: only }, "Songs", "")]
+            }
             0 => {
                 let mut free = if only || settings.prefer_lossless {
                     vec![named(List::FreeAlbums { lossless: true }, "Free lossless albums", "")]
@@ -203,11 +208,8 @@ impl App {
                 let mut charts = vec![named(List::TopSongs, "Top", "songs"), named(List::TopAlbums, "Top", "albums")];
                 charts.extend((0..GENRES.len()).map(|at| named(List::Genre(at), GENRES[at].0, "songs")));
                 // What plays at once comes first for someone without an account.
-                if self.has_song_source() {
-                    charts.into_iter().chain(free).collect()
-                } else {
-                    free.into_iter().chain(charts).collect()
-                }
+                let (first, second) = if self.has_song_source() { (charts, free) } else { (free, charts) };
+                std::iter::once(discover()).chain(first).chain(second).collect()
             }
             1 => vec![named(List::Podcasts, "Top", "podcasts")],
             2 => vec![
@@ -303,8 +305,8 @@ impl App {
 
     /// Makes the rows of the page that is open from what is there, and asks for the rest.
     pub fn fill_music(&mut self) {
-        self.ask_for_lists();
         let wanted = self.wanted_lists();
+        self.ask_for_lists(&wanted);
         let mut rows =
             if self.music.tab == SEARCH { self.music.found.clone().unwrap_or_default() } else { self.own_rows() };
         let mut waits = false;
@@ -355,14 +357,21 @@ impl App {
         };
         let note = if self.tv { note } else { note.replace("Hold OK on", "Right-click") };
         let (tab, searching) = (self.music.tab as i32, self.music.tab == SEARCH);
-        let provider =
-            self.music.provider.as_ref().and_then(|id| self.music.kept.addons.iter().find(|addon| &addon.id == id));
+        let provider = match &self.music.provider {
+            Some(Provider::Discover) => "Discover",
+            Some(Provider::AddOn(id)) => {
+                self.music.kept.addons.iter().find(|addon| &addon.id == id).map_or("", |addon| addon.name.as_str())
+            }
+            None => "",
+        };
         let providers = self.music.kept.addons.iter().filter(|addon| addon.music()).map(|addon| addon.name.as_str());
-        let accounts = crate::debrid::accounts(&self.store.data.settings);
-        let names =
-            providers.chain(accounts.iter().map(|account| account.service.name())).collect::<Vec<_>>().join("  ·  ");
+        let services = crate::debrid::Service::ALL
+            .into_iter()
+            .filter(|service| !service.key(&self.store.data.settings).is_empty())
+            .map(crate::debrid::Service::name);
+        let names = providers.chain(services).collect::<Vec<_>>().join("  ·  ");
         self.ui_tunes(|tunes| {
-            tunes.set_provider(provider.map_or("", |addon| addon.name.as_str()).into());
+            tunes.set_provider(provider.into());
             tunes.set_providers(names.into());
             tunes.set_recent(self.music.shelves.first().is_some_and(|row| row.key == "recent"));
             tunes.set_tab(tab);
@@ -488,7 +497,7 @@ impl App {
     }
 
     /// Asks for the lists of the open page that are missing or old, a few at a time.
-    fn ask_for_lists(&mut self) {
+    fn ask_for_lists(&mut self, requested: &[(List, String, &str)]) {
         if matches!(self.music.tab, 0 | 2 | 4) {
             let finder = self.finder();
             let books = self.music.tab == 2;
@@ -515,7 +524,10 @@ impl App {
         }
         let lists = &self.music.lists;
         let old = |list: &List| lists.get(list).is_none_or(|(when, _)| when.elapsed() > FRESH);
-        let wanted: Vec<List> = self.wanted_lists().into_iter().map(|(list, ..)| list).filter(old).collect();
+        let wanted: Vec<List> = requested.iter().map(|(list, ..)| *list).filter(old).collect();
+        if wanted.is_empty() {
+            return;
+        }
         for list in &wanted {
             let entry = self.music.lists.entry(*list).or_insert((Instant::now(), None));
             entry.0 = Instant::now();
@@ -524,6 +536,9 @@ impl App {
         for part in
             [wanted.iter().copied().step_by(2).collect::<Vec<_>>(), wanted.iter().copied().skip(1).step_by(2).collect()]
         {
+            if part.is_empty() {
+                continue;
+            }
             let client = self.client.clone();
             self.spawn_music(move |reply| async move {
                 for list in part {
@@ -645,12 +660,20 @@ impl App {
     }
 
     pub fn search_music_for(&mut self, words: &str) {
+        self.open_music_search(words, None);
+    }
+
+    pub(super) fn open_music_search(&mut self, words: &str, provider: Option<Provider>) {
         self.close_now_playing();
         if self.screen != Screen::Music {
             self.leave_a_step();
             self.open(Screen::Music);
         }
         self.pick_music_tab(SEARCH);
+        // Returning from an album can reset the previous search provider.
+        if let Some(selected) = provider {
+            self.music.provider = Some(selected);
+        }
         self.search_music(words.to_owned());
         self.zone = 0;
         self.col = if self.tv { SEARCH } else { SOURCES };
@@ -662,7 +685,7 @@ impl App {
         self.music.known.clear();
         self.music.catalogs.clear();
         if self.music.tab == SEARCH {
-            if let Some(id) = &self.music.provider
+            if let Some(Provider::AddOn(id)) = &self.music.provider
                 && !self.music.kept.addons.iter().any(|addon| addon.enabled && addon.id == *id)
             {
                 return self.pick_music_tab(0);
@@ -711,7 +734,46 @@ impl App {
         let finder = self.finder();
         let settings = &self.store.data.settings;
         let wish = Wish { whole: finder.whole, only: settings.lossless_only };
-        if let Some(id) = &self.music.provider {
+        if self.music.provider == Some(Provider::Discover) {
+            self.music.searching = Some(self.spawn_music(move |reply| async move {
+                tokio::time::sleep(Duration::from_millis(350)).await;
+                // The two rows share a single catalog request. Show albums immediately even
+                // while individual track lists are still arriving.
+                let albums = super::find::in_time(super::discover::albums(&finder.client, &words, wish.only)).await;
+                let Ok(albums) = albums else {
+                    return reply.post(move |app| {
+                        if app.music.search_turn == turn {
+                            app.music.found = Some(Vec::new());
+                            app.music_changed();
+                            app.toast("Discover · Try again later");
+                        }
+                    });
+                };
+                let row = Row::new("Albums", "", albums.into_iter().map(Entry::Album).collect());
+                reply.post(move |app| {
+                    if app.music.search_turn == turn {
+                        app.music.found = Some(vec![row]);
+                        app.music_changed();
+                    }
+                });
+                let songs = super::find::in_time(super::discover::songs(&finder.client, &words, wish.only)).await;
+                if let Ok(songs) = songs
+                    && !songs.is_empty()
+                {
+                    let row = Row::new("Songs", "", songs.into_iter().map(Entry::Song).collect());
+                    reply.post(move |app| {
+                        if app.music.search_turn == turn
+                            && let Some(rows) = &mut app.music.found
+                        {
+                            rows.push(row);
+                            app.music_changed();
+                        }
+                    });
+                }
+            }));
+            return;
+        }
+        if let Some(Provider::AddOn(id)) = &self.music.provider {
             let Some(addon) = finder.addons.iter().find(|addon| &addon.id == id && addon.enabled).cloned() else {
                 return;
             };
@@ -878,8 +940,11 @@ impl App {
         });
     }
 
-    fn songs_arrived(&mut self, songs: Result<Vec<Song>>, albums: Vec<Entry>) {
+    fn songs_arrived(&mut self, mut songs: Result<Vec<Song>>, albums: Vec<Entry>) {
         let Some(page) = self.music.pages.last_mut() else { return };
+        if let Ok(songs) = &mut songs {
+            filter_discover(songs, &page.album, self.store.data.settings.lossless_only);
+        }
         let note = match &songs {
             Ok(songs) if songs.is_empty() && page.album.group == Group::Playlist => {
                 "Nothing here yet. Add songs from their menu.".to_owned()
@@ -1236,6 +1301,7 @@ impl App {
                 let songs: Result<Vec<Song>> = if here.is_empty() { songs } else { songs.or(Ok(here)) };
                 match songs {
                     Ok(mut songs) => {
+                        filter_discover(&mut songs, &album, app.store.data.settings.lossless_only);
                         for song in &mut songs {
                             song.art = song.art.take().or_else(|| album.art.clone());
                         }
@@ -1392,6 +1458,13 @@ impl App {
     }
 }
 
+/// Both the album page and its shortcut must respect lossless-only on mixed-format releases.
+fn filter_discover(songs: &mut Vec<Song>, album: &Album, only: bool) {
+    if only && album.id.starts_with(super::discover::PREFIX) {
+        songs.retain(|song| song.lossless);
+    }
+}
+
 /// "46 min", or "2 h 5 min".
 fn length(seconds: f64) -> String {
     let minutes = (seconds / 60.0).round() as u64;
@@ -1402,6 +1475,17 @@ fn length(seconds: f64) -> String {
 mod tests {
     use super::*;
     use crate::music::find::Found;
+
+    #[test]
+    fn discover_filters_mixed_albums_only_in_lossless_mode() {
+        let album = Album { id: "discover:public".into(), ..Album::default() };
+        let lossless = Song { lossless: true, ..Song::default() };
+        let mut songs = vec![Song::default(), lossless.clone()];
+        filter_discover(&mut songs, &album, false);
+        assert_eq!(songs.len(), 2);
+        filter_discover(&mut songs, &album, true);
+        assert_eq!(songs, vec![lossless]);
+    }
 
     fn song(id: &str, sound: Sound) -> Song {
         Song { id: id.into(), title: id.into(), artist: "Mira".into(), sound, ..Song::default() }

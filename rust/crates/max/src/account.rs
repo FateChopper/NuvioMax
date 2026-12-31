@@ -639,6 +639,7 @@ impl App {
         }
         let new_keys = keys != sync::keys::agreed(&self.store.data.settings);
         if new_keys {
+            self.finder();
             self.forget_details();
             self.know_plugins();
         }

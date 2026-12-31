@@ -28,6 +28,7 @@ enum Source {
     Cloud,
     Device,
     AddOn(usize),
+    Discover,
     OpenAudio,
     Openverse,
     Audius,
@@ -269,6 +270,14 @@ pub async fn search(
         asked.push(Box::pin(in_time(async move {
             let found = addon.search(client, query).await?;
             Ok(Answer::Mixed(Source::AddOn(at), found.songs, found.albums))
+        })));
+    }
+    if query.chars().count() >= 3 {
+        asked.push(Box::pin(in_time(async move {
+            Ok(albums(Source::Discover, super::discover::albums(client, query, wish.only).await?))
+        })));
+        asked.push(Box::pin(in_time(async move {
+            Ok(songs(Source::Discover, super::discover::songs(client, query, wish.only).await?))
         })));
     }
     asked.push(Box::pin(in_time(
