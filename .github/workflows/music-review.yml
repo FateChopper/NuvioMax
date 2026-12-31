@@ -3,6 +3,7 @@ on:
   push:
     branches: [review/music-sources]
     paths:
+      - .github/workflows/music-review.yml
       - phone/**
       - rust/**
       - server/**
@@ -35,6 +36,28 @@ jobs:
           java-version: '21'
       - run: '"$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.1" "build-tools;36.0.0"'
       - uses: gradle/actions/setup-gradle@v5
+      - name: Verify the Android 12L runtime before starting Robolectric
+        shell: bash
+        run: |
+          set -euo pipefail
+          # The test runner fetches this SDK separately from Gradle. A transient
+          # 429 on the first class can otherwise spoil the entire foldable run.
+          version=12.1-robolectric-8229987-i7
+          path="org/robolectric/android-all-instrumented/$version"
+          jar="android-all-instrumented-$version.jar"
+          expected=747d403cd1e80a898a9ffb917920ce094216312b3dabaa312410e100647102b4141d2fbd1efca32251308e713fd69dca72c0971f93f7d6f1247d19a13cbac4ef
+          mkdir -p "$HOME/.m2/repository/$path"
+          cd "$HOME/.m2/repository/$path"
+          verify() { echo "$expected  $1" | sha512sum -c -; }
+          if [[ -s "$jar" ]] && verify "$jar"; then exit 0; fi
+          for base in https://maven-central.storage-download.googleapis.com/maven2 https://repo.maven.apache.org/maven2 https://repo1.maven.org/maven2; do
+            if curl -fsSL --max-time 150 --retry 1 --retry-delay 4 "$base/$path/$jar" -o "$jar.part" && verify "$jar.part"; then
+              mv "$jar.part" "$jar"
+              exit 0
+            fi
+          done
+          echo "Unable to verify the Android 12L test runtime"
+          exit 1
       - name: Music, Library, navigation, language and themes
         run: |
           bash gradlew --no-daemon --no-configuration-cache --max-workers=3 \
