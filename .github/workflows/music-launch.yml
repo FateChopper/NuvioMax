@@ -27,14 +27,18 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {kind: phone, source: music-packages.yml, package: com.nuviomax.mobile.preview}
-          - {kind: tv, source: music-tv.yml, package: com.nuviomax.tv.preview}
+          - {kind: phone, api: 35, suite: resize, source: music-packages.yml, package: com.nuviomax.mobile.preview}
+          - {kind: tv, api: 35, suite: remote, source: music-tv.yml, package: com.nuviomax.tv.preview}
+          - {kind: phone, api: 32, suite: guest, source: music-packages.yml, package: com.nuviomax.mobile.preview}
+          - {kind: phone, api: 35, suite: guest, source: music-packages.yml, package: com.nuviomax.mobile.preview}
     env:
       KIND: ${{ matrix.kind }}
+      SUITE: ${{ matrix.suite }}
+      IMAGE: system-images;android-${{ matrix.api }};google_apis;x86_64
       APP_ID: ${{ matrix.package }}
     steps:
       - uses: actions/checkout@v6
-        if: matrix.kind == 'phone'
+        if: matrix.suite == 'guest'
         with:
           persist-credentials: false
           sparse-checkout: .github/scripts
@@ -94,7 +98,7 @@ jobs:
         run: |
           set -euo pipefail
           sdk="$ANDROID_HOME/build-tools/36.0.0"
-          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "build-tools;36.0.0" "platform-tools" "emulator" "system-images;android-35;google_apis;x86_64"
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "build-tools;36.0.0" "platform-tools" "emulator" "$IMAGE"
           # The private preview identities never enter CI. Install the same payload with an emulator-only signer.
           temp="$RUNNER_TEMP/emulator.p12"
           openssl rand -hex 24 > "$RUNNER_TEMP/password"
@@ -118,10 +122,17 @@ jobs:
           export ANDROID_EMULATOR_HOME="$ANDROID_USER_HOME"
           export ANDROID_AVD_HOME="$ANDROID_USER_HOME/avd"
           mkdir -p "$ANDROID_AVD_HOME"
-          avdmanager create avd -f -n preview -d pixel_6 -p "$ANDROID_AVD_HOME/preview.avd" -k 'system-images;android-35;google_apis;x86_64' <<<no
+          avdmanager create avd -f -n preview -d pixel_6 -p "$ANDROID_AVD_HOME/preview.avd" -k "$IMAGE" <<<no
           test -f "$ANDROID_AVD_HOME/preview.avd/config.ini"
           if ! test -s "$ANDROID_AVD_HOME/preview.ini"; then
-            printf 'avd.ini.encoding=UTF-8\npath=%s/preview.avd\ntarget=android-35\n' "$ANDROID_AVD_HOME" > "$ANDROID_AVD_HOME/preview.ini"
+            printf 'avd.ini.encoding=UTF-8\npath=%s/preview.avd\ntarget=android-${{ matrix.api }}\n' "$ANDROID_AVD_HOME" > "$ANDROID_AVD_HOME/preview.ini"
+          fi
+          if [[ "$SUITE" == guest ]]; then
+            # Keep one fixed framebuffer for onboarding. Recreating the surface under
+            # SwiftShader during a theme transition can stall the entire virtual device.
+            config="$ANDROID_AVD_HOME/preview.avd/config.ini"
+            sed -i -E '/^(hw.lcd.(width|height|density)|skin.(name|path|dynamic))[ =]/d' "$config"
+            printf '%s\n' hw.lcd.width=720 hw.lcd.height=1584 hw.lcd.density=280 skin.name=720x1584 skin.path=_no_skin skin.dynamic=yes >> "$config"
           fi
           emulator -list-avds | grep -Fx preview
           emulator -avd preview -no-window -no-snapshot -no-boot-anim -no-audio -no-metrics -gpu swiftshader -feature -Vulkan \
@@ -170,6 +181,15 @@ jobs:
               -c android.intent.category.LAUNCHER -p "$pkg" | tr -d '\r' | tail -n 1)
             echo "Resolved launcher: $component"
             [[ "$component" == "$pkg/"* ]]
+            if [[ "$SUITE" == guest ]]; then
+              launch
+              pid=$(adb shell pidof "$pkg" | tr -d '\r')
+              test -n "$pid"
+              check guest
+              timeout --kill-after=10 360 python3 -u .github/scripts/music-guest.py
+              check music-foreground
+              return
+            fi
             adb shell wm density 320
             sleep 4
             adb shell wm size 808x1776
@@ -199,25 +219,18 @@ jobs:
               tail -30 "$RUNNER_TEMP/emulator.log"
               tail -60 "$RUNNER_TEMP/crashes.log"
               timeout 8 "$ANDROID_HOME/platform-tools/adb" devices || true
+              timeout 8 "$ANDROID_HOME/platform-tools/adb" shell dumpsys window | grep mCurrentFocus || true
+              timeout 8 "$ANDROID_HOME/platform-tools/adb" shell dumpsys gfxinfo "$APP_ID" | head -30 || true
             fi
             timeout 12 "$ANDROID_HOME/platform-tools/adb" emu kill || true
           }
           "$ANDROID_HOME/platform-tools/adb" logcat -b crash -b system -s AndroidRuntime:E ActivityManager:E Watchdog:E DEBUG:E > "$RUNNER_TEMP/crashes.log" &
           trap diagnostics EXIT
           smoke "$KIND" "$APP_ID"
-          if [[ "$KIND" == phone ]]; then
-            # Exercise the same compact layout with fewer software-rendered pixels after fold tests.
-            adb shell wm size 606x1332
-            adb shell wm density 240
-            sleep 7
-            check compact
-            timeout --kill-after=10 300 python3 -u .github/scripts/music-guest.py
-            check music-foreground
-          fi
       - uses: actions/upload-artifact@v6
         if: always()
         with:
-          name: offline-launch-${{ matrix.kind }}
+          name: offline-${{ matrix.suite }}-${{ matrix.api }}
           path: results/*.png
           retention-days: 2
           if-no-files-found: ignore

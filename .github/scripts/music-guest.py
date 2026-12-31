@@ -39,7 +39,7 @@ def snapshot():
             buttons.setdefault("Edit field", (str((x1+x2)//2), str((y1+y2)//2)))
         for key in ("text", "content-desc"):
             label = node.get(key, "").strip()
-            if label:
+            if label and (key == "content-desc" or label not in buttons):
                 buttons[label] = (str((x1+x2)//2), str((y1+y2)//2))
     return buttons
 
@@ -66,8 +66,7 @@ def create_profile(buttons):
         fields = snapshot()
         if "Create profile" in fields:
             tap(fields, "Create profile")
-            time.sleep(3)
-            capture("after-profile")
+            time.sleep(6)
             return
         device("shell", "input", "swipe", "310", "1120", "310", "390", "380")
         time.sleep(2)
@@ -76,25 +75,29 @@ def create_profile(buttons):
 
 def main():
     visited = set()
-    for i in range(12):
+    for i in range(16):
         buttons = snapshot()
         print("Visible controls", list(buttons)[:28], flush=True)
-        if "Music" in buttons and ("Audiobooks" in buttons or "Podcasts" in buttons):
-            tap(buttons, "Music")
+        if {"Music", "Connect TorBox", "Add source"} <= buttons.keys():
+            print("Music controls available on the guest profile", flush=True)
             capture("music")
-            shortcuts = snapshot()
-            print("Music controls", list(shortcuts)[:28])
-            if "Connect TorBox" not in shortcuts or "Add source" not in shortcuts:
-                raise SystemExit("Missing music source shortcuts")
             return
+        if "Music" in buttons and ("Audiobooks" in buttons or "Podcasts" in buttons):
+            if "Music" not in visited:
+                tap(buttons, "Music")
+                visited.add("Music")
+            else:
+                time.sleep(2)
+            continue
         if "Add profile" in visited and "Create profile" not in visited and (
             "Profile name" in buttons or "Edit field" in buttons
         ):
             create_profile(buttons)
             visited.add("Create profile")
             continue
-        options = ["Continue without account", "Done", "Smoke", "Me", "Add profile",
-                   "Skip", "Not now", "Media", "More", "Music"]
+        options = ["Continue without account", "Done", "Skip", "Not now", "Media", "More", "Music"]
+        if "Who's watching?" in buttons or "Manage profiles" in buttons:
+            options[:0] = ["Smoke", "Me", "Add profile"]
         options[:0] = [name for name in buttons if name.lower().startswith("start with ")]
         action = next((name for name in options if name in buttons and name not in visited), None)
         capture("step-" + str(i))
@@ -107,7 +110,8 @@ def main():
         visited.discard("Wait")
         visited.add(action)
         tap(buttons, action)
-    raise SystemExit("Music did not appear")
+    capture("missing-music")
+    raise SystemExit("Music source shortcuts did not appear")
 
 if __name__ == "__main__":
     main()
