@@ -23,29 +23,36 @@ import kotlin.math.abs
  * only takes over from where it ended.
  */
 @Composable
-internal fun rememberPageStep(page: Any?, order: Int, swipe: BackSwipe?, animated: Boolean = true, follows: Boolean = true): Modifier {
+internal fun rememberPageStep(
+    page: Any?,
+    order: Int,
+    swipe: BackSwipe?,
+    animated: Boolean = true,
+    follows: Boolean = true,
+    enterAlpha: (() -> Float)? = null,
+): Modifier {
     val previous = remember { PreviousPage(order, swipe) }
+    SideEffect {
+        previous.order = order
+        previous.swipe = swipe
+    }
+    if (!animated) return Modifier
     val arrival = remember(page) {
         Animatable(
             when {
-                !animated || order == previous.order -> 0f
+                order == previous.order -> 0f
                 order > previous.order -> 1f
                 else -> (previous.swipe?.let { Snapshot.withoutReadObservation { it.progress } } ?: 0f) - 1f
             },
         )
     }
-    SideEffect {
-        previous.order = order
-        previous.swipe = swipe
-    }
-    LaunchedEffect(arrival, animated) {
-        if (animated) arrival.animateTo(0f, FoldMotion.settle()) else arrival.snapTo(0f)
-    }
+    LaunchedEffect(arrival) { arrival.animateTo(0f, FoldMotion.settle()) }
     val sign = if (LocalLayoutDirection.current == LayoutDirection.Rtl) -1 else 1
     return Modifier.graphicsLayer {
-        val offset = arrival.value + (swipe?.progress?.takeIf { animated && follows } ?: 0f)
+        val offset = arrival.value + (swipe?.progress?.takeIf { follows } ?: 0f)
         translationX = sign * StepDistance.toPx() * offset
-        alpha = 1f - StepFade * abs(offset).coerceAtMost(1f)
+        // Both fades modulate the same content. One graphics layer handles both.
+        alpha = (1f - StepFade * abs(offset).coerceAtMost(1f)) * (enterAlpha?.invoke() ?: 1f)
         compositingStrategy = CompositingStrategy.ModulateAlpha
     }
 }

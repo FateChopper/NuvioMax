@@ -20,9 +20,11 @@ import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.SaveableStateHolder
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.MotionDurationScale
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
@@ -59,15 +61,18 @@ internal fun RootTabHost(
         val tabStateHolder = rememberSaveableStateHolder()
         val visitedTabs = remember { mutableSetOf<AppScreenTab>() }
         val displayedTabs = remember(selectedTab) { (visitedTabs + selectedTab).toList() }
-        val pageStep = rememberPageStep(selectedTab, position, backSwipe, FoldOptions.animateTabs && hostActive)
+        // With animations disabled, place only the destination, even on the first frame.
+        val duration = rememberCoroutineScope().coroutineContext[MotionDurationScale]
+        val animate = hostActive && FoldOptions.animateTabs && duration?.scaleFactor != 0f
         val last = remember { LastTab(selectedTab, position) }
         // The page before goes the other way, and quickly.
-        val leaving = remember(selectedTab) {
+        val leaving = remember(selectedTab, animate) {
             val swiped = last.swipe?.let { Snapshot.withoutReadObservation { it.progress } } ?: 0f
-            LeavingTab(last.tab.takeIf { it != selectedTab && swiped == 0f && FoldOptions.animateTabs && hostActive }, toStart = position > last.position)
+            LeavingTab(last.tab.takeIf { it != selectedTab && swiped == 0f && animate }, toStart = position > last.position)
         }
-        LaunchedEffect(leaving) { leaving.run() }
-        val leaveLayer = leaving.layer()
+        if (leaving.tab != null) LaunchedEffect(leaving) { leaving.run() }
+        val pageStep = rememberPageStep(selectedTab, position, backSwipe, animated = animate, enterAlpha = leaving.enterAlpha)
+        val leaveLayer = if (leaving.tab != null) leaving.layer() else Modifier
         SideEffect {
             visitedTabs += selectedTab
             last.tab = selectedTab
@@ -84,7 +89,7 @@ internal fun RootTabHost(
                             tab = tab,
                             active = hostActive && tab == selectedTab,
                             stateHolder = tabStateHolder,
-                            enterLayer = if (tab == selectedTab) pageStep.then(leaving.after) else if (tab == leaving.tab) leaveLayer else Modifier,
+                            enterLayer = if (tab == selectedTab) pageStep else if (tab == leaving.tab) leaveLayer else Modifier,
                             content = content,
                         )
                     }
@@ -128,9 +133,8 @@ private class LeavingTab(val tab: AppScreenTab?, private val toStart: Boolean) {
     }
 
     /** For the page that takes over: it shows as this one clears, so that they hardly mix. */
-    val after: Modifier = if (tab == null) Modifier else Modifier.graphicsLayer {
-        alpha = ((left.value - ComesIn) / (1f - ComesIn)).coerceIn(0f, 1f)
-        compositingStrategy = CompositingStrategy.ModulateAlpha
+    val enterAlpha: (() -> Float)? = if (tab == null) null else {
+        { ((left.value - ComesIn) / (1f - ComesIn)).coerceIn(0f, 1f) }
     }
 }
 

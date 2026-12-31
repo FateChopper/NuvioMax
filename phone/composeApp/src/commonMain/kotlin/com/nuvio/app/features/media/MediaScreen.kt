@@ -358,7 +358,6 @@ private fun musicSection(
     adding?.let { SongSheet(it, onDismiss = { adding = null }, onOpen) }
     var query by rememberSaveable { mutableStateOf("") }
     var chosen by rememberSaveable { mutableStateOf<String?>(null) }
-    val phone = rememberPhoneAudio()
     val words = query.trim()
     val shelf = rememberCloudShelf(AudioKind.Music, library)
     val connected = rememberCloudConnected()
@@ -367,6 +366,7 @@ private fun musicSection(
     val playing = playingId()
     val losslessOnly = library.losslessOnly
     val isWide = words.isNotEmpty() && filter.isWeb
+    val phone = if (isWide || filterKey == Phone) rememberPhoneAudio() else null
     val songs: Load<AudioTrack> = when {
         isWide -> Load.Ready(emptyList())
         filterKey == Discover -> rememberLoad(words to losslessOnly, settle = words.isNotEmpty()) {
@@ -374,7 +374,7 @@ private fun musicSection(
         }
         filter.isChart -> rememberLoad("top-songs" to filter.chart) { MediaCatalog.topSongs(filter.chart) }.map { all -> all.filter { it.matches(words) } }
         filterKey == Saved -> Load.Ready(library.songs.filter { it.matches(words) })
-        filterKey == Phone -> rememberPhoneSongs(phone, words)
+        filterKey == Phone && phone != null -> rememberPhoneSongs(phone, words)
         filterKey == Radio -> rememberLoad("radio" to words, settle = words.isNotEmpty()) { MediaCatalog.stations(words) }
         // What is popular on the web comes in small files only.
         filter.isWeb && !losslessOnly -> rememberLoad("songs" to filter) { MediaCatalog.songs("", filter.term) }
@@ -391,9 +391,11 @@ private fun musicSection(
         filter.isWeb && !isWide -> rememberLoad("free-albums" to filter) { MediaCatalog.freeAlbums("", lossless = true, subject = filter.subject) }
         else -> Load.Ready(emptyList())
     }
-    val addons = library.addons.filter { !it.books }
+    val addons = if (filterKey == Addons || isWide) {
+        remember(library.addons) { library.addons.filter { !it.books } }
+    } else emptyList()
     val found = if (filterKey == Addons || isWide) rememberAddonFinds(addons, words) else emptyList()
-    val finds = if (isWide) rememberMusicSearch(words, library, shelf, if (phone.allowed) rememberPhoneSongs(phone, words) else null, found, losslessOnly) else null
+    val finds = if (isWide) rememberMusicSearch(words, library, shelf, if (phone != null && phone.allowed) rememberPhoneSongs(phone, words) else null, found, losslessOnly) else null
     var all by rememberSaveable(words) { mutableStateOf(false) }
     val home = if (filterKey == Popular && !isWide) musicHome(
         library, shelf, connected, onOpen,
@@ -401,7 +403,9 @@ private fun musicSection(
         onAdd = { installing = true },
         onManage = { chosen = Addons },
     ) else null
-    val addonList = rememberAddonList(addons, AudioKind.Music, onOpen, onCloud = { chosen = Cloud }, onConnectCloud)
+    val addonList = if (filterKey == Addons) {
+        rememberAddonList(addons, AudioKind.Music, onOpen, onCloud = { chosen = Cloud }, onConnectCloud)
+    } else null
     return {
         movingItem(key = "music-search") {
             SearchField(
@@ -444,12 +448,12 @@ private fun musicSection(
                 rows("others", finds.others.songs.take(FirstOtherSongs))
                 coverRow("others-albums", Res.string.media_albums, finds.others.albums, library, onOpen)
             }
-            filterKey == Addons -> {
+            addonList != null -> {
                 addonFinds(found, words, songs = { key, list -> rows(key, list) }, covers = { key, list -> covers(list, layout, library, onOpen, key) })
-                addonList()
+                addonList.invoke(this)
             }
             filterKey == Downloads -> downloads(library, words, AudioKind.Music, layout, playing, onOpen) { adding = it }
-            filterKey == Phone && !phone.allowed -> movingItem(key = "music-allow") { PhoneQuestion(phone.ask) }
+            filterKey == Phone && phone != null && !phone.allowed -> movingItem(key = "music-allow") { PhoneQuestion(phone.ask) }
             filterKey == Cloud -> cloudShelf(shelf, words, Res.string.media_empty_cloud_music, onConnectCloud, losslessOnly) { own, loose ->
                 covers(own, layout, library, onOpen)
                 rows("", loose)
@@ -544,24 +548,28 @@ private fun bookSection(
 ): LazyListScope.() -> Unit {
     var query by rememberSaveable { mutableStateOf("") }
     var chosen by rememberSaveable { mutableStateOf<String?>(null) }
-    val phone = rememberPhoneAudio()
     val words = query.trim()
     val shelf = rememberCloudShelf(AudioKind.Book, library)
     val connected = rememberCloudConnected()
     val filterKey = chosen ?: startFilter(connected, shelf, words)
     val filter = BookFilters.first { it.key == filterKey }
     val isWide = words.isNotEmpty() && filter.isWeb
+    val phone = if (isWide || filterKey == Phone) rememberPhoneAudio() else null
     val books: Load<AudioCollection> = if (isWide) Load.Ready(emptyList()) else when (filterKey) {
         Cloud, Addons, Downloads -> Load.Ready(emptyList())
         Bestsellers -> rememberLoad("bestsellers" to words, settle = words.isNotEmpty()) { MediaCatalog.catalogBooks(words) }
         Saved -> Load.Ready(library.collections.filter { it.kind == AudioKind.Book && it.matches(words) })
-        Phone -> rememberPhoneBooks(phone, words)
+        Phone -> rememberPhoneBooks(checkNotNull(phone), words)
         else -> rememberLoad("books" to (words to filter.term), settle = words.isNotEmpty()) { MediaCatalog.books(words, filter.term) }
     }
-    val addons = library.addons.filter { it.books }
+    val addons = if (filterKey == Addons || isWide) {
+        remember(library.addons) { library.addons.filter { it.books } }
+    } else emptyList()
     val found = if (filterKey == Addons || isWide) rememberAddonFinds(addons, words) else emptyList()
-    val finds = if (isWide) rememberBookSearch(words, shelf, if (phone.allowed) rememberPhoneBooks(phone, words) else null, found) else null
-    val addonList = rememberAddonList(addons, AudioKind.Book, onOpen, onCloud = { chosen = Cloud }, onConnectCloud)
+    val finds = if (isWide) rememberBookSearch(words, shelf, if (phone != null && phone.allowed) rememberPhoneBooks(phone, words) else null, found) else null
+    val addonList = if (filterKey == Addons) {
+        rememberAddonList(addons, AudioKind.Book, onOpen, onCloud = { chosen = Cloud }, onConnectCloud)
+    } else null
     val playing = playingId()
     return {
         movingItem(key = "books-search") { SearchField(query, { query = it }, stringResource(Res.string.media_search_books)) }
@@ -579,12 +587,12 @@ private fun bookSection(
                 }
                 covers(finds.others.albums, layout, library, onOpen, "others")
             }
-        } else if (filterKey == Addons) {
+        } else if (addonList != null) {
             addonFinds(found, words, songs = { key, list -> songs(list, layout, library, playing, key, onAdd = null) }, covers = { key, list -> covers(list, layout, library, onOpen, key) })
-            addonList()
+            addonList.invoke(this)
         } else if (filterKey == Downloads) {
             downloads(library, words, AudioKind.Book, layout, playing, onOpen, onAdd = null)
-        } else if (filterKey == Phone && !phone.allowed) {
+        } else if (filterKey == Phone && phone != null && !phone.allowed) {
             movingItem(key = "books-allow") { PhoneQuestion(phone.ask) }
         } else if (filterKey == Cloud) {
             cloudShelf(shelf, words, Res.string.media_empty_cloud_books, onConnectCloud) { books, _ -> covers(books, layout, library, onOpen) }
