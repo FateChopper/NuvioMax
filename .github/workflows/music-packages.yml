@@ -300,40 +300,12 @@ jobs:
 
   launch-windows:
     needs: package-windows
-    runs-on: windows-2025
-    timeout-minutes: 12
-    steps:
-      - uses: actions/download-artifact@v7
-        with:
-          name: desktop-windows
-      - name: Confirm the portable build opens a responsive window
-        shell: pwsh
-        run: |
-          $ErrorActionPreference = 'Stop'
-          $env:NUVIO_MAX_HOME = Join-Path $env:RUNNER_TEMP 'empty-profile'
-          New-Item -ItemType Directory -Path $env:NUVIO_MAX_HOME | Out-Null
-          Expand-Archive -Path NUVIO-MAX-windows-portable.zip -DestinationPath app
-          $exe = (Resolve-Path 'app/NUVIO MAX/NUVIO MAX.exe').Path
-          $proc = Start-Process -FilePath $exe -PassThru
-          try {
-            for ($n=0; $n -lt 60; $n++) {
-              Start-Sleep -Seconds 1
-              $proc.Refresh()
-              if ($proc.HasExited) { throw "NUVIO MAX exited with code $($proc.ExitCode)" }
-              if ($proc.MainWindowHandle -ne 0 -and $proc.Responding) { break }
-            }
-            Start-Sleep -Seconds 6
-            $proc.Refresh()
-            if ($proc.HasExited -or !$proc.Responding -or $proc.MainWindowHandle -eq 0) {
-              throw "No responsive desktop window"
-            }
-            Write-Output "Responsive window $($proc.MainWindowTitle)"
-            if (!$proc.CloseMainWindow() -or !$proc.WaitForExit(20000) -or $proc.ExitCode -ne 0) {
-              throw "The window did not close normally"
-            }
-          } finally {
-            if (!$proc.HasExited) { Stop-Process -Id $proc.Id }
-          }
+    permissions:
+      actions: read
+      contents: read
+    uses: ./.github/workflows/music-windows-check.yml
+    with:
+      source: ${{ format('{0}', github.run_id) }}
 
   launch-macos:
     needs: package-macos

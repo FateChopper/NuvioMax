@@ -1,0 +1,113 @@
+name: Windows preview startup
+on:
+  push:
+    branches: [review/music-sources]
+    paths: [.github/workflows/music-windows-check.yml]
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      source:
+        required: true
+        type: string
+permissions:
+  actions: read
+  contents: read
+jobs:
+  test-windows:
+    runs-on: windows-2025
+    timeout-minutes: 12
+    steps:
+      - name: Identify the matching preview package
+        id: package
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN: ${{ inputs.source }}
+        run: |
+          set -euo pipefail
+          if [[ -z "$RUN" ]]; then
+            RUN=$(gh api -X GET "repos/$GITHUB_REPOSITORY/actions/runs" -f branch="$GITHUB_REF_NAME" -F per_page=50 \
+              | jq -r '[.workflow_runs[] | select(.path == ".github/workflows/music-packages.yml")][0].id')
+          fi
+          [[ "$RUN" =~ ^[0-9]+$ ]]
+          info=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN")
+          jq -e --arg ref "$GITHUB_REF_NAME" --arg repo "$GITHUB_REPOSITORY" \
+            '.path == ".github/workflows/music-packages.yml" and .head_branch == $ref and .head_repository.full_name == $repo' <<<"$info"
+          jq -r '.head_sha' <<<"$info"
+          echo "run=$RUN" >> "$GITHUB_OUTPUT"
+      - uses: actions/download-artifact@v7
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ steps.package.outputs.run }}
+          name: desktop-windows
+      - name: Test the original portable ZIP and diagnose missing OpenGL
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $zip = (Resolve-Path 'NUVIO-MAX-windows-portable.zip').Path
+          $sha = (Get-FileHash $zip -Algorithm SHA256).Hash
+          Write-Host "Portable ZIP SHA-256 $sha"
+          $env:RUST_BACKTRACE = '1'
+          function Test-NuvioWindow([string]$mode) {
+            $work = Join-Path $env:RUNNER_TEMP "nuvio-$mode"
+            Expand-Archive -LiteralPath $zip -DestinationPath $work
+            $dir = Join-Path $work 'NUVIO MAX'
+            $exe = Join-Path $dir 'NUVIO MAX.exe'
+            $env:NUVIO_MAX_HOME = Join-Path $work 'empty-profile'
+            $env:NUVIO_MAX_PLAYER_LOG = Join-Path $work 'player.log'
+            New-Item -ItemType Directory -Path $env:NUVIO_MAX_HOME | Out-Null
+            if (!(Test-Path "$dir/spare/vulkan-1.dll")) { throw 'Missing packaged Vulkan fallback' }
+            if ($mode -eq 'mesa') {
+              Copy-Item 'drivers/x64/*.dll' -Destination $dir
+              $env:GALLIUM_DRIVER = 'llvmpipe'
+            }
+            $errFile = Join-Path $work 'stderr.txt'
+            Write-Host "Launching $mode with no arguments, media or accounts"
+            $proc = Start-Process -FilePath $exe -WorkingDirectory $dir -PassThru -RedirectStandardError $errFile
+            try {
+              for ($n = 0; $n -lt 60; $n++) {
+                Start-Sleep 1
+                $proc.Refresh()
+                if ($proc.HasExited) {
+                  Write-Warning "$mode exited early with code $($proc.ExitCode)"
+                  return $false
+                }
+                if ($proc.MainWindowHandle -ne 0 -and $proc.Responding) { break }
+              }
+              Start-Sleep 6
+              $proc.Refresh()
+              if ($proc.HasExited -or !$proc.Responding -or $proc.MainWindowHandle -eq 0) {
+                Write-Warning "$mode did not keep a responsive window"
+                return $false
+              }
+              Write-Host "$mode responsive window: $($proc.MainWindowTitle)"
+              if (!$proc.CloseMainWindow() -or !$proc.WaitForExit(20000) -or $proc.ExitCode -ne 0) {
+                throw "$mode failed clean shutdown"
+              }
+              return $true
+            } finally {
+              if (!$proc.HasExited) { $proc.Kill($true); [void]$proc.WaitForExit(5000) }
+              if (Test-Path $errFile) {
+                Get-Content $errFile -Tail 60 | ForEach-Object { Write-Host "[$mode stderr] $_" }
+              }
+              $proc.Dispose()
+            }
+          }
+          if (Test-NuvioWindow 'native') {
+            Write-Host 'Native startup and clean shutdown passed'
+          } else {
+            # Same software OpenGL driver as dev/check-windows.ps1, confined to a fresh test directory.
+            $version = '26.3.3'
+            $assetName = "mesa3d-$version-release-msvc.7z"
+            $release = Invoke-RestMethod "https://api.github.com/repos/pal1000/mesa-dist-win/releases/tags/$version"
+            $asset = $release.assets | Where-Object name -eq $assetName
+            if (!$asset.digest -or $asset.digest -notmatch '^sha256:[0-9a-f]{64}$') { throw 'Missing Mesa checksum' }
+            curl.exe -fsSL --retry 4 -o mesa.7z "https://github.com/pal1000/mesa-dist-win/releases/download/$version/$assetName"
+            if ($LASTEXITCODE -ne 0 -or "sha256:$((Get-FileHash mesa.7z -Algorithm SHA256).Hash)" -ne $asset.digest) {
+              throw 'Mesa download failed verification'
+            }
+            7z x -y -odrivers mesa.7z | Out-Null
+            if ($LASTEXITCODE -ne 0 -or !(Test-Path 'drivers/x64/opengl32.dll')) { throw 'Mesa extraction failed' }
+            if (!(Test-NuvioWindow 'mesa')) { throw 'Startup failed even with software OpenGL' }
+            Write-Warning 'Only the Mesa software OpenGL launch passed on this runner. The ZIP is unchanged.'
+          }
