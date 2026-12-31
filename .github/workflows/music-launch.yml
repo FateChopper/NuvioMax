@@ -132,21 +132,29 @@ jobs:
             # SwiftShader during a theme transition can stall the entire virtual device.
             config="$ANDROID_AVD_HOME/preview.avd/config.ini"
             sed -i -E '/^(hw.lcd.(width|height|density)|skin.(name|path|dynamic))[ =]/d' "$config"
-            printf '%s\n' hw.lcd.width=720 hw.lcd.height=1584 hw.lcd.density=280 skin.name=720x1584 skin.path=_no_skin skin.dynamic=yes >> "$config"
+            width=720 height=1584 density=280
+            if [[ "$IMAGE" == *android-35* ]]; then width=540 height=1188 density=210; fi
+            printf '%s\n' "hw.lcd.width=$width" "hw.lcd.height=$height" "hw.lcd.density=$density" \
+              "skin.name=${width}x${height}" skin.path=_no_skin skin.dynamic=yes >> "$config"
           fi
           emulator -list-avds | grep -Fx preview
-          gpu=(-gpu swiftshader -feature -Vulkan)
-          # On Android 15 the SwiftShader emulator process can crash on the
-          # theme picker. Exercise that same screen using Mesa on the runner.
+          cmd=(emulator -avd preview -no-window -no-snapshot -no-boot-anim -no-audio -no-metrics
+               -feature -Vulkan -cores 4 -memory 4096 -partition-size 8192)
+          # On Android 15 the SwiftShader emulator can crash on the theme picker.
+          # Let the runner's Mesa render OpenGL for this suite, using an isolated display.
           if [[ "$SUITE" == guest && "$IMAGE" == *android-35* ]]; then
-            gpu=(-gpu lavapipe)
+            sudo apt-get -q -o Acquire::Retries=3 update
+            sudo apt-get -q -o Acquire::Retries=3 install -y --no-install-recommends xvfb xauth mesa-utils libgl1-mesa-dri libglx-mesa0 libegl-mesa0
+            export LIBGL_ALWAYS_SOFTWARE=1 GALLIUM_DRIVER=llvmpipe LP_NUM_THREADS=2
+            cmd=(xvfb-run -a bash -ec 'glxinfo -B; exec "$@"' preview "${cmd[@]}" -gpu host)
+          else
+            cmd+=(-gpu swiftshader)
           fi
-          echo "Emulator graphics ${gpu[*]}"
-          emulator -avd preview -no-window -no-snapshot -no-boot-anim -no-audio -no-metrics "${gpu[@]}" \
-            -cores 4 -memory 4096 -partition-size 8192 > "$RUNNER_TEMP/emulator.log" 2>&1 &
+          "${cmd[@]}" > "$RUNNER_TEMP/emulator.log" 2>&1 &
           trap 'adb emu kill >/dev/null 2>&1 || true' EXIT
           timeout 90 adb wait-for-device || { tail -35 "$RUNNER_TEMP/emulator.log"; exit 1; }
-          timeout 240 bash -c 'until adb shell getprop sys.boot_completed | grep -q 1; do sleep 2; done'
+          timeout 240 bash -c 'until adb shell getprop sys.boot_completed | grep -q 1; do sleep 2; done' || { tail -35 "$RUNNER_TEMP/emulator.log"; exit 1; }
+          adb shell dumpsys SurfaceFlinger | grep -i 'GLES:' || true
           adb shell getprop ro.product.cpu.abilist | grep -F arm64-v8a
           # Allow the system launcher to finish its first boot before resizing the display.
           sleep 25
