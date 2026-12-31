@@ -191,13 +191,13 @@ jobs:
             pkg=$2
             if [[ -s prior.apk ]]; then
               adb install prior.apk
-              if [[ "$SUITE" == guest && "$IMAGE" == *android-32* ]]; then
+              if [[ "$SUITE" == guest ]]; then
                 component=$(adb shell cmd package resolve-activity --brief --user 0 -a android.intent.action.MAIN \
                   -c android.intent.category.LAUNCHER -p "$pkg" | tr -d '\r' | tail -n 1)
                 [[ "$component" == "$pkg/"* ]]
                 launch
                 sleep 8
-                timeout --kill-after=10 360 python3 -u .github/scripts/music-guest.py --prior
+                timeout --kill-after=10 480 python3 -u .github/scripts/music-guest.py --prior
                 adb shell am force-stop "$pkg"
               fi
               adb install -r packages.apk
@@ -215,7 +215,7 @@ jobs:
               test -n "$pid"
               check guest
               adb shell dumpsys gfxinfo "$pkg" reset > /dev/null
-              timeout --kill-after=10 360 python3 -u .github/scripts/music-guest.py
+              timeout --kill-after=10 480 python3 -u .github/scripts/music-guest.py
               check music-foreground
               return
             fi

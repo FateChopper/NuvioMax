@@ -95,13 +95,24 @@ def measure_music(buttons):
     # counting onboarding, first layout, or the long idle time between screen dumps.
     phase = "prior" if "--prior" in sys.argv else "current"
     package = "com.nuviomax.mobile.preview"
+    # Resolve each button from its own screen and warm up both destinations.
+    # This avoids measuring a cold layout or a series of idle accessibility scans.
+    home = buttons["Home"]
+    tap(buttons, "Home")
+    buttons = snapshot()
+    media = buttons["Media"]
+    tap(buttons, "Media")
     device("shell", "dumpsys", "gfxinfo", package, "reset")
-    for destination in ("Home", "Media", "Home", "Media"):
-        if destination not in buttons:
-            capture("missing-" + destination)
-            raise SystemExit("Missing navigation control " + destination)
-        tap(buttons, destination)
+    for group in range(3):
+        for _ in range(4):
+            device("shell", "input", "tap", *home)
+            time.sleep(1.7)
+            device("shell", "input", "tap", *media)
+            time.sleep(1.7)
         buttons = snapshot()
+        if not {"Music", "Add source", "Connect TorBox"} <= buttons.keys():
+            capture("missing-media-" + phase)
+            raise SystemExit("Media controls disappeared during navigation")
     report = device("shell", "dumpsys", "gfxinfo", package).decode(errors="replace")
     Path("results", phase + "-frames.txt").write_text(report)
     for line in report.splitlines():
@@ -116,8 +127,7 @@ def main():
         print("Visible controls", list(buttons)[:28], flush=True)
         if {"Music", "Connect TorBox", "Add source"} <= buttons.keys():
             print("Music controls available on the guest profile", flush=True)
-            if device("shell", "getprop", "ro.build.version.sdk").strip() == b"32":
-                buttons = measure_music(buttons)
+            buttons = measure_music(buttons)
             if "--prior" in sys.argv:
                 capture("prior-music")
                 return
